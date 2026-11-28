@@ -6,7 +6,8 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
-- Optimize TV on a TV with little memory (under 2.5 GB) offers to stop apps you installed but have not opened for 2 weeks from running in the background (ticked; read from TV Setup's app use, at least 7 days of it). They still open and play as before; Undo gives it back.
+- Optimize TV on a TV with little memory (under 2.5 GB) offers to stop apps you installed but have not opened for 2 weeks from running in the background (ticked; read from TV Setup's app use, at least 7 days of it). They still open and play as before; Undo gives it back. Apps that work without being opened are never picked: a foreground service (casting, AirPlay, sync), a VPN, a TV input (live channels), a device admin (parental control), besides keyboards, accessibility, screensavers.
+- Optimize TV's new switch "Every night, also stop apps that go unused" (low-memory TVs, off by default; needs the next TV Setup): its nightly upkeep then stops apps that have gone 2 weeks unopened, with the same picks; the Health tab's night line counts them, and Undo turns the switch off and gives them back.
 - LG TVs: the app waits for the TV's answer to its first hello before asking anything else, and a set that still hangs up at once is tried again with the plain pairing request alone (#36). The log now says why a TV closed the connection.
 - Installing an APK on Android 7 TVs no longer fails with "not an APK file": the check read the file's first bytes with a `head -c` that Android 7 does not have (#37).
 

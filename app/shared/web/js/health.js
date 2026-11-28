@@ -597,7 +597,7 @@ async function loadHealth() {
   const nt = h.nightly, nd = nt && new Date(nt.day + 'T12:00:00'), ago = nd && Math.round((Date.now() - nd) / 864e5);
   put('#hnight', 'hidden', !nt || nt.freed == null);
   if (nt && nt.freed != null) {                                       // only what it did: "freed 0 B" said nothing
-    const did = [nt.freed > 0 && T('health.night_freed', { freed: fmtSize(nt.freed) }), nt.compiled > 0 && T('health.night_opt', { n: nt.compiled })].filter(Boolean);
+    const did = [nt.freed > 0 && T('health.night_freed', { freed: fmtSize(nt.freed) }), nt.compiled > 0 && T('health.night_opt', { n: nt.compiled }), (nt.idle || []).length > 0 && T('health.night_idle', { n: nt.idle.length })].filter(Boolean);
     put('#hnight', 'textContent', T(ago <= 1 ? 'health.night_last' : 'health.night_on', { date: nt.day }) + ': ' + (did.length ? did.join(', ') : T('health.night_none')));
   }
   if (h.apps) {                                                       // CPU → apps: top's figure is of one core; shown of the whole TV

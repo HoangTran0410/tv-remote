@@ -663,6 +663,7 @@
   "core.need_invite": "le partage de la télécommande par QR code",
   "core.need_ram": "l’alerte mémoire pleine",
   "core.need_ramauto": "la libération automatique de la mémoire",
+  "core.need_idleauto": "l'arrêt des applis inutilisées chaque nuit",
   "core.need_pic": "l’affichage d’une image sur la TV",
   "core.need_drawkeep": "garder un dessin sur la TV",
   "core.need_volume": "les limites de volume",
@@ -1164,6 +1165,10 @@
     "one": "{n} application optimisée",
     "other": "{n} applications optimisées"
   },
+  "health.night_idle": {
+    "one": "{n} appli inutilisée arrêtée en arrière-plan",
+    "other": "{n} applis inutilisées arrêtées en arrière-plan"
+  },
   "health.night_none": "rien à faire",
   "health.susp_title": "🔒 Applis bloquées",
   "health.susp_say": "Bloquées par {by} : {apps}",
@@ -1396,6 +1401,8 @@
   "setup.turn_off_more": "Désactiver d’autres applications",
   "setup.turn_off_note": "Désactiver met une application en pause sans la supprimer ; elle disparaît de la TV jusqu’à ce que vous annuliez.",
   "setup.idle_sub": "Pas ouverte depuis 2 semaines · ne tourne plus en arrière-plan",
+  "setup.idle_auto": "Chaque nuit, arrêter aussi les applis inutilisées",
+  "setup.idle_auto_sub": "Désactivé par défaut. Les applis qui travaillent en arrière-plan (cast, VPN, contrôle parental) ne sont pas touchées.",
   "setup.idle_note": "Cette TV a peu de mémoire. Ces applications s’ouvrent et fonctionnent comme avant, mais plus en arrière-plan. Annuler rétablit tout.",
   "setup.idle_head": "Bloquer en arrière-plan (pas ouvertes depuis 2 semaines)",
   "setup.qr_app": "📱 Application Android",
@@ -2615,6 +2622,7 @@
   "optimize.not_off": "– La TV n’a pas permis de désactiver : {apps}",
   "optimize.starved": "– La TV n’a pas permis de les désactiver ; elles ne tournent donc plus en arrière-plan : {apps}. Annuler rétablit tout.",
   "optimize.starved_idle": "✓ Ne tournent plus en arrière-plan (pas ouvertes depuis 2 semaines) : {apps}",
+  "optimize.idle_auto_on": "✓ Chaque nuit, les applis pas ouvertes depuis 2 semaines ne tourneront plus en arrière-plan",
   "optimize.undo_slow": "– Pas réactivé, la TV a mis trop de temps : {apps}. Appuyez de nouveau sur Annuler plus tard.",
   "optimize.waiting_tv": "… La TV a cessé de répondre juste après la désactivation de {pkg}, attente de son retour (jusqu’à 1,5 minute)",
   "optimize.downloading_tvhome": "… Téléchargement de TV Home",

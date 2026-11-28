@@ -43,6 +43,9 @@ class SetupTest {
         var usage = ""                                                // TV Setup's stats/usage.json; "" = none yet
         val user = mutableSetOf<String>()                             // the apps a person installed (pm list packages -3)
         var spare = "null"                                            // what Setup.IDLE_SPARE's settings answer
+        var services = ""                                             // what Setup.IDLE_SERVICES answers
+        var auto = false                                              // Setup.IDLE_AUTO's file is there
+        var setupV = ""                                               // TV Setup's version; "" = none
         fun sh(raw: String): String {
             val cmd = raw.replace(dev.tvremote.core.ontv.TvUser.ID, "0")
             if (lost) throw IOException("adb connection lost")
@@ -76,6 +79,11 @@ class SetupTest {
                 cmd.startsWith("tail -n 1000 ") && cmd.contains("stats/usage.json") -> usage.ifEmpty { "tail: cannot open: No such file or directory" }
                 cmd.startsWith("pm list packages -3 -e") -> (user - disabled).joinToString("\n") { "package:$it" }
                 cmd == Setup.IDLE_SPARE -> spare
+                cmd == Setup.IDLE_SERVICES -> services
+                cmd == "[ -f ${Setup.IDLE_AUTO} ] && echo on" -> if (auto) "on" else ""
+                cmd == "touch ${Setup.IDLE_AUTO}" -> { auto = true; "" }
+                cmd == "rm -f ${Setup.IDLE_AUTO}" -> { auto = false; "" }
+                cmd.contains("dumpsys package dev.tvremote.setup") && cmd.contains("versionName") -> if (setupV.isEmpty()) "" else "    versionName=$setupV"
                 cmd == "pm has-feature android.software.leanback" -> tv.toString()
                 cmd.startsWith("pm list packages -d") -> disabled.joinToString("\n") { "package:$it" }
                 cmd == "pm list packages --user 0" -> installed.joinToString("\n") { "package:$it" }
@@ -128,6 +136,53 @@ class SetupTest {
         tv.ramKb = "3900000"
         assertEquals(0, tv.setup().plan { null }.getJSONArray("idle").length())             // 4 GB holds them all
         tv.setup().undo()
+        assertTrue(tv.starved.isEmpty())
+    }
+
+    /** Apps that work unopened are never idle: a foreground service, a VPN or TV input the system holds, a device admin. */
+    @Test fun appsWorkingUnopenedAreSpared() {
+        val out = """
+            |  * ServiceRecord{a1 u0 com.airscreen.app/.CastService}
+            |    isForeground=true foregroundId=1 foregroundNoti=Notification(channel=cast)
+            |  * ServiceRecord{a2 u0 com.netflix.ninja/.NetflixService}
+            |  * ServiceRecord{a3 u0 com.foo.dns/.DnsVpn}
+            |    permission=android.permission.BIND_VPN_SERVICE
+            |  * ServiceRecord{a4 u0 com.iptv.live/.TvInput}
+            |    permission=android.permission.BIND_TV_INPUT
+            |ComponentInfo{com.kids.guard/com.kids.guard.Admin}
+            """.trimMargin()
+        assertEquals(setOf("com.airscreen.app", "com.foo.dns", "com.iptv.live", "com.kids.guard"), Setup.workingIn(out))
+        val tv = FakeTv(true, "com.airscreen.app", "com.netflix.ninja", "com.kids.guard")
+        tv.user += listOf("com.airscreen.app", "com.netflix.ninja", "com.kids.guard")
+        tv.usage = org.json.JSONObject(days(10, emptyMap())).toString()
+        tv.services = out
+        val plan = tv.setup().plan { null }
+        assertEquals(listOf("com.netflix.ninja"), plan.getJSONArray("idle").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("pkg") } })
+        assertTrue(plan.getBoolean("low_ram"))
+        assertTrue(!plan.getBoolean("idle_auto"))                              // off until ticked
+    }
+
+    /** The nightly switch: off = Nightly starves nothing; on = the apps idle since; an old TV Setup is asked to update; Undo turns it off. */
+    @Test fun nightlySwitchStarvesOnlyWhenOnAndUndoTurnsItOff() {
+        val tv = FakeTv(true, "com.stremio.one")
+        tv.user += "com.stremio.one"
+        tv.usage = org.json.JSONObject(days(10, emptyMap())).toString()
+        assertEquals(emptyList<String>(), tv.setup().autoIdle())                  // off: nothing
+        assertTrue(tv.starved.isEmpty())
+        tv.setupV = "0.56.0"
+        val e = runCatching { tv.setup().apply(Setup.Choice(anim = false, home = false, disable = emptyList(), idleAuto = true)) }.exceptionOrNull()
+        assertTrue(e is dev.tvremote.core.ontv.SetupNeed.Missing)
+        assertTrue(!tv.auto)                                                       // refused before any step
+        tv.setupV = "0.56.1"
+        tv.setup().apply(Setup.Choice(anim = false, home = false, disable = emptyList(), idleAuto = true))
+        assertTrue(tv.auto)
+        assertTrue(tv.starved.isEmpty())                                           // the switch alone starves nothing now
+        assertEquals(listOf("com.stremio.one"), tv.setup().autoIdle())
+        assertEquals(setOf("com.stremio.one"), tv.starved)
+        tv.setup().apply(Setup.Choice(anim = false, home = false, disable = emptyList()))   // an older page: the switch is left on
+        assertTrue(tv.auto)
+        tv.setup().undo()
+        assertTrue(!tv.auto)
         assertTrue(tv.starved.isEmpty())
     }
 
@@ -238,6 +293,7 @@ class SetupTest {
         assertTrue(out, "\$A shell 'appops set com.brand.locked RUN_IN_BACKGROUND default; appops set com.brand.locked RUN_ANY_IN_BACKGROUND default'" in out)
         assertTrue(out, "reboot" !in out)
         assertTrue(out, "rm -f ${Setup.STARVE_LIST}" in out)
+        assertTrue(out, "rm -f ${Setup.IDLE_AUTO}" in out)
     }
 
     @Test fun aTvThatRestartsMidwayStopsAndNamesTheApp() {
@@ -312,6 +368,7 @@ class SetupTest {
             "\$A shell 'pm enable --user ${dev.tvremote.core.ontv.TvUser.ID} com.google.android.tvlauncher'",
             "\$A shell 'pm enable --user ${dev.tvremote.core.ontv.TvUser.ID} com.google.android.tungsten.setupwraith/.Home'",
             "\$A shell 'pm enable --user ${dev.tvremote.core.ontv.TvUser.ID} com.mitv.tvhome'",
+            "\$A shell 'rm -f ${Setup.IDLE_AUTO}'",
             "\$A shell 'cmd package set-home-activity com.google.android.tvlauncher/.MainActivity'",
             "\$A shell 'rm -f ${Setup.OFF_LIST} ${dev.tvremote.core.ontv.LauncherSwap.REC}'",
             "\$A shell 'for k in ${Setup.ANIM}; do settings put global \$k 1.0; done'",

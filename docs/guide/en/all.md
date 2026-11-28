@@ -442,7 +442,7 @@ A slow TV? Optimize makes apps open faster. Nothing is uninstalled, and **Undo**
 
 > 💡 Lists from [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (400+ TVs), UAD-NG, TV Slim, our users.
 
-> 🧊 Barred from background running, Undo restores: apps the TV will not turn off, and on a low-memory TV apps unopened for 2 weeks.
+> 🧊 No background running (Undo restores): apps the TV will not turn off; low-memory TVs: apps unopened for 2 weeks, nightly with **Every night…**. Casting, VPN apps are spared.
 
 > 🛡️ Apps holding saved Wi-Fi or the HDMI / TV inputs are never turned off, cleared or removed.
 
@@ -450,7 +450,7 @@ A slow TV? Optimize makes apps open faster. Nothing is uninstalled, and **Undo**
 
 > 💾 Restore script: Undo via adb.
 
-> 💡 Works on real TVs only, not on phones or tablets.
+> 💡 TVs only, not phones or tablets.
 
 ### Tips
 

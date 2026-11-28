@@ -1429,8 +1429,11 @@ class MainActivity : Activity() {
         if (sug.length() > 0) header(T("tv_main.suggested_apps_to_turn"))
         for (i in 0 until sug.length()) { val a = sug.getJSONObject(i); add(row(a.optString("label"), a.optString("pkg"), true, a.optString("pkg"))) }
         val still = plan.optJSONArray("idle") ?: org.json.JSONArray()   // a low-RAM TV's apps not opened for 2 weeks
-        if (still.length() > 0) header(T("setup.idle_head"))
+        val low = plan.optBoolean("low_ram")
+        if (low) header(T("setup.idle_head"))
         for (i in 0 until still.length()) { val a = still.getJSONObject(i); idle += a.optString("pkg"); add(row(a.optString("label"), T("setup.idle_sub"), true, a.optString("pkg"))) }
+        val autoAt = if (low) rows.size else -1                         // the nightly switch: off until ticked
+        if (low) add(row(T("setup.idle_auto"), T("setup.idle_auto_sub"), plan.optBoolean("idle_auto"), null))
         val more = plan.optJSONArray("apps") ?: org.json.JSONArray()
         if (more.length() > 0) header(T("tv_main.turn_off_other_apps"))
         for (i in 0 until more.length()) { val a = more.getJSONObject(i); add(row(a.optString("label"), a.optString("pkg"), false, a.optString("pkg"))) }
@@ -1450,7 +1453,7 @@ class MainActivity : Activity() {
             val ticks = rows.map { it.second[0] }
             d.dismiss()
             val on = rows.filter { r -> r.first != null && r.second[0] }.map { r -> r.first!! }
-            job { it.apply(Setup.Choice(ticks[0], ticks[1], on.filter { p -> p !in idle }, on.filter { p -> p in idle })) }
+            job { it.apply(Setup.Choice(ticks[0], ticks[1], on.filter { p -> p !in idle }, on.filter { p -> p in idle }, if (autoAt >= 0) ticks[autoAt] else null)) }
         }
         go.textSize = 16f
         go.setPadding(dp(22), dp(12), dp(22), dp(12))
