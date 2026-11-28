@@ -11,11 +11,11 @@ TV chậm? Tối ưu giúp mở app nhanh hơn. Không gỡ gì cả, và **Hoà
 
 > 💡 Mất màn hình chính sau khi tối ưu? Trên TV: Cài đặt → Ứng dụng → Ứng dụng hệ thống → Android TV Home (hoặc Google TV Home) → **Bật**.
 
-> 💡 Nút Nguồn vào / YouTube / Netflix trên remote chết sau khi tắt launcher gốc? TV Setup tự bật lại chúng (tắt ở **Tối ưu TV** > **Nút điều khiển**). Xem [phím chết](keyfix.md).
+> 💡 Nút Nguồn vào / YouTube / Netflix trên remote chết sau khi tắt launcher gốc? TV Setup tự bật lại chúng. Xem [phím chết](keyfix.md).
 
 > 💡 Danh sách lấy từ [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (400+ TV), UAD-NG, TV Slim và người dùng TV Remote.
 
-> 🧊 App mà TV không cho tắt thì bị chặn chạy nền (không giữ RAM, không tự thức dậy). Hoàn tác trả lại.
+> 🧊 Bị chặn chạy nền (không giữ RAM, không tự thức dậy), Hoàn tác trả lại: app TV không cho tắt, và trên TV ít bộ nhớ là app 2 tuần chưa mở.
 
 > 🛡️ App giữ Wi-Fi đã lưu hoặc cổng HDMI / kênh TV không bao giờ bị tắt, xóa dữ liệu hay gỡ.
 

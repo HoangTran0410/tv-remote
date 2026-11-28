@@ -39,6 +39,10 @@ class SetupTest {
         val starved = mutableSetOf<String>()                          // apps with a background op at ignore
         val starveList = mutableListOf<String>()
         val ops = mutableListOf<String>()
+        var ramKb = "1935000"                                         // a "2 GB" TV
+        var usage = ""                                                // TV Setup's stats/usage.json; "" = none yet
+        val user = mutableSetOf<String>()                             // the apps a person installed (pm list packages -3)
+        var spare = "null"                                            // what Setup.IDLE_SPARE's settings answer
         fun sh(raw: String): String {
             val cmd = raw.replace(dev.tvremote.core.ontv.TvUser.ID, "0")
             if (lost) throw IOException("adb connection lost")
@@ -68,6 +72,10 @@ class SetupTest {
             if (cmd == "cat ${Setup.STARVE_LIST} 2>/dev/null") return starveList.joinToString("\n")
             if (cmd == "rm -f ${Setup.STARVE_LIST}") { starveList.clear(); return "" }
             return when {
+                cmd == "grep MemTotal /proc/meminfo" -> "MemTotal:        $ramKb kB"
+                cmd.startsWith("tail -n 1000 ") && cmd.contains("stats/usage.json") -> usage.ifEmpty { "tail: cannot open: No such file or directory" }
+                cmd.startsWith("pm list packages -3 -e") -> (user - disabled).joinToString("\n") { "package:$it" }
+                cmd == Setup.IDLE_SPARE -> spare
                 cmd == "pm has-feature android.software.leanback" -> tv.toString()
                 cmd.startsWith("pm list packages -d") -> disabled.joinToString("\n") { "package:$it" }
                 cmd == "pm list packages --user 0" -> installed.joinToString("\n") { "package:$it" }
@@ -89,6 +97,39 @@ class SetupTest {
 
     private val musts = arrayOf("android", "com.android.systemui", "com.android.tv.settings", "com.google.android.gms", "com.google.android.tvlauncher",
         "com.google.android.katniss", "dev.tvremote.setup", "com.tailscale.ipn")
+
+    private fun days(n: Int, used: Map<String, Long>) = (1..n).associate { "2026-11-%02d".format(it) to (if (it == n) used else mapOf("x.y.z" to 5L)) }
+
+    /** Idle = installed by the person, opened on none of the last 14 days; too few days kept says nothing. */
+    @Test fun idleAppsAreTheOnesNotOpenedForTwoWeeks() {
+        val user = listOf("com.netflix.ninja", "com.stremio.one", "dev.tvremote.home", "com.tailscale.ipn", "com.airscreen.app", "com.google.android.gms")
+        val u = days(20, mapOf("com.netflix.ninja" to 300L))
+        assertEquals(listOf("com.stremio.one"), Setup.idle(u, user, setOf("com.airscreen.app")))
+        assertEquals(emptyList<String>(), Setup.idle(days(5, emptyMap()), user, emptySet()))   // TV Setup new: unknown
+        assertEquals(emptyList<String>(), Setup.idle(null, user, emptySet()))
+        val old = (1..20).associate { "2026-10-%02d".format(it) to mapOf("com.stremio.one" to 60L) } + days(14, emptyMap())
+        assertTrue("com.stremio.one" in Setup.idle(old, user, emptySet()))                  // used, but over 2 weeks ago
+        assertEquals(setOf("com.airscreen.app", "com.google.android.inputmethod.latin", "com.foo.dns"),
+            Setup.spareIn("  topResumedActivity=ActivityRecord{1 u0 com.airscreen.app/.Main t12}\nnull\ncom.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME;123\ncom.foo.dns"))
+    }
+
+    /** A low-RAM TV offers its idle apps, ticked; Optimize starves only those asked, never the app on screen; Undo gives them back. */
+    @Test fun lowRamTvStarvesIdleAppsAndUndoGivesThemBack() {
+        val tv = FakeTv(true, "com.netflix.ninja", "com.stremio.one", "com.vieon.tv")
+        tv.user += listOf("com.netflix.ninja", "com.stremio.one", "com.vieon.tv")
+        tv.usage = org.json.JSONObject(days(10, mapOf("com.netflix.ninja" to 900L))).toString()
+        val plan = tv.setup().plan { null }
+        val idle = plan.getJSONArray("idle").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("pkg") } }
+        assertEquals(listOf("com.stremio.one", "com.vieon.tv"), idle)
+        tv.spare = "  topResumedActivity=ActivityRecord{1 u0 com.vieon.tv/.Main t3}"     // opened while the dialog was up
+        tv.setup().apply(Setup.Choice(anim = false, home = false, disable = emptyList(), starve = idle))
+        assertEquals(setOf("com.stremio.one"), tv.starved)
+        assertTrue(tv.disabled.isEmpty())
+        tv.ramKb = "3900000"
+        assertEquals(0, tv.setup().plan { null }.getJSONArray("idle").length())             // 4 GB holds them all
+        tv.setup().undo()
+        assertTrue(tv.starved.isEmpty())
+    }
 
     /** The site's list adds and drops suggestions, and only adds to KEEP / FACTORY; a bad pattern leaves the whole list out. */
     @Test fun theSitesBloatListOnlyAddsToWhatIsKept() {

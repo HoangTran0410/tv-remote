@@ -111,6 +111,44 @@ class Setup internal constructor(private val adb0: Adb?, private val dir: File?,
         private val BG_OPS = listOf("RUN_IN_BACKGROUND", "RUN_ANY_IN_BACKGROUND")
         /** Back to the system's own choice ("default"), not "allow": that is what the app had before. One command per op. */
         fun unstarve(p: String): List<String> = BG_OPS.map { "appops set $p $it default" }
+
+        /** A TV under this much RAM (MemTotal, kB) is offered its idle apps to starve: a "2 GB" TV says ~1.9 GB, a 3 GB one ~2.8. */
+        const val LOW_RAM_KB = 2_500_000L
+        /** Not opened on any of the last this many days (TV Setup's usage.json, today included) = idle. */
+        const val IDLE_DAYS = 14
+        /** Fewer days kept than this and nobody knows what is idle (TV Setup new, or its usage access off): nothing offered. */
+        const val IDLE_MIN_DAYS = 7
+        /**
+         * What [idle] must never pick, asked in one call: the app on screen, and the apps that work without being opened (an
+         * accessibility service, a keyboard, a notification listener, a screensaver, an always-on VPN): starved, they stop working.
+         */
+        const val IDLE_SPARE = "dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity'; settings get secure enabled_accessibility_services; " +
+            "settings get secure enabled_input_methods; settings get secure enabled_notification_listeners; settings get secure screensaver_components; " +
+            "settings get secure always_on_vpn_app; settings get secure default_input_method"
+        private val NAMED = Regex("[A-Za-z][\\w]*(\\.[\\w]+)+")
+        /** The packages named in [IDLE_SPARE]'s answer ("pkg/cls:pkg/cls", "pkg/cls;id", "u0 pkg/cls t12", "null"). Pure. */
+        fun spareIn(out: String): Set<String> = out.split(Regex("[\\s:;,{}]+")).map { it.substringBefore('/') }.filter { NAMED.matches(it) }.toSet()
+
+        /**
+         * The apps a person installed ([user]: `pm list packages -3 -e`) and opened on none of the last [IDLE_DAYS] days of [usage]
+         * (day -> package -> seconds), less [spare], what must stay ([mustKeep]), this project's apps and Tailscale. Starved they
+         * still open and play as before; they only stop running and waking themselves behind the app in use, which on a 2 GB TV
+         * is what makes it lag (a BRAVIA GB ATV3, 2026-11-28: ~25 apps resident, 330 MB free; 12 stopped gave 135 MB back).
+         * [usage] null or under [IDLE_MIN_DAYS] days: unknown, so none. Pure.
+         */
+        fun idle(usage: Map<String, Map<String, Long>>?, user: Collection<String>, spare: Set<String>): List<String> {
+            if (usage == null) return emptyList()
+            val days = usage.keys.sortedDescending().take(IDLE_DAYS)
+            if (days.size < IDLE_MIN_DAYS) return emptyList()
+            val used = days.flatMap { d -> usage[d]!!.filterValues { it > 0 }.keys }.toSet()
+            return user.filter { NAMED.matches(it) && it !in used && it !in spare && !mustKeep(it) && !it.startsWith("dev.tvremote.") && it != TS_PKG }.distinct().sorted()
+        }
+
+        /** usage.json's text as [idle] reads it; null when it is not one. Pure. */
+        fun usageOf(json: String): Map<String, Map<String, Long>>? = try {
+            val all = org.json.JSONObject(json.trim())
+            all.keys().asSequence().associateWith { d -> all.getJSONObject(d).let { o -> o.keys().asSequence().associateWith { o.optLong(it) } } }
+        } catch (e: Exception) { null }
         /** Seconds Undo gives one app to come back on: pm answers in under 1 s, a hung package service never. */
         const val SLOW = 20
         private const val TMP = "/data/local/tmp/tvr-setup.apk"
@@ -250,17 +288,31 @@ class Setup internal constructor(private val adb0: Adb?, private val dir: File?,
         var unknown = false
         for (cat in arrayOf("LEANBACK_LAUNCHER", "LAUNCHER"))              // the apps a person sees on the TV
             acts.packages("android.intent.action.MAIN", cat)?.let { shown.addAll(it) } ?: run { unknown = true }
-        val others = shown.filter { it in enabled && it !in suggest && it != home && !kept(it) && it !in guard }.sortedBy { (label(it) ?: it).lowercase() }
+        val idle = idleNow(enabled, guard + suggest + home)            // offered to starve, so not a second time to turn off
+        val others = shown.filter { it in enabled && it !in suggest && it != home && !kept(it) && it !in guard && it !in idle }.sortedBy { (label(it) ?: it).lowercase() }
         fun item(p: String) = org.json.JSONObject().put("pkg", p).put("label", Bloat.suggest()[p] ?: label(p) ?: NAMES[p] ?: p.split('.').let { s -> if (s.last().length <= 3 && s.size > 1) s.takeLast(2).joinToString(".") else s.last() })
         return org.json.JSONObject()
             .put("anim", sh("settings get global window_animation_scale").trim() != "0.0")
             .put("tvhome", has(HOME_PKG)).put("home", home)
             .put("suggest", org.json.JSONArray(suggest.map { item(it) }))
             .put("apps", org.json.JSONArray(others.map { item(it) })).put("apps_unknown", unknown)
+            .put("idle", org.json.JSONArray(idle.map { item(it) }))
+    }
+
+    /**
+     * [idle] on this TV: only under [LOW_RAM_KB] (more RAM holds them all), less what is [IDLE_SPARE], [skip] and already starved.
+     * Unknown (no usage.json, a TV Setup that cannot hand it over) = none: a guess here would stop someone's casting or DNS app.
+     */
+    private fun idleNow(enabled: Set<String>, skip: Set<String>): List<String> {
+        val ram = Regex("MemTotal:\\s+(\\d+)").find(sh("grep MemTotal /proc/meminfo"))?.groupValues?.get(1)?.toLongOrNull() ?: return emptyList()
+        if (ram >= LOW_RAM_KB) return emptyList()
+        val usage = try { usageOf(SetupFiles.read(sh, "stats/usage.json", 1000)) } catch (e: Exception) { null } ?: return emptyList()
+        val user = try { Pkg.list(sh, "-3 -e " + TvUser.USER, empty = true) } catch (e: IOException) { return emptyList() }
+        return idle(usage, user.filter { it in enabled }, spareIn(sh(IDLE_SPARE)) + skip + homes() + starvedList())
     }
 
     /** What to do: animations off, FLauncher as the home screen, and which apps to turn off (null: the suggested ones). */
-    class Choice(val anim: Boolean = true, val home: Boolean = true, val disable: List<String>? = null)
+    class Choice(val anim: Boolean = true, val home: Boolean = true, val disable: List<String>? = null, val starve: List<String> = emptyList())   // starve: the plan's idle apps ticked; none from an older page
 
     @Throws(Exception::class)
     fun apply(c: Choice = Choice()) {
@@ -304,6 +356,11 @@ class Setup internal constructor(private val adb0: Adb?, private val dir: File?,
             report("failed", "", failed)
             val starved = starve(failed.keys)
             if (starved.isNotEmpty()) log.line(t("optimize.starved", "apps" to starved.joinToString(", ")))
+        }
+        if (c.starve.isNotEmpty()) {                                   // asked again: the dialog may have stood open while an app came on screen
+            val spare = spareIn(sh(IDLE_SPARE)) + keep
+            val idle = starve(c.starve.filter { it !in spare && !it.startsWith("dev.tvremote.") && it != TS_PKG && has(it) })
+            if (idle.isNotEmpty()) log.line(t("optimize.starved_idle", "apps" to idle.joinToString(", ")))
         }
         keyboard()
 

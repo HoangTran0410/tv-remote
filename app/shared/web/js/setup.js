@@ -30,6 +30,7 @@ async function chooseOptimize() {
     optRow(T('setup.anim_off'), p.anim ? T('setup.anim_faster') : T('setup.anim_already'), true, { what: 'anim' }),
     optRow(usingHome ? T('setup.tvhome_in_use') : T('setup.tvhome_use'), (p.tvhome ? T('setup.tvhome_note') : T('setup.tvhome_note_dl')), true, { what: 'home' })];
   if (p.suggest.length) parts.push(el('h3', { textContent: T('setup.turn_off_suggested') }), ...p.suggest.map((a) => optRow(a.label, a.pkg, true, { pkg: a.pkg })));
+  if ((p.idle || []).length) parts.push(el('h3', { textContent: T('setup.idle_head') }), el('p', { className: 'note', textContent: T('setup.idle_note') }), ...p.idle.map((a) => optRow(a.label, a.pkg, true, { idle: a.pkg })));
   if (p.apps.length) {
     const list = el('div', { className: 'optbox' }, ...p.apps.map((a) => optRow(a.label, a.pkg, false, { pkg: a.pkg })));
     const filter = el('input', { className: 'filter', type: 'search', placeholder: T('setup.filter_by_name'), oninput: () => {
@@ -41,7 +42,8 @@ async function chooseOptimize() {
 }
 $('#optgo').addEventListener('click', () => {
   const boxes = [...$('#optbody').querySelectorAll('input[type=checkbox]')], on = (w) => boxes.some((b) => b.dataset.what === w && b.checked);
-  const choice = { anim: on('anim'), home: on('home'), disable: boxes.filter((b) => b.dataset.pkg && b.checked).map((b) => b.dataset.pkg) };
+  const choice = { anim: on('anim'), home: on('home'), disable: boxes.filter((b) => b.dataset.pkg && b.checked).map((b) => b.dataset.pkg),
+    starve: boxes.filter((b) => b.dataset.idle && b.checked).map((b) => b.dataset.idle) };
   $('#optdlg').close(); runSetup('apply', choice);
 });
 $('#optclose').addEventListener('click', () => $('#optdlg').close());

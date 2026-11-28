@@ -1374,9 +1374,10 @@ class MainActivity : Activity() {
         val list = LinearLayout(this)
         list.orientation = LinearLayout.VERTICAL
         val rows = ArrayList<Pair<String?, BooleanArray>>()             // (package or null, ticked)
+        val idle = HashSet<String>()                                    // the rows that starve their app instead of turning it off
         val count = text("", 13, MUTED, false)
         fun recount() {
-            val n = rows.count { it.first != null && it.second[0] }
+            val n = rows.count { it.first != null && it.first !in idle && it.second[0] }
             count.text = if (n == 0) T("tv_main.no_apps_turned_off") else T("tv_main.apps_off_n", "n" to n)
         }
         fun row(title: String, sub: String, on: Boolean, pkg: String?): View {
@@ -1427,6 +1428,9 @@ class MainActivity : Activity() {
         val sug = plan.optJSONArray("suggest") ?: org.json.JSONArray()
         if (sug.length() > 0) header(T("tv_main.suggested_apps_to_turn"))
         for (i in 0 until sug.length()) { val a = sug.getJSONObject(i); add(row(a.optString("label"), a.optString("pkg"), true, a.optString("pkg"))) }
+        val still = plan.optJSONArray("idle") ?: org.json.JSONArray()   // a low-RAM TV's apps not opened for 2 weeks
+        if (still.length() > 0) header(T("setup.idle_head"))
+        for (i in 0 until still.length()) { val a = still.getJSONObject(i); idle += a.optString("pkg"); add(row(a.optString("label"), T("setup.idle_sub"), true, a.optString("pkg"))) }
         val more = plan.optJSONArray("apps") ?: org.json.JSONArray()
         if (more.length() > 0) header(T("tv_main.turn_off_other_apps"))
         for (i in 0 until more.length()) { val a = more.getJSONObject(i); add(row(a.optString("label"), a.optString("pkg"), false, a.optString("pkg"))) }
@@ -1445,7 +1449,8 @@ class MainActivity : Activity() {
         val go = smallButton(T("tv_main.optimize")) {
             val ticks = rows.map { it.second[0] }
             d.dismiss()
-            job { it.apply(Setup.Choice(ticks[0], ticks[1], rows.filter { r -> r.first != null && r.second[0] }.map { r -> r.first!! })) }
+            val on = rows.filter { r -> r.first != null && r.second[0] }.map { r -> r.first!! }
+            job { it.apply(Setup.Choice(ticks[0], ticks[1], on.filter { p -> p !in idle }, on.filter { p -> p in idle })) }
         }
         go.textSize = 16f
         go.setPadding(dp(22), dp(12), dp(22), dp(12))
@@ -1808,7 +1813,7 @@ class MainActivity : Activity() {
     }
 
     private fun section(s: String): TextView {
-        val v = text(s, 12, MUTED, true)
+        val v = text(s.uppercase(java.util.Locale.getDefault()), 12, MUTED, true)   // every header in capitals, whatever its words say
         v.letterSpacing = 0.08f
         return v
     }
