@@ -1895,9 +1895,14 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
  "57bf114e6db642676f25d4b4|0.55.0": {
-  "at": "2026-11-25T21:02:19+07:00",
+  "at": "2026-11-28T21:03:03+07:00",
   "n": 1,
-  "note": "TCL G08 (C805) a14: TV Setup paired over Wireless debugging; its saved TLS port 36603 timed out (not refused, so kept) and the 5555 fallback came after; the rule fired inside that dial window. 1 time; fallback exists (Adb.connectTo), nothing to fix unless it repeats"
+  "note": "again on 0.56.0, same TCL G08 a14 (issue #23's box): saved Wireless debugging port 36603 timed out and plainOpen found no 5555 (else the 5555 error would be reported, Adb.connectTo:266), mDNS found no new port: the TV had no ADB at all (likely after a restart); message already says Reconnect; TV's ADB state, nothing to fix"
+ },
+ "57bf114e6db642676f25d4b4|0.56.0": {
+  "at": "2026-11-28T21:03:03+07:00",
+  "n": 1,
+  "note": "again on 0.56.0, same TCL G08 a14 (issue #23's box): saved Wireless debugging port 36603 timed out and plainOpen found no 5555 (else the 5555 error would be reported, Adb.connectTo:266), mDNS found no new port: the TV had no ADB at all (likely after a restart); message already says Reconnect; TV's ADB state, nothing to fix"
  },
  "5829f9352b7b17a070bc391f|0.44.0": {
   "at": "2026-11-07T05:15:46+07:00",
