@@ -4334,25 +4334,30 @@
   "n": 1,
   "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / Fire TV EOF (known); scrcpy did-not-start now carries the server's reason (serverSaid)"
  },
+ "cb86f676dfffbcf108630018|0.24.0": {
+  "at": "2026-11-28T21:10:29+07:00",
+  "n": 1,
+  "note": "old computer app 0.24.0 on Windows (latest v0.58.0): playing.js:54 already guards a missing #playing box (census 3cefc344); fixed, user only needs to update"
+ },
  "cb86f676dfffbcf108630018|0.28.0": {
-  "at": "2026-11-02T22:17:48+07:00",
+  "at": "2026-11-28T21:10:29+07:00",
   "n": 3,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+  "note": "old computer app 0.24.0 on Windows (latest v0.58.0): playing.js:54 already guards a missing #playing box (census 3cefc344); fixed, user only needs to update"
  },
  "cb86f676dfffbcf108630018|0.29.0": {
-  "at": "2026-11-02T02:38:20+07:00",
+  "at": "2026-11-28T21:10:29+07:00",
   "n": 1,
-  "note": "dev only: 8769, same"
+  "note": "old computer app 0.24.0 on Windows (latest v0.58.0): playing.js:54 already guards a missing #playing box (census 3cefc344); fixed, user only needs to update"
  },
  "cb86f676dfffbcf108630018|0.33.1": {
-  "at": "2026-11-02T22:17:48+07:00",
+  "at": "2026-11-28T21:10:29+07:00",
   "n": 2,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+  "note": "old computer app 0.24.0 on Windows (latest v0.58.0): playing.js:54 already guards a missing #playing box (census 3cefc344); fixed, user only needs to update"
  },
  "cb86f676dfffbcf108630018|0.37.1": {
-  "at": "2026-11-02T02:38:20+07:00",
+  "at": "2026-11-28T21:10:29+07:00",
   "n": 1,
-  "note": "dev only: 8769, same"
+  "note": "old computer app 0.24.0 on Windows (latest v0.58.0): playing.js:54 already guards a missing #playing box (census 3cefc344); fixed, user only needs to update"
  },
  "cc0ca3bfdda49c7e255d18ca|0.29.0": {
   "at": "2026-11-04T18:44:11+07:00",
