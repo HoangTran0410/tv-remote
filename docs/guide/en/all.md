@@ -134,19 +134,16 @@ Codes come from Flipper-IRDB (CC0). Hold an arrow, volume or channel key to repe
 
 ## Air Mouse
 
-Hold the phone like a remote: hold the Aim button and turn your wrist, and a pointer moves on the TV, like LG's Magic Remote.
-
-Let go and the pointer stays where it is, so carrying the phone, turning around or putting it down leaves it alone. Good for apps the arrow keys cannot drive (a browser, some old apps).
+Hold the phone like a remote: turning your wrist moves a pointer on the TV, like LG's Magic Remote. Good for apps the arrow keys cannot drive (a browser, some old apps).
 
 Phone app only. Android TVs need ADB; LG TVs use their own pointer.
 
 1. On the remote, tap the button under the arrows (**Arrow keys ▾**) and choose **Air Mouse**. The arrows turn into the mouse pad.
-2. Hold the Aim button (the round button at the bottom corner of the pad) and turn your wrist, or drag a finger on the pad.
+2. Turn your wrist with the phone, or drag a finger on the pad.
 3. Done: tap **Air Mouse** again; the arrows come back and the pointer goes away.
 
 | Gesture | What it does |
 | --- | --- |
-| Hold Aim | The pointer moves only while the button is held: the phone can be carried, turned or put down without it. A finger on the pad still moves it like a touchpad. |
 | One-finger drag | Moves the pointer like a touchpad, no gyroscope needed; the gyroscope waits while a finger is down. |
 | Tap the pad | Click. |
 | Tap, then touch again and drag | Drags with the finger, like a laptop touchpad. |
@@ -156,8 +153,8 @@ Phone app only. Android TVs need ADB; LG TVs use their own pointer.
 
 ### Tips
 
-- The Aim button sits at the bottom corner of the pad, opposite the scroll strip; the swap button moves it with the strip.
 - Left-handed: the swap button at the foot of the scroll strip puts the strip on the left and the close button on the right (remembered).
+- Pointer drifts while you carry the phone? Tap the hand button at the scroll strip's foot: the pointer then moves only while you hold **Aim** (off by default). Tapping the pad while holding it still clicks where you aimed.
 
 ## Turn on ADB by hand (if needed)
 
@@ -442,11 +439,11 @@ A slow TV? Optimize makes apps open faster. Nothing is uninstalled, and **Undo**
 
 > 💡 Lost the home screen after optimizing? On the TV: Settings → Apps → System apps → Android TV Home (or Google TV Home) → **Enable**.
 
-> 💡 Remote buttons (Input, YouTube, Netflix) dead after the stock launcher is off? TV Setup brings them back (switch off in **Optimize TV** > **Remote buttons**). See [dead keys](#keyfix).
+> 💡 Remote buttons (Input, YouTube, Netflix) dead after the stock launcher is off? TV Setup brings them back. See [dead keys](#keyfix).
 
 > 💡 Lists from [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (400+ TVs), UAD-NG, TV Slim, our users.
 
-> 🧊 An app the TV will not turn off is barred from background running. Undo restores it.
+> 🧊 No background running (Undo restores): apps the TV will not turn off; low-memory TVs: apps unopened for 2 weeks, nightly with **Every night…**. Casting, VPN apps are spared.
 
 > 🛡️ Apps holding saved Wi-Fi or the HDMI / TV inputs are never turned off, cleared or removed.
 
@@ -454,7 +451,7 @@ A slow TV? Optimize makes apps open faster. Nothing is uninstalled, and **Undo**
 
 > 💾 Restore script: Undo via adb.
 
-> 💡 Works on real TVs only, not on phones or tablets.
+> 💡 TVs only, not phones or tablets.
 
 ### Tips
 
@@ -994,7 +991,7 @@ Reading aloud needs Google Speech Services (or another engine) with that languag
 Two ways: lay a picture **over the TV's screen** (above every app), or **play** a photo or video from your device.
 
 1. Tap **✏️** by the picture, then **🖼️ Picture**.
-2. Pick a picture from your device.
+2. Pick a picture from your device. A GIF plays on the TV (up to 2.5 MB and 1280 pixels).
 3. Size it with **−** / **+**. Changed your mind? Tap **Cancel**.
 4. Tap **✓ Put on TV**.
 

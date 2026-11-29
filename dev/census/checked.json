@@ -155,39 +155,44 @@
   "note": "keyfix_refused firmware kind (service taken out by the box); clients say keys work only on TV Home; nothing to fix"
  },
  "0bea8243f97640450535da70|0.47.0": {
-  "at": "2026-11-21T09:10:00+07:00",
+  "at": "2026-11-29T00:16:58+07:00",
   "n": 1,
-  "note": "JmGO K920: RAM cleaner force-stops the add-on (known firmware kind); nothing to fix"
+  "note": "keyfix_refused JmGO K920 (MediaTek, sdk 28): firmware takes the accessibility service out (memory keyfix-refused-firmware), clients already say so since e9452995; nothing to fix"
  },
  "0bea8243f97640450535da70|0.48.0": {
-  "at": "2026-11-21T09:10:00+07:00",
+  "at": "2026-11-29T00:16:58+07:00",
   "n": 1,
-  "note": "JmGO K920: RAM cleaner force-stops the add-on (known firmware kind); nothing to fix"
+  "note": "keyfix_refused JmGO K920 (MediaTek, sdk 28): firmware takes the accessibility service out (memory keyfix-refused-firmware), clients already say so since e9452995; nothing to fix"
  },
  "0bea8243f97640450535da70|0.49.0": {
-  "at": "2026-11-21T09:10:00+07:00",
+  "at": "2026-11-29T00:16:58+07:00",
   "n": 1,
-  "note": "JmGO K920: RAM cleaner force-stops the add-on (known firmware kind); nothing to fix"
+  "note": "keyfix_refused JmGO K920 (MediaTek, sdk 28): firmware takes the accessibility service out (memory keyfix-refused-firmware), clients already say so since e9452995; nothing to fix"
  },
  "0bea8243f97640450535da70|0.50.0": {
-  "at": "2026-11-21T09:10:00+07:00",
+  "at": "2026-11-29T00:16:58+07:00",
   "n": 1,
-  "note": "JmGO K920: RAM cleaner force-stops the add-on (known firmware kind); nothing to fix"
+  "note": "keyfix_refused JmGO K920 (MediaTek, sdk 28): firmware takes the accessibility service out (memory keyfix-refused-firmware), clients already say so since e9452995; nothing to fix"
  },
  "0bea8243f97640450535da70|0.51.0": {
-  "at": "2026-11-21T09:10:00+07:00",
+  "at": "2026-11-29T00:16:58+07:00",
   "n": 1,
-  "note": "JmGO K920: RAM cleaner force-stops the add-on (known firmware kind); nothing to fix"
+  "note": "keyfix_refused JmGO K920 (MediaTek, sdk 28): firmware takes the accessibility service out (memory keyfix-refused-firmware), clients already say so since e9452995; nothing to fix"
  },
  "0bea8243f97640450535da70|0.53.0": {
-  "at": "2026-11-21T09:10:00+07:00",
+  "at": "2026-11-29T00:16:58+07:00",
   "n": 1,
-  "note": "JmGO K920: RAM cleaner force-stops the add-on (known firmware kind); nothing to fix"
+  "note": "keyfix_refused JmGO K920 (MediaTek, sdk 28): firmware takes the accessibility service out (memory keyfix-refused-firmware), clients already say so since e9452995; nothing to fix"
  },
  "0bea8243f97640450535da70|0.55.0": {
-  "at": "2026-11-21T09:10:00+07:00",
+  "at": "2026-11-29T00:16:58+07:00",
   "n": 1,
-  "note": "JmGO K920: RAM cleaner force-stops the add-on (known firmware kind); nothing to fix"
+  "note": "keyfix_refused JmGO K920 (MediaTek, sdk 28): firmware takes the accessibility service out (memory keyfix-refused-firmware), clients already say so since e9452995; nothing to fix"
+ },
+ "0bea8243f97640450535da70|0.56.0": {
+  "at": "2026-11-29T00:16:58+07:00",
+  "n": 1,
+  "note": "keyfix_refused JmGO K920 (MediaTek, sdk 28): firmware takes the accessibility service out (memory keyfix-refused-firmware), clients already say so since e9452995; nothing to fix"
  },
  "0cc42fae2aa5fd9fed3c6839|0.31.0": {
   "at": "2026-11-05T17:16:53+07:00",
@@ -360,44 +365,49 @@
   "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
  },
  "1246e79da13b1f97f2bdb7fc|0.47.0": {
-  "at": "2026-11-21T22:11:27+07:00",
+  "at": "2026-11-28T20:12:15+07:00",
   "n": 2,
-  "note": "G-Two Box: bound 0, add-on by -, a11y 0 = firmware takes the service out (known firmware kind, nothing to fix)"
+  "note": "G-Two Box Allwinner again on 0.56.0: firmware kind, nothing to fix"
  },
  "1246e79da13b1f97f2bdb7fc|0.49.0": {
-  "at": "2026-11-21T22:11:27+07:00",
+  "at": "2026-11-28T20:12:15+07:00",
   "n": 2,
-  "note": "G-Two Box: bound 0, add-on by -, a11y 0 = firmware takes the service out (known firmware kind, nothing to fix)"
+  "note": "G-Two Box Allwinner again on 0.56.0: firmware kind, nothing to fix"
  },
  "1246e79da13b1f97f2bdb7fc|0.50.0": {
-  "at": "2026-11-21T22:11:27+07:00",
+  "at": "2026-11-28T20:12:15+07:00",
   "n": 2,
-  "note": "G-Two Box: bound 0, add-on by -, a11y 0 = firmware takes the service out (known firmware kind, nothing to fix)"
+  "note": "G-Two Box Allwinner again on 0.56.0: firmware kind, nothing to fix"
  },
  "1246e79da13b1f97f2bdb7fc|0.51.0": {
-  "at": "2026-11-21T22:11:27+07:00",
+  "at": "2026-11-28T20:12:15+07:00",
   "n": 1,
-  "note": "G-Two Box: bound 0, add-on by -, a11y 0 = firmware takes the service out (known firmware kind, nothing to fix)"
+  "note": "G-Two Box Allwinner again on 0.56.0: firmware kind, nothing to fix"
  },
  "1246e79da13b1f97f2bdb7fc|0.52.0": {
-  "at": "2026-11-21T22:11:27+07:00",
+  "at": "2026-11-28T20:12:15+07:00",
   "n": 1,
-  "note": "G-Two Box: bound 0, add-on by -, a11y 0 = firmware takes the service out (known firmware kind, nothing to fix)"
+  "note": "G-Two Box Allwinner again on 0.56.0: firmware kind, nothing to fix"
  },
  "1246e79da13b1f97f2bdb7fc|0.53.0": {
-  "at": "2026-11-21T22:11:27+07:00",
+  "at": "2026-11-28T20:12:15+07:00",
   "n": 1,
-  "note": "G-Two Box: bound 0, add-on by -, a11y 0 = firmware takes the service out (known firmware kind, nothing to fix)"
+  "note": "G-Two Box Allwinner again on 0.56.0: firmware kind, nothing to fix"
  },
  "1246e79da13b1f97f2bdb7fc|0.53.1": {
-  "at": "2026-11-21T22:11:27+07:00",
+  "at": "2026-11-28T20:12:15+07:00",
   "n": 1,
-  "note": "G-Two Box: bound 0, add-on by -, a11y 0 = firmware takes the service out (known firmware kind, nothing to fix)"
+  "note": "G-Two Box Allwinner again on 0.56.0: firmware kind, nothing to fix"
  },
  "1246e79da13b1f97f2bdb7fc|0.55.0": {
-  "at": "2026-11-21T22:11:27+07:00",
+  "at": "2026-11-28T20:12:15+07:00",
   "n": 1,
-  "note": "G-Two Box: bound 0, add-on by -, a11y 0 = firmware takes the service out (known firmware kind, nothing to fix)"
+  "note": "G-Two Box Allwinner again on 0.56.0: firmware kind, nothing to fix"
+ },
+ "1246e79da13b1f97f2bdb7fc|0.56.0": {
+  "at": "2026-11-28T20:12:15+07:00",
+  "n": 1,
+  "note": "G-Two Box Allwinner again on 0.56.0: firmware kind, nothing to fix"
  },
  "13b5562e22b1aff18d3e7207|0.15.0": {
   "at": "2026-10-30T09:07:55+07:00",
@@ -715,19 +725,24 @@
   "note": "fixed in 314c0f33 (Adb ArrayList(streams.values))"
  },
  "1eb7f68a7d1e7939564c3332|0.47.0": {
-  "at": "2026-11-18T05:26:35+07:00",
+  "at": "2026-11-29T06:09:15+07:00",
   "n": 1,
-  "note": "keyfix_refused on IP STATION (sdk 31) on 0.53.1: firmware takes the key add-on's service out 3x (rs -, by -, crashed 0, add-on running); the firmware kind, clients say so since e9452995"
+  "note": "IP STATION sun50iw9p1 (Allwinner, fake Android 15, sdk 31) again on 0.56.0: firmware drops the a11y entry, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.52.0": {
-  "at": "2026-11-18T05:26:35+07:00",
+  "at": "2026-11-29T06:09:15+07:00",
   "n": 1,
-  "note": "keyfix_refused on IP STATION (sdk 31) on 0.53.1: firmware takes the key add-on's service out 3x (rs -, by -, crashed 0, add-on running); the firmware kind, clients say so since e9452995"
+  "note": "IP STATION sun50iw9p1 (Allwinner, fake Android 15, sdk 31) again on 0.56.0: firmware drops the a11y entry, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.53.1": {
-  "at": "2026-11-18T05:26:35+07:00",
+  "at": "2026-11-29T06:09:15+07:00",
   "n": 1,
-  "note": "keyfix_refused on IP STATION (sdk 31) on 0.53.1: firmware takes the key add-on's service out 3x (rs -, by -, crashed 0, add-on running); the firmware kind, clients say so since e9452995"
+  "note": "IP STATION sun50iw9p1 (Allwinner, fake Android 15, sdk 31) again on 0.56.0: firmware drops the a11y entry, nothing to fix"
+ },
+ "1eb7f68a7d1e7939564c3332|0.56.0": {
+  "at": "2026-11-29T06:09:15+07:00",
+  "n": 1,
+  "note": "IP STATION sun50iw9p1 (Allwinner, fake Android 15, sdk 31) again on 0.56.0: firmware drops the a11y entry, nothing to fix"
  },
  "21d6ea2f3f739402aeb51852|0.32.1": {
   "at": "2026-11-02T22:17:48+07:00",
@@ -900,19 +915,29 @@
   "note": "TV Setup ADB health report (box refused / no Allow / not paired), not a code fault"
  },
  "2f7b4a5845c32315a71d9ed8|0.48.0": {
-  "at": "2026-11-21T04:53:58+07:00",
+  "at": "2026-11-28T20:12:13+07:00",
   "n": 1,
-  "note": "keyfix_refused firmware kind (service taken out by the box); clients say keys work only on TV Home; nothing to fix"
+  "note": "Allwinner sun50iw12p1 projector faking ADT-3, sdk 30: firmware drops the a11y entry, nothing to fix"
  },
  "2f7b4a5845c32315a71d9ed8|0.52.0": {
-  "at": "2026-11-21T04:53:58+07:00",
+  "at": "2026-11-28T20:12:13+07:00",
   "n": 1,
-  "note": "keyfix_refused firmware kind (service taken out by the box); clients say keys work only on TV Home; nothing to fix"
+  "note": "Allwinner sun50iw12p1 projector faking ADT-3, sdk 30: firmware drops the a11y entry, nothing to fix"
  },
  "2f7b4a5845c32315a71d9ed8|0.53.1": {
-  "at": "2026-11-21T04:53:58+07:00",
+  "at": "2026-11-28T20:12:13+07:00",
   "n": 2,
-  "note": "keyfix_refused firmware kind (service taken out by the box); clients say keys work only on TV Home; nothing to fix"
+  "note": "Allwinner sun50iw12p1 projector faking ADT-3, sdk 30: firmware drops the a11y entry, nothing to fix"
+ },
+ "2f7b4a5845c32315a71d9ed8|0.55.0": {
+  "at": "2026-11-28T20:12:13+07:00",
+  "n": 1,
+  "note": "Allwinner sun50iw12p1 projector faking ADT-3, sdk 30: firmware drops the a11y entry, nothing to fix"
+ },
+ "2f7b4a5845c32315a71d9ed8|0.56.0": {
+  "at": "2026-11-28T20:12:13+07:00",
+  "n": 1,
+  "note": "Allwinner sun50iw12p1 projector faking ADT-3, sdk 30: firmware drops the a11y entry, nothing to fix"
  },
  "304d571eb8351582e87856f4|0.26.3": {
   "at": "2026-10-26T21:47:43+07:00",
@@ -1419,6 +1444,11 @@
   "n": 1,
   "note": "Allwinner sun50iw9p1 MBOX, fake google walleye fp, sdk 29: firmware drops the a11y entry; clients say keys work only on TV Home"
  },
+ "3fd52ef15449ebe1bb5ee526|0.56.0": {
+  "at": "2026-11-28T10:21:57+07:00",
+  "n": 1,
+  "note": "same MBOX line, now Allwinner sun55iw3p1 fake walleye sdk 34, rs allow, bound 0: Allwinner firmware kind, nothing to fix"
+ },
  "41dd31f77cb49ce98c2242e0|0.28.0": {
   "at": "2026-10-27T09:37:26+07:00",
   "n": 1,
@@ -1875,9 +1905,14 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
  "57bf114e6db642676f25d4b4|0.55.0": {
-  "at": "2026-11-25T21:02:19+07:00",
+  "at": "2026-11-28T21:03:03+07:00",
   "n": 1,
-  "note": "TCL G08 (C805) a14: TV Setup paired over Wireless debugging; its saved TLS port 36603 timed out (not refused, so kept) and the 5555 fallback came after; the rule fired inside that dial window. 1 time; fallback exists (Adb.connectTo), nothing to fix unless it repeats"
+  "note": "again on 0.56.0, same TCL G08 a14 (issue #23's box): saved Wireless debugging port 36603 timed out and plainOpen found no 5555 (else the 5555 error would be reported, Adb.connectTo:266), mDNS found no new port: the TV had no ADB at all (likely after a restart); message already says Reconnect; TV's ADB state, nothing to fix"
+ },
+ "57bf114e6db642676f25d4b4|0.56.0": {
+  "at": "2026-11-28T21:03:03+07:00",
+  "n": 1,
+  "note": "again on 0.56.0, same TCL G08 a14 (issue #23's box): saved Wireless debugging port 36603 timed out and plainOpen found no 5555 (else the 5555 error would be reported, Adb.connectTo:266), mDNS found no new port: the TV had no ADB at all (likely after a restart); message already says Reconnect; TV's ADB state, nothing to fix"
  },
  "5829f9352b7b17a070bc391f|0.44.0": {
   "at": "2026-11-07T05:15:46+07:00",
@@ -1918,6 +1953,31 @@
   "at": "2026-11-18T19:27:00+07:00",
   "n": 1,
   "note": "rules_no_adb (Xiaomi MiTV-MZTU0, 0.52.0): could not close TizenTube, the TV was still asking 'Allow USB debugging?'; the TV's state, TV Setup shows the allow step"
+ },
+ "592b546d339601dd498113ae|0.55.0": {
+  "at": "2026-11-28T13:47:08+07:00",
+  "n": 1,
+  "note": "rules_no_adb Xiaomi MiTV-MZTU0 sdk 34: 5555 connect failed while ADB was still connecting, so the app limit could not close YouTube; the TV's ADB state (same box had long 5555 failures, 5d7ddd66), message already says Reconnect; nothing to fix unless it repeats"
+ },
+ "592ef0de506c0c694f2d21c2|0.32.1": {
+  "at": "2026-11-27T04:00:49+07:00",
+  "n": 1,
+  "note": "4K Google TV Box (a14), 3 installs: 5555 open, the 'Allow USB debugging?' question was not answered; health report, nothing to fix"
+ },
+ "592ef0de506c0c694f2d21c2|0.46.0": {
+  "at": "2026-11-27T04:00:49+07:00",
+  "n": 1,
+  "note": "4K Google TV Box (a14), 3 installs: 5555 open, the 'Allow USB debugging?' question was not answered; health report, nothing to fix"
+ },
+ "592ef0de506c0c694f2d21c2|0.49.0": {
+  "at": "2026-11-27T04:00:49+07:00",
+  "n": 1,
+  "note": "4K Google TV Box (a14), 3 installs: 5555 open, the 'Allow USB debugging?' question was not answered; health report, nothing to fix"
+ },
+ "592ef0de506c0c694f2d21c2|0.53.1": {
+  "at": "2026-11-27T04:00:49+07:00",
+  "n": 3,
+  "note": "4K Google TV Box (a14), 3 installs: 5555 open, the 'Allow USB debugging?' question was not answered; health report, nothing to fix"
  },
  "5a3f0f3294d8f48d02e14828|0.43.0": {
   "at": "2026-11-05T10:40:20+07:00",
@@ -2158,6 +2218,11 @@
   "at": "2026-11-19T23:30:18+07:00",
   "n": 1,
   "note": "TCL Smart TV 12 sdk 31 on 0.53.1: add-on stopped (RAM cleaner), firmware kind; clients say keys work only on TV Home"
+ },
+ "657718557b80576c615cdf0a|0.56.0": {
+  "at": "2026-11-28T10:21:59+07:00",
+  "n": 1,
+  "note": "same TCL G10 sdk 31 on 0.56.0: add-on stopped (RAM cleaner), firmware kind"
  },
  "657db7980ca8eda492ca97eb|0.29.0": {
   "at": "2026-10-28T14:05:41+07:00",
@@ -2475,9 +2540,9 @@
   "note": "ADB allow (IRIS 2K SmartTV, 0.53.1): 'Allow USB debugging?' not answered for 3 min; the person's step, TV Setup shows it"
  },
  "6b51eefcbeb38186c0552399|0.55.0": {
-  "at": "2026-11-23T06:09:43+07:00",
-  "n": 1,
-  "note": "Allwinner sun50iw9p1 (H616) userdebug box, firmware kind: keyfix service taken out 3x by the firmware, nothing to fix; clients already say so"
+  "at": "2026-11-27T19:01:49+07:00",
+  "n": 4,
+  "note": "athena_p7 'android tv' (Allwinner sun50iw9p1 faking Google, sdk 31), 2 installs: Allwinner firmware drops the a11y entry, known kind, nothing to fix"
  },
  "6bbd148d2a89a01028ee8150|0.50.0": {
   "at": "2026-11-11T12:11:05+07:00",
@@ -2748,6 +2813,11 @@
   "at": "2026-11-02T22:17:48+07:00",
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+ },
+ "77ae935846869c06a384678f|0.55.0": {
+  "at": "2026-11-26T20:37:59+07:00",
+  "n": 1,
+  "note": "AQUA Android TV sdk 30 on 0.55.0: add-on stopped, known kind, nothing to fix"
  },
  "79d301739f47300b62afcc99|0.24.0": {
   "at": "2026-10-26T21:47:42+07:00",
@@ -3080,9 +3150,9 @@
   "note": "Xiaomi MiTV sdk 28: service taken out by the firmware (like MiTV-MZTU0); nothing to fix"
  },
  "8be99b53507d36787ba5260a|0.55.0": {
-  "at": "2026-11-24T23:38:42+07:00",
-  "n": 1,
-  "note": "G TWO BOX Allwinner: firmware kind (as 1246e79d), nothing to fix"
+  "at": "2026-11-26T19:44:59+07:00",
+  "n": 2,
+  "note": "G TWO BOX again on 0.55.0: Allwinner firmware kind, nothing to fix"
  },
  "8c37e8d6e0a4d7dcfdb19359|0.53.6": {
   "at": "2026-11-19T21:00:48+07:00",
@@ -3383,6 +3453,11 @@
   "at": "2026-11-25T11:05:35+07:00",
   "n": 1,
   "note": "same Amlogic t950s fake-Pixel box on 0.55.0: operator kind, nothing to fix"
+ },
+ "a0ef02bfc8edf9bdb3f78d1d|0.56.0": {
+  "at": "2026-11-28T10:21:58+07:00",
+  "n": 1,
+  "note": "same Amlogic t950s fake-Pixel box on 0.56.0: operator kind, nothing to fix"
  },
  "a11df287c4b27a276b8f644e|0.27.0": {
   "at": "2026-11-02T22:17:48+07:00",
@@ -3700,34 +3775,39 @@
   "note": "ADB key file cut short: Adb.kt now makes a new key and writes keys whole (tmp + rename)"
  },
  "aaa561abf78db4410f816c4c|0.49.0": {
-  "at": "2026-11-23T06:34:55+07:00",
+  "at": "2026-11-29T07:28:39+07:00",
   "n": 1,
-  "note": "same RockChip rk3518 stick on 0.55.0: rs allow, firmware drops the a11y entry (firmware kind), nothing to fix"
+  "note": "RockChip stick again on 0.56.0, rs allow: firmware drops the a11y entry, nothing to fix"
  },
  "aaa561abf78db4410f816c4c|0.50.0": {
-  "at": "2026-11-23T06:34:55+07:00",
+  "at": "2026-11-29T07:28:39+07:00",
   "n": 1,
-  "note": "same RockChip rk3518 stick on 0.55.0: rs allow, firmware drops the a11y entry (firmware kind), nothing to fix"
+  "note": "RockChip stick again on 0.56.0, rs allow: firmware drops the a11y entry, nothing to fix"
  },
  "aaa561abf78db4410f816c4c|0.51.0": {
-  "at": "2026-11-23T06:34:55+07:00",
+  "at": "2026-11-29T07:28:39+07:00",
   "n": 1,
-  "note": "same RockChip rk3518 stick on 0.55.0: rs allow, firmware drops the a11y entry (firmware kind), nothing to fix"
+  "note": "RockChip stick again on 0.56.0, rs allow: firmware drops the a11y entry, nothing to fix"
  },
  "aaa561abf78db4410f816c4c|0.52.0": {
-  "at": "2026-11-23T06:34:55+07:00",
+  "at": "2026-11-29T07:28:39+07:00",
   "n": 1,
-  "note": "same RockChip rk3518 stick on 0.55.0: rs allow, firmware drops the a11y entry (firmware kind), nothing to fix"
+  "note": "RockChip stick again on 0.56.0, rs allow: firmware drops the a11y entry, nothing to fix"
  },
  "aaa561abf78db4410f816c4c|0.53.1": {
-  "at": "2026-11-23T06:34:55+07:00",
+  "at": "2026-11-29T07:28:39+07:00",
   "n": 1,
-  "note": "same RockChip rk3518 stick on 0.55.0: rs allow, firmware drops the a11y entry (firmware kind), nothing to fix"
+  "note": "RockChip stick again on 0.56.0, rs allow: firmware drops the a11y entry, nothing to fix"
  },
  "aaa561abf78db4410f816c4c|0.55.0": {
-  "at": "2026-11-23T06:34:55+07:00",
+  "at": "2026-11-29T07:28:39+07:00",
   "n": 1,
-  "note": "same RockChip rk3518 stick on 0.55.0: rs allow, firmware drops the a11y entry (firmware kind), nothing to fix"
+  "note": "RockChip stick again on 0.56.0, rs allow: firmware drops the a11y entry, nothing to fix"
+ },
+ "aaa561abf78db4410f816c4c|0.56.0": {
+  "at": "2026-11-29T07:28:39+07:00",
+  "n": 1,
+  "note": "RockChip stick again on 0.56.0, rs allow: firmware drops the a11y entry, nothing to fix"
  },
  "ac1f05f98ad5126b3167283a|0.37.0": {
   "at": "2026-11-02T22:17:48+07:00",
@@ -4134,10 +4214,15 @@
   "n": 1,
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
- "c31ffd8708ebffb497bc6100|0.23.0": {
-  "at": "2026-11-02T22:17:48+07:00",
+ "c31ffd8708ebffb497bc6100|0.20.2": {
+  "at": "2026-11-28T15:12:59+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+  "note": "TCL sdk 30 TV Home 0.20.2 (old): FinalizerDaemon stuck in a binder call to system_server (releaseSomeActivities from GcWatcher), no app frame; the TV's system was busy, nothing in our code"
+ },
+ "c31ffd8708ebffb497bc6100|0.23.0": {
+  "at": "2026-11-28T15:12:59+07:00",
+  "n": 1,
+  "note": "TCL sdk 30 TV Home 0.20.2 (old): FinalizerDaemon stuck in a binder call to system_server (releaseSomeActivities from GcWatcher), no app frame; the TV's system was busy, nothing in our code"
  },
  "c373576682d59c3aa492f81e|0.26.3": {
   "at": "2026-11-05T10:40:29+07:00",
@@ -4180,9 +4265,14 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
  "c72299faad487700633d5e82|0.51.0": {
-  "at": "2026-11-13T18:49:22+07:00",
+  "at": "2026-11-26T20:37:58+07:00",
   "n": 1,
-  "note": "keyfix_refused on a Xiaomi MiTV-MZTU0 (mt5896, sdk 34, rs allow): add-on stopped, the TV's cleaner force-stops it within 60 s of each re-arm. Measured on the API 34 emulator: one force-stop is re-armed in 7 s and stays bound, so a shell-installed add-on is fine; nothing to fix; told on the clients since e9452995"
+  "note": "MiTV-MZTU0 sdk 34 on 0.55.0: add-on stopped (cleaner), known kind, nothing to fix"
+ },
+ "c72299faad487700633d5e82|0.55.0": {
+  "at": "2026-11-26T20:37:58+07:00",
+  "n": 1,
+  "note": "MiTV-MZTU0 sdk 34 on 0.55.0: add-on stopped (cleaner), known kind, nothing to fix"
  },
  "c72b1cc15e0a7d87e1b728a1|0.24.1": {
   "at": "2026-11-05T19:34:28+07:00",
@@ -4259,25 +4349,30 @@
   "n": 1,
   "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / Fire TV EOF (known); scrcpy did-not-start now carries the server's reason (serverSaid)"
  },
+ "cb86f676dfffbcf108630018|0.24.0": {
+  "at": "2026-11-28T21:10:29+07:00",
+  "n": 1,
+  "note": "old computer app 0.24.0 on Windows (latest v0.58.0): playing.js:54 already guards a missing #playing box (census 3cefc344); fixed, user only needs to update"
+ },
  "cb86f676dfffbcf108630018|0.28.0": {
-  "at": "2026-11-02T22:17:48+07:00",
+  "at": "2026-11-28T21:10:29+07:00",
   "n": 3,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+  "note": "old computer app 0.24.0 on Windows (latest v0.58.0): playing.js:54 already guards a missing #playing box (census 3cefc344); fixed, user only needs to update"
  },
  "cb86f676dfffbcf108630018|0.29.0": {
-  "at": "2026-11-02T02:38:20+07:00",
+  "at": "2026-11-28T21:10:29+07:00",
   "n": 1,
-  "note": "dev only: 8769, same"
+  "note": "old computer app 0.24.0 on Windows (latest v0.58.0): playing.js:54 already guards a missing #playing box (census 3cefc344); fixed, user only needs to update"
  },
  "cb86f676dfffbcf108630018|0.33.1": {
-  "at": "2026-11-02T22:17:48+07:00",
+  "at": "2026-11-28T21:10:29+07:00",
   "n": 2,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+  "note": "old computer app 0.24.0 on Windows (latest v0.58.0): playing.js:54 already guards a missing #playing box (census 3cefc344); fixed, user only needs to update"
  },
  "cb86f676dfffbcf108630018|0.37.1": {
-  "at": "2026-11-02T02:38:20+07:00",
+  "at": "2026-11-28T21:10:29+07:00",
   "n": 1,
-  "note": "dev only: 8769, same"
+  "note": "old computer app 0.24.0 on Windows (latest v0.58.0): playing.js:54 already guards a missing #playing box (census 3cefc344); fixed, user only needs to update"
  },
  "cc0ca3bfdda49c7e255d18ca|0.29.0": {
   "at": "2026-11-04T18:44:11+07:00",
@@ -4819,6 +4914,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "ea1c80614aa55bde3b19acbe|0.55.0": {
+  "at": "2026-11-28T10:21:59+07:00",
+  "n": 1,
+  "note": "same Q96 Firefox page load as 27f219c5 (screen.js cut before 'let currentTab'); warmTv's TDZ is a symptom; no repeat since 11-22"
+ },
  "eba4e59d3a94e331129f3872|0.55.0": {
   "at": "2026-11-21T19:28:49+07:00",
   "n": 1,
@@ -4988,6 +5088,11 @@
   "at": "2026-11-02T22:17:48+07:00",
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+ },
+ "f13df99261a165b49ab4c23f|0.56.0": {
+  "at": "2026-11-28T10:21:56+07:00",
+  "n": 1,
+  "note": "NVIDIA SHIELD sdk 30, add-on stopped, a11y 0: add-on force-stopped (cleaner or by hand), Android drops the entry; 'stopped' kind, clients say keys work only on TV Home; nothing to fix"
  },
  "f17671e352b12eca6e37111f|0.37.0": {
   "at": "2026-11-02T22:17:48+07:00",
@@ -5205,44 +5310,49 @@
   "note": "AdbReport: ADB not linked on the user's TV (debugging off / refused / not paired), not a code fault"
  },
  "fbed4da875a2ffa6e96f47b8|0.47.0": {
-  "at": "2026-11-22T02:04:04+07:00",
+  "at": "2026-11-28T20:39:05+07:00",
   "n": 2,
-  "note": "0.55.0: same fake ADT-3 (Allwinner sun50iw15p1), rs allow, bound 0: firmware drops the a11y entry; clients say keys work only on TV Home"
+  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
  },
  "fbed4da875a2ffa6e96f47b8|0.49.0": {
-  "at": "2026-11-22T02:04:04+07:00",
+  "at": "2026-11-28T20:39:05+07:00",
   "n": 1,
-  "note": "0.55.0: same fake ADT-3 (Allwinner sun50iw15p1), rs allow, bound 0: firmware drops the a11y entry; clients say keys work only on TV Home"
+  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
  },
  "fbed4da875a2ffa6e96f47b8|0.50.0": {
-  "at": "2026-11-22T02:04:04+07:00",
+  "at": "2026-11-28T20:39:05+07:00",
   "n": 5,
-  "note": "0.55.0: same fake ADT-3 (Allwinner sun50iw15p1), rs allow, bound 0: firmware drops the a11y entry; clients say keys work only on TV Home"
+  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
  },
  "fbed4da875a2ffa6e96f47b8|0.51.0": {
-  "at": "2026-11-22T02:04:04+07:00",
+  "at": "2026-11-28T20:39:05+07:00",
   "n": 4,
-  "note": "0.55.0: same fake ADT-3 (Allwinner sun50iw15p1), rs allow, bound 0: firmware drops the a11y entry; clients say keys work only on TV Home"
+  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
  },
  "fbed4da875a2ffa6e96f47b8|0.52.0": {
-  "at": "2026-11-22T02:04:04+07:00",
+  "at": "2026-11-28T20:39:05+07:00",
   "n": 2,
-  "note": "0.55.0: same fake ADT-3 (Allwinner sun50iw15p1), rs allow, bound 0: firmware drops the a11y entry; clients say keys work only on TV Home"
+  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
  },
  "fbed4da875a2ffa6e96f47b8|0.53.0": {
-  "at": "2026-11-22T02:04:04+07:00",
+  "at": "2026-11-28T20:39:05+07:00",
   "n": 2,
-  "note": "0.55.0: same fake ADT-3 (Allwinner sun50iw15p1), rs allow, bound 0: firmware drops the a11y entry; clients say keys work only on TV Home"
+  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
  },
  "fbed4da875a2ffa6e96f47b8|0.53.1": {
-  "at": "2026-11-22T02:04:04+07:00",
+  "at": "2026-11-28T20:39:05+07:00",
   "n": 2,
-  "note": "0.55.0: same fake ADT-3 (Allwinner sun50iw15p1), rs allow, bound 0: firmware drops the a11y entry; clients say keys work only on TV Home"
+  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
  },
  "fbed4da875a2ffa6e96f47b8|0.55.0": {
-  "at": "2026-11-22T02:04:04+07:00",
+  "at": "2026-11-28T20:39:05+07:00",
+  "n": 2,
+  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
+ },
+ "fbed4da875a2ffa6e96f47b8|0.56.0": {
+  "at": "2026-11-28T20:39:05+07:00",
   "n": 1,
-  "note": "0.55.0: same fake ADT-3 (Allwinner sun50iw15p1), rs allow, bound 0: firmware drops the a11y entry; clients say keys work only on TV Home"
+  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
  },
  "fc50f4abd4e3d69b9a57334c|0.34.1": {
   "at": "2026-10-30T09:08:32+07:00",

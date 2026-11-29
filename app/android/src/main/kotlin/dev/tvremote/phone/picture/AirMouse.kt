@@ -43,8 +43,8 @@ import kotlin.math.abs
 // Air Mouse: the remote's middle as a mouse pad (one of its three modes, beside the arrows and the touchpad of keys), and the phone
 // held like a pointer, its gyroscope moving a real mouse pointer on the TV. Android TVs get a virtual HID mouse through the scrcpy
 // control socket (Tv.mouseOpen, opened on first use for each session, no picture needed), LG its Magic Remote pointer (Remote.pointer).
-// The gyroscope steers only while the Aim button is held (or a finger is held on the pad): let go and the pointer stays put, so the
-// phone can be carried, turned or put down without the pointer going with it, the way a mouse is lifted off the desk.
+// Option "hold to aim" (prefs airAim, off): the gyroscope then steers only while the Aim button is held (or a finger is held on the
+// pad): let go and the pointer stays put, so the phone can be carried, turned or put down without the pointer going with it.
 
 private object Air {
     var mode = "arrows"                                              // the remote's middle: arrows, touch (keys) or mouse (this)
@@ -53,6 +53,7 @@ private object Air {
     var mouseTv: Tv? = null                                          // the session the HID mouse was opened on
     var buttons = 0                                                  // 1 while the pointer's button is held (a drag)
     var padHeld = false                                              // a finger held still on the pad pressed the button: the phone drags too
+    var holdAim = false                                              // the option is on (prefs airAim): only Aim steers; off = steers hands-free, today's way
     var aiming = false                                               // the Aim button held: the gyroscope steers, nothing else does
     var freezeUntil = 0L                                             // a click lands where it was aimed: no motion ~80 ms around press / release
     var touching = false                                             // a finger on the pad: the gyroscope waits, so the two never fight
@@ -80,6 +81,7 @@ internal fun MainActivity.airCan(): Boolean {
 /** The remote's middle became the mouse pad (or the app came back to it): the gyroscope on. The pad works without one. */
 internal fun MainActivity.airStart(mode: String = "mouse") {
     Air.mode = mode
+    Air.holdAim = prefs.getBoolean("airAim", false)
     if (mode != "mouse" || Air.listener != null) { if (mode != "mouse") airStop(); return }
     Air.touching = false; Air.buttons = 0; Air.padHeld = false; Air.aiming = false
     Air.fxLog = try { java.io.File(getExternalFilesDir(null), "air_fxlog").exists() } catch (e: Exception) { false }
@@ -133,8 +135,9 @@ private fun MainActivity.airListen(sm: SensorManager, sensor: Sensor) {
     val l = object : SensorEventListener {
         override fun onAccuracyChanged(s: Sensor?, a: Int) {}
         override fun onSensorChanged(e: SensorEvent) {
-            // The pointer follows the gyroscope only while the Aim button (or a finger held on the pad) asks it to.
-            val live = Air.aiming || Air.padHeld
+            // Option off: hands-free, a finger on the pad pauses it. On: only the Aim button (or a finger held on the pad) steers,
+            // and a finger touching the pad pauses it too, so a tap clicks where it was aimed.
+            val live = if (Air.holdAim) (Air.aiming && !Air.touching) || Air.padHeld else Air.padHeld || !Air.touching
             if (!live || covered() || System.currentTimeMillis() < Air.freezeUntil) { last = 0; have = false; return }   // Manage or Settings over the remote: the pointer stays
             var wz: Float; var wx: Float
             if (e.sensor.type == Sensor.TYPE_GYROSCOPE) {
@@ -174,8 +177,19 @@ private fun MainActivity.airListen(sm: SensorManager, sensor: Sensor) {
 internal fun MainActivity.airPad(): FrameLayout {
     val pad = FrameLayout(this)
     pad.background = box(CARD, 18)
-    val hint = label(T("air.pad"), 14, MUTED)
-    hint.gravity = Gravity.CENTER; hint.setPadding(dp(16), 0, dp(68), 0)   // clear of the scroll strip
+    // The gestures as a small two-column table (gesture | what it does), centred: one sentence wrapped at random points read badly.
+    val hint = android.widget.FrameLayout(this)
+    val table = android.widget.TableLayout(this)
+    table.setColumnShrinkable(1, true)
+    for ((g, d) in listOf("air.pad_drag" to "air.pad_move", "air.pad_tap" to "air.pad_click", "air.pad_hold" to "air.pad_select", "air.pad_two" to "air.pad_scroll")) {
+        val row = android.widget.TableRow(this)
+        val gl = label(T(g), 14, TEXT); gl.gravity = Gravity.END; gl.setPadding(0, dp(3), dp(12), dp(3))
+        val dl = label(T(d), 14, MUTED); dl.setPadding(0, dp(3), 0, dp(3))
+        row.addView(gl); row.addView(dl)
+        table.addView(row)
+    }
+    hint.addView(table, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+    hint.setPadding(dp(16), 0, dp(68), 0)                             // clear of the scroll strip
     pad.addView(hint, FrameLayout.LayoutParams(-1, -1))
     val noAnim = try { android.provider.Settings.Global.getFloat(contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f } catch (e: Exception) { false }   // "Remove animations": no trail or ripple, haptics stay
     val fx = AirFx(this, noAnim, dp(1).toFloat())                     // the finger, its trail, the click ripple and the held tint, all drawn in this one view
@@ -191,7 +205,7 @@ internal fun MainActivity.airPad(): FrameLayout {
             MotionEvent.ACTION_DOWN -> {
                 v.parent.requestDisallowInterceptTouchEvent(true)          // the page must not scroll under the finger
                 if (!airCan()) { val now = SystemClock.uptimeMillis(); if (now - Air.saidAt > 4000) { Air.saidAt = now; say(T("air.needs_adb"), true) } }
-                fx.touch(ev.x, ev.y); downAt = ev.eventTime; sx = ev.x; sy = ev.y; lx = ev.x; ly = ev.y; lt = ev.eventTime; moved = false; drag = false; scrollY = 0f; Air.touching = true; dtap = ev.eventTime - lastTapUp < 300; v.postDelayed(holdDown, HOLD_MS)   // a second touch soon after a tap: a drag if it moves
+                fx.touch(ev.x, ev.y); downAt = ev.eventTime; sx = ev.x; sy = ev.y; lx = ev.x; ly = ev.y; lt = ev.eventTime; moved = false; drag = false; scrollY = 0f; Air.touching = true; if (Air.holdAim) Air.freezeUntil = System.currentTimeMillis() + 90; dtap = ev.eventTime - lastTapUp < 300; v.postDelayed(holdDown, HOLD_MS)   // a second touch soon after a tap: a drag if it moves
             }
             MotionEvent.ACTION_POINTER_DOWN -> { if (!Air.padHeld) { moved = true; v.removeCallbacks(holdDown) }; scrollY = (ev.getY(0) + ev.getY(1)) / 2 }   // two fingers: a wheel, never a click
             MotionEvent.ACTION_POINTER_UP -> { val i = if (ev.actionIndex == 0) 1 else 0; lx = ev.getX(i); ly = ev.getY(i); lt = ev.eventTime }   // one finger left: carry on from where it is, no jump
@@ -230,7 +244,7 @@ internal fun MainActivity.airPad(): FrameLayout {
     val strip = FrameLayout(this)
     strip.background = box(BG, 14)                                // a track darker than the pad: there, not loud
     val sfx = StripFx(this, noAnim, dp(1).toFloat())                  // the two arrows, the thumb under the finger
-    strip.addView(sfx, FrameLayout.LayoutParams(-1, -1).apply { bottomMargin = dp(44) })   // the swap button has the strip's foot
+    strip.addView(sfx, FrameLayout.LayoutParams(-1, -1).apply { bottomMargin = dp(88) })   // the swap and hold-to-aim buttons have the strip's foot
     var stripY = 0f; var stripT = 0L; var stripCarry = 0f
     strip.setOnTouchListener { v, ev ->
         when (ev.actionMasked) {
@@ -253,6 +267,7 @@ internal fun MainActivity.airPad(): FrameLayout {
     // Aim: held down, the gyroscope steers the pointer; let go and the pointer stays where it is, so the phone can be carried,
     // turned to talk to someone or put down without the pointer going with it. The press itself moves the phone: the first
     // moments are dropped (freezeUntil), so the pointer does not jump when the thumb lands.
+    Air.holdAim = prefs.getBoolean("airAim", false)
     val aim = android.widget.ImageView(this)
     aim.setImageResource(R.drawable.ic_move); aim.setColorFilter(TEXT); aim.alpha = 0.45f
     aim.setPadding(dp(11), dp(11), dp(11), dp(11)); aim.contentDescription = T("air.aim")
@@ -282,15 +297,30 @@ internal fun MainActivity.airPad(): FrameLayout {
     swap.setImageResource(R.drawable.ic_swap); swap.setColorFilter(TEXT); swap.alpha = 0.5f
     swap.setPadding(dp(10), dp(10), dp(10), dp(10)); swap.contentDescription = T("air.swap")
     strip.addView(swap, FrameLayout.LayoutParams(dp(40), dp(40), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(4) })
+    val aimOpt = android.widget.ImageView(this)                       // the option: hold to aim (off = hands-free)
+    aimOpt.setImageResource(R.drawable.ic_hand); aimOpt.setColorFilter(TEXT)
+    aimOpt.setPadding(dp(10), dp(10), dp(10), dp(10)); aimOpt.contentDescription = T("air.hold_aim")
+    strip.addView(aimOpt, FrameLayout.LayoutParams(dp(40), dp(40), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(44) })
     fun place(left: Boolean) {
         val side = if (left) Gravity.START else Gravity.END; val other = if (left) Gravity.END else Gravity.START
         (strip.layoutParams as FrameLayout.LayoutParams).apply { gravity = side; setMargins(if (left) dp(8) else 0, dp(8), if (left) 0 else dp(8), dp(8)) }
         (off.layoutParams as FrameLayout.LayoutParams).apply { gravity = other or Gravity.TOP; setMargins(if (left) 0 else dp(4), dp(4), if (left) dp(4) else 0, 0) }
         (aim.layoutParams as FrameLayout.LayoutParams).apply { gravity = other or Gravity.BOTTOM; setMargins(if (left) 0 else dp(8), 0, if (left) dp(8) else 0, dp(8)) }
-        hint.setPadding(if (left) dp(68) else dp(16), 0, if (left) dp(16) else dp(68), 0)
+        val clear = if (Air.holdAim) dp(68) else dp(16)                // the Aim button's side stays clear too (narrow phones)
+        hint.setPadding(if (left) dp(68) else clear, 0, if (left) clear else dp(68), 0)
         pad.requestLayout()
     }
-    place(prefs.getBoolean("airLeft", false))
+    fun showAim() {
+        aim.visibility = if (Air.holdAim) View.VISIBLE else View.GONE
+        aimOpt.alpha = if (Air.holdAim) 1f else 0.5f
+        place(prefs.getBoolean("airLeft", false))
+    }
+    place(prefs.getBoolean("airLeft", false)); showAim()
+    aimOpt.setOnClickListener {
+        Air.holdAim = !Air.holdAim; Air.aiming = false
+        prefs.edit().putBoolean("airAim", Air.holdAim).apply(); showAim(); aimOpt.airTick()
+        say(T(if (Air.holdAim) "air.hold_aim_on" else "air.hold_aim_off"), false)
+    }
     swap.setOnClickListener {
         val left = !prefs.getBoolean("airLeft", false)
         prefs.edit().putBoolean("airLeft", left).apply(); place(left); swap.airTick()

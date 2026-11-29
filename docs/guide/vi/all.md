@@ -134,19 +134,16 @@ Mã lấy từ Flipper-IRDB (CC0). Bấm giữ phím mũi tên, âm lượng, k�
 
 ## Air Mouse
 
-Cầm điện thoại như điều khiển: giữ nút Ngắm rồi xoay cổ tay là con trỏ chạy trên TV, như Magic Remote của LG.
-
-Buông ra là con trỏ đứng yên, nên cầm điện thoại đi lại, quay người hay đặt xuống cũng không làm con trỏ chạy theo. Hợp với app không dùng được phím mũi tên (trình duyệt, vài app cũ).
+Cầm điện thoại như điều khiển, xoay cổ tay là con trỏ chạy trên TV, như Magic Remote của LG. Hợp với app không dùng được phím mũi tên (trình duyệt, vài app cũ).
 
 Chỉ có ở app điện thoại. Android TV cần ADB; TV LG dùng con trỏ của TV.
 
 1. Trên remote, bấm nút dưới các phím mũi tên (**Phím mũi tên ▾**), chọn **Air Mouse**. Chỗ phím mũi tên thành ô chuột.
-2. Giữ nút Ngắm (nút tròn ở góc dưới ô chuột) rồi xoay cổ tay, hoặc kéo ngón tay trên ô.
+2. Cầm điện thoại xoay cổ tay, hoặc kéo ngón tay trên ô.
 3. Xong: bấm lại **Air Mouse**, phím mũi tên trở lại và con trỏ biến mất.
 
 | Thao tác | Làm gì |
 | --- | --- |
-| Giữ nút Ngắm | Con trỏ chỉ chạy khi còn giữ nút: cầm điện thoại đi lại, quay người hay đặt xuống thì nó đứng yên. Ngón tay trên ô vẫn di con trỏ như touchpad. |
 | Kéo một ngón | Di con trỏ như touchpad, không cần gyroscope; gyroscope nghỉ khi ngón chạm. |
 | Chạm ô | Click. |
 | Chạm rồi chạm lại và kéo | Kéo thả bằng ngón tay, như touchpad laptop. |
@@ -156,8 +153,8 @@ Chỉ có ở app điện thoại. Android TV cần ADB; TV LG dùng con trỏ c
 
 ### Mẹo
 
-- Nút Ngắm ở góc dưới ô, bên đối diện dải cuộn; đổi tay thì nó theo sang bên kia.
 - Người thuận tay trái: nút đổi chỗ ở chân dải cuộn đặt dải sang trái, nút đóng sang phải (nhớ lựa chọn).
+- Con trỏ trôi khi cầm máy? Bấm nút bàn tay ở chân dải cuộn: con trỏ chỉ chạy khi giữ nút **Ngắm** (tắt mặc định). Chạm ô khi đang giữ vẫn click đúng chỗ đã ngắm.
 
 ## Bật ADB bằng tay (khi cần)
 
@@ -442,11 +439,11 @@ TV chậm? Tối ưu giúp mở app nhanh hơn. Không gỡ gì cả, và **Hoà
 
 > 💡 Mất màn hình chính sau khi tối ưu? Trên TV: Cài đặt → Ứng dụng → Ứng dụng hệ thống → Android TV Home (hoặc Google TV Home) → **Bật**.
 
-> 💡 Nút Nguồn vào / YouTube / Netflix trên remote chết sau khi tắt launcher gốc? TV Setup tự bật lại chúng (tắt ở **Tối ưu TV** > **Nút điều khiển**). Xem [phím chết](#keyfix).
+> 💡 Nút Nguồn vào / YouTube / Netflix trên remote chết sau khi tắt launcher gốc? TV Setup tự bật lại chúng. Xem [phím chết](#keyfix).
 
 > 💡 Danh sách lấy từ [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (400+ TV), UAD-NG, TV Slim và người dùng TV Remote.
 
-> 🧊 App mà TV không cho tắt thì bị chặn chạy nền (không giữ RAM, không tự thức dậy). Hoàn tác trả lại.
+> 🧊 Chặn chạy nền (Hoàn tác trả lại): app TV không cho tắt; TV ít RAM: app 2 tuần chưa mở, mỗi đêm nếu bật **Mỗi đêm…**. App cast, VPN được để yên.
 
 > 🛡️ App giữ Wi-Fi đã lưu hoặc cổng HDMI / kênh TV không bao giờ bị tắt, xóa dữ liệu hay gỡ.
 
@@ -994,7 +991,7 @@ Tắt TV xong, TV có thể ngủ sâu và không trả lời nữa. Tùy chọn
 Có hai cách: đặt một ảnh **phủ lên màn hình TV** (trên mọi app), hoặc **phát** ảnh hay video từ máy.
 
 1. Bấm **✏️** cạnh hình TV, rồi **🖼️ Ảnh**.
-2. Chọn ảnh trong máy.
+2. Chọn ảnh trong máy. Ảnh GIF chạy trên TV (tới 2,5 MB, 1280 điểm ảnh).
 3. Chỉnh to nhỏ bằng **−** / **+**. Đổi ý thì bấm **Hủy**.
 4. Bấm **✓ Đưa lên TV**.
 

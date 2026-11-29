@@ -153,8 +153,10 @@ internal class SetupApi(core: ManageCore, private val copy: TvCopy) : ManagePart
 
     /** The person's choices from the Optimize dialog; a page that sends none gets everything, as before. */
     private fun choice(d: JSONObject): Setup.Choice {
-        val list = d.optJSONArray("disable") ?: return Setup.Choice(d.optBoolean("anim", true), d.optBoolean("home", true), null)
-        return Setup.Choice(d.optBoolean("anim", true), d.optBoolean("home", true), (0 until list.length()).map { list.optString(it) })
+        val starve = d.optJSONArray("starve")?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList()   // the idle apps ticked; an older page sends none
+        val auto = if (d.has("idle_auto")) d.optBoolean("idle_auto") else null   // the nightly switch; an older page leaves it as it is
+        val list = d.optJSONArray("disable") ?: return Setup.Choice(d.optBoolean("anim", true), d.optBoolean("home", true), null, starve, auto)
+        return Setup.Choice(d.optBoolean("anim", true), d.optBoolean("home", true), (0 until list.length()).map { list.optString(it) }, starve, auto)
     }
 
     /** "Optimize TV" or its undo; the job's message grows a line per step. */
