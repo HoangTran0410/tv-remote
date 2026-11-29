@@ -4309,6 +4309,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "c791a64a5a5a938c87557cd2|0.57.0": {
+  "at": "2026-11-29T22:13:59+07:00",
+  "n": 1,
+  "note": "Fire TV AFTKA: Amazon blocks local 127.0.0.1 ADB (known); the shipped message already says so"
+ },
  "c8b1a76e698805857a4abbc6|0.32.1": {
   "at": "2026-10-29T17:20:18+07:00",
   "n": 1,
