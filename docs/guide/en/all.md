@@ -557,6 +557,8 @@ TV Home has two more widgets that read their data straight from the source, with
 
 > 💡 A widget’s ⚙ has a **Tonal** style (a warm widget, like weather and system) on every widget except the clock.
 
+> 💡 The clock has a **Time zone** option: pick one of ~75 cities and its time, date and face follow that city (default: the TV's own).
+
 ## QR widgets and Manage from phone on TV Home
 
 Big QR codes on the home screen, readable from the sofa: guest Wi-Fi, a menu link, a phone number. Up to 4 widgets.

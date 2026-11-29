@@ -21,3 +21,5 @@ TV Home has two more widgets that read their data straight from the source, with
 > 💡 On the TV Home app and the web page. The sources are in a signed list on the site, so one can move without an app update.
 
 > 💡 A widget’s ⚙ has a **Tonal** style (a warm widget, like weather and system) on every widget except the clock.
+
+> 💡 The clock has a **Time zone** option: pick one of ~75 cities and its time, date and face follow that city (default: the TV's own).

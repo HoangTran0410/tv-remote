@@ -86,6 +86,7 @@ function menuDlg(title, primary, items, current = -1, alone = false) {   // alon
   d.addEventListener('close', () => d.remove());
   if (from) d.addEventListener('cancel', (e) => { e.preventDefault(); back(); });
   document.body.append(d); d.showModal();
+  d.querySelector('.mitem.on')?.scrollIntoView({ block: 'center' });   // a long list (the clock's 78 cities) opens at the chosen one
   return d;
 }
 

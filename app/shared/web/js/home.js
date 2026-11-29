@@ -155,12 +155,23 @@ const HOME_OPT_WORDS = ['home.o_size', 'home.o_face', 'home.o_theme', 'home.o_lo
   'home.o_layout', 'home.o_show', 'home.o_btc', 'home.o_fuel', 'home.o_src', 'home.ov_card', 'home.ov_ticker', 'home.ov_all', 'home.ov_gold', 'home.ov_rates', 'home.ov_auto', 'home.ov_mine', 'home.ov_both',
   'home.o_method', 'home.o_asr', 'home.o_hijri', 'home.ov_mwl', 'home.ov_isna', 'home.ov_egypt', 'home.ov_ummalqura', 'home.ov_karachi', 'home.ov_jakim', 'home.ov_kemenag', 'home.ov_singapore',
   'home.ov_turkey', 'home.ov_tehran', 'home.ov_morocco', 'home.ov_standard', 'home.ov_hanafi', 'home.ov_hijri_m1', 'home.ov_hijri_0', 'home.ov_hijri_p1',
-  'home.o_every', 'home.ov_s10', 'home.ov_s30', 'home.ov_m1', 'home.ov_m5', 'home.ov_m15'];
+  'home.o_zone', 'home.zone_tv', 'home.o_every', 'home.ov_s10', 'home.ov_s30', 'home.ov_m1', 'home.ov_m5', 'home.ov_m15'];
 // A widget's options, from the schema its TV Home reports ("wschema": HomeConfig.options): what was chosen, else the default
 const homeOpt = (c, k, id) => {
   const o = ((c.wschema || {})[k] || []).find((x) => x.id === id);
   const v = id === 'size' ? homeSize(c, k) : (((c.wopt || {})[k] || {})[id]);
   return o && o.values.some((x) => x.id === v) ? v : o ? o.default : '';
+};
+// A time-zone value as the TV words it: "Paris · UTC +1" (the offset now, so it follows daylight time), "local" = the TV's own zone. Twin: WidgetSettings.zoneLabel
+const homeZoneWord = (id, now = Date.now()) => {
+  if (id === 'local') return T('home.zone_tv');
+  let m = 0;
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: id, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(new Date(now)).map((x) => [x.type, x.value]));
+    m = Math.round((Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(now / 1000) * 1000) / 60000);
+  } catch (e) { /* an unknown zone: shown as UTC */ }
+  const a = Math.abs(m), r = a % 60;
+  return id.split('/').pop().replace(/_/g, ' ') + ' · ' + (m === 0 ? 'UTC' : 'UTC ' + (m < 0 ? '-' : '+') + Math.floor(a / 60) + (r ? ':' + String(r).padStart(2, '0') : ''));
 };
 
 // The widget itself at the chosen options, drawn small: the clock as a face (10:10) in its face and theme, any other widget in its look (glass, tonal, solid, none)
@@ -217,12 +228,18 @@ function homeWidgetDlg(k, c0, title, send) {
     }
     paint();
   };
+  // about 75 cities: one button that opens a list (menuDlg), not a chip each and not a <select> (DESIGN.md)
+  const zoneBtn = (o) => {
+    const now = homeOpt(c, k, o.id);
+    return el('button', { type: 'button', className: 'appchoice', 'aria-label': T(o.label), onclick: () => menuDlg(T(o.label), -1, o.values.map((v) => [homeZoneWord(v.id), '', () => set(o, v.id)]), o.values.findIndex((v) => v.id === now), true) },
+      el('span', { textContent: homeZoneWord(now) }));
+  };
   const paint = () => {
     const bigs = w.filter((x) => homeSize(c, x) === 'big');
     strip.replaceChildren(packGlyphRows(homeRowsOf(c, w, bigs), bigs, { mark: k, conf: c }));
     stage.replaceChildren(homeCardPrev(k, c));
     rows.replaceChildren(...opts.map((o) => el('div', { className: 'wopt' }, el('span', { className: 'lbl', textContent: T(o.label) }),
-      el('div', { className: 'fchips', role: 'group', 'aria-label': T(o.label) }, ...o.values.map((v) => {
+      o.id === 'zone' ? zoneBtn(o) : el('div', { className: 'fchips', role: 'group', 'aria-label': T(o.label) }, ...o.values.map((v) => {
         const on = homeOpt(c, k, o.id) === v.id;
         return el('button', { type: 'button', className: on ? 'on' : '', 'aria-pressed': String(on), textContent: T(v.w), onclick: () => set(o, v.id) });
       })))));

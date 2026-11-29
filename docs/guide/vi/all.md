@@ -557,6 +557,8 @@ TV Home có thêm hai widget lấy số liệu thẳng từ nguồn, không qua 
 
 > 💡 Trong ⚙ của widget có kiểu **Tonal** (widget ấm, cùng kiểu thời tiết, hệ thống), cho mọi widget trừ đồng hồ.
 
+> 💡 Đồng hồ có thêm **Múi giờ**: chọn một trong ~75 thành phố, giờ, ngày và mặt đồng hồ theo thành phố đó (mặc định: giờ của TV).
+
 ## Widget QR và Quản lý từ điện thoại trên TV Home
 
 Mã QR to ngay màn hình chính, quét từ ghế sofa: Wi-Fi cho khách, link thực đơn, số điện thoại. Tối đa 4 widget.

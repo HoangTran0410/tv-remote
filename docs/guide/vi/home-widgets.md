@@ -21,3 +21,5 @@ TV Home có thêm hai widget lấy số liệu thẳng từ nguồn, không qua 
 > 💡 Có trên app TV Home và trang web. Nguồn số liệu nằm trong danh sách ký trên trang web nên đổi nguồn không cần cập nhật app.
 
 > 💡 Trong ⚙ của widget có kiểu **Tonal** (widget ấm, cùng kiểu thời tiết, hệ thống), cho mọi widget trừ đồng hồ.
+
+> 💡 Đồng hồ có thêm **Múi giờ**: chọn một trong ~75 thành phố, giờ, ngày và mặt đồng hồ theo thành phố đó (mặc định: giờ của TV).

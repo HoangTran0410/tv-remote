@@ -8,6 +8,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 Web 0.59.0 · Phone app 0.56.0 · TV app 0.57.0 · TV Home 0.36.0 · TV Channels 0.26.0 · TV Games 0.26.0 · TV Apps 0.10.0
 
+- TV Home: the clock widget has a Time zone option (Widgets > Clock > settings, on the TV and on the page). Pick one of about 75 cities, shown as "City · UTC +1", and the widget's time, date, weekday and dial show that city; the default is still the TV's own time (PR #35 by R3vll).
 - Optimize TV on a TV with little memory (under 2.5 GB) offers to stop apps you installed but have not opened for 2 weeks from running in the background (ticked; read from TV Setup's app use, at least 7 days of it). They still open and play as before; Undo gives it back. Apps that work without being opened are never picked: a foreground service (casting, AirPlay, sync), a VPN, a TV input (live channels), a device admin (parental control), besides keyboards, accessibility, screensavers.
 - Optimize TV's new switch "Every night, also stop apps that go unused" (low-memory TVs, off by default; needs the next TV Setup): its nightly upkeep then stops apps that have gone 2 weeks unopened, with the same picks; the Health tab's night line counts them, and Undo turns the switch off and gives them back.
 - LG TVs: the app waits for the TV's answer to its first hello before asking anything else, and a set that still hangs up at once is tried again with the plain pairing request alone (#36). The log now says why a TV closed the connection.
