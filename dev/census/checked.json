@@ -854,6 +854,11 @@
   "n": 1,
   "note": "Android-x86 VM (QEMU i440FX): Runtime.exec native calling itself = a hooking framework on that VM, no frame of ours, left"
  },
+ "2b2f64c6309d15e43856af88|0.54.0": {
+  "at": "2026-11-29T20:50:31+07:00",
+  "n": 1,
+  "note": "Viettel ZTE B866V6M a14, 0.54.0: bedtime rule fired before the TV's Allow USB debugging? was answered; same model reached ADB allow later (3 installs); message already says Reconnect"
+ },
  "2c1ad75d9d4e80f1f1768d8c|0.25.0": {
   "at": "2026-10-27T09:37:04+07:00",
   "n": 1,
