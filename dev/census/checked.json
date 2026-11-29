@@ -5315,49 +5315,54 @@
   "note": "AdbReport: ADB not linked on the user's TV (debugging off / refused / not paired), not a code fault"
  },
  "fbed4da875a2ffa6e96f47b8|0.47.0": {
-  "at": "2026-11-28T20:39:05+07:00",
+  "at": "2026-11-29T13:42:39+07:00",
   "n": 2,
-  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
+  "note": "Allwinner fake ADT-3 again on 0.57.0: rs allow, bound 0, crashed 0 = firmware kind, nothing to fix"
  },
  "fbed4da875a2ffa6e96f47b8|0.49.0": {
-  "at": "2026-11-28T20:39:05+07:00",
+  "at": "2026-11-29T13:42:39+07:00",
   "n": 1,
-  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
+  "note": "Allwinner fake ADT-3 again on 0.57.0: rs allow, bound 0, crashed 0 = firmware kind, nothing to fix"
  },
  "fbed4da875a2ffa6e96f47b8|0.50.0": {
-  "at": "2026-11-28T20:39:05+07:00",
+  "at": "2026-11-29T13:42:39+07:00",
   "n": 5,
-  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
+  "note": "Allwinner fake ADT-3 again on 0.57.0: rs allow, bound 0, crashed 0 = firmware kind, nothing to fix"
  },
  "fbed4da875a2ffa6e96f47b8|0.51.0": {
-  "at": "2026-11-28T20:39:05+07:00",
+  "at": "2026-11-29T13:42:39+07:00",
   "n": 4,
-  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
+  "note": "Allwinner fake ADT-3 again on 0.57.0: rs allow, bound 0, crashed 0 = firmware kind, nothing to fix"
  },
  "fbed4da875a2ffa6e96f47b8|0.52.0": {
-  "at": "2026-11-28T20:39:05+07:00",
+  "at": "2026-11-29T13:42:39+07:00",
   "n": 2,
-  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
+  "note": "Allwinner fake ADT-3 again on 0.57.0: rs allow, bound 0, crashed 0 = firmware kind, nothing to fix"
  },
  "fbed4da875a2ffa6e96f47b8|0.53.0": {
-  "at": "2026-11-28T20:39:05+07:00",
+  "at": "2026-11-29T13:42:39+07:00",
   "n": 2,
-  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
+  "note": "Allwinner fake ADT-3 again on 0.57.0: rs allow, bound 0, crashed 0 = firmware kind, nothing to fix"
  },
  "fbed4da875a2ffa6e96f47b8|0.53.1": {
-  "at": "2026-11-28T20:39:05+07:00",
+  "at": "2026-11-29T13:42:39+07:00",
   "n": 2,
-  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
+  "note": "Allwinner fake ADT-3 again on 0.57.0: rs allow, bound 0, crashed 0 = firmware kind, nothing to fix"
  },
  "fbed4da875a2ffa6e96f47b8|0.55.0": {
-  "at": "2026-11-28T20:39:05+07:00",
+  "at": "2026-11-29T13:42:39+07:00",
   "n": 2,
-  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
+  "note": "Allwinner fake ADT-3 again on 0.57.0: rs allow, bound 0, crashed 0 = firmware kind, nothing to fix"
  },
  "fbed4da875a2ffa6e96f47b8|0.56.0": {
-  "at": "2026-11-28T20:39:05+07:00",
+  "at": "2026-11-29T13:42:39+07:00",
   "n": 1,
-  "note": "Allwinner sun50iw15p1 fake ADT-3 again on 0.56.0: firmware kind"
+  "note": "Allwinner fake ADT-3 again on 0.57.0: rs allow, bound 0, crashed 0 = firmware kind, nothing to fix"
+ },
+ "fbed4da875a2ffa6e96f47b8|0.57.0": {
+  "at": "2026-11-29T13:42:39+07:00",
+  "n": 1,
+  "note": "Allwinner fake ADT-3 again on 0.57.0: rs allow, bound 0, crashed 0 = firmware kind, nothing to fix"
  },
  "fc50f4abd4e3d69b9a57334c|0.34.1": {
   "at": "2026-10-30T09:08:32+07:00",
