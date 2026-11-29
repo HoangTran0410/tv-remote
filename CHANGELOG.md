@@ -4,7 +4,9 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.59.0 - 2026-11-29
+
+Web 0.59.0 · Phone app 0.56.0 · TV app 0.57.0 · TV Home 0.36.0 · TV Channels 0.26.0 · TV Games 0.26.0 · TV Apps 0.10.0
 
 - Optimize TV on a TV with little memory (under 2.5 GB) offers to stop apps you installed but have not opened for 2 weeks from running in the background (ticked; read from TV Setup's app use, at least 7 days of it). They still open and play as before; Undo gives it back. Apps that work without being opened are never picked: a foreground service (casting, AirPlay, sync), a VPN, a TV input (live channels), a device admin (parental control), besides keyboards, accessibility, screensavers.
 - Optimize TV's new switch "Every night, also stop apps that go unused" (low-memory TVs, off by default; needs the next TV Setup): its nightly upkeep then stops apps that have gone 2 weeks unopened, with the same picks; the Health tab's night line counts them, and Undo turns the switch off and gives them back.
