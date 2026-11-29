@@ -13,6 +13,11 @@ import dev.tvremote.core.ontv.Setup
  * remote screen and one page drive all three; what a kind cannot do is in [caps] (and [Kind]), and the UIs hide or grey it.
  * Keys are Android key codes (the values of [Scenes.KEYS]); each adapter turns them into its TV's own names.
  */
+/** Runs [task] on a link's own thread, or nothing once the link is closed: close() and a tap on a screen not yet gone cross (cb782669). */
+internal fun java.util.concurrent.Executor.post(task: () -> Unit) {
+    try { execute(task) } catch (closing: java.util.concurrent.RejectedExecutionException) { }
+}
+
 interface Remote : Closeable {
     val kind: String
     /** What the TV calls itself, known once connected. */

@@ -157,8 +157,8 @@ class Samsung(private val dir: File, private val host: String, private val ports
         var name = KEYS[code] ?: return
         if (closed) return
         if (code == 85 && direction != Atv.UP) { playing = !playing; name = if (playing) "KEY_PLAY" else "KEY_PAUSE" }   // no toggle key: the two in turn
-        out.execute {
-            if (!ready()) return@execute
+        out.post {
+            if (!ready()) return@post
             when (direction) {
                 Atv.DOWN -> press(name, "Press")
                 Atv.UP -> press(if (code == 85) (if (playing) "KEY_PLAY" else "KEY_PAUSE") else name, "Release")
@@ -169,7 +169,7 @@ class Samsung(private val dir: File, private val host: String, private val ports
 
     /** Into the focused field (the TV's keyboard has to be up); Enter after, as the TV's own keyboard wants. */
     override fun text(t: String) {
-        out.execute {
+        out.post {
             if (keyboardNew) {                                        // some TVs take no text before this (samsungtvws does the same)
                 keyboardNew = false
                 send(JSONObject().put("method", "ms.channel.emit").put("params", JSONObject().put("event", "custom.remote.textReceived").put("to", "broadcast")))
@@ -189,7 +189,7 @@ class Samsung(private val dir: File, private val host: String, private val ports
 
     /** An app by its id ("111299001912" YouTube, "3201907018807" Netflix), or a link through the TV's browser. */
     override fun launch(link: String) {
-        out.execute {
+        out.post {
             val web = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:").containsMatchIn(link)
             val yt = Regex("(?:youtube\\.com/watch\\?v=|youtu\\.be/)([\\w-]{6,})").find(link)?.groupValues?.get(1)
             val (id, type, meta) = when {

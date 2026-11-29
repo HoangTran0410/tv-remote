@@ -258,7 +258,7 @@ class Lg(private val dir: File, private val host: String, private val ports: Lis
     }
 
     // The Magic Remote's pointer on the same socket as the buttons. Sent off the caller's thread: a gyro callback must not wait on the network.
-    private fun pointerSend(m: String) = out.execute {
+    private fun pointerSend(m: String) = out.post {
         try { pointer().send(m) } catch (e: IOException) { pointer?.close(); pointer = null }   // the next move opens a fresh one
     }
     @Volatile private var pointerDown = 0
@@ -274,10 +274,10 @@ class Lg(private val dir: File, private val host: String, private val ports: Lis
             Atv.UP -> { held.remove(code)?.cancel(false); return }
             Atv.DOWN -> {
                 held.remove(code)?.cancel(false)
-                if (code in REPEATS) held[code] = out.scheduleWithFixedDelay({ tap(code) }, REPEAT_MS, REPEAT_MS, TimeUnit.MILLISECONDS)
+                if (code in REPEATS) try { held[code] = out.scheduleWithFixedDelay({ tap(code) }, REPEAT_MS, REPEAT_MS, TimeUnit.MILLISECONDS) } catch (closing: java.util.concurrent.RejectedExecutionException) { return }
             }
         }
-        out.execute { tap(code) }
+        out.post { tap(code) }
     }
 
     private fun tap(code: Int) {
@@ -296,10 +296,10 @@ class Lg(private val dir: File, private val host: String, private val ports: Lis
 
     // ---------------------------------------------------------------- text, apps, volume
     /** Into the focused field on the TV, at the cursor. */
-    override fun text(t: String) { out.execute { request("ssap://com.webos.service.ime/insertText", JSONObject().put("text", t).put("replace", 0)) } }
+    override fun text(t: String) { out.post { request("ssap://com.webos.service.ime/insertText", JSONObject().put("text", t).put("replace", 0)) } }
 
     override fun type(del: Int, add: String, enter: Boolean) {
-        out.execute {
+        out.post {
             if (del > 0) request("ssap://com.webos.service.ime/deleteCharacters", JSONObject().put("count", del))
             if (add.isNotEmpty()) request("ssap://com.webos.service.ime/insertText", JSONObject().put("text", add).put("replace", 0))
             if (enter) request("ssap://com.webos.service.ime/sendEnterKey")
@@ -308,7 +308,7 @@ class Lg(private val dir: File, private val host: String, private val ports: Lis
 
     /** An app by its id ("netflix", "youtube.leanback.v4"), or a link in the TV's browser. */
     override fun launch(link: String) {
-        out.execute {
+        out.post {
             if (Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:").containsMatchIn(link)) {
                 val yt = Regex("(?:youtube\\.com/watch\\?v=|youtu\\.be/)([\\w-]{6,})").find(link)?.groupValues?.get(1)
                 if (yt != null) request("ssap://system.launcher/launch", JSONObject().put("id", "youtube.leanback.v4").put("contentId", yt))

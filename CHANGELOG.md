@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Samsung and LG TVs: tapping a key or an app just as the link to the TV closed no longer crashes the phone app; the tap is dropped.
 - Typing into the TV's text box (phone app and computer app): new setting "Change only the letters you edited (newer TVs)", off by default. On, an edit (a paste in the middle too) goes as one select-and-replace of the changed letters, with the TV's own counters, instead of Backspaces back to it and the rest typed again (#31, #34; the way Libremote does it). A TV that does not confirm it gets the Backspaces as before, for that field. Off, nothing changes; the TV's clipboard is never used for typing.
 - TV Home: the clock widget has a Time zone option (Widgets > Clock > settings, on the TV and on the page). Pick one of about 75 cities, shown as "City · UTC +1", and the widget's time, date, weekday and dial show that city; the default is still the TV's own time (PR #35 by R3vll).
 - Air Mouse (phone app): a new option (the hand button at the foot of the scroll strip, off by default) makes the pointer move only while the Aim button is held or a finger is held on the pad, so carrying the phone or putting it down no longer sends the pointer across the TV. Off, it steers hands-free as before.

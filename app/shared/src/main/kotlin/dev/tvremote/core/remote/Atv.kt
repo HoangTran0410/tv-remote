@@ -343,9 +343,9 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
         if (closed || sock == null) return
         val down = Pb().msg(10, Pb().int(1, code.toLong()).int(2, DOWN.toLong()).bytes()).bytes()
         val up = Pb().msg(10, Pb().int(1, code.toLong()).int(2, UP.toLong()).bytes()).bytes()
-        out.execute {
+        out.post {
             val s = sock
-            if (!live || s == null) return@execute
+            if (!live || s == null) return@post
             try {
                 send(s, down)
                 try { Thread.sleep(ms) } catch (ignored: InterruptedException) { }
@@ -534,7 +534,7 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
      */
     private fun settle(expect: String?, n: Int, after: Long = SETTLE_MIN_MS) {
         if (tap != null || closed || sock == null) return
-        out.execute {
+        out.post {
             val end = System.nanoTime() / 1_000_000 + SETTLE_MAX_MS + SETTLE_PER_MS * minOf(n, 20)
             fun now() = System.nanoTime() / 1_000_000
             try {
@@ -615,11 +615,11 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
         tap?.let { t -> build()?.let(t); return }
         if (closed || sock == null) return
         val queued = System.nanoTime()
-        out.execute {
-            for (i in 0 until 30) { if (live || closed) break; try { Thread.sleep(200) } catch (e: InterruptedException) { return@execute } }   // being dialled again
+        out.post {
+            for (i in 0 until 30) { if (live || closed) break; try { Thread.sleep(200) } catch (e: InterruptedException) { return@post } }   // being dialled again
             val s = sock
-            if (!live || s == null) return@execute
-            if (isStale(queued, System.nanoTime(), staleMs)) return@execute
+            if (!live || s == null) return@post
+            if (isStale(queued, System.nanoTime(), staleMs)) return@post
             try { build()?.let { send(s, it) } } catch (e: Exception) { try { s.close() } catch (ignored: Exception) { } }
         }
     }
