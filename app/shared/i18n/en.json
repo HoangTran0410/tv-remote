@@ -2006,6 +2006,8 @@
  "diagnose_kt.isp_locked": "ISP boxes (FPT, Viettel) lock Developer options with a password: ask the provider or the seller.",
  "diagnose_kt.tv_s_remote_service": "The TV's remote service does not answer",
  "diagnose_kt.adb_answers_so_keys": "ADB answers, so keys go through ADB. To use the remote without ADB, restart the TV.",
+ "diagnose_kt.adb_crash_title": "The TV's ADB keeps stopping by itself",
+ "diagnose_kt.adb_crash_fix": "Restart the TV (unplug it for 10 seconds). Still the same: turn “USB debugging” off and on in Developer options. Keys still work.",
  "diagnose_kt.adb_stuck_title": "ADB is on, but it does not let this app in",
  "diagnose_kt.adb_stuck_fix": "Tap Retry. Still failing: restart the TV (unplug it for 10 seconds). If it asks “Allow USB debugging?”, tick “Always allow”.",
  "diagnose_kt.tv_answering": "The TV is answering",

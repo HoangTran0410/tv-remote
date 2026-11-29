@@ -14,9 +14,9 @@ class DiagnoseTest {
     private val A = Remote.Kind.ANDROID
 
     private fun facts(kind: String = A, open: List<Int> = emptyList(), refused: List<Int> = emptyList(), net: Net = Net.OK, vpn: Boolean = false,
-                      adb: String? = null, tls: Boolean = false, moved: Diagnose.Found? = null, ip: String = "192.168.1.20"): Diagnose.Facts {
+                      adb: String? = null, tls: Boolean = false, moved: Diagnose.Found? = null, ip: String = "192.168.1.20", adbd: String = ""): Diagnose.Facts {
         val ports = Diagnose.ports(kind).associateWith { if (it in open) Port.OPEN else if (it in refused) Port.REFUSED else Port.SILENT }
-        return Diagnose.Facts(kind, ip, ports, net, vpn, adb, tls, moved)
+        return Diagnose.Facts(kind, ip, ports, net, vpn, adb, tls, moved, adbd = adbd)
     }
 
     private fun check(want: String, f: Diagnose.Facts) = assertEquals(want, Diagnose.decide(f))
@@ -35,6 +35,10 @@ class DiagnoseTest {
         check(Diagnose.ADB_STUCK, facts(open = listOf(5555), adb = "closed"))
         check(Diagnose.UP, facts(open = listOf(5555, 6466), adb = "unknown"))                 // still dialling
         check(Diagnose.ADB_OFF, facts(open = listOf(6466), adb = "closed"))                   // 5555 shut: ADB off, not stuck
+        // on the TV itself, adbd dying over and over (support 25432359, A18S): ADB is on, so not "turn it on"
+        check(Diagnose.ADB_CRASH, facts(open = listOf(6466, 8765), refused = listOf(5555), ip = "127.0.0.1", adbd = "restarting"))
+        check(Diagnose.ADB_OFF, facts(open = listOf(6466, 8765), refused = listOf(5555), ip = "127.0.0.1", adbd = "stopped"))
+        check(Diagnose.UP, facts(open = listOf(5555, 6466), ip = "127.0.0.1", adbd = "restarting"))   // between restarts it answered: no claim
     }
 
     @Test fun fireTvWithUnfinishedSetup() {

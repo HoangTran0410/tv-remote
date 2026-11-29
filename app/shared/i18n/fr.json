@@ -2012,6 +2012,8 @@
   "diagnose_kt.isp_locked": "Les box des fournisseurs d’accès (FPT, Viettel) verrouillent les Options pour les développeurs par un mot de passe : demandez-le au fournisseur ou au vendeur.",
   "diagnose_kt.tv_s_remote_service": "Le service de télécommande de la TV ne répond pas",
   "diagnose_kt.adb_answers_so_keys": "ADB répond, donc les touches passent par ADB. Pour utiliser la télécommande sans ADB, redémarrez la TV.",
+  "diagnose_kt.adb_crash_title": "L’ADB de la TV s’arrête tout seul sans arrêt",
+  "diagnose_kt.adb_crash_fix": "Redémarrez la TV (débranchez-la 10 secondes). Sinon, désactivez puis réactivez le « Débogage USB » (Options pour les développeurs). Les touches marchent.",
   "diagnose_kt.adb_stuck_title": "Le débogage ADB est activé, mais l’app n’arrive pas à se connecter",
   "diagnose_kt.adb_stuck_fix": "Appuyez sur Réessayer. Sinon, débranchez la TV 10 secondes. Si elle demande « Autoriser le débogage USB ? », cochez « Toujours autoriser ».",
   "diagnose_kt.tv_answering": "La TV répond",

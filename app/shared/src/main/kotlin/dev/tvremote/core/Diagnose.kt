@@ -42,11 +42,13 @@ object Diagnose {
         fun wireless(host: String): Boolean = false
         /** What the TV calls itself on the network (its Chromecast name), to tell a TCL; "" when it does not say. */
         fun maker(host: String): String = ""
+        /** On the TV itself (a loopback [host]): Android's adbd service state ("running", "restarting"); "" anywhere else. */
+        fun adbd(host: String): String = ""
     }
 
     /** What was seen; [moved] only once the search for a new address was made. */
     class Facts(val kind: String, val ip: String, val ports: Map<Int, Port>, val net: Net, val vpn: Boolean, val adb: String?,
-                val tls: Boolean = false, val moved: Found? = null, val wireless: Boolean = false, val brand: String = "") {
+                val tls: Boolean = false, val moved: Found? = null, val wireless: Boolean = false, val brand: String = "", val adbd: String = "") {
         val open get() = ports.filterValues { it == Port.OPEN }.keys
         val alive get() = ports.values.any { it != Port.SILENT }
         val home get() = Lan.home(ip) != null
@@ -63,6 +65,7 @@ object Diagnose {
     const val WIRELESS = "wireless"            // no ADB on 5555, but the TV announces Wireless debugging: pair with its code
     const val ADB_OFF = "adb_off"              // the remote service answers, ADB's port is closed: keys still work
     const val REMOTE_OFF = "remote_off"        // ADB answers, the remote service does not
+    const val ADB_CRASH = "adb_crash"          // on the TV itself: ADB is on, yet adbd dies and restarts over and over (Allwinner A18S, support 25432359)
     const val ADB_STUCK = "adb_stuck"          // ADB's port is open but this app's link failed (a hung adbd, a key not allowed, a handshake timeout)
     const val UP = "up"                        // answers: the failure was momentary
     const val CLOSED = "closed"                // the TV is on the network but none of its services listen
@@ -70,7 +73,7 @@ object Diagnose {
     const val VPN = "vpn"                      // nothing answers and a VPN is carrying the traffic
     const val OFF = "off"                      // nothing answers: off, asleep, or another address
     const val SETUP_OFF = "setup_off"          // a Fire TV whose setup never finished: Home and Alexa keys do nothing (checked while ADB is up)
-    val CODES = listOf(SETUP_OFF, CLOCK, NO_WIFI, OTHER_NET, TAILSCALE, ALLOW, WIRELESS, ADB_OFF, ADB_STUCK, REMOTE_OFF, UP, CLOSED, MOVED, VPN, OFF)
+    val CODES = listOf(SETUP_OFF, CLOCK, NO_WIFI, OTHER_NET, TAILSCALE, ALLOW, WIRELESS, ADB_CRASH, ADB_OFF, ADB_STUCK, REMOTE_OFF, UP, CLOSED, MOVED, VPN, OFF)
 
     const val ADB = dev.tvremote.core.adb.AdbPort.CLASSIC
     private const val SETUP = 8765
@@ -106,6 +109,7 @@ object Diagnose {
         val remote = 6466 in open || 6467 in open
         if (adb && (f.adb == "unauthorized" || f.adb == "waiting")) return ALLOW
         if (adb && f.adb == "closed") return ADB_STUCK            // the port answers, yet the app's own link gave up: not "momentary"
+        if (!adb && f.adbd == "restarting") return ADB_CRASH       // "turn ADB on" would send the person in circles: it is on
         if (!adb && f.wireless) return WIRELESS
         if (!adb && (remote || SETUP in open)) return ADB_OFF
         if (adb && !remote) return REMOTE_OFF
@@ -160,6 +164,8 @@ object Diagnose {
                 (t("diagnose_kt.wireless_pair") + tclHint(f, lang))
             ADB_OFF -> t("diagnose_kt.adb_debugging_off_tv") to
                 (t("diagnose_kt.keys_still_work_picture") + tclHint(f, lang))
+            ADB_CRASH -> t("diagnose_kt.adb_crash_title") to
+                t("diagnose_kt.adb_crash_fix")
             ADB_STUCK -> t("diagnose_kt.adb_stuck_title") to
                 t("diagnose_kt.adb_stuck_fix")
             REMOTE_OFF -> t("diagnose_kt.tv_s_remote_service") to
@@ -230,14 +236,15 @@ object Diagnose {
             val android = kind == Remote.Kind.ANDROID
             val wl = pool.submit(Callable { android && probe.wireless(ip) })
             val mk = pool.submit(Callable { if (android) probe.maker(ip) else "" })
+            val dd = pool.submit(Callable { if (android) probe.adbd(ip) else "" })
             fun <T> get(f: java.util.concurrent.Future<T>, or: T): T = try { f.get(Real.PORT_MS + 700L, TimeUnit.MILLISECONDS) } catch (e: Exception) { or }
             var f = Facts(kind, ip, open.mapValues { get(it.value, Port.SILENT) }, get(net, Net.NA), get(vpn, false), get(adb, null), clockError(err),
-                wireless = get(wl, false), brand = (name + " " + get(mk, "")).trim())
+                wireless = get(wl, false), brand = (name + " " + get(mk, "")).trim(), adbd = get(dd, ""))
             var code = decide(f)
             var moved: Found? = null
             if ((code == OFF || code == VPN) && name.isNotBlank()) {
                 moved = try { probe.find(kind, name, ip) } catch (e: Exception) { null }
-                if (moved != null) { f = Facts(kind, ip, f.ports, f.net, f.vpn, f.adb, f.tls, moved, f.wireless, f.brand); code = decide(f) }
+                if (moved != null) { f = Facts(kind, ip, f.ports, f.net, f.vpn, f.adb, f.tls, moved, f.wireless, f.brand, f.adbd); code = decide(f) }
             }
             val cs = checks(f, code, lang)
             return Result(code, ip, kind, moved, cs, System.currentTimeMillis() - start, f.brand).also { WireLog.all.add("·", "diagnose $ip $kind -> $code (${it.ms} ms)") }
@@ -284,6 +291,9 @@ object Diagnose {
 
         override fun wireless(host: String): Boolean = dev.tvremote.core.adb.AdbTls.available() && dev.tvremote.core.adb.AdbTls.wireless(host, 1500, bindUdp).any
         override fun maker(host: String): String = Ssdp.castName(host)
+        override fun adbd(host: String): String = if (host != "127.0.0.1" && host != "localhost") "" else try {   // TV Setup only: the JVM has no SystemProperties
+            Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, "init.svc.adbd") as String
+        } catch (e: Throwable) { "" }
 
         override fun find(kind: String, name: String, not: String): Found? {
             val want = name.trim().lowercase()

@@ -849,6 +849,14 @@ class MainActivity : Activity() {
                     val refused = notPaired || (e.message ?: "").contains("refused", ignoreCase = true)   // on this very TV a refused port is ADB off, never a slow network
                     // ...or ADB on over USB only: some boxes (an FPT Play box) open no port 5555, and "turn it on" would send the person in circles
                     val adbOn = try { android.provider.Settings.Global.getInt(contentResolver, android.provider.Settings.Global.ADB_ENABLED, 0) == 1 } catch (x: Exception) { false }
+                    if (refused && adbOn && dev.tvremote.core.Diagnose.Real().adbd("127.0.0.1") == "restarting") {   // adbd itself dies and restarts (A18S, support 25432359): no switch helps
+                        setStatus(BAD, T("tv_main.no_adb_connection"), "")
+                        log("✗ " + T("diagnose_kt.adb_crash_title"))
+                        howto(T("diagnose_kt.adb_crash_fix"))
+                        tiles[1].enable(true)
+                        tiles[1].view.requestFocus()
+                        return@ui
+                    }
                     if (refused && adbOn) {
                         setStatus(BAD, T("tv_main.no_adb_connection"), "")
                         log("✗ " + T("tv_main.adb_no_port"))
