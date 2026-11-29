@@ -3520,14 +3520,19 @@
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
  "a3c50fa342d23dac064f20a9|0.47.0": {
-  "at": "2026-11-25T23:25:18+07:00",
+  "at": "2026-11-29T22:32:55+07:00",
   "n": 1,
-  "note": "X96mini (fake Google eros-p1, Allwinner sun50iw9p1, sdk 29): Allwinner firmware drops the a11y entry, known kind, nothing to fix"
+  "note": "Allwinner sun50iw9p1 X96mini fake google sdk 29: firmware drops the a11y entry (firmware kind), nothing to fix"
  },
  "a3c50fa342d23dac064f20a9|0.55.0": {
-  "at": "2026-11-25T23:25:18+07:00",
+  "at": "2026-11-29T22:32:55+07:00",
   "n": 1,
-  "note": "X96mini (fake Google eros-p1, Allwinner sun50iw9p1, sdk 29): Allwinner firmware drops the a11y entry, known kind, nothing to fix"
+  "note": "Allwinner sun50iw9p1 X96mini fake google sdk 29: firmware drops the a11y entry (firmware kind), nothing to fix"
+ },
+ "a3c50fa342d23dac064f20a9|0.57.0": {
+  "at": "2026-11-29T22:32:55+07:00",
+  "n": 1,
+  "note": "Allwinner sun50iw9p1 X96mini fake google sdk 29: firmware drops the a11y entry (firmware kind), nothing to fix"
  },
  "a3e21d228922e0f24f4b55f4|0.34.1": {
   "at": "2026-11-10T20:01:00+07:00",
