@@ -232,6 +232,8 @@
  "about.tv_keyboard_manual": "Không tự mở",
  "about.type_in_field": "Gõ thẳng vào ô chữ của TV",
  "about.type_in_field_note": "Cả khi có ADB: Enter gửi đúng ô, sửa được chữ đã có. Lần đầu TV hiện mã để ghép.",
+ "about.edit_in_place": "Chỉ sửa đúng chữ vừa đổi (TV đời mới)",
+ "about.edit_in_place_note": "Tắt: TV xóa lùi tới chỗ sửa rồi gõ lại phần sau. TV không làm theo thì app tự quay về cách đó.",
  "about.census": "Gửi thống kê ẩn danh",
  "about.census_send": "Gửi",
  "about.census_none": "Không gửi",

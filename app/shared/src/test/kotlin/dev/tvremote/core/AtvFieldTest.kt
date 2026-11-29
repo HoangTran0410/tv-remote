@@ -34,7 +34,8 @@ class AtvFieldTest {
         val m = Atv.Pb.read(b)
         val e = m[21]?.firstOrNull() as? ByteArray ?: return null
         val p = Atv.Pb.read(e)
-        val info = Atv.Pb.read(Atv.Pb.read(p[3]!![0] as ByteArray)[2]!![0] as ByteArray)
+        val first = Atv.Pb.read(p[3]?.firstOrNull() as? ByteArray ?: return null)
+        val info = Atv.Pb.read(first[2]?.firstOrNull() as? ByteArray ?: return null)   // an in-place edit has no value here
         return listOf(p[1]?.firstOrNull() ?: 0L, p[2]?.firstOrNull() ?: 0L, ((info[3]?.firstOrNull() as? ByteArray) ?: ByteArray(0)).toString(Charsets.UTF_8), info[1]?.firstOrNull() ?: 0L)
     }
     private fun keyOf(b: ByteArray): Long? = (Atv.Pb.read(b)[10]?.firstOrNull() as? ByteArray)?.let { Atv.Pb.read(it)[1]?.firstOrNull() as? Long }
@@ -338,11 +339,166 @@ class AtvFieldTest {
         assertEquals("ab", atv.currentField!!.text)
     }
 
+    /**
+     * "Edit text in place" off: what goes on the wire is byte for byte what it was before the option existed (recorded on
+     * 9e7a9dbd's Atv.kt): a mid-text edit, live letters, a paste, accents, a replace, Enter, then no field at all.
+     */
+    @Test fun withInPlaceOffTheWireIsAsBefore() {
+        assertFalse(atv.inPlace)
+        inject("com.app", 7, status(40, "", "Search"))
+        fakeTv("https://m3u.com")
+        atv.type(14, "Https://m3u.com", false)                      // a mid-text edit: the tail typed again
+        atv.type(0, "x", false)                                     // a live letter
+        atv.type(0, "pasted text", false)                           // a pasted selection
+        atv.type(0, "phở", false)
+        atv.replace("kodi")
+        atv.type(0, "", true)
+        atv.tap = { sent.add(it) }
+        atv.type(2, "ab", true)                                     // no field: keys
+        atv.type(0, "ở", false)
+        assertEquals(OFF_WIRE, sent.joinToString("") { b -> b.joinToString("") { "%02x".format(it) } + "|" })
+    }
+
+    // ---------------------------------------------------------------- "Edit text in place" on (#31)
+
+    /** (field id, counter, select start, select end, replace start, end, text) of an in-place edit, or null. */
+    private fun inPlaceOf(b: ByteArray): List<Any>? {
+        val e = Atv.Pb.read(b)[21]?.firstOrNull() as? ByteArray ?: return null
+        val p = Atv.Pb.read(e)
+        val edits = p[3]?.map { Atv.Pb.read(it as ByteArray) } ?: return null
+        val sel = edits.firstOrNull()?.get(1)?.firstOrNull() as? ByteArray ?: return null
+        val rep = edits.getOrNull(1)?.get(2)?.firstOrNull() as? ByteArray ?: return null
+        val s = Atv.Pb.read(sel); val r = Atv.Pb.read(rep)
+        fun n(m: Map<Int, List<Any>>, f: Int) = m[f]?.firstOrNull() as? Long ?: 0L
+        return listOf(n(p, 1), n(p, 2), n(s, 2), n(s, 3), n(r, 1), n(r, 2), ((r[3]?.firstOrNull() as? ByteArray) ?: ByteArray(0)).toString(Charsets.UTF_8))
+    }
+    private fun inPlaces() = sent.mapNotNull { inPlaceOf(it) }
+
+    /**
+     * A TV that applies edits in place ([appends] false: the reporter's Android 14 box) or appends whatever comes (true: a
+     * BRAVIA), dropping an edit with an old counter; it says its text and a new counter after each, as msg 22 does.
+     */
+    private fun placeTv(start: String, appends: Boolean = false, field: Long = 7) {
+        var text = start
+        var counter = 40L
+        atv.inPlace = true
+        inject("com.app", field, status(counter, text, "Search"))
+        show(counter, text, "Search")
+        atv.tap = { b ->
+            sent.add(b)
+            val k = keyOf(b)
+            val p = inPlaceOf(b)
+            val e = if (p == null) edit(b) else null
+            when {
+                k == 67L -> { text = text.dropLast(1); show(++counter, text) }
+                p != null && p[1] == counter -> {
+                    val (s, end) = (p[4] as Long).toInt() to (p[5] as Long).toInt()
+                    text = if (appends) text + p[6] else text.substring(0, s) + p[6] + text.substring(end)
+                    show(++counter, text)
+                }
+                e != null && e[1] == counter -> { text += e[2]; show(++counter, text) }
+            }
+        }
+    }
+
+    @Test fun theSpanIsWhatChangedBetweenTheCommonStartAndEnd() {
+        assertEquals(Atv.Span(0, 1, "H"), Atv.span("https://m3u", "Https://m3u"))
+        assertEquals(Atv.Span(2, 2, "X"), Atv.span("abc", "abXc"))
+        assertEquals(Atv.Span(1, 2, ""), Atv.span("abc", "ac"))
+        assertEquals(Atv.Span(2, 2, "a"), Atv.span("aa", "aaa"))       // start and end never overlap
+        assertEquals(Atv.Span(1, 3, "😁"), Atv.span("a😀b", "a😁b"))    // never half an emoji
+        assertEquals(Atv.Span(0, 0, "pasted "), Atv.span("text", "pasted text"))
+    }
+
+    @Test fun anInPlaceEditIsSelectThenReplaceWithTheFieldIdAndCounter() {
+        val hex = Atv.inPlaceEdit(7, 41, Atv.Span(0, 1, "H")).joinToString("") { "%02x".format(it) }
+        assertEquals("aa0117" + "0807" + "1029" + "1a06" + "0a0410001801" + "1a09" + "120708001001" + "1a0148", hex)
+    }
+
+    @Test fun inPlaceALongTextEditedAtItsStartIsOneEdit() {
+        placeTv("https://m3upt.com/iptv/list.m3u?k=1")
+        atv.type(35, "Https://m3upt.com/iptv/list.m3u?k=1", false)  // what the clients send: the tail from the first change
+        assertEquals(listOf<Any>(7L, 40L, 0L, 1L, 0L, 1L, "H"), inPlaces().single())
+        assertTrue(keys().isEmpty())
+        assertTrue(texts().isEmpty())
+        assertEquals("Https://m3upt.com/iptv/list.m3u?k=1", atv.currentField!!.text)
+    }
+
+    @Test fun inPlaceAPastedSelectionIsOneReplaceEdit() {
+        placeTv("hello world")
+        atv.type(5, "big world", false)                             // "big " pasted before "world": the tail, as the clients send it
+        assertEquals(listOf<Any>(7L, 40L, 6L, 6L, 6L, 6L, "big "), inPlaces().single())
+        assertTrue(keys().isEmpty())
+        assertEquals("hello big world", atv.currentField!!.text)
+    }
+
+    @Test fun inPlaceTheCounterFollowsEveryReportOursToo() {
+        placeTv("ab")
+        atv.type(0, "c", false)
+        atv.type(0, "d", false)
+        assertEquals(listOf(40L, 41L), inPlaces().map { it[1] })     // the TV's echo of the first gave the second its counter
+        show(0, "abcd")                                             // a counter of 0 (left out on the wire) is taken too
+        now += 5000
+        atv.type(0, "e", false)
+        assertEquals(0L, inPlaces().last()[1])
+    }
+
+    @Test fun inPlaceNotConfirmedFallsBackToBackspacesForThatField() {
+        placeTv("https://m3u", appends = true)                      // a BRAVIA: the replace lands at the end
+        atv.type(11, "Https://m3u", false)
+        assertEquals(1, inPlaces().size)
+        assertEquals("Https://m3u", atv.currentField!!.text)
+        assertTrue(keys().isNotEmpty())                             // Backspaces took the stray "H" and the rest, typed again
+        val before = inPlaces().size
+        atv.type(0, "x", false)
+        assertEquals(before, inPlaces().size)                       // the same field: no second try
+        assertEquals(listOf("x"), texts().takeLast(1))
+        atv.key(4, Atv.SHORT)                                       // the field goes; the next one gets its own try
+        show(90, "q")
+        atv.tap = { sent.add(it) }
+        atv.type(0, "r", false)
+        assertEquals(before + 1, inPlaces().size)
+    }
+
+    @Test fun inPlaceWithNoFieldIsKeysAsToday() {
+        atv.inPlace = true
+        atv.type(2, "ab", true)
+        assertEquals(listOf(67L, 67L, 29L, 30L, 66L), keys())
+        assertTrue(inPlaces().isEmpty())
+    }
+
+    @Test fun inPlaceWithoutTheFieldsIdIsTodaysInsert() {
+        atv.inPlace = true
+        show(5, "ab")                                               // msg 22 only: no EditorInfo, no field id
+        atv.type(0, "c", false)
+        assertTrue(inPlaces().isEmpty())
+        assertEquals(listOf("c"), texts())
+    }
+
     @Test fun enterGoesOnceTheFieldReadsRight() {
         fakeTv("ab")
         atv.type(0, "c", true)
         val enter = sent.indexOfFirst { keyOf(it) == 66L }
         assertTrue(enter > sent.indexOfFirst { edit(it) != null })
         assertNull(atv.currentField)
+    }
+
+    private companion object {
+        /** Each message, in hex, and how many times in a row (520408431003 = Backspace, aa01... = an insert). */
+        val OFF_WIRE = listOf(
+            "520408431003" to 14,
+            "aa011f080710721a1908011215080f100f1a0f48747470733a2f2f6d33752e636f6d" to 1,
+            "aa0111080710731a0b08011207080110011a0178" to 1,
+            "aa011b080710741a1508011211080b100b1a0b7061737465642074657874" to 1,
+            "aa0115080710751a0f0801120b080310031a057068e1bb9f" to 1,
+            "520408431003" to 31,
+            "aa011508071095011a0e0801120a080410041a046b6f6469" to 1,
+            "520408421003" to 1,
+            "520408431003" to 2,
+            "5204081d1003" to 1,
+            "5204081e1003" to 1,
+            "520408421003" to 1,
+            "aa011408071096011a0d08011209080110011a03e1bb9f" to 1,
+        ).joinToString("") { (m, n) -> "$m|".repeat(n) }
     }
 }

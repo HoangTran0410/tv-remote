@@ -260,6 +260,8 @@ While it floats, leaving for Home or another app (Android 8+) puts it in the sys
 
 > 💡 Turn it off in Settings (🛠️) → About → “The TV’s keyboard” → **Don't open it**.
 
+> 💡 Newer TVs: turn on Settings → “Change only the letters you edited”, so a mid-text edit is not retyped to the end.
+
 > 💡 When the TV reports a text field (no ADB needed; with ADB: in the phone app turn on Settings → About → “Type straight into the TV's text box”, in the computer app pair the remote in the Setup tab), the box starts with the text in it (the field's name is the hint), edits replace it on the TV, and **↵** submits. Apps with a keyboard of their own (Downloader…) still get key presses, as before.
 
 ## The TV's clipboard (accents, pasting)

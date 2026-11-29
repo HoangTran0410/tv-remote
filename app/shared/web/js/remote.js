@@ -146,7 +146,10 @@ function scenesMenu() {
 // ---------- keyboard: whatever is typed in the box is mirrored on the TV, keystroke by keystroke ----------
 const txt = $('#text');
 let typed = '', inputQ = Promise.resolve();
-const queue = (path, data) => { inputQ = inputQ.then(() => api(path, data)); };   // one at a time, in order
+const queue = (path, data) => {                                        // one at a time, in order
+  if (path === '/api/type' && CORE === 'pc') data = { ...data, inplace: inPlaceOn() };   // the computer app's Atv reads it (Server.kt)
+  inputQ = inputQ.then(() => api(path, data));
+};
 function syncText() {                                                 // send only the difference: backspaces, then new characters
   const v = txt.value; let i = 0;
   while (i < typed.length && i < v.length && typed[i] === v[i]) i++;

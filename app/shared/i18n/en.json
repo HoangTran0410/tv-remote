@@ -241,6 +241,8 @@
  "about.tv_keyboard_manual": "Don't open it",
  "about.type_in_field": "Type straight into the TV's text box",
  "about.type_in_field_note": "With ADB too: Enter sends the box, and the text in it can be edited. The first time, the TV shows a code to pair.",
+ "about.edit_in_place": "Change only the letters you edited (newer TVs)",
+ "about.edit_in_place_note": "Off: the TV deletes back to your change and types the rest again. If the TV does not follow, the app goes back to that by itself.",
  "about.census": "Send anonymous stats",
  "about.census_send": "Send",
  "about.census_none": "Don't send",

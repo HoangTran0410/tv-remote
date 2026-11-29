@@ -4,6 +4,10 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
+## Unreleased
+
+- Typing into the TV's text box (phone app and computer app): new setting "Change only the letters you edited (newer TVs)", off by default. On, an edit (a paste in the middle too) goes as one select-and-replace of the changed letters, with the TV's own counters, instead of Backspaces back to it and the rest typed again (#31, #34; the way Libremote does it). A TV that does not confirm it gets the Backspaces as before, for that field. Off, nothing changes; the TV's clipboard is never used for typing.
+
 ## 0.59.0 - 2026-11-29
 
 Web 0.59.0 · Phone app 0.56.0 · TV app 0.57.0 · TV Home 0.36.0 · TV Channels 0.26.0 · TV Games 0.26.0 · TV Apps 0.10.0
