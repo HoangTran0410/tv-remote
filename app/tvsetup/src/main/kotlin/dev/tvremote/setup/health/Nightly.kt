@@ -6,6 +6,7 @@ import android.os.Looper
 import android.os.PowerManager
 import dev.tvremote.core.WireLog
 import dev.tvremote.core.adb.Adb
+import dev.tvremote.core.ontv.Setup
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -19,7 +20,9 @@ import org.json.JSONObject
  * (`speed-profile`: they start faster in the morning) and kills the cached background processes. Each step first looks that the
  * screen is still off; a person who switches the TV on stops it at once. The result (day, bytes freed, apps compiled) is kept in
  * prefs and in stats/nightly.json, which every remote reads over ADB for the Health tab's one line (Manage.health).
- * Only for the apps' own caches and processes: nothing is disabled, cleared or removed, so there is no Undo to keep.
+ * Only for the apps' own caches and processes: nothing is disabled, cleared or removed, so there is no Undo to keep. The one
+ * exception is opt-in: with Optimize TV's nightly switch on (a low-RAM TV, [Setup.IDLE_AUTO]), the apps that turned idle are
+ * starved through Optimize's own record, which its Undo gives back.
  */
 internal class Nightly(private val c: Context, private val adb: () -> Adb?) {
     companion object {
@@ -94,13 +97,16 @@ internal class Nightly(private val c: Context, private val adb: () -> Adb?) {
             }
         }
         if (!aborted && halt()) aborted = true
+        // before kill-all: a starved app it stops does not start itself again; off = one look at the switch's file
+        val idle = if (aborted) emptyList() else try { Setup(a, null, "en", Setup.Log { }).autoIdle() } catch (e: Exception) { emptyList() }
+        if (!aborted && halt()) aborted = true
         if (!aborted) { sh("am kill-all"); killed = true }       // cached processes only: TV Setup's foreground service, the launcher in use and the keyboard are not "cached", so none is killed
         val freed = maxOf(0L, (freeBytes(sh("df /data")) ?: before) - before)
-        val r = JSONObject().put("day", today).put("at", System.currentTimeMillis()).put("freed", freed).put("compiled", compiled).put("killed", killed).put("aborted", aborted)
+        val r = JSONObject().put("day", today).put("at", System.currentTimeMillis()).put("freed", freed).put("compiled", compiled).put("killed", killed).put("aborted", aborted).put("idle", org.json.JSONArray(idle))
         // an aborted night counts as done only when something was; otherwise the next 15-minute look may try again
-        if (!aborted || compiled > 0 || freed > 0) prefs.edit().putString("day", today).putString("last", r.toString()).apply()
+        if (!aborted || compiled > 0 || freed > 0 || idle.isNotEmpty()) prefs.edit().putString("day", today).putString("last", r.toString()).apply()
         publish(r)
-        WireLog.all.add("·", "nightly: freed $freed B, compiled $compiled apps" + (if (killed) ", background apps killed" else "") + if (aborted) ", stopped (screen on)" else "")
+        WireLog.all.add("·", "nightly: freed $freed B, compiled $compiled apps" + (if (idle.isNotEmpty()) ", starved idle " + idle.joinToString(",") else "") + (if (killed) ", background apps killed" else "") + if (aborted) ", stopped (screen on)" else "")
     }
 
     private fun usage(): Map<String, Map<String, Long>> = try {

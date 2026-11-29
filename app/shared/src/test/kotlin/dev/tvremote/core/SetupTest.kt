@@ -39,6 +39,13 @@ class SetupTest {
         val starved = mutableSetOf<String>()                          // apps with a background op at ignore
         val starveList = mutableListOf<String>()
         val ops = mutableListOf<String>()
+        var ramKb = "1935000"                                         // a "2 GB" TV
+        var usage = ""                                                // TV Setup's stats/usage.json; "" = none yet
+        val user = mutableSetOf<String>()                             // the apps a person installed (pm list packages -3)
+        var spare = "null"                                            // what Setup.IDLE_SPARE's settings answer
+        var services = ""                                             // what Setup.IDLE_SERVICES answers
+        var auto = false                                              // Setup.IDLE_AUTO's file is there
+        var setupV = ""                                               // TV Setup's version; "" = none
         fun sh(raw: String): String {
             val cmd = raw.replace(dev.tvremote.core.ontv.TvUser.ID, "0")
             if (lost) throw IOException("adb connection lost")
@@ -68,6 +75,15 @@ class SetupTest {
             if (cmd == "cat ${Setup.STARVE_LIST} 2>/dev/null") return starveList.joinToString("\n")
             if (cmd == "rm -f ${Setup.STARVE_LIST}") { starveList.clear(); return "" }
             return when {
+                cmd == "grep MemTotal /proc/meminfo" -> "MemTotal:        $ramKb kB"
+                cmd.startsWith("tail -n 1000 ") && cmd.contains("stats/usage.json") -> usage.ifEmpty { "tail: cannot open: No such file or directory" }
+                cmd.startsWith("pm list packages -3 -e") -> (user - disabled).joinToString("\n") { "package:$it" }
+                cmd == Setup.IDLE_SPARE -> spare
+                cmd == Setup.IDLE_SERVICES -> services
+                cmd == "[ -f ${Setup.IDLE_AUTO} ] && echo on" -> if (auto) "on" else ""
+                cmd == "touch ${Setup.IDLE_AUTO}" -> { auto = true; "" }
+                cmd == "rm -f ${Setup.IDLE_AUTO}" -> { auto = false; "" }
+                cmd.contains("dumpsys package dev.tvremote.setup") && cmd.contains("versionName") -> if (setupV.isEmpty()) "" else "    versionName=$setupV"
                 cmd == "pm has-feature android.software.leanback" -> tv.toString()
                 cmd.startsWith("pm list packages -d") -> disabled.joinToString("\n") { "package:$it" }
                 cmd == "pm list packages --user 0" -> installed.joinToString("\n") { "package:$it" }
@@ -89,6 +105,86 @@ class SetupTest {
 
     private val musts = arrayOf("android", "com.android.systemui", "com.android.tv.settings", "com.google.android.gms", "com.google.android.tvlauncher",
         "com.google.android.katniss", "dev.tvremote.setup", "com.tailscale.ipn")
+
+    private fun days(n: Int, used: Map<String, Long>) = (1..n).associate { "2026-11-%02d".format(it) to (if (it == n) used else mapOf("x.y.z" to 5L)) }
+
+    /** Idle = installed by the person, opened on none of the last 14 days; too few days kept says nothing. */
+    @Test fun idleAppsAreTheOnesNotOpenedForTwoWeeks() {
+        val user = listOf("com.netflix.ninja", "com.stremio.one", "dev.tvremote.home", "com.tailscale.ipn", "com.airscreen.app", "com.google.android.gms")
+        val u = days(20, mapOf("com.netflix.ninja" to 300L))
+        assertEquals(listOf("com.stremio.one"), Setup.idle(u, user, setOf("com.airscreen.app")))
+        assertEquals(emptyList<String>(), Setup.idle(days(5, emptyMap()), user, emptySet()))   // TV Setup new: unknown
+        assertEquals(emptyList<String>(), Setup.idle(null, user, emptySet()))
+        val old = (1..20).associate { "2026-10-%02d".format(it) to mapOf("com.stremio.one" to 60L) } + days(14, emptyMap())
+        assertTrue("com.stremio.one" in Setup.idle(old, user, emptySet()))                  // used, but over 2 weeks ago
+        assertEquals(setOf("com.airscreen.app", "com.google.android.inputmethod.latin", "com.foo.dns"),
+            Setup.spareIn("  topResumedActivity=ActivityRecord{1 u0 com.airscreen.app/.Main t12}\nnull\ncom.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME;123\ncom.foo.dns"))
+    }
+
+    /** A low-RAM TV offers its idle apps, ticked; Optimize starves only those asked, never the app on screen; Undo gives them back. */
+    @Test fun lowRamTvStarvesIdleAppsAndUndoGivesThemBack() {
+        val tv = FakeTv(true, "com.netflix.ninja", "com.stremio.one", "com.vieon.tv")
+        tv.user += listOf("com.netflix.ninja", "com.stremio.one", "com.vieon.tv")
+        tv.usage = org.json.JSONObject(days(10, mapOf("com.netflix.ninja" to 900L))).toString()
+        val plan = tv.setup().plan { null }
+        val idle = plan.getJSONArray("idle").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("pkg") } }
+        assertEquals(listOf("com.stremio.one", "com.vieon.tv"), idle)
+        tv.spare = "  topResumedActivity=ActivityRecord{1 u0 com.vieon.tv/.Main t3}"     // opened while the dialog was up
+        tv.setup().apply(Setup.Choice(anim = false, home = false, disable = emptyList(), starve = idle))
+        assertEquals(setOf("com.stremio.one"), tv.starved)
+        assertTrue(tv.disabled.isEmpty())
+        tv.ramKb = "3900000"
+        assertEquals(0, tv.setup().plan { null }.getJSONArray("idle").length())             // 4 GB holds them all
+        tv.setup().undo()
+        assertTrue(tv.starved.isEmpty())
+    }
+
+    /** Apps that work unopened are never idle: a foreground service, a VPN or TV input the system holds, a device admin. */
+    @Test fun appsWorkingUnopenedAreSpared() {
+        val out = """
+            |  * ServiceRecord{a1 u0 com.airscreen.app/.CastService}
+            |    isForeground=true foregroundId=1 foregroundNoti=Notification(channel=cast)
+            |  * ServiceRecord{a2 u0 com.netflix.ninja/.NetflixService}
+            |  * ServiceRecord{a3 u0 com.foo.dns/.DnsVpn}
+            |    permission=android.permission.BIND_VPN_SERVICE
+            |  * ServiceRecord{a4 u0 com.iptv.live/.TvInput}
+            |    permission=android.permission.BIND_TV_INPUT
+            |ComponentInfo{com.kids.guard/com.kids.guard.Admin}
+            """.trimMargin()
+        assertEquals(setOf("com.airscreen.app", "com.foo.dns", "com.iptv.live", "com.kids.guard"), Setup.workingIn(out))
+        val tv = FakeTv(true, "com.airscreen.app", "com.netflix.ninja", "com.kids.guard")
+        tv.user += listOf("com.airscreen.app", "com.netflix.ninja", "com.kids.guard")
+        tv.usage = org.json.JSONObject(days(10, emptyMap())).toString()
+        tv.services = out
+        val plan = tv.setup().plan { null }
+        assertEquals(listOf("com.netflix.ninja"), plan.getJSONArray("idle").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("pkg") } })
+        assertTrue(plan.getBoolean("low_ram"))
+        assertTrue(!plan.getBoolean("idle_auto"))                              // off until ticked
+    }
+
+    /** The nightly switch: off = Nightly starves nothing; on = the apps idle since; an old TV Setup is asked to update; Undo turns it off. */
+    @Test fun nightlySwitchStarvesOnlyWhenOnAndUndoTurnsItOff() {
+        val tv = FakeTv(true, "com.stremio.one")
+        tv.user += "com.stremio.one"
+        tv.usage = org.json.JSONObject(days(10, emptyMap())).toString()
+        assertEquals(emptyList<String>(), tv.setup().autoIdle())                  // off: nothing
+        assertTrue(tv.starved.isEmpty())
+        tv.setupV = "0.56.0"
+        val e = runCatching { tv.setup().apply(Setup.Choice(anim = false, home = false, disable = emptyList(), idleAuto = true)) }.exceptionOrNull()
+        assertTrue(e is dev.tvremote.core.ontv.SetupNeed.Missing)
+        assertTrue(!tv.auto)                                                       // refused before any step
+        tv.setupV = "0.56.1"
+        tv.setup().apply(Setup.Choice(anim = false, home = false, disable = emptyList(), idleAuto = true))
+        assertTrue(tv.auto)
+        assertTrue(tv.starved.isEmpty())                                           // the switch alone starves nothing now
+        assertEquals(listOf("com.stremio.one"), tv.setup().autoIdle())
+        assertEquals(setOf("com.stremio.one"), tv.starved)
+        tv.setup().apply(Setup.Choice(anim = false, home = false, disable = emptyList()))   // an older page: the switch is left on
+        assertTrue(tv.auto)
+        tv.setup().undo()
+        assertTrue(!tv.auto)
+        assertTrue(tv.starved.isEmpty())
+    }
 
     /** The site's list adds and drops suggestions, and only adds to KEEP / FACTORY; a bad pattern leaves the whole list out. */
     @Test fun theSitesBloatListOnlyAddsToWhatIsKept() {
@@ -197,6 +293,7 @@ class SetupTest {
         assertTrue(out, "\$A shell 'appops set com.brand.locked RUN_IN_BACKGROUND default; appops set com.brand.locked RUN_ANY_IN_BACKGROUND default'" in out)
         assertTrue(out, "reboot" !in out)
         assertTrue(out, "rm -f ${Setup.STARVE_LIST}" in out)
+        assertTrue(out, "rm -f ${Setup.IDLE_AUTO}" in out)
     }
 
     @Test fun aTvThatRestartsMidwayStopsAndNamesTheApp() {
@@ -271,6 +368,7 @@ class SetupTest {
             "\$A shell 'pm enable --user ${dev.tvremote.core.ontv.TvUser.ID} com.google.android.tvlauncher'",
             "\$A shell 'pm enable --user ${dev.tvremote.core.ontv.TvUser.ID} com.google.android.tungsten.setupwraith/.Home'",
             "\$A shell 'pm enable --user ${dev.tvremote.core.ontv.TvUser.ID} com.mitv.tvhome'",
+            "\$A shell 'rm -f ${Setup.IDLE_AUTO}'",
             "\$A shell 'cmd package set-home-activity com.google.android.tvlauncher/.MainActivity'",
             "\$A shell 'rm -f ${Setup.OFF_LIST} ${dev.tvremote.core.ontv.LauncherSwap.REC}'",
             "\$A shell 'for k in ${Setup.ANIM}; do settings put global \$k 1.0; done'",

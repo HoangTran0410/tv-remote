@@ -33,21 +33,19 @@ object WidgetSettings {
     private const val ROW_FOCUS = 0x2EFFFFFF; private const val ROW_REST = 0x12FFFFFF; private const val ROW_EDGE = 0x1FFFFFFF
     private const val CHIP_ON = 0x408AB4F8; private const val CHIP_OFF = 0x14FFFFFF
 
-    /** "Paris · UTC +1 · DST": a zone option's city with its offset from UTC now ("UTC", "UTC -5", "UTC +5:30") and, for a zone with daylight time, whether it is on it ("DST") or not ("STD"): the offset already follows it by itself. */
+    /** "Paris · UTC +1": a zone option's city with its offset from UTC now ("UTC", "UTC -5", "UTC +5:30"; it follows daylight time by itself). Twin: homeZoneWord in js/home.js. */
+    internal fun zoneLabel(city: String, offsetMin: Int): String {
+        val h = Math.abs(offsetMin) / 60; val r = Math.abs(offsetMin) % 60
+        val gmt = if (offsetMin == 0) "UTC" else "UTC " + (if (offsetMin < 0) "-" else "+") + h + (if (r != 0) ":" + "%02d".format(r) else "")
+        return "$city · $gmt"
+    }
     private fun zoneWord(a: Context, v: String): String {
         if (v == "local") return a.getString(R.string.zone_tv)
-        val tz = java.util.TimeZone.getTimeZone(v)
-        val now = System.currentTimeMillis()
-        val m = tz.getOffset(now) / 60000
-        val h = Math.abs(m) / 60; val r = Math.abs(m) % 60
-        val gmt = if (m == 0) "UTC" else "UTC " + (if (m < 0) "-" else "+") + h + (if (r != 0) ":" + "%02d".format(r) else "")
-        val dst = if (!tz.useDaylightTime()) "" else " · " + (if (tz.inDaylightTime(java.util.Date(now))) "DST" else "STD")
-        return HomeConfig.city(v) + " · " + gmt + dst
+        return zoneLabel(HomeConfig.city(v), java.util.TimeZone.getTimeZone(v).getOffset(System.currentTimeMillis()) / 60000)
     }
 
     private fun word(a: Context, id: String): String =
-        if (id == "home.o_zone") a.getString(R.string.g_zone)
-        else if (id.startsWith("home.ov_") && (id.removePrefix("home.ov_") == "local" || id.removePrefix("home.ov_") in HomeConfig.CITIES)) zoneWord(a, id.removePrefix("home.ov_"))
+        if (id.startsWith("home.ov_") && (id.removePrefix("home.ov_") == "local" || id.removePrefix("home.ov_") in HomeConfig.CITIES)) zoneWord(a, id.removePrefix("home.ov_"))
         else a.resources.getIdentifier(id.replace('.', '_'), "string", a.packageName).let { if (it != 0) a.getString(it) else id.substringAfterLast('_') }
 
     /** The words of every option's value for widget [k] in [conf], in the schema's order, e.g. "Big", "Minimal", "Light" (the state line of the widget's row). */

@@ -11,11 +11,11 @@ A slow TV? Optimize makes apps open faster. Nothing is uninstalled, and **Undo**
 
 > 💡 Lost the home screen after optimizing? On the TV: Settings → Apps → System apps → Android TV Home (or Google TV Home) → **Enable**.
 
-> 💡 Remote buttons (Input, YouTube, Netflix) dead after the stock launcher is off? TV Setup brings them back (switch off in **Optimize TV** > **Remote buttons**). See [dead keys](keyfix.md).
+> 💡 Remote buttons (Input, YouTube, Netflix) dead after the stock launcher is off? TV Setup brings them back. See [dead keys](keyfix.md).
 
 > 💡 Lists from [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (400+ TVs), UAD-NG, TV Slim, our users.
 
-> 🧊 An app the TV will not turn off is barred from background running. Undo restores it.
+> 🧊 No background running (Undo restores): apps the TV will not turn off; low-memory TVs: apps unopened for 2 weeks, nightly with **Every night…**. Casting, VPN apps are spared.
 
 > 🛡️ Apps holding saved Wi-Fi or the HDMI / TV inputs are never turned off, cleared or removed.
 
@@ -23,6 +23,6 @@ A slow TV? Optimize makes apps open faster. Nothing is uninstalled, and **Undo**
 
 > 💾 Restore script: Undo via adb.
 
-> 💡 Works on real TVs only, not on phones or tablets.
+> 💡 TVs only, not phones or tablets.
 
 ### Tips

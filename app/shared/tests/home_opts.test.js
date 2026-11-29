@@ -12,7 +12,7 @@ const from = src.indexOf('const homeOpt'), to = src.indexOf('// One dialog for e
 assert.ok(from > 0 && to > from);
 const sb = { T: (k) => k, HOME_WIDGET_WORDS: { weather: 'home.w_weather' }, el: (tag, o = {}, ...kids) => ({ tag, ...o, kids }) };
 vm.createContext(sb);
-vm.runInContext((sizes + src.slice(from, to)).replace(/^(let|const) /gm, 'var ') + '\nthis.homeOpt = homeOpt; this.prev = homeCardPrev;', sb);
+vm.runInContext((sizes + src.slice(from, to)).replace(/^(let|const) /gm, 'var ') + '\nthis.homeOpt = homeOpt; this.prev = homeCardPrev; this.zw = homeZoneWord;', sb);
 
 const v = (...ids) => ids.map((id) => ({ id, w: 'home.ov_' + id }));
 const schema = {
@@ -42,4 +42,14 @@ test('the clock\'s preview keeps face and theme apart: minimal can be light', ()
 test('another card is drawn glass or tonal, big or small', () => {
   assert.match(sb.prev('weather', { wschema: schema, wopt: { weather: { look: 'tonal' } } }).className, /wcard tonal big/);
   assert.match(sb.prev('weather', { wschema: schema, wsize: { weather: 'small' } }).className, /wcard glass$/);
+});
+
+test('a time zone is worded "City · UTC +1" (offset now, no DST / STD); "local" is the TV\'s own', () => {
+  const jan = Date.UTC(2026, 0, 15, 12), jul = Date.UTC(2026, 6, 15, 12);
+  assert.equal(sb.zw('local'), 'home.zone_tv');
+  assert.equal(sb.zw('Asia/Ho_Chi_Minh', jan), 'Ho Chi Minh · UTC +7');
+  assert.equal(sb.zw('America/New_York', jan), 'New York · UTC -5');
+  assert.equal(sb.zw('America/New_York', jul), 'New York · UTC -4');   // follows daylight time by itself
+  assert.equal(sb.zw('Asia/Kolkata', jan), 'Kolkata · UTC +5:30');
+  assert.equal(sb.zw('Atlantic/Reykjavik', jan), 'Reykjavik · UTC');
 });

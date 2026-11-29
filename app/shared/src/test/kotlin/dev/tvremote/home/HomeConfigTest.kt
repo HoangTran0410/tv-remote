@@ -238,8 +238,8 @@ class HomeConfigTest {
         for (k in HomeConfig.WIDGETS) assertEquals("size", s.getJSONArray(k).getJSONObject(0).getString("id"))   // every card has a size, in "wsize"
         assertEquals("wsize", s.getJSONArray("clock").getJSONObject(0).getString("store"))
         val clock = s.getJSONArray("clock")
-        assertEquals(listOf("size", "face", "theme", "look"), List(clock.length()) { clock.getJSONObject(it).getString("id") })
-        val face = clock.getJSONObject(1)
+        assertEquals(listOf("size", "zone", "face", "theme", "look"), List(clock.length()) { clock.getJSONObject(it).getString("id") })
+        val face = clock.getJSONObject(2)
         assertEquals("classic", face.getString("default")); assertEquals("home.o_face", face.getString("label"))
         assertEquals(listOf("classic", "minimal", "roman", "modern", "digital"), List(5) { face.getJSONArray("values").getJSONObject(it).getString("id") })
         assertEquals("home.ov_minimal", face.getJSONArray("values").getJSONObject(1).getString("w"))

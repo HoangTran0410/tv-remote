@@ -74,7 +74,7 @@ internal fun Widgets.clock(mode: Int): View {
 }
 
 /** "T4" / "CN": the short Vietnamese weekday. */
-internal fun viDay(d: Date) = Calendar.getInstance().apply { time = d }.get(Calendar.DAY_OF_WEEK).let { if (it == Calendar.SUNDAY) "CN" else "T$it" }
+internal fun viDay(d: Date, zone: java.util.TimeZone? = null) = Calendar.getInstance(zone ?: java.util.TimeZone.getDefault()).apply { time = d }.get(Calendar.DAY_OF_WEEK).let { if (it == Calendar.SUNDAY) "CN" else "T$it" }
 
 /**
  * An analog face drawn by hand: ticks, numbers, hour and minute hands. It redraws itself once a minute while it is on screen (a
@@ -114,7 +114,7 @@ internal class ClockFace(private val dp: (Number) -> Int, c: Context, val style:
         if (style == "digital" || style == "modern") {               // their words, once a minute: drawing allocates nothing else
             val d = Date(now)
             digits = digitsF.format(d); dateLine = dateF.format(d).replaceFirstChar { it.uppercase() }
-            dayLine = if (locale.language == "vi") viDay(d) + " " + dayF.format(d) else dayF.format(d).uppercase()
+            dayLine = if (locale.language == "vi") viDay(d, zone) + " " + dayF.format(d) else dayF.format(d).uppercase()
         }
         if (style == "digital") { digital(cv, w, h); return next(now) }
         if (style == "modern") { modern(cv, cx, cy, r, hr, min); return next(now) }

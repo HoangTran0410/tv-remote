@@ -438,11 +438,11 @@ A slow TV? Optimize makes apps open faster. Nothing is uninstalled, and **Undo**
 
 > 💡 Lost the home screen after optimizing? On the TV: Settings → Apps → System apps → Android TV Home (or Google TV Home) → **Enable**.
 
-> 💡 Remote buttons (Input, YouTube, Netflix) dead after the stock launcher is off? TV Setup brings them back (switch off in **Optimize TV** > **Remote buttons**). See [dead keys](#keyfix).
+> 💡 Remote buttons (Input, YouTube, Netflix) dead after the stock launcher is off? TV Setup brings them back. See [dead keys](#keyfix).
 
 > 💡 Lists from [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (400+ TVs), UAD-NG, TV Slim, our users.
 
-> 🧊 An app the TV will not turn off is barred from background running. Undo restores it.
+> 🧊 No background running (Undo restores): apps the TV will not turn off; low-memory TVs: apps unopened for 2 weeks, nightly with **Every night…**. Casting, VPN apps are spared.
 
 > 🛡️ Apps holding saved Wi-Fi or the HDMI / TV inputs are never turned off, cleared or removed.
 
@@ -450,7 +450,7 @@ A slow TV? Optimize makes apps open faster. Nothing is uninstalled, and **Undo**
 
 > 💾 Restore script: Undo via adb.
 
-> 💡 Works on real TVs only, not on phones or tablets.
+> 💡 TVs only, not phones or tablets.
 
 ### Tips
 
@@ -555,6 +555,8 @@ TV Home has two more widgets that read their data straight from the source, with
 > 💡 On the TV Home app and the web page. The sources are in a signed list on the site, so one can move without an app update.
 
 > 💡 A widget’s ⚙ has a **Tonal** style (a warm widget, like weather and system) on every widget except the clock.
+
+> 💡 The clock has a **Time zone** option: pick one of ~75 cities and its time, date and face follow that city (default: the TV's own).
 
 ## QR widgets and Manage from phone on TV Home
 
@@ -990,7 +992,7 @@ Reading aloud needs Google Speech Services (or another engine) with that languag
 Two ways: lay a picture **over the TV's screen** (above every app), or **play** a photo or video from your device.
 
 1. Tap **✏️** by the picture, then **🖼️ Picture**.
-2. Pick a picture from your device.
+2. Pick a picture from your device. A GIF plays on the TV (up to 2.5 MB and 1280 pixels).
 3. Size it with **−** / **+**. Changed your mind? Tap **Cancel**.
 4. Tap **✓ Put on TV**.
 
