@@ -154,6 +154,7 @@ Phone app only. Android TVs need ADB; LG TVs use their own pointer.
 ### Tips
 
 - Left-handed: the swap button at the foot of the scroll strip puts the strip on the left and the close button on the right (remembered).
+- Pointer drifts while you carry the phone? Tap the hand button at the scroll strip's foot: the pointer then moves only while you hold **Aim** (off by default). Tapping the pad while holding it still clicks where you aimed.
 
 ## Turn on ADB by hand (if needed)
 

@@ -20,3 +20,4 @@ Chỉ có ở app điện thoại. Android TV cần ADB; TV LG dùng con trỏ c
 ### Mẹo
 
 - Người thuận tay trái: nút đổi chỗ ở chân dải cuộn đặt dải sang trái, nút đóng sang phải (nhớ lựa chọn).
+- Con trỏ trôi khi cầm máy? Bấm nút bàn tay ở chân dải cuộn: con trỏ chỉ chạy khi giữ nút **Ngắm** (tắt mặc định). Chạm ô khi đang giữ vẫn click đúng chỗ đã ngắm.
