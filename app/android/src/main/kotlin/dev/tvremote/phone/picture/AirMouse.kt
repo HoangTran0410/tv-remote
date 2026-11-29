@@ -188,6 +188,10 @@ internal fun MainActivity.airPad(): FrameLayout {
         row.addView(gl); row.addView(dl)
         table.addView(row)
     }
+    val aimRow = android.widget.TableRow(this)                       // shown only with hold-to-aim on (showAim)
+    aimRow.addView(label(T("air.pad_aim"), 14, TEXT).apply { gravity = Gravity.END; setPadding(0, dp(3), dp(12), dp(3)) })
+    aimRow.addView(label(T("air.pad_steer"), 14, MUTED).apply { setPadding(0, dp(3), 0, dp(3)) })
+    table.addView(aimRow, 0)
     hint.addView(table, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
     hint.setPadding(dp(16), 0, dp(68), 0)                             // clear of the scroll strip
     pad.addView(hint, FrameLayout.LayoutParams(-1, -1))
@@ -312,6 +316,7 @@ internal fun MainActivity.airPad(): FrameLayout {
     }
     fun showAim() {
         aim.visibility = if (Air.holdAim) View.VISIBLE else View.GONE
+        aimRow.visibility = aim.visibility
         aimOpt.alpha = if (Air.holdAim) 1f else 0.5f
         place(prefs.getBoolean("airLeft", false))
     }

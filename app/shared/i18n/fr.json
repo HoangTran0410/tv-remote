@@ -2836,6 +2836,8 @@
   "air.pad_select": "Glisser ou sélectionner",
   "air.pad_two": "Deux doigts, bande latérale",
   "air.pad_scroll": "Défiler",
+  "air.pad_aim": "Maintenez Viser, inclinez",
+  "air.pad_steer": "Déplacer",
   "air.swap": "Changer le côté de la bande de défilement (gaucher)",
   "air.aim": "Viser : maintenir pour diriger le pointeur avec le téléphone",
   "air.hold_aim": "Déplacer le pointeur seulement en maintenant Viser",
