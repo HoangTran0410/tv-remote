@@ -6,6 +6,8 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Typing into the TV's text box (phone app and computer app): new setting "Change only the letters you edited (newer TVs)", off by default. On, an edit (a paste in the middle too) goes as one select-and-replace of the changed letters, with the TV's own counters, instead of Backspaces back to it and the rest typed again (#31, #34; the way Libremote does it). A TV that does not confirm it gets the Backspaces as before, for that field. Off, nothing changes; the TV's clipboard is never used for typing.
+
 - Optimize TV on a TV with little memory (under 2.5 GB) offers to stop apps you installed but have not opened for 2 weeks from running in the background (ticked; read from TV Setup's app use, at least 7 days of it). They still open and play as before; Undo gives it back. Apps that work without being opened are never picked: a foreground service (casting, AirPlay, sync), a VPN, a TV input (live channels), a device admin (parental control), besides keyboards, accessibility, screensavers.
 - Optimize TV's new switch "Every night, also stop apps that go unused" (low-memory TVs, off by default; needs the next TV Setup): its nightly upkeep then stops apps that have gone 2 weeks unopened, with the same picks; the Health tab's night line counts them, and Undo turns the switch off and gives them back.
 - LG TVs: the app waits for the TV's answer to its first hello before asking anything else, and a set that still hangs up at once is tried again with the plain pairing request alone (#36). The log now says why a TV closed the connection.
@@ -23,7 +25,6 @@ Web 0.58.0 · Phone app 0.55.0 · TV app 0.56.0 · TV Home 0.36.0 · TV Channels
 - TV Home tab: opening TV Home's settings no longer fails on a TV whose browser is older than Chrome 92 (Android 12 boxes with an old WebView).
 
 - Typing into the TV's text box (phone app and computer app): the TV now ends up with exactly what the box says, also after an edit in the middle of a long text (a URL with its first letter changed lost letters, or had its end typed twice, #31). The app sends a few keys at a time and checks what the TV says it holds before the next ones.
-- Pasting a selection from the phone into the TV no longer loses letters: it goes as one insert or clipboard paste instead of a stream of key events; single letters typed live stay key events.
 - The text box keeps the cursor where you put it when the TV reports its text back.
 - Draw on the TV: a GIF put on the TV now plays there instead of standing still (up to 2.5 MB and 1280 pixels; bigger ones stay still). Needs the new TV Setup; an older one shows its first frame.
 

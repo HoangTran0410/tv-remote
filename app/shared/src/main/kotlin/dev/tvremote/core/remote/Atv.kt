@@ -112,6 +112,9 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
     /** A text field on the TV that takes text from the keyboard service: what is in it now and its label (a hint such as "Search"). */
     class Field(val text: String, val label: String)
 
+    /** Replacing [start, end) of the old text (UTF-16 indices, as Android's Editable counts) with [text] gives the new one. */
+    internal data class Span(val start: Int, val end: Int, val text: String)
+
     @Volatile private var shown: Field? = null
     @Volatile private var told: String? = null                        // the field's text as the TV last said it, ours or not
     @Volatile private var onTv: String? = null                        // what the field reads, as the TV said or, silent, as we sent it
@@ -129,6 +132,15 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
     internal var clock: () -> Long = { System.currentTimeMillis() }
     internal var tap: ((ByteArray) -> Unit)? = null                   // tests: what would go on the wire
 
+    /**
+     * "Edit text in place" (Settings, off by default, #31): a change to a field the TV says the text of goes as one edit that
+     * selects the changed span and replaces it, as Libremote does, instead of Backspaces back to it and the rest typed again.
+     * Newer TVs apply it where it is (the reporter's Android 14 box); a BRAVIA appends whatever comes, so an edit the TV does
+     * not confirm falls back to [steer]'s Backspaces, and the field stays on them until it goes. Off: nothing on the wire changes.
+     */
+    @Volatile var inPlace = false
+    @Volatile private var inPlaceFailed = false                       // this field did not take an edit in place: Backspaces until it goes
+
     /** The text field that has the focus on the TV, null when none (or the TV does not tell: [keys] then). */
     val currentField: Field? get() = shown
 
@@ -144,6 +156,7 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
 
     private fun setField(f: Field?) {
         shown = f
+        if (f == null) inPlaceFailed = false                          // the next field gets its own try
         fieldSeq++
         try { onField?.invoke() } catch (ignored: Exception) { }
     }
@@ -256,7 +269,7 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
             if (b == null) return
             val st = Pb.read(b)
             val c = st[1]?.firstOrNull() as? Long ?: 0L
-            if (c != 0L) { field = c; fieldFromStatus = true }
+            if (c != 0L || inPlace) { field = c; fieldFromStatus = true }   // in place: every report's counter, a 0 left out by protobuf too (Libremote)
             val v = (st[2]?.firstOrNull() as? ByteArray)?.toString(Charsets.UTF_8) ?: ""
             told = v; onTv = v; reports++
             val f = shown ?: return
@@ -290,7 +303,7 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
             val v = (p[2]?.firstOrNull() as? ByteArray)?.toString(Charsets.UTF_8) ?: ""
             val l = (p[6]?.firstOrNull() as? ByteArray)?.toString(Charsets.UTF_8) ?: ""
             val c = p[1]?.firstOrNull() as? Long ?: 0L
-            if (c != 0L) { field = c; fieldFromStatus = true }
+            if (c != 0L || inPlace) { field = c; fieldFromStatus = true }
             told = v; onTv = v; reports++
             val f = shown
             if (f != null && echo()) { recheck(); return@let }        // our own edit coming back: ours is newer
@@ -360,15 +373,14 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
     /**
      * [del] Backspaces, then [add] inserted, then Enter. With a field the text goes through the keyboard service (accents too)
      * and [currentField] follows what it should now read; without one (an app with its own keyboard, or a TV that never
-     * says) one live letter goes as a key, a pasted selection as one insert.
+     * says) letters go as [keys].
      */
     override fun type(del: Int, add: String, enter: Boolean) {
         val f = shown
         val l = lefts
         if (f == null) {
             repeat(del) { key(67, SHORT) }
-            // a pasted selection is several key events sent back to back; TVs drop some of them, so insert it in one edit.
-            if (add.isNotEmpty()) { if (!bulk(add) && typable(add)) keys(add) else text(add) }
+            if (add.isNotEmpty()) { if (typable(add)) keys(add) else text(add) }
             if (enter) key(66, SHORT)
             return
         }
@@ -440,6 +452,16 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
             while (keep < have.length && keep < want.length && have[keep] == want[keep]) keep++
             if (keep > 0 && Character.isHighSurrogate(have[keep - 1])) keep--
             val n = reports
+            if (inPlace && !inPlaceFailed && imeFromInject && ime != 0L) {   // the field's id known (msg 20): one edit over the changed span
+                val c = span(have, want)
+                post(0) { inPlaceEdit(ime, field, c) }
+                val heard = hear(n, want, 1)
+                silent = heard == null
+                if (heard == want) { have = want; stuck = 0; continue }
+                inPlaceFailed = true                                  // not confirmed: Backspaces from what it says, for this field
+                have = heard ?: want                                  // silent: taken as done, the look again below mends it from its report
+                continue
+            }
             val expect: String
             var presses = 0
             if (have.length > keep) {
@@ -763,11 +785,30 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
             else -> 0
         }
 
+        /** The changed span between [old] and [new]: their common start and end left out, never half an emoji on either side. */
+        internal fun span(old: String, new: String): Span {
+            var pre = 0
+            while (pre < old.length && pre < new.length && old[pre] == new[pre]) pre++
+            if (pre > 0 && Character.isHighSurrogate(old[pre - 1])) pre--
+            var suf = 0
+            val most = minOf(old.length, new.length) - pre
+            while (suf < most && old[old.length - 1 - suf] == new[new.length - 1 - suf]) suf++
+            if (suf > 0 && Character.isLowSurrogate(old[old.length - suf])) suf--
+            return Span(pre, old.length - suf, new.substring(pre, new.length - suf))
+        }
+
+        /**
+         * remote_ime_batch_edit {1 field id, 2 counter, 3 edits}, edits 1 select {2 start, 3 end} then 2 replace {1 start, 2 end,
+         * 3 text}: the TV commits the text over the selection (Libremote's PROTOCOL.md; a plain insert lands at the caret).
+         */
+        internal fun inPlaceEdit(fieldId: Long, counter: Long, c: Span): ByteArray {
+            val select = Pb().msg(1, Pb().int(2, c.start.toLong()).int(3, c.end.toLong()).bytes()).bytes()
+            val replace = Pb().msg(2, Pb().int(1, c.start.toLong()).int(2, c.end.toLong()).str(3, c.text).bytes()).bytes()
+            return Pb().msg(21, Pb().int(1, fieldId).int(2, counter).msg(3, select).msg(3, replace).bytes()).bytes()
+        }
+
         /** True when [keys] types [t] exactly: every character has a key of its own. */
         fun typable(t: String): Boolean = t.all { code(it) != 0 }
-
-        /** Several letters: a paste, not the one letter at a time live typing sends as it is typed. */
-        fun bulk(t: String): Boolean = t.codePointCount(0, t.length) > 1
 
         /**
          * What proves the code was read off the TV: SHA-256 of both keys (ours first) and the code's last four characters. Its

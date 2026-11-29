@@ -15,6 +15,7 @@ const sleep = (ms) => new Promise((z) => setTimeout(z, ms));
 const CAN_BUZZ = CORE !== 'phone' && !!navigator.vibrate && matchMedia('(pointer: coarse)').matches;   // the phone app has its own switch (Settings)
 const buzzOn = () => { try { return localStorage.getItem('buzz') !== '0'; } catch { return true; } };
 const kbdAutoOn = () => { try { return localStorage.getItem('kbdauto') !== '0'; } catch { return true; } };   // the TV's keyboard opens the typing box (remote.js)
+const inPlaceOn = () => { try { return localStorage.getItem('inplace') === '1'; } catch { return false; } };   // edits to the TV's field go as one replace (Atv.inPlace), off by default
 const buzz = () => { if (CAN_BUZZ && buzzOn()) try { navigator.vibrate(15); } catch {} };
 // Questions asked in the page, not with confirm() / prompt(): they look the same everywhere, and the computer app's window
 // (a bare web view) has no dialogs of its own. ask(text) → true / false; ask(text, { value }) → the typed text, or null.

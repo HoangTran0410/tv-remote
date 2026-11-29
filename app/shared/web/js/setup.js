@@ -78,6 +78,9 @@ $('#buzzpick').addEventListener('click', (e) => { const b = e.target.closest('bu
 const showKbdAuto = () => $('#kbdautopick').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === (kbdAutoOn() ? '1' : '0')));
 showKbdAuto();
 $('#kbdautopick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; try { localStorage.setItem('kbdauto', b.dataset.v); } catch {} showKbdAuto(); });
+const showInPlace = () => $('#inplacepick').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === (inPlaceOn() ? '1' : '0')));
+showInPlace();
+$('#inplacepick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; try { localStorage.setItem('inplace', b.dataset.v); } catch {} showInPlace(); });
 $('#langpick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.v !== LANG) setLang(b.dataset.v); });
 showPicks();
 if (window.LANG_KEEP && window.LANG_KEEP.settings) setTimeout(() => $('#aboutbtn').click(), 0);   // it reloaded for the new language: back where it was

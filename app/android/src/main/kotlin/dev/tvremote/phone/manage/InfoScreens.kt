@@ -1,5 +1,6 @@
 package dev.tvremote.phone.manage
 
+import dev.tvremote.phone.remote.applyInPlace
 import dev.tvremote.phone.remote.closeFieldLink
 import dev.tvremote.phone.remote.openFieldLink
 import dev.tvremote.phone.NotificationRemote
@@ -157,6 +158,16 @@ internal fun MainActivity.buildSettings(): View {
     fieldLabel()
     box.addView(fieldRow)
     box.addView(note(T("about.type_in_field_note")))
+    lateinit var inPlaceRow: Button                                  // #31: edits go as one replace on TVs that take it (Atv.inPlace)
+    val inPlaceLabel = { inPlaceRow.setToggle(prefs.getBoolean("fieldInPlace", false), T("about.edit_in_place")) }
+    inPlaceRow = row("") {
+        prefs.edit().putBoolean("fieldInPlace", !prefs.getBoolean("fieldInPlace", false)).apply()
+        inPlaceLabel()
+        applyInPlace()
+    }
+    inPlaceLabel()
+    box.addView(inPlaceRow)
+    box.addView(note(T("about.edit_in_place_note")))
 
     box.addView(head(T("info_screens.updates")), gap(18))
     lateinit var auto: Button

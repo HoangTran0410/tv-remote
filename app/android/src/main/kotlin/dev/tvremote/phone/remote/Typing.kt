@@ -115,6 +115,14 @@ internal fun MainActivity.fieldShown(f: Atv.Field?) {
 /** Follows the TV's text field for as long as [a] is the remote in use. */
 internal fun MainActivity.watchField(a: Atv) {
     a.onField = { ui.post { if (basic === a || fieldLink === a) fieldShown(a.currentField) } }
+    a.inPlace = prefs.getBoolean("fieldInPlace", false)
+}
+
+/** Settings → "Change only the letters you edited" (pref "fieldInPlace", off by default) reaches the links in use at once. */
+internal fun MainActivity.applyInPlace() {
+    val on = prefs.getBoolean("fieldInPlace", false)
+    (basic as? Atv)?.inPlace = on
+    fieldLink?.inPlace = on
 }
 
 /**

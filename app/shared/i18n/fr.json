@@ -241,6 +241,8 @@
   "about.tv_keyboard_manual": "Ne pas l’ouvrir",
   "about.type_in_field": "Écrire directement dans le champ de la TV",
   "about.type_in_field_note": "Même avec ADB : Entrée valide le champ, et son texte se modifie. La première fois, la TV affiche un code d'association.",
+  "about.edit_in_place": "Ne changer que les lettres modifiées (TV récentes)",
+  "about.edit_in_place_note": "Désactivé : la TV efface jusqu'à la modification et retape la suite. Si la TV ne suit pas, l'app y revient d'elle-même.",
   "about.census": "Envoyer des statistiques anonymes",
   "about.census_send": "Envoyer",
   "about.census_none": "Ne pas envoyer",
