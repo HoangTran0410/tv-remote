@@ -1474,6 +1474,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "43d9f4c98bb8e8d7527d3847|0.57.0": {
+  "at": "2026-11-30T23:30:54+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MOOR2 a11: app-limit rule (close YouTube) during back-off after an unanswered Allow USB debugging; 5555 open, ADB on: user state, message already says Reconnect"
+ },
  "441a305bdfd9a70cfcc633d7|0.37.0": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 1,
