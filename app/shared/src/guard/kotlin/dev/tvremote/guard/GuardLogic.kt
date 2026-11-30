@@ -56,7 +56,8 @@ object GuardLogic {
      * to start the TV's assistant while it asked the screen for assist data (census 4ccc4845), a TextClock unregistering a receiver
      * the system had already dropped while its screen was closed (630851a6), the system's window manager failing on its own record
      * while the app told it a screen had paused or stopped (an Allwinner H616 on Android 10, e19ee5e7: the NPE is thrown inside
-     * system_server and sent back through the binder). Logged, not shown or sent, and the app goes on.
+     * system_server and sent back through the binder), realme's ViewRootImpl taking a debug screenshot of a window not yet sized
+     * (ColorOS dumpViewAndClick, 6cf50e3d). Logged, not shown or sent, and the app goes on.
      */
     fun systemFault(t: Throwable): Boolean {
         val f = t.stackTrace
@@ -65,7 +66,8 @@ object GuardLogic {
             f.any { it.className == "android.widget.TextClock" && it.methodName == "onDetachedFromWindow" }
         val lifecycle = f.take(8).any { it.className == "android.os.Parcel" && it.methodName == "readException" } &&   // thrown on the system's side
             f.any { it.className.startsWith("android.app.servertransaction.") && it.methodName == "postExecute" }   // the app reporting pause / stop back
-        return assist || clock || lifecycle
+        val oemShot = t is IllegalArgumentException && f.take(8).any { it.className == "android.view.ViewRootImpl" && it.methodName == "dumpScreenshot" }   // realme's own, not AOSP
+        return assist || clock || lifecycle || oemShot
     }
 
     /** The whole text saved to the file and put on the clipboard: when, which app and phone, which thread, then the stack. */

@@ -2609,6 +2609,11 @@
   "n": 2,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "6cf50e3d4e923e03541ee45d|0.10.0": {
+  "at": "2026-11-30T15:43:56+07:00",
+  "n": 1,
+  "note": "realme ColorOS ViewRootImpl.dumpScreenshot on a 0-size window: Guard now treats it as Android's own fault"
+ },
  "6d3fd1a68f8079203661e09d|0.34.0": {
   "at": "2026-10-29T18:31:20+07:00",
   "n": 1,

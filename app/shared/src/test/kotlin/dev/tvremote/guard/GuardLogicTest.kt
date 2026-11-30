@@ -56,6 +56,11 @@ class GuardLogicTest {
         assertTrue(GuardLogic.systemFault(paused))
         assertFalse(GuardLogic.systemFault(NullPointerException("x").apply {
             stackTrace = arrayOf(StackTraceElement("a.B", "onPause", "X.java", 1), StackTraceElement("android.app.servertransaction.PauseActivityItem", "execute", "X.java", 1)) }))   // our own onPause: still reported
+        assertTrue(GuardLogic.systemFault(IllegalArgumentException("width and height must be > 0").apply {
+            stackTrace = arrayOf(StackTraceElement("android.graphics.Bitmap", "createBitmap", "X.java", 1), StackTraceElement("android.view.ViewRootImpl", "dumpScreenshot", "X.java", 1),
+                StackTraceElement("android.view.ViewRootImpl", "dumpViewAndClick", "X.java", 1)) }))   // realme RMX3300, 6cf50e3d
+        assertFalse(GuardLogic.systemFault(IllegalArgumentException("width and height must be > 0").apply {
+            stackTrace = arrayOf(StackTraceElement("android.graphics.Bitmap", "createBitmap", "X.java", 1), StackTraceElement("a.B", "draw", "X.java", 1)) }))   // our own bitmap: still reported
     }
 
     @Test fun `the report has when, app, android, device, thread and the stack`() {
