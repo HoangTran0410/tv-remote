@@ -3259,6 +3259,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout), not a code fault"
  },
+ "9101c2e863afb4d0d2887a50|0.57.0": {
+  "at": "2026-11-30T10:48:19+07:00",
+  "n": 1,
+  "note": "HY320 projector fake ADT-3 sdk 34, rs allow: add-on stopped (firmware force-stops it), nothing to fix"
+ },
  "91a5ee662f21120ec67e968e|0.30.0": {
   "at": "2026-11-16T01:02:34+07:00",
   "n": 20,
