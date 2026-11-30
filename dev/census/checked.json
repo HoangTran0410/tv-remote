@@ -4614,6 +4614,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "d6dc1cd214ea8b56670b9c93|0.57.0": {
+  "at": "2026-11-30T12:03:53+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-ASTR0 sdk 30: add-on running, taken out 3x, rs n/a below 33: firmware drops the a11y entry, nothing to fix"
+ },
  "d74a3a515bffb76d196ca9c9|0.50.0": {
   "at": "2026-11-19T21:01:00+07:00",
   "n": 1,
