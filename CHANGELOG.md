@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Video on the TV: the phone's camera now shows over a video already playing (YouTube on a Sony BRAVIA held the TV's video decoder, and the box closed with "the TV cannot play this video"); TV Setup falls back to the TV's software decoder.
 - realme phones: an error inside the phone's own screen recorder no longer shows a crash box in the apps.
 - A TV whose own ADB keeps crashing and restarting (seen on Allwinner A18S boxes) is now told so, with what to try, by TV Setup and the self-check, instead of "turn on ADB debugging" when it is already on.
 - Samsung and LG TVs: tapping a key or an app just as the link to the TV closed no longer crashes the phone app; the tap is dropped.

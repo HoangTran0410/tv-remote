@@ -267,6 +267,14 @@ internal object VideoLayer {
         if (b != null) try { (app?.getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.removeView(b) } catch (e: Exception) { }
     }
 
+    /** The TV's software H.264 decoder (Android's own, every TV has one), or null. */
+    private fun softAvc(): MediaCodec? {
+        val name = android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS).codecInfos.firstOrNull { i ->
+            !i.isEncoder && (i.name.startsWith("OMX.google.") || i.name.startsWith("c2.android.")) && i.supportedTypes.any { it.equals("video/avc", true) }
+        }?.name ?: return null
+        return MediaCodec.createByCodecName(name)
+    }
+
     /** A camera's frames, decoded straight onto the window's surface; the window goes when the stream ends. */
     private fun stream(k: Socket, inp: DataInputStream, head: JSONObject) {
         val ready = java.util.concurrent.CountDownLatch(1)
@@ -290,10 +298,25 @@ internal object VideoLayer {
             val sf = surface ?: return
             val fmt = MediaFormat.createVideoFormat("video/avc", head.optInt("w", 1280), head.optInt("h", 720))
             if (Build.VERSION.SDK_INT >= 30) fmt.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
-            val c = MediaCodec.createDecoderByType("video/avc")
-            codec = c
-            c.configure(fmt, sf, null, 0)
-            c.start()
+            var soft = false                                          // the TV's own software decoder, once the hardware one said no
+            fun make(): MediaCodec {
+                val c = if (soft) softAvc() ?: throw IllegalStateException("no software decoder") else MediaCodec.createDecoderByType("video/avc")
+                codec = c
+                c.configure(fmt, sf, null, 0)
+                c.start()
+                return c
+            }
+            // A video already playing holds the hardware decoder: a BRAVIA (MediaTek) with YouTube on refuses a second one
+            // ("Decoder No Enough Resource", the user 2026-12-01). Then the software decoder, from the next key frame (every 2 s).
+            fun soften(e: Exception): MediaCodec {
+                if (soft || !(e is MediaCodec.CodecException || e is IllegalStateException)) throw e
+                Log.w(TAG, "hardware decoder refused ($e): software")
+                try { codec?.release() } catch (x: Exception) { }
+                soft = true
+                return try { make() } catch (x: Exception) { throw e }
+            }
+            var c = try { make() } catch (e: Exception) { soften(e) }
+            var waitKey = false
             val info = MediaCodec.BufferInfo()
             var buf = ByteArray(1 shl 18)
             while (live === k) {
@@ -304,20 +327,26 @@ internal object VideoLayer {
                 if (buf.size < len) buf = ByteArray(len)
                 inp.readFully(buf, 0, len)
                 if (flags and 2 != 0) { sound.play(buf, len); continue }     // a piece of the page's sound, not a frame
-                val i = c.dequeueInputBuffer(100_000)
-                if (i >= 0) {
-                    val ib = (if (Build.VERSION.SDK_INT >= 21) c.getInputBuffer(i) else null) ?: continue
-                    ib.clear(); ib.put(buf, 0, len)
-                    c.queueInputBuffer(i, 0, len, us, if (flags and 1 != 0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
-                }
-                while (true) {                                        // whatever is decoded goes on screen at once: the newest frame wins
-                    val o = c.dequeueOutputBuffer(info, 0)
-                    if (o >= 0) c.releaseOutputBuffer(o, true)
-                    else if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                        val f = c.outputFormat
-                        val vw = f.getInteger(MediaFormat.KEY_WIDTH); val vh = f.getInteger(MediaFormat.KEY_HEIGHT)
-                        if (vw > 0 && vh > 0) ui.post { if (live === k) { aspect = vw.toFloat() / vh; layout() } }
-                    } else break
+                if (waitKey && flags and 1 == 0) continue                // a new decoder starts on a key frame
+                waitKey = false
+                try {
+                    val i = c.dequeueInputBuffer(100_000)
+                    if (i >= 0) {
+                        val ib = (if (Build.VERSION.SDK_INT >= 21) c.getInputBuffer(i) else null) ?: continue
+                        ib.clear(); ib.put(buf, 0, len)
+                        c.queueInputBuffer(i, 0, len, us, if (flags and 1 != 0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
+                    }
+                    while (true) {                                    // whatever is decoded goes on screen at once: the newest frame wins
+                        val o = c.dequeueOutputBuffer(info, 0)
+                        if (o >= 0) c.releaseOutputBuffer(o, true)
+                        else if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                            val f = c.outputFormat
+                            val vw = f.getInteger(MediaFormat.KEY_WIDTH); val vh = f.getInteger(MediaFormat.KEY_HEIGHT)
+                            if (vw > 0 && vh > 0) ui.post { if (live === k) { aspect = vw.toFloat() / vh; layout() } }
+                        } else break
+                    }
+                } catch (e: Exception) {
+                    c = soften(e); waitKey = true
                 }
             }
         } catch (e: java.io.EOFException) {
