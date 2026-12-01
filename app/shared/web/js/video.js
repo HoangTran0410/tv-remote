@@ -191,7 +191,7 @@ async function vbCamera(prev, facing, sound, onAspect, onEnd) {
     if (!sound || e.name === 'NotAllowedError') throw e;
     ms = await navigator.mediaDevices.getUserMedia({ video }); sound = false; nomic = true;
   }
-  let ended = false, enc = null, chain = Promise.resolve(), waiting = 0, n = 0, timer = 0, mic = null, aWaiting = 0;
+  let ended = false, enc = null, chain = Promise.resolve(), waiting = 0, timer = 0, mic = null, aWaiting = 0, keyAt = -1e9;
   const stop = (why) => {
     if (ended) return; ended = true;
     if (mic) mic.stop();
@@ -236,8 +236,10 @@ async function vbCamera(prev, facing, sound, onAspect, onEnd) {
     const tick = () => {
       if (ended) return;
       if (prev.readyState >= 2 && waiting < 4 && enc.encodeQueueSize < 2) {   // behind: this frame is skipped, the next goes
-        const f = new VideoFrame(prev, { timestamp: Math.round((performance.now() - t0) * 1000) });
-        enc.encode(f, { keyFrame: n % 60 === 0 }); f.close(); n++;
+        const now = performance.now(), key = now - keyAt >= 2000;    // by the clock: a slow link skips frames, and 60 frames were 15 s there
+        if (key) keyAt = now;
+        const f = new VideoFrame(prev, { timestamp: Math.round((now - t0) * 1000) });
+        enc.encode(f, { keyFrame: key }); f.close();
       }
       timer = setTimeout(tick, 33);
     };
