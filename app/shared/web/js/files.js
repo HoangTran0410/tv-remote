@@ -151,7 +151,7 @@ async function roomError(size, kind, dest) {
   const r = await api('/api/space?size=' + size + (kind === 'file' || kind === 'welcome' ? '&path=' + encodeURIComponent(dest || '') : '&apk=1'), null, true);
   return r && r.ok === false ? r.error : '';                          // the raw code: friendly() words it, offerSpace() reads it
 }
-async function upload(file, kind, dest, after, src) {
+async function upload(file, kind, dest, after, src, onProgress) {   // onProgress(0..1): for a dialog that hides the jobs card
   const uid = 'up' + Math.random().toString(36).slice(2);
   const row = { id: uid, title: T('files.send_name', { name: file.name }), status: 'running', msg: T('files.checking_room'), pct: 0 };
   const xhr = new XMLHttpRequest();
@@ -172,7 +172,7 @@ async function upload(file, kind, dest, after, src) {
   row.msg = T('files.sending_to_server'); showJob(row);
   xhr.open('POST', '/api/upload?kind=' + kind + '&uid=' + uid + '&name=' + encodeURIComponent(file.name) + '&dest=' + encodeURIComponent(dest || ''));
   xhr.setRequestHeader('Content-Type', 'application/octet-stream');
-  xhr.upload.onprogress = (e) => { if (e.lengthComputable && !stopped) { row.pct = Math.round(e.loaded * (CORE === 'pc' ? 45 : 95) / e.total); row.msg = T('files.sending_of', { done: fmtSize(e.loaded), total: fmtSize(e.total) }); showJob(row); mark(src, row); } };
+  xhr.upload.onprogress = (e) => { if (e.lengthComputable && !stopped) { row.pct = Math.round(e.loaded * (CORE === 'pc' ? 45 : 95) / e.total); row.msg = T('files.sending_of', { done: fmtSize(e.loaded), total: fmtSize(e.total) }); showJob(row); mark(src, row); if (onProgress) onProgress(e.loaded / e.total); } };
   xhr.onerror = () => { if (stopped) return; row.status = 'error'; row.msg = T('files.cannot_reach_server'); showJob(row); mark(src, row); };
   xhr.onload = () => {
     if (stopped) return;
