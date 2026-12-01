@@ -59,11 +59,12 @@ async function drawFlush() {
     let n = 0, size = 0;                                               // pictures in more than one body: each under Draw.MAX_BODY
     while (n < drawQ.length && (!n || size + (drawQ[n].b || '').length < 5e6)) size += (drawQ[n++].b || '').length;
     const ops = drawQ.splice(0, n);
-    const r = await fetch('/api/draw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops }) }).catch(() => null);
+    const r = await fetch('/api/draw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops }, (k, v) => k === 'done' ? undefined : v) }).catch(() => null);
     if (!r || !r.ok) {
       drawQ.length = 0; drawStop(); drawFail(await drawWhy(r));
       break;
     }
+    for (const o of ops) if (o.done) o.done();                        // a picture: said once it is on the TV
   }
   drawSending = false;
 }
@@ -139,9 +140,16 @@ $('#drawfile').addEventListener('change', async (e) => {
   let data = f.type === 'image/gif' && f.size <= GIF_MAX && Math.max(img.naturalWidth, img.naturalHeight) <= 1280
     ? await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(''); r.readAsDataURL(f); }) : '';   // a GIF as it is: it moves on the TV
   if (!data) data = /png|webp|gif/.test(f.type) ? c.toDataURL('image/png') : '';    // these may be see-through: keep that
-  if (!data || data.length > 4e6) data = c.toDataURL('image/jpeg', 0.85);
+  if (!data || data.length > 4e6 || data.length > 540000 && !seeThrough(c)) data = c.toDataURL('image/jpeg', 0.85);   // an opaque photo as PNG: 2-3 MB over 4G
   picPlace(data, 4000);
 });
+function seeThrough(c) {                                              // any pixel not fully opaque, on a small copy
+  const s = document.createElement('canvas'); s.width = 64; s.height = 64;
+  const g = s.getContext('2d'); g.drawImage(c, 0, 0, 64, 64);
+  const a = g.getImageData(0, 0, 64, 64).data;
+  for (let i = 3; i < a.length; i += 4) if (a[i] < 250) return true;
+  return false;
+}
 async function picPlace(data, w) {
   const shown = new Image(); shown.src = data; await shown.decode().catch(() => {});
   drawPic = { img: shown, b: data.slice(data.indexOf(',') + 1), x: 5000, y: 5000, w, base: w };   // base: 1x
@@ -195,7 +203,8 @@ function picWidth(w) { drawPic.w = Math.round(Math.min(10000, Math.max(400, w)))
 $('#piccancel').addEventListener('click', picEnd);
 $('#picok').addEventListener('click', () => {
   const p = drawPic; if (!p) return;
-  drawSend({ o: 'i', id: ++drawId, b: p.b, x: Math.round(p.x), y: Math.round(p.y), w: p.w, ...drawK() });
+  toast(T('drawing.pic_sending'));                                    // shown here at once, on the TV only once it got there
+  drawSend({ o: 'i', id: ++drawId, b: p.b, x: Math.round(p.x), y: Math.round(p.y), w: p.w, ...drawK(), done: () => toast(T('drawing.pic_on_tv')) });
   drawLocal.push({ img: p.img, x: p.x, y: p.y, w: p.w, upAt: Date.now() });
   picEnd();
 });

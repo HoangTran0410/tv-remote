@@ -2094,6 +2094,8 @@
  "core.fr_abi_other": "ملف APK هذا لشرائح {apk}، والتلفزيون يستخدم {tv}. نزّل النسخة الخاصة بـ {tv}.",
  "common.error_msg": "خطأ: {msg}",
  "drawing.put_on_tv": "اعرض على التلفزيون",
+ "drawing.pic_sending": "جارٍ إرسال الصورة إلى التلفزيون…",
+ "drawing.pic_on_tv": "الصورة على التلفزيون",
  "info_screens.same_as_the_phone": "مثل الجوال",
  "info_screens.check_now": "افحص الآن",
  "info_screens.send_the_log": "أرسل السجل",

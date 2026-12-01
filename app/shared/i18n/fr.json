@@ -1986,6 +1986,8 @@
   "core.fr_abi_other": "Cet APK est conçu pour les puces {apk}, la TV utilise {tv}. Prenez la version pour {tv}.",
   "common.error_msg": "Erreur : {msg}",
   "drawing.put_on_tv": "Afficher sur la TV",
+  "drawing.pic_sending": "Envoi de l’image à la TV…",
+  "drawing.pic_on_tv": "L’image est sur la TV",
   "info_screens.same_as_the_phone": "Comme le téléphone",
   "info_screens.check_now": "Vérifier maintenant",
   "info_screens.send_the_log": "Envoyer le journal",

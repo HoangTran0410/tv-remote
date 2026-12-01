@@ -260,6 +260,7 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
     internal val drawIo = java.util.concurrent.Executors.newSingleThreadExecutor()
     internal val drawQ = ArrayList<org.json.JSONObject>()              // what waits for the request on its way (drawQ's lock)
     internal var drawBusy = false
+    internal val drawAfter = HashMap<org.json.JSONObject, () -> Unit>()   // run on the UI once that op has reached the TV (drawQ's lock)
     internal var drawColor = DRAW_COLORS[0]
     internal var drawWidth = 60
     internal var drawId = kotlin.random.Random.nextInt(1_000_000_000)   // TV Setup joins "a" to the newest stroke with that id: not 0 like another sender's

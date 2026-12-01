@@ -183,11 +183,15 @@ internal fun MainActivity.drawTools(): LinearLayout {
         place.addView(b, LinearLayout.LayoutParams(dp(44), dp(40)))
     }
     place.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-    val cancel = button(T("common.cancel"), BTN)
+    // ✕ as an icon: with Cancel spelt out, "✓ Put on TV" was pushed off a 360 dp phone (the user 2026-12-01)
+    val cancel = icon("@close", T("common.cancel"), BTN)
     cancel.setOnClickListener { picEnd() }
+    place.addView(cancel, LinearLayout.LayoutParams(dp(40), dp(40)).also { it.leftMargin = dp(6) })
     val ok = button("@check|" + T("drawing.put_on_tv"), ACCENT)
     ok.setOnClickListener { picSend() }
-    for (b in listOf(cancel, ok)) { b.setPadding(dp(12), 0, dp(12), 0); place.addView(b, LinearLayout.LayoutParams(-2, dp(40)).also { it.leftMargin = dp(6) }) }
+    ok.maxLines = 1
+    ok.setPadding(dp(12), 0, dp(12), 0)
+    place.addView(ok, LinearLayout.LayoutParams(-2, dp(40)).also { it.leftMargin = dp(6) })
     tools.addView(place, LinearLayout.LayoutParams(-1, -2))
     return tools
 }
@@ -251,6 +255,7 @@ internal fun MainActivity.pickDrawPic() {
     catch (e: Exception) { Toast.makeText(this, T("drawing.this_phone_has_no"), Toast.LENGTH_LONG).show() }
 }
 
+private const val PNG_MAX = 400_000                               // bytes: a bigger opaque PNG goes as JPEG
 private const val GIF_MAX = 2_500_000                             // bytes: a GIF sent whole stays under Draw.MAX_BODY as base64
 
 internal fun MainActivity.drawPicked(uri: Uri) {
@@ -270,7 +275,9 @@ internal fun MainActivity.drawPicked(uri: Uri) {
             if (type == "image/gif" && maxOf(bounds.outWidth, bounds.outHeight) <= 1280)   // a GIF as it is: it moves on the TV (DrawLayer)
                 contentResolver.openInputStream(uri)?.use { i -> val b = i.readBytes(); if (b.size <= GIF_MAX) out.write(b) }
             if (out.size() == 0 && Regex("png|webp|gif").containsMatchIn(type)) bmp.compress(Bitmap.CompressFormat.PNG, 100, out)   // may be see-through
-            if (out.size() == 0 || out.size() > 3_000_000) { out.reset(); bmp.compress(Bitmap.CompressFormat.JPEG, 85, out) }
+            // a photo saved as WebP or PNG (Google Photos) was 2-3 MB as PNG, seconds over 4G: PNG stays only when it is small
+            // (a QR code, a screenshot) or see-through
+            if (out.size() == 0 || out.size() > (if (bmp.hasAlpha()) 3_000_000 else PNG_MAX)) { out.reset(); bmp.compress(Bitmap.CompressFormat.JPEG, 85, out) }
             DrawView.Pic(bmp, android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP))
         } catch (e: Exception) { null }
         ui.post {
@@ -326,7 +333,11 @@ internal fun MainActivity.picEnd() {
 
 internal fun MainActivity.picSend() {
     val p = drawView.placing ?: return
-    drawSend(keepOn(JSONObject().put("o", "i").put("id", ++drawId).put("b", p.data).put("x", p.x).put("y", p.y).put("w", p.w)))
+    val op = keepOn(JSONObject().put("o", "i").put("id", ++drawId).put("b", p.data).put("x", p.x).put("y", p.y).put("w", p.w))
+    // the picture shows here at once, on the TV only once it got there: a slow link took seconds with no word
+    val sending = Toast.makeText(this, T("drawing.pic_sending"), Toast.LENGTH_LONG).also { it.show() }
+    synchronized(drawQ) { drawAfter[op] = { sending.cancel(); Toast.makeText(this, T("drawing.pic_on_tv"), Toast.LENGTH_SHORT).show() } }
+    drawSend(op)
     drawView.landed(p)
     picEnd()
 }
@@ -365,10 +376,12 @@ internal fun MainActivity.drawSend(op: JSONObject) {
                 JSONArray(drawQ).also { drawQ.clear() }
             }
             try { drawer.send(ops) } catch (e: Exception) {
-                synchronized(drawQ) { drawQ.clear(); drawBusy = false }
+                synchronized(drawQ) { drawQ.clear(); drawAfter.clear(); drawBusy = false }
                 ui.post { if (drawing) stopDrawing(flush = false); drawFail(e) }
                 return@execute
             }
+            val after = synchronized(drawQ) { (0 until ops.length()).mapNotNull { drawAfter.remove(ops.get(it)) } }
+            if (after.isNotEmpty()) ui.post { after.forEach { it() } }
         }
     }
 }

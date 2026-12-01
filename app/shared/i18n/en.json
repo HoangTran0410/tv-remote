@@ -1980,6 +1980,8 @@
  "core.fr_abi_other": "This APK is for {apk} chips, the TV uses {tv}. Get the build for {tv}.",
  "common.error_msg": "Error: {msg}",
  "drawing.put_on_tv": "Show on TV",
+ "drawing.pic_sending": "Sending the picture to the TV…",
+ "drawing.pic_on_tv": "The picture is on the TV",
  "info_screens.same_as_the_phone": "Same as the phone",
  "info_screens.check_now": "Check now",
  "info_screens.send_the_log": "Send the log",

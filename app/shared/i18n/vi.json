@@ -1905,6 +1905,8 @@
  "core.fr_abi_other": "APK này dành cho chip {apk}, còn TV dùng {tv}. Tải bản cho chip {tv}.",
  "common.error_msg": "Lỗi: {msg}",
  "drawing.put_on_tv": "Đưa lên TV",
+ "drawing.pic_sending": "Đang gửi ảnh lên TV…",
+ "drawing.pic_on_tv": "Ảnh đã lên TV",
  "info_screens.same_as_the_phone": "Theo điện thoại",
  "info_screens.check_now": "Kiểm tra ngay",
  "info_screens.send_the_log": "Gửi nhật ký",

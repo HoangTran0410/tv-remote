@@ -7,6 +7,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 ## Unreleased
 
 - Video on the TV: **Play now** plays a file from the phone or computer at once, sent like the camera, instead of waiting for the whole file (259 MB over 4G took most of an hour); the window shows how far a picked file has been sent.
+- Draw on the TV, a picture: a photo saved as WebP or PNG (Google Photos) goes as JPEG, ~200 KB instead of 2-3 MB; "Sending the picture…" then "The picture is on the TV" say when it got there; in the phone app Cancel is an ✕ so "✓ Put on TV" no longer pushes the size buttons off.
 
 ## 0.59.1 - 2026-12-01
 

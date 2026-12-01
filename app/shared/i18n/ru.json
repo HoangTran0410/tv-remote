@@ -2030,6 +2030,8 @@
  "core.fr_abi_other": "Этот APK для чипов {apk}, у ТВ — {tv}. Возьмите сборку для {tv}.",
  "common.error_msg": "Ошибка: {msg}",
  "drawing.put_on_tv": "Показать на ТВ",
+ "drawing.pic_sending": "Отправляем картинку на ТВ…",
+ "drawing.pic_on_tv": "Картинка на ТВ",
  "info_screens.same_as_the_phone": "Как на телефоне",
  "info_screens.check_now": "Проверить сейчас",
  "info_screens.send_the_log": "Отправить журнал",
