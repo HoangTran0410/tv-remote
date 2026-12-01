@@ -4,6 +4,10 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
+## Unreleased
+
+- Turkish (Türkçe) is a new UI language for every app and the web page: `app/shared/i18n/tr.json` and `app/shared/i18n/apps/tr/`, picked in Settings > Language (or shown automatically on a Turkish-language phone or TV).
+
 ## 0.60.0 - 2026-12-01
 
 Web 0.60.0 · Phone app 0.57.0 · TV app 0.58.0 · TV Home 0.36.1 · TV Channels 0.26.1 · TV Games 0.26.1 · TV Apps 0.10.1

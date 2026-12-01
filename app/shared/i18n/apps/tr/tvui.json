@@ -1,0 +1,8 @@
+{
+  "wv_fixing": "TV’nin WebView’i yeniden açılıyor…",
+  "wv_none": "Bu TV’de WebView yok. Play Store’dan “Android System WebView”i yükle ya da aç.",
+  "wv_none_setup": "Bu TV’de WebView yok. “Android System WebView”i Play Store’dan yükle ya da TV Setup’ı yükle: kendiliğinden geri açar.",
+  "wv_store": "Play Store’u aç",
+  "wv_retry": "Yeniden dene",
+  "wv_back": "Geri"
+}

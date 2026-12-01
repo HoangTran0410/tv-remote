@@ -36,6 +36,8 @@ Keep it in every language; ◀ ▶ ▲ ▼ in a key hint are the remote's keys, 
 | Russian (`ru`) | What Android TV and phones say in Russian ("Источники", "Настройки", "Таймер сна"); infinitive or noun for labels ("Показывать только подключённые входы"), «ёлочки» for quotes. Not a word-by-word copy of the English. |
 | French (`fr`) | What Android TV and phones say in French ("Entrées", "Paramètres", "Minuteur de mise en veille", "Réessayer"); "vous", sentence case, a non-breaking space before ? ! : ; and inside « ». "TV" stays "TV" ("la TV"). Not a word-by-word copy of the English. |
 | A new language | Its own TV/phone menus are the reference; a native speaker's look before release if possible. |
+| Turkish (`tr`) | What Android TV and phones say in Turkish ("Girişler", "Ayarlar", "Uyku zamanlayıcısı", "Yeniden dene"); imperative 2nd person singular for actions ("Seç", "Aç", "Kapat"), no "lütfen", no Title Case. `i/I` vs `ı/I` (dotless): `kapatıldı`, never `kapatildi`. `’` (not `'`) before a suffix on a foreign name (`TV’yi`, `ADB’yi`, `YouTube’u`); no suffix on `{name}`/`{n}` placeholders. Number + singular noun (`{n} uygulama`), no plural suffix after a numeral. Day names `Pzt Sal Çar Per Cum Cmt Paz`. "TV", "Wi-Fi", "HDMI", "ADB", "APK", "PIN" stay; "Tamam" for OK. |
+
 
 ## Before / after (real ones)
 

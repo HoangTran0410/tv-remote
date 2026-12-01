@@ -1,0 +1,6 @@
+{
+  "app_name": "TV Setup Keys",
+  "keys_fix": "TV Setup Keys: kumanda tuşları",
+  "keys_wake": "TV Setup Keys: yalnızca uyandırma (ekran kapalıyken kendiliğinden açılır)",
+  "keys_about": "TV Setup’ın bir parçası: yanıt vermeyen kumanda tuşlarını geri kazandırır ve TV’nin kumandasının yalnızca ekranı uyandırırken ayrıca uygulama açmasını önler. ADB olmayan bir TV’de istediğinde sistemin güç menüsünü açabilir. Ekran içeriğini okumaz."
+}
