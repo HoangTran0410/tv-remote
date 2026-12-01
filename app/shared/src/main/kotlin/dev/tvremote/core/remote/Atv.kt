@@ -118,6 +118,7 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
     @Volatile private var shown: Field? = null
     @Volatile private var told: String? = null                        // the field's text as the TV last said it, ours or not
     @Volatile private var onTv: String? = null                        // what the field reads, as the TV said or, silent, as we sent it
+    @Volatile private var before: Field? = null                       // a field's text the TV said before saying a field has the focus (on connecting, #31)
     @Volatile private var mends = 0                                   // unanswered steps sent again since the person last typed
     @Volatile private var reports = 0                                 // how many times the TV has said what its field reads
     private val steering = java.util.concurrent.atomic.AtomicBoolean()   // the field is being brought to read as the box
@@ -156,6 +157,7 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
 
     private fun setField(f: Field?) {
         shown = f
+        before = null
         if (f == null) inPlaceFailed = false                          // the next field gets its own try
         fieldSeq++
         try { onField?.invoke() } catch (ignored: Exception) { }
@@ -272,7 +274,8 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
             if (c != 0L || inPlace) { field = c; fieldFromStatus = true }   // in place: every report's counter, a 0 left out by protobuf too (Libremote)
             val v = (st[2]?.firstOrNull() as? ByteArray)?.toString(Charsets.UTF_8) ?: ""
             told = v; onTv = v; reports++
-            val f = shown ?: return
+            val f = shown
+            if (f == null) { before = Field(v, (st[6]?.firstOrNull() as? ByteArray)?.toString(Charsets.UTF_8) ?: ""); return }
             if (echo()) { recheck(); return }                         // our own edit coming back: ours is newer
             val l = (st[6]?.firstOrNull() as? ByteArray)?.toString(Charsets.UTF_8) ?: f.label
             if (v != f.text || l != f.label) setField(Field(v, l))
@@ -295,7 +298,7 @@ class Atv(dir: File, private val host: String) : Remote, CodePairing {
             }
             if (!imeFromInject) ime = e[1]?.firstOrNull() as? Long ?: 0L
             if (!fieldFromStatus) field = e[2]?.firstOrNull() as? Long ?: 0L   // a BRAVIA says {1, 0} here after a field status of 55: 0 loses every edit
-            if (shown == null) setField(Field("", ""))                // its text unknown (a TV that never says it): the box starts empty
+            if (shown == null) setField(before ?: Field("", ""))      // the text it said just before (on connecting), else unknown: empty
         }
         m[22]?.let {                                                  // remote_ime_show_request: the TV's keyboard comes up on a field, with its text
             val st = Pb.read(it[0] as? ByteArray ?: ByteArray(0))[2]?.firstOrNull() as? ByteArray ?: return@let

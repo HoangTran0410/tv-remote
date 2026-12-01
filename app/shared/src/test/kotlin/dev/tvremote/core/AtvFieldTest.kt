@@ -165,6 +165,21 @@ class AtvFieldTest {
         assertEquals(listOf<Any>(3L, 4L, "hi", 2L), sent.mapNotNull { edit(it) }.single())
     }
 
+    @Test fun aFieldsTextSaidBeforeItsFocusIsKept() {                 // on connecting, a field already filled (#31)
+        inject("com.app", 5, status(9, "already", "Search"))
+        assertFalse(atv.hasField)
+        batch(5, 9)
+        assertEquals("already", atv.currentField!!.text)
+        assertEquals("Search", atv.currentField!!.label)
+    }
+
+    @Test fun aTextFromAnEarlierFieldIsNotCarriedOver() {
+        show(9, "old")
+        batch(0, 0)                                                 // the focus left
+        batch(5, 10)
+        assertEquals("", atv.currentField!!.text)
+    }
+
     @Test fun theKeyInjectCounterBeatsTheBatchEditOne() {
         inject("com.a", 8)
         batch(3, 4)

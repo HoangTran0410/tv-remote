@@ -7,6 +7,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 ## Unreleased
 
 - Turkish (Türkçe) is a new UI language for every app and the web page: `app/shared/i18n/tr.json` and `app/shared/i18n/apps/tr/`, picked in Settings > Language (or shown automatically on a Turkish-language phone or TV).
+- Typing on the TV (#31): a text field that already had text when the app connected now shows that text in the box, instead of an empty box until the focus moved.
 
 ## 0.60.0 - 2026-12-01
 
