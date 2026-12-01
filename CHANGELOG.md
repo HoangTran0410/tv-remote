@@ -4,7 +4,9 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.59.1 - 2026-12-01
+
+Web 0.59.1 · Phone app 0.56.1 · TV app 0.57.1 · TV Home 0.36.1 · TV Channels 0.26.1 · TV Games 0.26.1 · TV Apps 0.10.1
 
 - Video on the TV: the phone's camera now shows over a video already playing (YouTube on a Sony BRAVIA held the TV's video decoder, and the box closed with "the TV cannot play this video"); TV Setup falls back to the TV's software decoder, from the frames it already has, so the picture comes at once; the camera sends a full frame every 2 seconds, not every 60 frames (on a slow phone link that was 15 seconds).
 - realme phones: an error inside the phone's own screen recorder no longer shows a crash box in the apps.
