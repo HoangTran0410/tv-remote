@@ -7,6 +7,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 ## Unreleased
 
 - Typing on the TV (#31): a text field that already had text when the app connected now shows that text in the box, instead of an empty box until the focus moved.
+
 ## 0.60.0 - 2026-12-01
 
 Web 0.60.0 · Phone app 0.57.0 · TV app 0.58.0 · TV Home 0.36.1 · TV Channels 0.26.1 · TV Games 0.26.1 · TV Apps 0.10.1
