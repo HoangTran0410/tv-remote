@@ -1020,7 +1020,7 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 5. Video quay dọc? Bấm **↷ Xoay** để xoay hình 90°: video nằm ngang, khung to ra lấp đầy TV. Cần TV Setup 0.47.1.
 6. Tạm dừng, bật tiếng, hoặc **⏹ Gỡ khỏi TV**.
 
-> 💡 Khung nằm trên mọi app. Đóng cửa sổ thì video vẫn phát, camera thì tắt. Camera chỉ có trong app điện thoại và app máy tính. Cần TV Setup 0.42.0.
+> 💡 Khung nằm trên mọi app. Đóng cửa sổ thì video vẫn phát, camera thì tắt. Camera chỉ có trong app điện thoại và app máy tính. Camera chiếu được cả lúc TV đang phát video. Cần TV Setup 0.42.0.
 
 ## Tắt màn hình, giảm độ sáng
 
@@ -1381,8 +1381,9 @@ Trong app điện thoại hay máy tính: **Thêm** › **Tiện ích** › **T�
 1. Bấm **🛠️** ở góc trên để mở **Cài đặt**.
 2. **Giao diện**: theo máy, sáng hoặc tối. **Ngôn ngữ**: Tiếng Việt, English, Русский, Français hoặc العربية (trang đọc từ phải sang trái).
 3. **Khi bấm nút** (điện thoại): rung hoặc không rung. **Bàn phím của TV**: có [tự mở ô gõ](#typing) khi TV chọn ô chữ hay không.
-4. **App trên máy tính**: **🔄 Kiểm tra bản mới** và **Tắt** (dừng chương trình, TV không bị ảnh hưởng).
-5. Các phần dài tự gập (chạm tiêu đề để mở). Cuối trang: [Home Assistant · Phím tắt](#hook), và mục Giới thiệu có [Gửi nhật ký](#log).
+4. **Chỉ sửa đúng chữ vừa đổi** (TV đời mới, mặc định tắt): sửa giữa câu không phải gõ lại phần sau.
+5. **App trên máy tính**: **🔄 Kiểm tra bản mới** và **Tắt** (dừng chương trình, TV không bị ảnh hưởng).
+6. Các phần dài tự gập (chạm tiêu đề để mở). Cuối trang: [Home Assistant · Phím tắt](#hook), và mục Giới thiệu có [Gửi nhật ký](#log).
 
 ### Mẹo
 
@@ -1403,6 +1404,7 @@ Không kết nối được? App tự kiểm tra trong chưa đầy 4 giây rồ
 | Gỡ lỗi ADB đang tắt trên TV | Phím vẫn bấm được. Muốn xem hình, mở app thì bấm **🧭 Bật ADB giúp tôi** hoặc bật trong Tùy chọn nhà phát triển. |
 | TV đang chờ bạn cho phép | Nhìn lên TV: tích “Luôn cho phép”, chọn OK. |
 | ADB đang bật nhưng không cho app vào | Bấm **🔄 Thử lại**. Vẫn không được thì khởi động lại TV (rút điện 10 giây); TV hỏi thì tích “Luôn cho phép”, chọn OK. |
+| ADB của TV cứ tự dừng | Khởi động lại TV (rút điện 10 giây). Vẫn vậy: tắt rồi bật lại “Gỡ lỗi USB” trong Tùy chọn nhà phát triển. Phím vẫn bấm được. |
 | Máy này đang ở mạng khác với TV | Nối vào đúng Wi-Fi của TV, không phải mạng khách hay 4G. |
 | Máy này chưa vào Wi-Fi | Bật Wi-Fi. |
 | Tailscale đang tắt trên máy này | Bật Tailscale rồi thử lại. |
@@ -1455,7 +1457,7 @@ Màn hình Quản lý trong app điện thoại dùng trình duyệt của Andro
 | --- | --- |
 | Không kết nối được | Xem [Tự kiểm tra](#selfcheck). Cùng Wi-Fi? TV bật? |
 | ADB của TV không ở cổng 5555 | Gõ IP kèm cổng: `192.168.1.5:5877` (bàn phím số của điện thoại: dấu phẩy thay dấu hai chấm). App nhớ cổng cho TV đó. Cổng 5877 (BeeCube) app tự thử. |
-| Phím không phản ứng | [Bật lại ADB](#prep-tv), hoặc khởi động lại TV. |
+| Phím không phản ứng | [Bật lại ADB](#prep-tv), hoặc khởi động lại TV. ADB bật mà cứ tự dừng? Tắt rồi bật lại “Gỡ lỗi USB”, xem [Tự kiểm tra](#selfcheck). |
 | Trang web của TV hỏi mã lại | Ghép lại một lần; đừng dùng cửa sổ riêng tư. |
 | Hình giật | Giảm cỡ hình và bitrate ([Chất lượng hình](#quality)). |
 | Tailscale không ra link | Chờ thêm rồi bấm lại **🔑** ([Tailscale](#away)). |

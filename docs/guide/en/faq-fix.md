@@ -4,7 +4,7 @@
 | --- | --- |
 | Cannot connect | See [The self-check](selfcheck.md). Same Wi-Fi? TV on? |
 | The TV's ADB is not on port 5555 | Type the IP with the port: `192.168.1.5:5877` (on a phone's number pad, a comma instead of the colon). The app keeps the port for that TV. Port 5877 (BeeCube) is tried by itself. |
-| Buttons do nothing | [Turn ADB on again](prep-tv.md), or restart the TV. |
+| Buttons do nothing | [Turn ADB on again](prep-tv.md), or restart the TV. ADB on but stopping by itself? Turn “USB debugging” off and on, see [The self-check](selfcheck.md). |
 | The TV's page asks for the code again | Pair again once; avoid private windows. |
 | Choppy picture | Lower size and bitrate ([Picture quality](quality.md)). |
 | Tailscale shows no link | Wait a bit, then tap **🔑** again ([Tailscale](away.md)). |
