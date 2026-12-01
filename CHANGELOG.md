@@ -4,7 +4,9 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.60.0 - 2026-12-01
+
+Web 0.60.0 · Phone app 0.57.0 · TV app 0.58.0 · TV Home 0.36.1 · TV Channels 0.26.1 · TV Games 0.26.1 · TV Apps 0.10.1
 
 - Video on the TV: **Play now** plays a file from the phone or computer at once, sent like the camera, instead of waiting for the whole file (259 MB over 4G took most of an hour); the window shows how far a picked file has been sent.
 - Draw on the TV, a picture: a photo saved as WebP or PNG (Google Photos) goes as JPEG, ~200 KB instead of 2-3 MB; "Sending the picture…" then "The picture is on the TV" say when it got there; in the phone app Cancel is an ✕ so "✓ Put on TV" no longer pushes the size buttons off.
