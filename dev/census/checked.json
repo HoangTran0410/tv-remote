@@ -934,6 +934,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (box refused / no Allow / not paired), not a code fault"
  },
+ "2efc6278287c783e655b9845|0.36.1": {
+  "at": "2026-12-02T17:22:06+07:00",
+  "n": 1,
+  "note": "fixed: Watch.art w<=0 guard (next release)"
+ },
  "2f7b4a5845c32315a71d9ed8|0.48.0": {
   "at": "2026-11-28T20:12:13+07:00",
   "n": 1,
