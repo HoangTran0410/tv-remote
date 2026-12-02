@@ -2304,6 +2304,7 @@
  "tv_main.tick_always_allow_then": "“Her zaman izin ver”i işaretle, sonra Tamam’ı seç.",
  "tv_main.no_adb_connection": "ADB bağlantısı yok",
  "tv_main.turn_on_adb_debugging": "“ADB ile hata ayıklama”yı aç, sonra Yeniden bağlan’ı seç.",
+ "tv_main.usb_debug_off_no_question": "USB ile hata ayıklama kapalı, bu yüzden TV soruyu gösteremiyor. Geliştirici seçeneklerinde “USB ile hata ayıklama”yı aç, sonra Yeniden bağlan’ı seç.",
  "tv_main.then_come_back_here": "Sonra buraya dön ve Yeniden bağlan’ı seç. TV sorarsa “Her zaman izin ver”i seç.",
  "tv_main.opening_developer_options_to": "USB ile hata ayıklamayı açmak için Geliştirici seçenekleri açılıyor...",
  "tv_main.adb_connected": "ADB bağlandı",

@@ -2408,6 +2408,7 @@
  "tv_main.tick_always_allow_then": "حدّد “Always allow”، ثم اختر OK.",
  "tv_main.no_adb_connection": "لا يوجد اتصال ADB",
  "tv_main.turn_on_adb_debugging": "شغّل “ADB debugging”، ثم اختر أعد الاتصال.",
+ "tv_main.usb_debug_off_no_question": "“USB debugging” متوقف، لذلك لا يستطيع التلفاز عرض السؤال. شغّل “USB debugging” في خيارات المطور، ثم اختر أعد الاتصال.",
  "tv_main.then_come_back_here": "ثم ارجع هنا واختر أعد الاتصال. إذا سأل التلفزيون، اختر “Always allow”.",
  "tv_main.opening_developer_options_to": "جارٍ فتح خيارات المطور لتشغيل USB debugging...",
  "tv_main.adb_connected": "ADB متصل",

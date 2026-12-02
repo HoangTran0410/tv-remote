@@ -2283,6 +2283,7 @@
  "tv_main.tick_always_allow_then": "Tick “Always allow”, then choose OK.",
  "tv_main.no_adb_connection": "No ADB connection",
  "tv_main.turn_on_adb_debugging": "Turn on “ADB debugging”, then choose Reconnect.",
+ "tv_main.usb_debug_off_no_question": "USB debugging is off, so the TV cannot show the question. Turn on “USB debugging” in Developer options, then choose Reconnect.",
  "tv_main.then_come_back_here": "Then come back here and choose Reconnect. If the TV asks, choose “Always allow”.",
  "tv_main.opening_developer_options_to": "Opening Developer options to turn on USB debugging...",
  "tv_main.adb_connected": "ADB connected",

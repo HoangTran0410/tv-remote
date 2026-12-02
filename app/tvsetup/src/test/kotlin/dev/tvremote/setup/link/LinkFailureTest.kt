@@ -65,6 +65,8 @@ class LinkFailureTest {
         assertEquals(true, LinkFailure.shield("NVIDIA", "SHIELD Android TV"))
         assertEquals(emptyList<String>(), LinkFailure.unansweredHowto(29, false))   // no Wireless debugging before Android 11
         assertEquals(listOf("tv_main.allow_not_shown", "tv_main.adb_wifi_off_howto"), LinkFailure.unansweredHowto(30, false))
+        assertEquals(listOf("tv_main.usb_debug_off_no_question"), LinkFailure.unansweredHowto(28, false, usbOn = false))   // HiSilicon a9: adbd up, USB debugging off
+        assertEquals(listOf("tv_main.usb_debug_off_no_question"), LinkFailure.unansweredHowto(34, true, usbOn = false))
         assertEquals(false, LinkFailure.shield("TCL", "Smart TV Pro"))
     }
 

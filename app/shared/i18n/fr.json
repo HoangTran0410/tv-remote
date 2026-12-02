@@ -2292,6 +2292,7 @@
   "tv_main.tick_always_allow_then": "Cochez « Toujours autoriser », puis choisissez OK.",
   "tv_main.no_adb_connection": "Pas de connexion ADB",
   "tv_main.turn_on_adb_debugging": "Activez le « Débogage ADB », puis choisissez Reconnecter.",
+  "tv_main.usb_debug_off_no_question": "Le débogage USB est désactivé, la TV ne peut donc pas afficher la question. Activez le « Débogage USB » dans les Options pour les développeurs, puis choisissez Reconnecter.",
   "tv_main.then_come_back_here": "Revenez ensuite ici et choisissez Reconnecter. Si la TV le demande, choisissez « Toujours autoriser ».",
   "tv_main.opening_developer_options_to": "Ouverture des Options pour les développeurs pour activer le débogage USB...",
   "tv_main.adb_connected": "ADB connecté",
