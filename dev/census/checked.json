@@ -3934,6 +3934,11 @@
   "n": 1,
   "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / Fire TV EOF (known); scrcpy did-not-start now carries the server's reason (serverSaid)"
  },
+ "aec0c1f16e09079cbc224e79|0.58.0": {
+  "at": "2026-12-03T06:44:17+07:00",
+  "n": 1,
+  "note": "KSTB6130 (Kaon operator STB) sdk 30: taken out 3x, rs -, bound 0, crashed 0: firmware kind, nothing to fix"
+ },
  "aee77a3818915324ab95d974|0.47.0": {
   "at": "2026-11-09T00:47:01+07:00",
   "n": 1,
