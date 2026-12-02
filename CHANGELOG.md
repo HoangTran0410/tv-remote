@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- TV Home: no crash (divide by zero) drawing Play Next pictures on a screen with no room for a grid tile; the same guard in picture loading of TV Home and TV Channels.
 - Turkish (Türkçe) is a new UI language for every app and the web page: `app/shared/i18n/tr.json` and `app/shared/i18n/apps/tr/`, picked in Settings > Language (or shown automatically on a Turkish-language phone or TV).
 - Typing on the TV (#31): a text field that already had text when the app connected now shows that text in the box, instead of an empty box until the focus moved.
 

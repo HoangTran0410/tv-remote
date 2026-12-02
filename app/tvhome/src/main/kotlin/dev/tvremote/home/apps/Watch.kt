@@ -84,7 +84,8 @@ object Watch {
      * labels), the app's icon in a corner, and a bar of how far it was watched along the bottom. Off the main thread; null: no picture.
      */
     fun art(c: Context, i: Item, w: Int, bg: Int): Bitmap? {
-        if (i.art.isEmpty()) return null
+        // w 0 (a grid with no room on that screen: Etisalat DWIX59S, crash 2efc6278) doubled s below until it overflowed to 0
+        if (i.art.isEmpty() || w <= 0) return null
         val key = i.art + w + i.title + (i.done * 50).toInt()
         synchronized(cache) { cache[key]?.let { return it } }
         val raw = try { bytes(c, Uri.parse(i.art)) } catch (e: Exception) { null } ?: return null

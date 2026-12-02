@@ -169,7 +169,7 @@ object Logos {
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
         var s = 1
-        while (o.outWidth / (s * 2) >= maxW) s *= 2
+        while (o.outWidth / (s * 2) >= maxW.coerceAtLeast(1)) s *= 2    // 0 wide: overflow, divide by zero (TV Home's 2efc6278)
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = s })
     }
 

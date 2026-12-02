@@ -95,7 +95,7 @@ object ThemePreview {
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(f.path, o)
         var s = 1
-        while (o.outWidth / (s * 2) >= w && o.outHeight / (s * 2) >= h) s *= 2
+        while (o.outWidth / (s * 2) >= w.coerceAtLeast(1) && o.outHeight / (s * 2) >= h.coerceAtLeast(1)) s *= 2   // 0 wide: overflow, divide by zero (2efc6278)
         BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = s })
     } catch (e: Throwable) { null }
 

@@ -48,7 +48,7 @@ internal object Pics {
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(f.path, o)
         if (o.outWidth <= 0) { f.delete(); return null }
-        var s = 1; while (o.outWidth / (s * 2) >= w) s *= 2
+        var s = 1; while (o.outWidth / (s * 2) >= w.coerceAtLeast(1)) s *= 2   // w 0 doubled s to overflow: divide by zero (2efc6278)
         return BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = s; inPreferredConfig = Bitmap.Config.RGB_565 })
     }
     private fun it0(dir: File) = ((dir.listFiles()?.size ?: 0) - 60).coerceAtLeast(0)
