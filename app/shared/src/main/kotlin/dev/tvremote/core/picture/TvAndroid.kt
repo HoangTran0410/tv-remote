@@ -79,7 +79,12 @@ private class SurfaceScreen(private val surface: Surface, private val host: Stri
         release()
         this.w = w; this.h = h
         gate.clear(); ins = 0; outs = 0; failed = false
-        if (!away) open()                                             // away: made on resume(), at this size
+        if (!away) try { open() } catch (e: Exception) {              // away: made on resume(), at this size
+            // configure() refused even without vendor keys (SM-A202F, Android 11, crash 4caa66f9: it killed the app): Android's own decoder, else the session ends
+            Log.w(TAG, "decoder not made: $e"); WireLog.all.add("·", "picture $host decoder not made: $e")
+            if (mode < 2) { mode = 2; try { open(); return } catch (x: Exception) { Log.w(TAG, "software decoder not made: $x") } }
+            if (!failed) { failed = true; onFail?.invoke() }
+        }
     }
 
     @Synchronized private fun open() {

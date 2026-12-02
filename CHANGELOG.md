@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Phone app: a phone whose video decoder refuses the TV's picture (Samsung Galaxy A20) no longer closes the app; it tries Android's own decoder, else says the picture could not start.
 - TV Setup: on a TV whose ADB port is open but USB debugging is off (a HiSilicon TV on Android 9), it no longer says "tick Always allow" for a question that can never show; it says to turn on USB debugging.
 - TV Home: no crash (divide by zero) drawing Play Next pictures on a screen with no room for a grid tile; the same guard in picture loading of TV Home and TV Channels.
 - Turkish (Türkçe) is a new UI language for every app and the web page: `app/shared/i18n/tr.json` and `app/shared/i18n/apps/tr/`, picked in Settings > Language (or shown automatically on a Turkish-language phone or TV).
