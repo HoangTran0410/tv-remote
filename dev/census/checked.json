@@ -1950,19 +1950,24 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
  "57bf114e6db642676f25d4b4|0.55.0": {
-  "at": "2026-11-30T21:03:50+07:00",
+  "at": "2026-12-02T22:13:45+07:00",
   "n": 1,
-  "note": "again on 0.57.0, same TCL G08 a14 box: rule fired inside AdbLink back-off (still connecting; last try = stale Wireless debugging port timing out). 5555 open at report time, but port-open is no signal to skip back-off (Fire TV / hung adbd also open). Rule keeps trying, acts at the next try (<=10 min). TV's ADB state, nothing to fix"
+  "note": "again on 0.58.0, same TCL G08 a14 box (#23): ADB lost after restart / stale Wireless debugging port during back-off; known, rule retries at the next try"
  },
  "57bf114e6db642676f25d4b4|0.56.0": {
-  "at": "2026-11-30T21:03:50+07:00",
+  "at": "2026-12-02T22:13:45+07:00",
   "n": 1,
-  "note": "again on 0.57.0, same TCL G08 a14 box: rule fired inside AdbLink back-off (still connecting; last try = stale Wireless debugging port timing out). 5555 open at report time, but port-open is no signal to skip back-off (Fire TV / hung adbd also open). Rule keeps trying, acts at the next try (<=10 min). TV's ADB state, nothing to fix"
+  "note": "again on 0.58.0, same TCL G08 a14 box (#23): ADB lost after restart / stale Wireless debugging port during back-off; known, rule retries at the next try"
  },
  "57bf114e6db642676f25d4b4|0.57.0": {
-  "at": "2026-11-30T21:03:50+07:00",
+  "at": "2026-12-02T22:13:45+07:00",
   "n": 1,
-  "note": "again on 0.57.0, same TCL G08 a14 box: rule fired inside AdbLink back-off (still connecting; last try = stale Wireless debugging port timing out). 5555 open at report time, but port-open is no signal to skip back-off (Fire TV / hung adbd also open). Rule keeps trying, acts at the next try (<=10 min). TV's ADB state, nothing to fix"
+  "note": "again on 0.58.0, same TCL G08 a14 box (#23): ADB lost after restart / stale Wireless debugging port during back-off; known, rule retries at the next try"
+ },
+ "57bf114e6db642676f25d4b4|0.58.0": {
+  "at": "2026-12-02T22:13:45+07:00",
+  "n": 1,
+  "note": "again on 0.58.0, same TCL G08 a14 box (#23): ADB lost after restart / stale Wireless debugging port during back-off; known, rule retries at the next try"
  },
  "5829f9352b7b17a070bc391f|0.44.0": {
   "at": "2026-11-07T05:15:46+07:00",
@@ -3305,9 +3310,14 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout), not a code fault"
  },
  "9101c2e863afb4d0d2887a50|0.57.0": {
-  "at": "2026-11-30T10:48:19+07:00",
+  "at": "2026-12-02T22:13:49+07:00",
   "n": 1,
-  "note": "HY320 projector fake ADT-3 sdk 34, rs allow: add-on stopped (firmware force-stops it), nothing to fix"
+  "note": "HY320 projector again on 0.58.0: firmware kind, nothing to fix"
+ },
+ "9101c2e863afb4d0d2887a50|0.58.0": {
+  "at": "2026-12-02T22:13:49+07:00",
+  "n": 1,
+  "note": "HY320 projector again on 0.58.0: firmware kind, nothing to fix"
  },
  "91a5ee662f21120ec67e968e|0.30.0": {
   "at": "2026-11-16T01:02:34+07:00",
