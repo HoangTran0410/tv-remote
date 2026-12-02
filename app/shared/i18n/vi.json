@@ -2202,7 +2202,7 @@
  "tv_main.tick_always_allow_then": "Tích “Luôn cho phép”, rồi chọn OK.",
  "tv_main.no_adb_connection": "Chưa kết nối được ADB",
  "tv_main.turn_on_adb_debugging": "Bật “Gỡ lỗi ADB” rồi chọn Kết nối lại.",
- "tv_main.usb_debug_off_no_question": "Gỡ lỗi USB đang tắt nên TV không hiện được câu hỏi. Bật “Gỡ lỗi USB” trong Tùy chọn nhà phát triển, rồi chọn Kết nối lại.",
+ "tv_main.usb_debug_off_no_question": "Gỡ lỗi USB đang tắt nên TV không hỏi được. Bật “Gỡ lỗi USB” trong Tùy chọn nhà phát triển, rồi chọn Kết nối lại.",
  "tv_main.then_come_back_here": "Bật xong quay lại đây, chọn Kết nối lại. TV hỏi thì chọn “Luôn cho phép”.",
  "tv_main.opening_developer_options_to": "Đang mở Tùy chọn nhà phát triển để bật Gỡ lỗi USB...",
  "tv_main.adb_connected": "Đã kết nối ADB",
