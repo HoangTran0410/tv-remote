@@ -3869,6 +3869,11 @@
   "n": 1,
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
+ "a7ffffe67a2706901846dca8|0.58.0": {
+  "at": "2026-12-04T00:12:52+07:00",
+  "n": 1,
+  "note": "Nexus Player on sdk 36 (custom ROM), rs allow, taken out 3x, bound 0, crashed 0: firmware kind, nothing to fix"
+ },
  "a81e5ff932ca5c57406bfb2c|0.55.0": {
   "at": "2026-11-22T06:56:33+07:00",
   "n": 1,
