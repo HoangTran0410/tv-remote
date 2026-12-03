@@ -735,24 +735,29 @@
   "note": "fixed in 314c0f33 (Adb ArrayList(streams.values))"
  },
  "1eb7f68a7d1e7939564c3332|0.47.0": {
-  "at": "2026-11-29T06:09:15+07:00",
+  "at": "2026-12-03T20:34:32+07:00",
   "n": 1,
-  "note": "IP STATION sun50iw9p1 (Allwinner, fake Android 15, sdk 31) again on 0.56.0: firmware drops the a11y entry, nothing to fix"
+  "note": "IP STATION sdk 31, rs -, taken out 3x, bound 0, crashed 0: firmware kind, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.52.0": {
-  "at": "2026-11-29T06:09:15+07:00",
+  "at": "2026-12-03T20:34:32+07:00",
   "n": 1,
-  "note": "IP STATION sun50iw9p1 (Allwinner, fake Android 15, sdk 31) again on 0.56.0: firmware drops the a11y entry, nothing to fix"
+  "note": "IP STATION sdk 31, rs -, taken out 3x, bound 0, crashed 0: firmware kind, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.53.1": {
-  "at": "2026-11-29T06:09:15+07:00",
+  "at": "2026-12-03T20:34:32+07:00",
   "n": 1,
-  "note": "IP STATION sun50iw9p1 (Allwinner, fake Android 15, sdk 31) again on 0.56.0: firmware drops the a11y entry, nothing to fix"
+  "note": "IP STATION sdk 31, rs -, taken out 3x, bound 0, crashed 0: firmware kind, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.56.0": {
-  "at": "2026-11-29T06:09:15+07:00",
+  "at": "2026-12-03T20:34:32+07:00",
   "n": 1,
-  "note": "IP STATION sun50iw9p1 (Allwinner, fake Android 15, sdk 31) again on 0.56.0: firmware drops the a11y entry, nothing to fix"
+  "note": "IP STATION sdk 31, rs -, taken out 3x, bound 0, crashed 0: firmware kind, nothing to fix"
+ },
+ "1eb7f68a7d1e7939564c3332|0.58.0": {
+  "at": "2026-12-03T20:34:32+07:00",
+  "n": 1,
+  "note": "IP STATION sdk 31, rs -, taken out 3x, bound 0, crashed 0: firmware kind, nothing to fix"
  },
  "1f8c0db4990440774c96c908|0.57.0": {
   "at": "2026-11-30T00:55:50+07:00",
