@@ -3379,6 +3379,11 @@
   "n": 1,
   "note": "fixed in 5d4096ec"
  },
+ "947533af0c134ba62feeb610|0.58.0": {
+  "at": "2026-12-04T05:10:37+07:00",
+  "n": 1,
+  "note": "X96QPro+ (Allwinner H313 box) sdk 34, rs allow, bound 1, taken out 3x, crashed 0: firmware kind (like MiTV-ASTR0 d6dc1cd2), nothing to fix"
+ },
  "949d0e1e3e2e49caaeab0cd7|0.35.0": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 1,
