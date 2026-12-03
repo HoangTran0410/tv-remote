@@ -3034,6 +3034,11 @@
   "n": 1,
   "note": "ADB link reports (known classes); 83256fe0 fixed: remote.json read twice, mute guarded"
  },
+ "83cab3927b6e2508f077ada6|0.58.0": {
+  "at": "2026-12-03T12:53:48+07:00",
+  "n": 1,
+  "note": "Haier MatrixTV EE sdk 34, rs allow, taken out 3x, bound 0, crashed 0: firmware kind, nothing to fix"
+ },
  "841685a7854d564f4079d897|0.55.0": {
   "at": "2026-11-26T14:37:40+07:00",
   "n": 1,
