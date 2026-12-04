@@ -1,4 +1,4 @@
-package dev.tvremote.phone.picker
+package dev.tvremote.core
 
 /**
  * What the picker's address box was given. Support logs showed "42", "192 168 100" and a Downloader code (2397346) typed there

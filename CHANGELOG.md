@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Computer app and web page: the typed TV address is checked like the phone's box: "192 168 1 5", a name (tv.local, a Tailscale name) and "ip:port" work, a Downloader code or a wrong address says what is wrong in plain words instead of "not an IP address".
 - Anonymous reports (stats ping, crash, support) now carry the SHA-256 of the APK's signing certificate (the same for every install of a build); the census worker marks reports from builds signed by another key (forks) so they can be told apart. Nothing is blocked.
 - Sound output: More keys → Tools → Sound output lists the TV's outputs (speakers, HDMI ARC / eARC, optical, headphones, Bluetooth) and a tap switches to one (Android 10+); a button to the TV's own sound settings is always there.
 

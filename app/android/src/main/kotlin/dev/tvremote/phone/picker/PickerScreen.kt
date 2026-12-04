@@ -39,6 +39,7 @@ import dev.tvremote.phone.ui.setBusy
 import dev.tvremote.phone.ui.setLabel
 
 import dev.tvremote.core.T
+import dev.tvremote.core.TypedAddress
 import android.content.Context
 import android.graphics.Typeface
 import android.os.Build

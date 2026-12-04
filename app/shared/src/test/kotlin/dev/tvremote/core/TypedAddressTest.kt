@@ -1,4 +1,4 @@
-package dev.tvremote.phone.picker
+package dev.tvremote.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

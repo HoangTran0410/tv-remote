@@ -3,6 +3,7 @@ package dev.tvremote.desktop
 import dev.tvremote.core.ontv.RulesClient
 import dev.tvremote.core.ontv.Checkout
 import dev.tvremote.core.Words
+import dev.tvremote.core.TypedAddress
 import dev.tvremote.core.adb.TvShell
 import dev.tvremote.core.ontv.Draw
 import dev.tvremote.core.adb.AdbPrompt
@@ -387,8 +388,13 @@ class Server(private val repo: File, private val keys: File, private val pass: P
             "/api/clip" -> if (native(s)) Response.error(400, "unsupported: " + Remote.Kind.name(s.kind)) else { s.control().setClipboard(d.optString("text").take(100000), d.optBoolean("paste")); Response.ok() }
             "/api/wake" -> wake(s, d.optString("host").ifEmpty { s.host })
             "/api/tv/select" -> {
-                val (host, port) = dev.tvremote.core.adb.AdbPort.split(d.optString("host"))   // "ip:5877": ADB on that port from now on
-                if (!IP.matches(host)) throw IllegalArgumentException("not an IP address")
+                // what the phone's box says too (TypedAddress): "ip:5877" keeps the port for ADB, "192 168 1 5" and a name (tv.local) work,
+                // a Downloader code or nonsense gets words instead of "not an IP address"
+                val a = TypedAddress.parse(d.optString("host"))
+                if (a is TypedAddress.DownloaderCode) return Response.error(400, Words.get(r.lang, "picker.downloader_code"))
+                val host = (a as? TypedAddress.Ok)?.let { if (IP.matches(it.host)) it.host else ipv4Of(it.host) }
+                if (host == null) return Response.error(400, Words.get(r.lang, "picker.bad_address"))
+                val port = (a as TypedAddress.Ok).port
                 if (port > 0) dev.tvremote.core.adb.AdbPort.remember(keys, host, port)
                 if (d.has("kind")) kinds[host] = Remote.Kind.of(d.optString("kind"))   // from the scan: no need to look at its ports
                 if (saved.find(host) != null) { saved.setCurrent(host); saved.save() }
@@ -745,6 +751,10 @@ class Server(private val repo: File, private val keys: File, private val pass: P
         val NATIVE_TOO = setOf("/api/state", "/api/about", "/api/support/app", "/api/wirelog", "/api/update", "/api/tvs", "/api/discover", "/api/setup/status", "/api/scenes", "/api/apps", "/api/inputs", "/api/app/icon", "/api/app/meta", "/api/setup/need",
             "/api/fleet", "/api/fleet/checkout", "/api/fleet/job", "/api/fleet/install", "/api/fleet/welcome", "/api/fleet/cancel", "/api/fleet/status", "/api/fleet/shot")
         const val HD = 5                                              // Tv.QUALITY's sharpest level, the page's "Nét nhất"
+        /** A typed name (tv.local, a Tailscale name) as its IPv4 address; null when it does not resolve to one. */
+        fun ipv4Of(name: String): String? = try {
+            java.net.InetAddress.getAllByName(name).firstOrNull { it is java.net.Inet4Address }?.hostAddress
+        } catch (e: Exception) { null }
         val IP = Regex("((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)")   // IPv4: what ADB and the TV's page links are written for
         val PRIVATE = Regex("(10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.)[0-9.]+")
     }
