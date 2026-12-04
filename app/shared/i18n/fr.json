@@ -1890,6 +1890,7 @@
   "work_service.work_on_the_tv": "Opérations sur la TV",
   "work_service.goes_on_while_you": "Se poursuit pendant que vous utilisez d’autres applications.",
   "errors.stopped": "Arrêté.",
+  "errors.vidaa_pairing_busy": "Un autre téléphone ou une autre app est en train de s’associer à la TV. Fermez-le et réessayez.",
   "errors.downloaded_update_does_not": "La mise à jour téléchargée ne correspond pas à la signature du projet : elle a été supprimée, pas installée. Réessayez plus tard.",
   "errors.pairing_code_wrong_has": "Le code d’association est incorrect ou a expiré. Lisez le nouveau code sur la TV et saisissez-le à nouveau.",
   "errors.not_pairing_port_use": "Ce n’est pas le port d’association. Utilisez l’adresse IP et le port de la fenêtre « Associer l’appareil » de la TV.",

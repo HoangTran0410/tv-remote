@@ -1902,6 +1902,7 @@
  "work_service.work_on_the_tv": "TV’de çalış",
  "work_service.goes_on_while_you": "Sen başka uygulama kullanırken sürer.",
  "errors.stopped": "Durduruldu.",
+ "errors.vidaa_pairing_busy": "Başka bir telefon ya da uygulama TV ile eşleşiyor. Onu kapatıp yeniden dene.",
  "errors.downloaded_update_does_not": "İnen güncelleme projenin imzasıyla uyuşmuyor, silindi, kurulmadı. Sonra yeniden dene.",
  "errors.pairing_code_wrong_has": "Eşleştirme kodu yanlış ya da süresi doldu. TV’deki yeni kodu okuyup yeniden yaz.",
  "errors.not_pairing_port_use": "Bu eşleştirme portu değil. TV’nin “Aygıt eşleştir” kutusundaki IP adresini ve portu kullan.",
