@@ -4,6 +4,10 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
+## Unreleased
+
+- Anonymous reports (stats ping, crash, support) now carry the SHA-256 of the APK's signing certificate (the same for every install of a build); the census worker marks reports from builds signed by another key (forks) so they can be told apart. Nothing is blocked.
+
 ## 0.60.1 - 2026-12-04
 
 Web 0.60.1 · Phone app 0.57.1 · TV app 0.58.1 · TV Home 0.36.2 · TV Channels 0.26.2 · TV Games 0.26.2 · TV Apps 0.10.2

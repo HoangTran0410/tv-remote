@@ -94,6 +94,7 @@ def main():
     ap.add_argument("--said", action="store_true")
     ap.add_argument("--url", default=URL)
     ap.add_argument("--app", default="")
+    ap.add_argument("--no-fork", action="store_true", help="hide reports from fork builds (another signing key); they show a [fork] mark otherwise")
     a = ap.parse_args()
     base = a.url.rstrip("/")
     only = {"app": a.app} if a.app else {"app": "!kidguard"}
@@ -110,8 +111,9 @@ def main():
     if not a.code:
         r = call(base, "/v1/support", only)
         for s in r["support"]:
+            if a.no_fork and s.get("fork") == 1: continue
             live = "LIVE " + str(int((s["live"] - r["now"]) / 60000) + 1) + " min" if s["live"] > r["now"] else ""
-            print(f'{s["code"]}  {when(s["made"], r["now"]):>16}  {s["app"]} {s["v"]:<8} {s["model"]:<28} seen {when(s["seen"], r["now"])}  {live}')
+            print(f'{s["code"]}  {when(s["made"], r["now"]):>16}  {s["app"]} {s["v"]:<8} {s["model"]:<28} seen {when(s["seen"], r["now"])}  {live}{"  [fork]" if s.get("fork") == 1 else ""}')
         return
     if a.delete:
         print(call(base, "/v1/support", {"code": a.code}, method="DELETE"))
@@ -137,7 +139,7 @@ def main():
         return
     r = call(base, "/v1/support", {"code": a.code})
     live = f"lets support look for {int((r['live'] - r['now']) / 60000) + 1} more min" if r["live"] > r["now"] else "not open now"
-    print(f'{r["code"]}  {r["app"]} {r["v"]}  {r["model"]}  sent {when(r["made"], r["now"])}, seen {when(r["seen"], r["now"])}, {live}\n')
+    print(f'{r["code"]}  {r["app"]} {r["v"]}  {r["model"]}  sent {when(r["made"], r["now"])}, seen {when(r["seen"], r["now"])}, {live}{"  [FORK: signed by another key, not our build]" if r.get("fork") == 1 else ""}\n')
     said = [l for l in r["report"].split("\n")[:2] if l.startswith("[said] ")]   # what the sender chose / wrote (the first lines of the report)
     print(("SENDER SAID: " + " | ".join(l[7:] for l in said) + "\n\n") if said else "(the sender said nothing)\n")
     print(r["report"])

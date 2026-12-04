@@ -27,6 +27,21 @@ object Report {
         } finally { c.disconnect() }
     } catch (e: Exception) { false }
 
+    /**
+     * SHA-256 (hex) of the APK's signing certificate. Each Android app sets [certSource] at start (cheap); it is read once, on the first
+     * send (always off the main thread). "" = not known (the computer app has no APK): then nothing is sent. The same for every install
+     * of a build, so it names the build, not the person: the worker marks reports whose build is not ours (a fork that keeps our
+     * package names and endpoint). Never a reason to refuse a report.
+     */
+    @Volatile var certSource: (() -> String)? = null
+        set(v) { field = v; certKept = null }
+    @Volatile private var certKept: String? = null
+    val cert: String get() = certKept ?: (try { certSource?.invoke() } catch (e: Throwable) { "" })?.also { certKept = it } ?: ""
+
+    fun certHex(der: ByteArray?): String = if (der == null) "" else java.security.MessageDigest.getInstance("SHA-256").digest(der).joinToString("") { "%02x".format(it) }
+
+    private fun JSONObject.withCert(): JSONObject { val c = cert; if (c.isNotEmpty()) put("cert", c); return this }
+
     fun clean(s: String?): String = (s ?: "").filter { !it.isISOControl() }.trim().take(64)
 
     /**
@@ -59,7 +74,7 @@ object Report {
             .put("android", clean(m["ro.build.version.release"])).put("sdk", m["ro.build.version.sdk"]?.trim()?.toIntOrNull() ?: 0)
             .put("leanback", leanback)
         return JSONObject().put("id", id).put("app", app).put("v", clean(v)).put("tv", tv)
-            .put("ok", JSONObject().put("adb", adb ?: JSONObject.NULL).put("video", video ?: JSONObject.NULL).put("optimize", optimize ?: JSONObject.NULL))
+            .put("ok", JSONObject().put("adb", adb ?: JSONObject.NULL).put("video", video ?: JSONObject.NULL).put("optimize", optimize ?: JSONObject.NULL)).withCert()
     }
 
     // ------------------------------------------------------------------ crash reports
@@ -75,7 +90,7 @@ object Report {
         val k = Scrub.text(kind).take(120).ifBlank { "Error" }
         val m = Scrub.text(msg).replace(Regex("\\s+"), " ").trim().take(300)
         val st = Scrub.text(stack).trim().take(8192)
-        return JSONObject().put("id", id).put("app", app).put("v", clean(v)).put("where", where).put("dev", dev).put("kind", k).put("msg", m).put("stack", st)
+        return JSONObject().put("id", id).put("app", app).put("v", clean(v)).put("where", where).put("dev", dev).put("kind", k).put("msg", m).put("stack", st).withCert()
     }
 
     /** Once per error per run, and after a failed send a minute of quiet. */

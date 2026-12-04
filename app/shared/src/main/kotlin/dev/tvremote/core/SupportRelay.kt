@@ -44,6 +44,7 @@ class SupportRelay(
     fun send(said: Said = Said.NONE): String? {
         val body = JSONObject().put("id", Census.id().ifEmpty { java.util.UUID.randomUUID().toString() }).put("app", app).put("v", version)
             .put("model", model).put("report", said.header() + fit(try { report() } catch (e: Exception) { "report: $e" }, 56_000, tail = true))
+        Report.cert.takeIf { it.isNotEmpty() }?.let { body.put("cert", it) }   // the build's signing cert: the worker marks a fork's reports
         left = -1
         val r = post(base(), body) ?: return null
         left = r.optInt("left", -1)

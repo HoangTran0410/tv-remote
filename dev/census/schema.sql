@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS tvs (
   adb      INTEGER, video INTEGER, optimize INTEGER,   -- 1 worked, 0 failed, NULL not tried
   first    TEXT NOT NULL,      -- YYYY-MM-DD (UTC)
   last     TEXT NOT NULL,
+  fork     INTEGER,            -- 1 signed by someone else's key (a fork), 0 ours, NULL unknown (old app / no cert sent); see migrations.sql
   PRIMARY KEY (h, brand, model)
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS tvs_model ON tvs (brand, model);
@@ -55,6 +56,7 @@ CREATE TABLE IF NOT EXISTS crashes (
   installs INTEGER NOT NULL DEFAULT 1,
   first   TEXT NOT NULL,       -- YYYY-MM-DD (UTC)
   last    TEXT NOT NULL,
+  forks   INTEGER NOT NULL DEFAULT 0,   -- how many of the n reports came from a fork's build (n - forks = ours or unknown)
   PRIMARY KEY (sig, v)
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS crashes_last ON crashes (last);
@@ -66,7 +68,8 @@ CREATE TABLE IF NOT EXISTS crash_day (h TEXT NOT NULL, day TEXT NOT NULL, n INTE
 -- project's owner; key = sha256 of the TV's key for that code (hashId). live = until when (ms) the TV lets the owner GET its /api.
 CREATE TABLE IF NOT EXISTS support (
   code TEXT PRIMARY KEY, key TEXT NOT NULL, h TEXT NOT NULL, app TEXT, v TEXT, model TEXT, report TEXT,
-  made INTEGER NOT NULL, live INTEGER NOT NULL DEFAULT 0, seen INTEGER NOT NULL
+  made INTEGER NOT NULL, live INTEGER NOT NULL DEFAULT 0, seen INTEGER NOT NULL,
+  cert TEXT, fork INTEGER      -- the APK's signing cert (sha256 hex) and 1 fork / 0 ours / NULL unknown
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS support_h ON support (h, made);
 CREATE INDEX IF NOT EXISTS support_made ON support (made);   -- the owner's list (newest 50) every 2 min read the whole table without it

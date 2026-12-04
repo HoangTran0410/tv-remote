@@ -9,12 +9,13 @@ python3 dev/census/crashes.py --mark SIG --note "fixed in 1a2b3c4"   # looked at
 python3 dev/census/crashes.py --json --since 2026-10-01 [--app pc] [--v 0.22.1]
 python3 dev/census/crashes.py --new --json --last 2026-11-08   # only those seen since that day, filtered by the worker (crashwatch: a few rows, not the table)
 python3 dev/census/crashes.py SIG --frames            # stack + repo path:line of each frame that maps to a file here
+python3 dev/census/crashes.py --new --no-fork --json   # without crashes that only fork builds (another signing key) sent; without the flag they carry "fork": true / `[fork]`
 python3 dev/census/crashes.py --delete SIG            # after the fix is released
 ```
 `--json` fields: sig, app, v, kind, msg, count, installs, first, last, device, stack seen (the last mark `{at, n, note}` or null), unseen (times since the mark) (+ `frames` with `--frames`). Default output is the table.
 
 ## Triage loop
-1. List new (`--new --json`). Nothing: say so, stop.
+1. List new (`--new --json`). Nothing: say so, stop. A crash with `fork: true` comes from someone else's build (Shelby+ ...): not ours, `--mark` it with note "fork" and do not chase it.
 2. Group by `kind` + top frame: many sigs, one cause = one fix.
 3. `SIG --frames`: open the first `path:line`. JS frames map to `app/shared/web/js`, Kotlin by package + class.
 4. Reproduce if you can (unit test, node test, or the page in Chrome; emulators only when the owner allows).

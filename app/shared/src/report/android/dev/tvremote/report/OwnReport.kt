@@ -33,8 +33,18 @@ object OwnReport {
     fun start(a: Application, name: String, ping: Boolean = false) {
         app = a; this.name = name
         version = try { a.packageManager.getPackageInfo(a.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
+        Report.certSource = { signingCert(a) }
         Guard.crash = { kind, msg, stack, done -> Report.later("report") { done(crashNow(a, "kotlin", kind, msg, stack)) } }
         if (ping) Report.later("report-ping") { while (true) { try { ping(a) } catch (e: Throwable) { }; Thread.sleep(6 * 3600_000L) } }
+    }
+
+    /** SHA-256 of this APK's signing certificate, "" when Android will not say (same code in CensusAndroid; this source set has no :shared). */
+    @Suppress("DEPRECATION")
+    private fun signingCert(c: Context): String {
+        val pm = c.packageManager
+        val sig = if (Build.VERSION.SDK_INT >= 28) pm.getPackageInfo(c.packageName, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo?.apkContentsSigners?.firstOrNull()
+                  else pm.getPackageInfo(c.packageName, android.content.pm.PackageManager.GET_SIGNATURES).signatures?.firstOrNull()
+        return Report.certHex(sig?.toByteArray())
     }
 
     private fun prefs(c: Context) = c.getSharedPreferences("report", Context.MODE_PRIVATE)

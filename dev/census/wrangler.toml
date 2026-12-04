@@ -10,3 +10,8 @@ database_id = "d66784e7-a940-4372-a939-c1d747d30339"
 
 [triggers]
 crons = ["7 * * * *"]          # refresh /v1/tvs's totals hourly (src/index.js)
+
+[vars]
+# SHA-256 of our release signing certificates (public: keytool -printcert -jarfile <apk>); setup, phone, home, games, tvapps, channels.
+# A report whose cert is not listed is marked fork; none sent = unknown. Nothing is ever refused for it.
+OUR_CERTS = "6dbf49b2d455de428edaca6674266f7e3d1222483d59c26f7345f8cc129bd966,c4346785e1bdfb246649bf841942677a733d2be98862eefec0bbb0fa91619fc3,657aabacfdccbc22ff1f61138df7efd79fae765df742f7d15d80dac84c7d81b3,b7b61e8be4809effc2b4c16ab75a320b9b655d45a0ef5f0f706feb483bbff567,a628f2d051a71479c5c6b7c4dbf26eb9e947c680a2091bfd6a63c17d704d3160,a3e09c97fb750bf09285d6fa7c065d4c63ee6d8247b1caaa555dd279e2534b6a"

@@ -330,7 +330,7 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
             override fun put(key: String, value: String) { prefs.edit().putString(key, value).apply() }
         })
         dev.tvremote.core.Census.useTestFile(getExternalFilesDir(null))
-        dev.tvremote.core.CensusAndroid.use()                     // errors the guard catches are reported with the same switch
+        dev.tvremote.core.CensusAndroid.use(this)                   // errors the guard catches are reported with the same switch
         PhoneSupport.attach(this)                                 // support open before the app was closed goes on
         soundPace()                                               // Listen.kt
         reachAroundVpn()                                          // a TV at home stays reachable with a VPN on

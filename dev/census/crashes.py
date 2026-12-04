@@ -7,6 +7,7 @@
   crashes.py --delete SIG       remove one (all its versions)
   crashes.py --json             machine output for agents: [{sig, app, v, kind, msg, count, installs, first, last, device, stack}]
   crashes.py --since 2026-10-01 only crashes first seen on/after that day
+  crashes.py --no-fork          hide crashes that only fork builds sent (marked "fork" in the table, "fork" in --json otherwise)
   crashes.py --new              what has not been looked at: a crash never marked, or one that happened again after its mark (every version)
   crashes.py --mark SIG|all [--note "why"]   marks it (all = what --new lists) looked at (its count now), in checked.json (committed: every session and machine sees it)
   crashes.py SIG --frames       adds repo path:line for each stack frame that maps to a file here (also with --json: "frames")
@@ -67,6 +68,11 @@ def unseen(r, marks):
     return r["n"] - (m["n"] if m else 0)
 
 
+def forked(r):
+    """Every report of this row came from a fork's build (another signing key); a row mixing ours and a fork's is not marked."""
+    return r.get("forks", 0) > 0 and r.get("forks", 0) >= r["n"]
+
+
 def device(r):
     return " ".join(str(r[k]) for k in ("brand", "model", "android", "os", "arch", "java") if r.get(k))
 
@@ -74,7 +80,7 @@ def device(r):
 def normal(r, marks):
     """The stable shape of --json (the worker's own field names may change). seen: the last mark or null; unseen: times since it."""
     return {"sig": r["sig"], "app": r["app"], "v": r["v"], "kind": r["kind"], "msg": r["msg"], "count": r["n"], "installs": r["installs"],
-            "first": r["first"], "last": r["last"], "device": device(r), "stack": r.get("stack") or "",
+            "first": r["first"], "last": r["last"], "device": device(r), "fork": forked(r), "forks": r.get("forks", 0), "stack": r.get("stack") or "",
             "seen": marks.get(r["sig"] + "|" + r["v"]), "unseen": unseen(r, marks)}
 
 
@@ -121,13 +127,13 @@ def table(rows):
         return
     print(f"{'sig':<10} {'n':>4} {'inst':>4} {'app':<5} {'v':<8} {'last':<10} {'where':<6} kind / msg")
     for r in rows:
-        print(f"{r['sig'][:8]:<10} {r['n']:>4} {r['installs']:>4} {r['app']:<5} {r['v']:<8} {r['last']:<10} {r['loc']:<6} {r['kind']}: {(r['msg'] or '')[:70]}")
+        print(f"{'[fork] ' if forked(r) else ''}{r['sig'][:8]:<10} {r['n']:>4} {r['installs']:>4} {r['app']:<5} {r['v']:<8} {r['last']:<10} {r['loc']:<6} {r['kind']}: {(r['msg'] or '')[:70]}")
 
 
 def one(rows, with_frames=False):
     for r in rows:
         dev = device(r)
-        print(f"== {r['sig']}  {r['app']} {r['v']}  x{r['n']} ({r['installs']} installs)  {r['first']} .. {r['last']}  [{r['loc']}]\n   device: {dev}\n   {r['kind']}: {r['msg']}\n")
+        print(f"== {r['sig']}  {r['app']} {r['v']}  x{r['n']} ({r['installs']} installs){'  [FORK: ' + str(r.get('forks', 0)) + ' of ' + str(r['n']) + ' from a build signed by another key]' if r.get('forks') else ''}  {r['first']} .. {r['last']}  [{r['loc']}]\n   device: {dev}\n   {r['kind']}: {r['msg']}\n")
         print(r["stack"] or "(no stack)", "\n")
         if with_frames:
             for f in frames(r["stack"]):
@@ -146,6 +152,7 @@ def main():
     a.add_argument("--last", default="", metavar="YYYY-MM-DD", help="only crashes seen on or after that day, filtered by the worker (cheap: crashwatch)")
     a.add_argument("--new", action="store_true")
     a.add_argument("--adb", action="store_true", help="--new also lists 'TV Setup ADB ...' (a TV whose own ADB is off: a state, not a crash)")
+    a.add_argument("--no-fork", action="store_true", help="hide crashes that only come from fork builds (another signing key); they are marked 'fork' otherwise")
     a.add_argument("--frames", action="store_true")
     a.add_argument("--mark", metavar="SIG|all")
     a.add_argument("--note", default="")
@@ -171,6 +178,7 @@ def main():
             got = {(r["sig"], r["v"]) for r in rows}
             recent = (datetime.date.today() - datetime.timedelta(days=14)).isoformat()
             rows += [r for r in call(o.url, "/v1/crashes", {**q, "last": recent})["crashes"] if (r["sig"], r["v"]) not in got]
+        if o.no_fork: rows = [r for r in rows if not forked(r)]
         rows = [r for r in rows if r["first"] >= o.since and (not o.new or (unseen(r, marks) > 0 and (o.adb or not r["kind"].startswith(ADB_KIND))))]
         if o.json:
             out = [normal(r, marks) for r in rows]
@@ -189,7 +197,8 @@ def main():
     elif o.sig:
         one(call(o.url, "/v1/crashes", {"sig": full(o, o.sig)})["crashes"], o.frames)
     else:
-        table(call(o.url, "/v1/crashes", {"v": o.v, "app": o.app})["crashes"])
+        rows = call(o.url, "/v1/crashes", {"v": o.v, "app": o.app})["crashes"]
+        table([r for r in rows if not (o.no_fork and forked(r))])
 
 
 def full(o, prefix):

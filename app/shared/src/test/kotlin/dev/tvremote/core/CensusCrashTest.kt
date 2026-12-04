@@ -43,6 +43,17 @@ class CensusCrashTest {
         assertNotNull(b.getJSONObject("dev").optString("os").takeIf { it.isNotEmpty() })
     }
 
+    @Test fun certIsSentOnlyWhenKnown() {
+        Report.certSource = null
+        Census.crashNow("page", "A", "m", stack)
+        assertFalse(sent.last().second.has("cert"))                   // the computer app: nothing
+        Report.certSource = { Report.certHex(byteArrayOf(1, 2, 3)) }
+        try {
+            Census.crashNow("page", "B", "m", stack)
+            assertEquals(64, sent.last().second.getString("cert").length)
+        } finally { Report.certSource = null }
+    }
+
     @Test fun onceForTheSameErrorWhateverTheLine() {
         assertTrue(Census.crashNow("kotlin", "K", "m", stack))
         assertTrue(Census.crashNow("kotlin", "K", "m again", stack.replace("Foo.kt:42", "Foo.kt:99")))   // already reported: true, not sent again

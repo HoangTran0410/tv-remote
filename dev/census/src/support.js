@@ -5,7 +5,7 @@
 // Replies (the user, 2026-11-11: three logs came with no way to answer them): a thread per install (h, the hashed id), so a
 // reply to an older code still reaches the TV, which asks with its newest code every few hours; the person answers on a
 // page (docs/support.html#code.key, a QR on the TV). Nobody gives an email: whoever holds the TV's code and key is the person.
-import { hashId, text, str, sameSecret } from "./logic.js";
+import { hashId, text, str, sameSecret, cert, ourCerts, forkOf } from "./logic.js";
 
 export const MAX_REPORT = 64 * 1024;
 export const MAX_ANSWER = 256 * 1024;
@@ -65,8 +65,8 @@ export async function support(req, env, url, json) {
     const key = hex(16);
     for (let i = 0; i < 5; i++) {
       const code = digits();
-      const r = await env.DB.prepare("INSERT INTO support (code, key, h, app, v, model, report, made, live, seen) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,0,?8) ON CONFLICT DO NOTHING")
-        .bind(code, await hashId(key), h, str(b.app, 16), str(b.v, 32), str(b.model, 64), text(b.report, MAX_REPORT), now).run();
+      const r = await env.DB.prepare("INSERT INTO support (code, key, h, app, v, model, report, made, live, seen, cert, fork) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,0,?8,?9,?10) ON CONFLICT DO NOTHING")
+        .bind(code, await hashId(key), h, str(b.app, 16), str(b.v, 32), str(b.model, 64), text(b.report, MAX_REPORT), now, cert(b.cert) || null, forkOf(cert(b.cert), ourCerts(env))).run();
       if (r.meta && r.meta.changes > 0) return json({ code, key, keep_days: KEEP_DAYS, left: SENDS_PER_DAY - used - 1 });   // the TV says how many sends today has left
     }
     return json({ error: "busy" }, 503);
@@ -131,11 +131,11 @@ export async function support(req, env, url, json) {
   if (p === "/v1/support" && req.method === "GET") {
     if (!code) {
       const [app, not] = appFilter(url);
-      const { results } = await env.DB.prepare("SELECT code, app, v, model, made, live, seen FROM support WHERE ?1 = '' OR (?2 = 0 AND app = ?1) OR (?2 = 1 AND app IS NOT ?1) ORDER BY made DESC LIMIT 50")
+      const { results } = await env.DB.prepare("SELECT code, app, v, model, made, live, seen, fork FROM support WHERE ?1 = '' OR (?2 = 0 AND app = ?1) OR (?2 = 1 AND app IS NOT ?1) ORDER BY made DESC LIMIT 50")
         .bind(app, not).all();
       return json({ now, support: results });
     }
-    const row = await env.DB.prepare("SELECT code, h, app, v, model, report, made, live, seen FROM support WHERE code = ?1").bind(code).first();
+    const row = await env.DB.prepare("SELECT code, h, app, v, model, report, made, live, seen, cert, fork FROM support WHERE code = ?1").bind(code).first();
     if (!row) return json({ error: "no such code" }, 404);
     const { results } = await env.DB.prepare("SELECT id, who, text, at FROM support_msg WHERE h = ?1 ORDER BY id").bind(row.h).all();
     const { results: codes } = await env.DB.prepare("SELECT code, made FROM support WHERE h = ?1 ORDER BY made").bind(row.h).all();

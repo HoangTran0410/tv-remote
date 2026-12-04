@@ -1,20 +1,20 @@
 // tvr-census: an anonymous count of which TVs the apps ran on. Stores no IP, no headers, no user agent;
 // the install id is kept only as the first 8 bytes of its sha256. See ../README.md.
 import { support, prune } from "./support.js";
-import { MAX_BODY, validate, hashId, today, aggregate, series, downloads, MAX_CRASH, CRASH_PER_DAY, CRASH_ROWS, CRASH_IDS, validateCrash, crashSig, sameSecret } from "./logic.js";
+import { MAX_BODY, validate, hashId, today, aggregate, series, downloads, MAX_CRASH, CRASH_PER_DAY, CRASH_ROWS, CRASH_IDS, validateCrash, crashSig, sameSecret, ourCerts, forkOf } from "./logic.js";
 
 const CORS = { "access-control-allow-origin": "*" };
 const json = (o, status = 200, extra = {}) =>
   new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", ...CORS, ...extra } });
 
 // A ping is counted once per (install, model) per day: the upsert only fires when `last` is older than today.
-const UPSERT = `INSERT INTO tvs (h, brand, model, device, board, hw, soc, android, sdk, leanback, app, v, adb, video, optimize, first, last)
-VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?16)
+const UPSERT = `INSERT INTO tvs (h, brand, model, device, board, hw, soc, android, sdk, leanback, app, v, adb, video, optimize, first, last, fork)
+VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?16,?17)
 ON CONFLICT (h, brand, model) DO UPDATE SET
   device=excluded.device, board=excluded.board, hw=excluded.hw, soc=excluded.soc, android=excluded.android, sdk=excluded.sdk,
   leanback=excluded.leanback, app=excluded.app, v=excluded.v,
   adb=COALESCE(excluded.adb, adb), video=COALESCE(excluded.video, video), optimize=COALESCE(excluded.optimize, optimize),
-  last=excluded.last
+  last=excluded.last, fork=COALESCE(excluded.fork, fork)
 WHERE tvs.last < excluded.last
 RETURNING first`;
 
@@ -48,9 +48,9 @@ async function refresh(env) {
 
 // Crash reports. The day's count per hashed id first (over the limit: nothing stored), then the (sig, v) row, then the distinct installs.
 const CRASH_DAY = `INSERT INTO crash_day (h, day, n) VALUES (?1, ?2, 1) ON CONFLICT (h, day) DO UPDATE SET n = n + 1 WHERE n < ${CRASH_PER_DAY} RETURNING n`;
-const CRASH_UP = `INSERT INTO crashes (sig, v, app, loc, kind, msg, stack, brand, model, android, sdk, os, arch, java, n, installs, first, last)
-VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,1,0,?15,?15)
-ON CONFLICT (sig, v) DO UPDATE SET n = n + 1, last = excluded.last RETURNING n`;
+const CRASH_UP = `INSERT INTO crashes (sig, v, app, loc, kind, msg, stack, brand, model, android, sdk, os, arch, java, n, installs, first, last, forks)
+VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,1,0,?15,?15,?16)
+ON CONFLICT (sig, v) DO UPDATE SET n = n + 1, last = excluded.last, forks = forks + ?16 RETURNING n`;
 const CRASH_ID = `INSERT INTO crash_ids (sig, v, h) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM crash_ids WHERE sig = ?1 AND v = ?2) < ${CRASH_IDS} ON CONFLICT DO NOTHING`;
 const CRASH_CUT = `DELETE FROM crashes WHERE (sig, v) IN (SELECT sig, v FROM crashes ORDER BY last ASC, first ASC LIMIT MAX(0, (SELECT COUNT(*) FROM crashes) - ${CRASH_ROWS}))`;
 
@@ -63,7 +63,7 @@ async function crash(req, env) {
   const h = await hashId(r.id), day = today();
   if (!(await env.DB.prepare(CRASH_DAY).bind(h, day).first())) return json({ error: "enough for today" }, 429);
   const sig = await crashSig(r.app, r.kind, r.stack);
-  const row = await env.DB.prepare(CRASH_UP).bind(sig, r.v, r.app, r.loc, r.kind, r.msg, r.stack, r.brand, r.model, r.android, r.sdk, r.os, r.arch, r.java, day).first();
+  const row = await env.DB.prepare(CRASH_UP).bind(sig, r.v, r.app, r.loc, r.kind, r.msg, r.stack, r.brand, r.model, r.android, r.sdk, r.os, r.arch, r.java, day, forkOf(r.cert, ourCerts(env)) === 1 ? 1 : 0).first();
   const seen = await env.DB.prepare(CRASH_ID).bind(sig, r.v, h).run();
   if (seen.meta && seen.meta.changes > 0) await env.DB.prepare("UPDATE crashes SET installs = installs + 1 WHERE sig = ?1 AND v = ?2").bind(sig, r.v).run();
   if (row && row.n === 1) {                                           // a new row: keep the table at its cap
@@ -92,7 +92,7 @@ async function crashes(req, env, url) {
     const { results } = await env.DB.prepare("SELECT * FROM crashes WHERE sig = ?1 ORDER BY last DESC LIMIT 20").bind(sig).all();
     return json({ crashes: results });
   }
-  const q = ["SELECT sig, v, app, loc, kind, SUBSTR(msg, 1, 120) AS msg, brand, model, android, os, n, installs, first, last FROM crashes WHERE 1=1"], b = [];
+  const q = ["SELECT sig, v, app, loc, kind, SUBSTR(msg, 1, 120) AS msg, brand, model, android, os, n, forks, installs, first, last FROM crashes WHERE 1=1"], b = [];
   if (v) { b.push(v); q.push(`AND v = ?${b.length}`); }
   if (app) { b.push(app); q.push(`AND app = ?${b.length}`); }
   if (last) { b.push(last); q.push(`AND last >= ?${b.length}`); }
@@ -128,7 +128,7 @@ async function handle(req, env) {
       const day = today();
       const up = await env.DB.prepare(UPDATED).bind(h, r.brand, r.model, day, r.app, r.v).run();
       const row = await env.DB.prepare(UPSERT)
-        .bind(h, r.brand, r.model, r.device, r.board, r.hw, r.soc, r.android, r.sdk, r.leanback, r.app, r.v, r.adb, r.video, r.optimize, day)
+        .bind(h, r.brand, r.model, r.device, r.board, r.hw, r.soc, r.android, r.sdk, r.leanback, r.app, r.v, r.adb, r.video, r.optimize, day, forkOf(r.cert, ourCerts(env)))
         .first();
       if (row) await env.DB.prepare(DAY).bind(day, r.app, row.first === day ? 1 : 0).run();
       else if (r.adb != null || r.video != null || r.optimize != null)

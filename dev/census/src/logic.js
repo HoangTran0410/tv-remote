@@ -10,6 +10,14 @@ export function str(x, max = 64) {
   return x.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 }
 
+// The SHA-256 of the sending APK's signing certificate (64 hex), "" when absent or not that. The same for every install of a build:
+// it names the build, not the person. Old apps and the computer app send none.
+export const cert = (x) => (typeof x === "string" && /^[0-9a-fA-F]{64}$/.test(x) ? x.toLowerCase() : "");
+// Our release certificates, from the worker's OUR_CERTS var (comma separated hex) -> a Set.
+export const ourCerts = (env) => new Set(String((env && env.OUR_CERTS) || "").split(",").map(cert).filter(Boolean));
+// 1 = built by someone else (a fork keeping our package names and endpoint), 0 = ours, null = unknown (no cert sent, or no list set).
+export const forkOf = (c, ours) => (!c || !ours || !ours.size ? null : ours.has(c) ? 0 : 1);
+
 const flag = (x) => (x === true ? 1 : x === false ? 0 : null);
 
 // body text -> the row to store, or null (malformed). Unknown fields are dropped.
@@ -31,7 +39,7 @@ export function validate(text) {
     id: b.id.toLowerCase(), app: b.app, v: str(b.v, 32),
     brand, model, device: str(t.device), board: str(t.board), hw: str(t.hw), soc: str(t.soc),
     android: str(typeof t.android === "number" ? String(t.android) : t.android, 16), sdk,
-    leanback: t.leanback === true ? 1 : 0,
+    leanback: t.leanback === true ? 1 : 0, cert: cert(b.cert),
   };
   for (const k of OKS) row[k] = flag(ok[k]);
   return row;
@@ -150,7 +158,7 @@ export function validateCrash(body) {
   return {
     id: b.id.toLowerCase(), app: b.app, v: str(b.v, 32), loc: b.where, kind, msg: text(b.msg, 300), stack: text(b.stack, 8192),
     brand: str(d.brand), model: str(d.model), android: str(typeof d.android === "number" ? String(d.android) : d.android, 16), sdk,
-    os: str(d.os), arch: str(d.arch, 32), java: str(d.java, 32),
+    os: str(d.os), arch: str(d.arch, 32), java: str(d.java, 32), cert: cert(b.cert),
   };
 }
 
