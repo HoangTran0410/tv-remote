@@ -133,7 +133,8 @@ class Manage(private val link: AdbLink, private val labels: Labels?, private val
                     if (!post) return HttpServer.Response.json(dev.tvremote.core.ontv.AudioOut.list(link.get(), h))
                     val d = r.json()
                     if (d.optBoolean("settings")) return HttpServer.Response.json(JSONObject().put("ok", dev.tvremote.core.ontv.AudioOut.settings { sh(it) }))
-                    dev.tvremote.core.ontv.AudioOut.choose(link.get(), h, d.getInt("id"))
+                    val id = d.optInt("id", -1); if (id < 0) return HttpServer.Response.error(400, "id")
+                    dev.tvremote.core.ontv.AudioOut.choose(link.get(), h, id)
                     return HttpServer.Response.json(dev.tvremote.core.ontv.AudioOut.list(link.get(), h))
                 }
                 "speed" -> if (!post) return HttpServer.Response.json(dev.tvremote.core.ontv.SpeedTest.read { sh(it) })

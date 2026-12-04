@@ -1031,9 +1031,15 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 | --- | --- |
 | Tắt / bật màn hình | Màn hình đen, tiếng vẫn chạy, app vẫn điều khiển được. Bật lại: bấm lần nữa, hoặc bấm remote của TV. |
 | Giảm độ sáng | Phủ màu lên mọi app: Tối, Lọc xanh, Vàng, Nâu cổ, Đỏ đêm, Xanh, độ mạnh 5 đến 90%. Giữ tới khi bấm Tắt. |
-| Âm thanh ra | Trong Thêm phím → Tiện ích: chạm loa TV, HDMI ARC, tai nghe… để chuyển. Luôn có nút mở cài đặt âm thanh của TV. |
 
 > 💡 Giảm độ sáng tối thật trên màn OLED; màn LCD vẫn sáng đèn nền nhưng màu ấm vẫn bớt ánh sáng xanh. Cần TV Setup.
+
+## Chọn đầu ra âm thanh
+
+1. Bấm **Thêm phím** → **Tiện ích** → **Âm thanh ra**.
+2. Chạm loa TV, HDMI ARC, cổng quang, tai nghe… TV chuyển ngay. **Tự động** trả lại cho TV tự chọn.
+
+> 💡 Android 9 trở xuống không cho đổi từ xa: bấm **Mở cài đặt âm thanh của TV**, nút này luôn có.
 
 ## Hẹn giờ tắt TV
 

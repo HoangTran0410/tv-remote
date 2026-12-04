@@ -62,6 +62,7 @@
   "lock": {"since": "0.13.0", "setup": "0.13.0"},
   "schedule": {"since": "0.21.0"},
   "screen-dim": {"since": "0.13.0", "setup": "0.13.0"},
+  "sound-out": {"since": "next", "setup": "next"},
   "video": {"since": "0.44.0", "setup": "0.42.0"},
   "scenes": {"since": "0.1.0"},
   "hook": {"since": "0.9.0"},

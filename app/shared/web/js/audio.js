@@ -24,8 +24,9 @@ async function audioOpen() {
   function draw() {
     const can = s.api >= 29, outs = s.outputs;
     const any = outs.some((o) => o.on);
+    const own = (n) => outs.filter((o) => o.name === n).length > 1 || outs.some((o) => o.type === 'speaker' && o.name === n);   // the TV's own model on every built-in output (BRAVIA: 3 rows of it): says nothing
     list.replaceChildren(...(can && outs.length ? [row(0, 'sparkle', T('audio.auto'), '', !any)] : []),
-      ...outs.map((o) => row(o.id, AUDIO_ICON[o.type] || 'headphones', audioKind(o.type), o.name && o.name !== audioKind(o.type) ? o.name : '', can && o.on)));
+      ...outs.map((o) => row(o.id, AUDIO_ICON[o.type] || 'headphones', audioKind(o.type), o.name && o.name !== audioKind(o.type) && !own(o.name) ? o.name : '', can && o.on)));
     list.querySelectorAll('button').forEach((b) => { b.disabled = !can; });
     note.textContent = !outs.length ? T('audio.empty') : can ? '' : T('audio.old');
     note.hidden = !note.textContent;

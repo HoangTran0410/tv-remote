@@ -8,7 +8,7 @@
 // app's Manage screen has no Remote tab: "video" opened the guide). Kept true by find.test.js.
 const FIND_AT = {
   remote: 'remote', typing: 'remote', clipboard: 'do:clip', voice: 'remote', picture: 'remote#screencard', quality: 'remote#screencard',
-  listen: 'remote', screenshot: 'remote#screencard', notify: 'do:notify', draw: 'remote', photo: 'remote', video: 'do:vbox', 'screen-dim': 'do:dim',
+  listen: 'remote', screenshot: 'remote#screencard', notify: 'do:notify', draw: 'remote', photo: 'remote', video: 'do:vbox', 'screen-dim': 'do:dim', 'sound-out': 'do:audio',
   apps: 'apps', tvapps: 'apps#tvappscard', files: 'files#filescard', health: 'health', privacy: 'health',
   optimize: 'tv#optcard', launchers: 'tv#launchcard', home: 'tv#launchcard', 'home-widgets': 'tv#launchcard', 'home-qr': 'tv#launchcard',
   'home-tiles': 'tv#launchcard', 'home-add': 'tv#launchcard', 'home-folders': 'tv#launchcard', 'home-pin': 'tv#launchcard',
