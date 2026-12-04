@@ -4639,6 +4639,11 @@
   "n": 1,
   "note": "Willfon Neo (3 installs): 127.0.0.1:5555 takes the TCP connection but adbd never answers CNXN within 15 s, 6 tries in 3 min: the box's adbd is silent (not an Allow prompt: that path answers AUTH). Nothing to fix without a support code from one"
  },
+ "d299c8d3de9923e2082facb6|0.58.0": {
+  "at": "2026-12-04T14:12:39+07:00",
+  "n": 2,
+  "note": "keyfix_refused firmware kind (crashed 0, sdk 34, 4K Android TV Box); nothing to fix, clients already say keys work only in TV Home"
+ },
  "d31494e53999b8f4ce821451|0.20.1": {
   "at": "2026-10-30T09:08:27+07:00",
   "n": 1,
