@@ -1917,6 +1917,7 @@
  "errors.file_not_apk": "This file is not an APK.",
  "errors.roku_blocks_control_from": "The Roku blocks control from phones and computers. On the Roku: Settings → System → Advanced system settings → Control by mobile apps → choose Enabled (or Permissive).",
  "errors.hisense_tv_needs_certificate": "This Hisense TV needs the certificate from Hisense’s “VIDAA Smart TV” app. Install that app once (no need to open it), then try again.",
+ "errors.vidaa_pairing_busy": "Another phone or app is pairing with the TV. Close it and try again.",
  "errors.tv_needs_app_cannot": "The TV needs this app; it cannot be removed.",
  "errors.factory_app": "A factory test app: opening it can lock the TV in factory mode (no Input key, no HDMI-CEC), so it is not opened.",
  "core.fr_vpn_blocked": "A VPN is on, so the TV at home is out of reach. Is the TV on and on the same Wi-Fi? If so, allow the local network in the VPN app (Local network / Bypass LAN), or turn the VPN off.",

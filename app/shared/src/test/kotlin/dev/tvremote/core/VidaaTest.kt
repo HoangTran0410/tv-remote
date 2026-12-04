@@ -394,7 +394,8 @@ class VidaaTest {
     @Test fun oemBrandsDeriveCredentialsAndFallbackOnAuthRejection() {
         assertEquals("tos", Vidaa.normalizeBrand("Toshiba"))
         assertEquals("tpv", Vidaa.normalizeBrand("Philips"))
-        assertEquals("xyz", Vidaa.normalizeBrand("XYZ"))
+        assertEquals("his", Vidaa.normalizeBrand("TCL"))
+        assertEquals("his", Vidaa.normalizeBrand("XYZ"))
         assertEquals("his", Vidaa.normalizeBrand(""))
         assertEquals("AA:BB:CC:DD:EE:FF\$tos\$637064_vidaacommon_001", Vidaa.clientId("AA:BB:CC:DD:EE:FF", "tos"))
         val (u, p) = Vidaa.credentials("AA:BB:CC:DD:EE:FF", 1700000000, "modern", "tos")
@@ -420,8 +421,21 @@ class VidaaTest {
             v.finishPairing("1234")
             fail("expected busy error")
         } catch (e: IOException) {
-            assertTrue(e.message!!.contains("busy"))
+            assertEquals(Vidaa.BUSY, e.message)
         }
+        assertTrue(Errors.say(IOException(Vidaa.BUSY), "en").contains("Another phone or app"))
+        assertTrue(Errors.say(IOException(Vidaa.BUSY), "vi").contains("TV"))
+        v.close()
+    }
+
+    @Test fun wrongRememberedBrandStillFallsBackToHisense() {
+        File(dir, "vidaa-127.0.0.1.json").writeText("""{"brand":"tos"}""")
+        val v = Vidaa(dir, "127.0.0.1", start())
+        v.startPairing()
+        v.finishPairing("1234")
+        v.connect {}
+        assertTrue(v.ready())
+        assertTrue(File(dir, "vidaa-127.0.0.1.json").readText().contains("\"brand\":\"his\""))
         v.close()
     }
 

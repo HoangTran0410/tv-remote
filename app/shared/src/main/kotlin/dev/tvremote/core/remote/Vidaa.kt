@@ -201,35 +201,41 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
     override fun startPairing() {
         pairing?.close(); pairing = null
         val (ts, protocol, discoveredBrand) = tvProbe()
-        if (discoveredBrand != null && brand == "his") {
-            brand = discoveredBrand
-            cid = clientId(me, brand)
-            remember("brand", brand)
-        }
         val profiles = when {
             remembered("static") == true -> listOf("static")
             protocol in 3000 until 3290 -> listOf("middle", "modern", "remotenow", "static")
             protocol in 1 until 3000 -> listOf("remotenow", "middle", "modern", "static")
             else -> listOf("modern", "middle", "remotenow", "static")
         }
-        val (ok, why) = tryProfiles(profiles, ts, brand)
-        if (ok) return
+        val prevBrand = brand
+        val candidates = if (remembered("static") == true) listOf(brand)
+        else listOfNotNull(discoveredBrand, (remembered("brand") as? String)?.takeIf { it.isNotBlank() }, "his")
+            .plus(OEM_BRANDS).distinct()
 
-        // If default 'his' was rejected on dynamic profiles, probe OEM brand prefixes
-        if (brand == "his" && remembered("static") != true) {
-            val oemProfiles = profiles.filter { it != "remotenow" && it != "static" }
-            for (candidate in OEM_BRANDS) {
-                brand = candidate
-                cid = clientId(me, candidate)
-                val (matched, _) = tryProfiles(oemProfiles, ts, candidate)
+        val first = candidates.first()
+        brand = first; cid = clientId(me, first)
+        val (ok, firstWhy) = tryProfiles(profiles, ts, first)
+        if (ok) {
+            if (!pairStatic) remember("brand", first)
+            return
+        }
+
+        var why = firstWhy
+        if (remembered("static") != true) {
+            val deadline = System.currentTimeMillis() + 20_000L
+            for (candidate in candidates.drop(1)) {
+                if (System.currentTimeMillis() >= deadline || !portOpen()) break
+                val tryList = if (candidate == "his") profiles else profiles.filter { it != "remotenow" && it != "static" }
+                brand = candidate; cid = clientId(me, candidate)
+                val (matched, err) = tryProfiles(tryList, ts, candidate)
                 if (matched) {
-                    remember("brand", candidate)
+                    if (!pairStatic) remember("brand", candidate)
                     return
                 }
+                if (err != null && why == null) why = err
             }
-            brand = "his"
-            cid = clientId(me, "his")
         }
+        brand = prevBrand; cid = clientId(me, prevBrand)
         throw why ?: IOException("the TV did not take any kind of login")
     }
 
@@ -276,7 +282,7 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
                 m.publish(ui("authenticationcode"), JSONObject().put("authNum", n).toString())
             } ?: throw IOException("the TV did not answer the code")
             if (topic.endsWith("authenticationcodeclose")) throw IOException("the TV closed its code")
-            if (topic.endsWith("authenticationcodetoast")) throw IOException("the TV pairing slot is busy")
+            if (topic.endsWith("authenticationcodetoast")) throw IOException(BUSY)
             if (json(said)?.optInt("result") != 1) throw IllegalArgumentException("wrong code")
             if (pairStatic) {
                 save(JSONObject().put("profile", "legacy").put("user", STATIC_USER).put("access", STATIC_PASS))
@@ -532,6 +538,8 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         const val NO_CERT = "vidaa: the certificate from Hisense's app is needed"
         /** Nothing listens on the remote service's port: a TV in standby, off, or on another network ([Errors.say] puts it in words). */
         const val NO_ANSWER = "the TV did not answer on port"
+        /** Another phone or app is pairing with the TV ([Errors.say] puts it in words). */
+        const val BUSY = "vidaa: the TV pairing slot is busy"
         /** The official app whose package holds the certificate (the phone reads it from there). */
         val APPS = listOf("com.universal.remote.multi", "com.vidaa.smarttv", "com.hisense.tv.remotenow")
 
@@ -624,7 +632,6 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
             for ((key, code) in BRAND_CODE_MAP) {
                 if (key.length >= 4 && key in cleaned) return code
             }
-            if (cleaned.length == 3 && cleaned.all { it.isLetterOrDigit() }) return cleaned
             return "his"
         }
 
