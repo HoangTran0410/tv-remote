@@ -1620,14 +1620,39 @@
   "note": "rk3566_rgo, 12th on 0.47.0: the KeyFix.sync race fixed in 5dd45fb6 (next release)"
  },
  "478a387890933579fecf99b4|0.32.1": {
-  "at": "2026-11-05T10:40:16+07:00",
+  "at": "2026-12-05T05:00:23+07:00",
   "n": 1,
-  "note": "setup report, not a crash: ADB not reachable (refused = debugging off, allow = prompt not answered, tls = Wireless debugging pairing, EOF on Fire TV = Amazon blocks local ADB)"
+  "note": "generic SMART_TV (Amlogic T950S, HiDPT): USB debugging off (adb_enabled=0, adbd stopped); user step, TV Setup shows it"
  },
  "478a387890933579fecf99b4|0.42.2": {
-  "at": "2026-11-05T10:40:16+07:00",
+  "at": "2026-12-05T05:00:23+07:00",
   "n": 1,
-  "note": "setup report, not a crash: ADB not reachable (refused = debugging off, allow = prompt not answered, tls = Wireless debugging pairing, EOF on Fire TV = Amazon blocks local ADB)"
+  "note": "generic SMART_TV (Amlogic T950S, HiDPT): USB debugging off (adb_enabled=0, adbd stopped); user step, TV Setup shows it"
+ },
+ "478a387890933579fecf99b4|0.47.0": {
+  "at": "2026-12-05T05:00:23+07:00",
+  "n": 1,
+  "note": "generic SMART_TV (Amlogic T950S, HiDPT): USB debugging off (adb_enabled=0, adbd stopped); user step, TV Setup shows it"
+ },
+ "478a387890933579fecf99b4|0.48.0": {
+  "at": "2026-12-05T05:00:23+07:00",
+  "n": 1,
+  "note": "generic SMART_TV (Amlogic T950S, HiDPT): USB debugging off (adb_enabled=0, adbd stopped); user step, TV Setup shows it"
+ },
+ "478a387890933579fecf99b4|0.55.0": {
+  "at": "2026-12-05T05:00:23+07:00",
+  "n": 2,
+  "note": "generic SMART_TV (Amlogic T950S, HiDPT): USB debugging off (adb_enabled=0, adbd stopped); user step, TV Setup shows it"
+ },
+ "478a387890933579fecf99b4|0.57.0": {
+  "at": "2026-12-05T05:00:23+07:00",
+  "n": 1,
+  "note": "generic SMART_TV (Amlogic T950S, HiDPT): USB debugging off (adb_enabled=0, adbd stopped); user step, TV Setup shows it"
+ },
+ "478a387890933579fecf99b4|0.58.1": {
+  "at": "2026-12-05T05:00:23+07:00",
+  "n": 2,
+  "note": "generic SMART_TV (Amlogic T950S, HiDPT): USB debugging off (adb_enabled=0, adbd stopped); user step, TV Setup shows it"
  },
  "47a5c9da4073a9a70ad6b63e|0.38.2": {
   "at": "2026-11-11T06:02:17+07:00",
