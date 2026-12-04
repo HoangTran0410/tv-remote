@@ -4,7 +4,7 @@ Mỗi ngày một lần, mỗi app gửi một ghi chú nhỏ để biết TV n�
 
 | Gửi | Không gửi |
 | --- | --- |
-| Hãng, model, chip, bản Android của TV; bản của app; ADB / hình / Tối ưu TV có chạy được không; một mã ngẫu nhiên | Địa chỉ IP, số serial, tên TV, app đã cài, tài khoản |
+| Hãng, model, chip, bản Android của TV; bản của app và dấu chữ ký của nó (biết bản do người khác tự build); ADB / hình / Tối ưu TV có chạy được không; một mã ngẫu nhiên | Địa chỉ IP, số serial, tên TV, app đã cài, tài khoản |
 
 1. Tắt: **Cài đặt → Gửi thống kê ẩn danh** (trang web, app máy tính, TV) hoặc **Cài đặt → Quyền riêng tư** (app điện thoại).
 
