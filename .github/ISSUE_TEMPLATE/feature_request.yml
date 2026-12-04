@@ -1,0 +1,21 @@
+name: Idea
+description: Something TV Remote could do, or do better.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What you want to do
+      description: The task, in your own words (e.g. "choose the TV's sound output from the phone").
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How you do it today
+      description: The workaround you use now, if any.
+  - type: input
+    id: tv
+    attributes:
+      label: TV or box
+      description: Brand and model, if it is about one kind of TV.

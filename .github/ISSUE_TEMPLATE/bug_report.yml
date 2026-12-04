@@ -1,0 +1,41 @@
+name: Bug
+description: Something does not work or does the wrong thing.
+title: "[Bug] "
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: Which app
+      multiple: true
+      options:
+        - Phone app (Android)
+        - Computer app (Mac / Windows / Linux)
+        - TV web page (TV Setup, any browser)
+        - TV Setup on the TV
+        - TV Home
+        - TV Channels / TV Games / TV Apps
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: About shows it (e.g. phone app 0.57.1).
+  - type: input
+    id: tv
+    attributes:
+      label: TV or box
+      description: Brand and model, and its Android / webOS / Tizen version.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: "About → Send the log copies what the app and the TV said (no pairing keys or typed text). Paste it here."
+      render: text
