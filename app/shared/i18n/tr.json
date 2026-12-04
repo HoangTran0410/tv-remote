@@ -4536,6 +4536,7 @@
  "said.text": "İstersen birkaç kelime (isteğe bağlı)",
  "said.send": "Gönder",
  "support.tv_note": "Destek, TV’nin durumunu ve günlüğünü 30 dakika boyunca okur, hiçbir şeyi değiştirmez. Onlara 8 haneli bir kod okursun.",
+ "support.tv_title": "Desteğin bu TV'ye bakmasına izin ver",
  "support.no_net_here": "Gönderilemedi: bu cihazda internet yok. Ağı kontrol et, sonra yeniden dene.",
  "support.read_out_stop": "Bu kodu sana yardım edene oku. {min} dk bakabilirler; bitince buradan Durdur’a bas.",
  "support.app_sub": "Uygulama hata verdiğinde veya TV’yi kaybettiğinde: destek bu cihazın günlüğünü ve ağını okur, hiçbir şeye basılmaz, hiçbir şey değişmez",

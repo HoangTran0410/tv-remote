@@ -4524,6 +4524,7 @@
  "said.text": "Quelques mots si vous voulez (facultatif)",
  "said.send": "Envoyer",
   "support.tv_note": "Le support lit l'état et le journal de la TV pendant 30 minutes, sans rien modifier. Vous lui dictez un code à 8 chiffres.",
+  "support.tv_title": "Laisser le support regarder cette TV",
   "support.no_net_here": "Envoi impossible : cet appareil n'a pas accès à Internet. Vérifiez le réseau, puis réessayez.",
   "support.read_out_stop": "Dictez ce code à la personne qui vous aide. Elle peut regarder pendant {min} min ; appuyez sur Arrêter ici quand c'est fini.",
   "support.app_sub": "Si l'application plante ou perd la TV : le support lit le journal et le réseau de cet appareil, rien n'est pressé ni modifié",

@@ -27,17 +27,19 @@ function findItems() {
   const tabName = (t) => { const b = document.querySelector('nav.tabs [data-tab="' + t + '"]'); return b ? title(b.querySelector('.lbl:not([hidden])') || b) : ''; };
   const tabOk = (t) => { const b = document.querySelector('nav.tabs [data-tab="' + t + '"]'); return !!b && !b.hidden && getComputedStyle(b).display !== 'none'; };
   const first = (e, sels) => { for (const x of sels) { const f = e.querySelector(x); if (f) return f; } return null; };   // in this order, not the page's
+  const icOf = (h) => { const i = h && h.querySelector('.ui-ic'); return i ? i.cloneNode(true) : null; };   // the line icon its title already has
   const items = [], byKey = {};
   for (const t of FIND_TABS) {
     if (!tabOk(t)) continue;
     const name = tabName(t);
-    byKey[t] = items[items.push({ title: name, where: '', words: [], go: () => goTo(t) }) - 1];
+    const tb = document.querySelector('nav.tabs [data-tab="' + t + '"]');
+    byKey[t] = items[items.push({ title: name, where: '', words: [], ic: icOf(tb), go: () => goTo(t) }) - 1];
     document.querySelectorAll('[data-panel="' + t + '"] section.card, [data-panel="' + t + '"] details.card').forEach((c) => {
       if (!shown(c)) return;
       const h = first(c, [':scope > h2', ':scope > .card-head h2', ':scope > summary h2', ':scope > summary', 'h2', 'h3']);
       const words = h ? title(h) : c.getAttribute('aria-label') || '';
       if (!words) { if (c.id) byKey[t + '#' + c.id] = byKey[t]; return; }   // a card with no title (Files' list): its tab
-      const it = { title: words, where: name, words: [], go: () => goTo(t, c) };
+      const it = { title: words, where: name, words: [], ic: icOf(h) || icOf(tb), go: () => goTo(t, c) };
       items.push(it); if (c.id) byKey[t + '#' + c.id] = it;
     });
   }
@@ -52,7 +54,7 @@ function findItems() {
       const h = first(s, [':scope > summary h3', ':scope > summary']); if (!h) return;
       const key = h.dataset.i18n || s.id; if (seen.has(key)) return;
       const twins = () => [...about.querySelectorAll('details.sect')].filter((x) => (first(x, [':scope > summary h3', ':scope > summary'])?.dataset.i18n || x.id) === key);
-      const it = { title: title(h), where, words: [], go: () => {
+      const it = { title: title(h), where, words: [], ic: icOf(h), go: () => {
         aboutBtn.click();
         let n = 0; const open = () => { const x = twins().find((t) => !t.hidden);
           if (!x) return ++n < 10 && setTimeout(open, 200);              // the section waits for its state (/api/telegram)
@@ -61,6 +63,11 @@ function findItems() {
       seen.add(key); items.push(it); twins().forEach((t) => { byKey['@' + t.id] = it; });
     });
   }
+  // the top bar's 👁️ Support (a button, no card): "mã hỗ trợ" found nothing; the computer app's own one is its Settings section
+  const sup = $('#suptv'), words = [T('support.code_title'), T('support.send'), T('support.page_note')];
+  if (sup && shown(sup) && getComputedStyle(sup).display !== 'none')
+    items.push({ title: T('support.tv_title'), where: T('find.open'), words: [sup.title, ...words], ic: icOf(sup), go: () => sup.click() });
+  for (const k of ['@supgroup', 'tv#supcard']) if (byKey[k]) byKey[k].words.push(...words);
   const guide = T('find.guide');
   const entry = (d) => Object.values(REMOTE.menus).flat().find((e) => e.do === d);   // its needs ("adb"), its "when"
   for (const [id, vi, en, kw] of FIND_TOPICS) {
@@ -68,13 +75,13 @@ function findItems() {
     if (to.startsWith('do:')) {
       const d = to.slice(3), e = entry(d);
       if (e && !remoteCan(e)) continue;                              // this TV cannot (an LG has no ADB), nor can a guest
-      items.push({ title: (LANG === 'vi' ? vi : en), where: T('find.open'), words: [vi, en, kw], go: () => REMOTE_DO[d]() });
+      items.push({ title: (LANG === 'vi' ? vi : en), where: T('find.open'), words: [vi, en, kw], ic: e && e.icon ? UI.icon(e.icon) : null, go: () => REMOTE_DO[d]() });
       continue;
     }
     const at = byKey[to] || (to[0] !== '@' && byKey[to.split('#')[0]]);   // its card hidden now (no ADB yet): its tab
     if (at) { at.words.push(vi, en, kw); continue; }
     if (window.ONTV) continue;                                       // TV Setup's screen opens no web pages
-    items.push({ title: (LANG === 'vi' ? vi : en), guide: true, where: guide, words: [vi, en, kw],
+    items.push({ title: (LANG === 'vi' ? vi : en), guide: true, where: guide, words: [vi, en, kw], ic: UI.icon('help'),
       go: () => window.open('https://tvremote.pages.dev/' + (LANG === 'vi' ? '' : 'en/') + 'guide#' + id, '_blank') });
   }
   items.forEach((it) => { it.hay = findFold([it.title, it.where, ...it.words].join(' ')); it.head = findFold(it.title); });
@@ -102,7 +109,7 @@ function findOpen() {
   let rows = [];
   const draw = () => {
     rows = findRank(items, q.value).map((it) => el('button', { type: 'button', className: 'item pick', onclick: () => { d.close(); it.go(); } },
-      el('div', { className: 'name' }, el('span', { textContent: it.title }), it.where ? el('small', { className: 'muted', textContent: it.where }) : null)));
+      it.ic ? it.ic.cloneNode(true) : el('span', { className: 'ui-ic' }), el('div', { className: 'name' }, el('span', { textContent: it.title }), it.where ? el('small', { className: 'muted', textContent: it.where }) : null)));
     list.replaceChildren(...rows); none.hidden = rows.length > 0;
   };
   q.addEventListener('input', draw);

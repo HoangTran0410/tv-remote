@@ -258,14 +258,17 @@ async function supShow(what, s) {                                     // the cod
   supMark(what, await api(supPath(what), { act: 'stop' }));
   toast(T('support.stopped'));
 }
+const supBtns = (what) => what === 'app' ? ['#supapp'] : ['#suptv', '#suptvcard'];   // the TV's: the top bar, and the phone's TV tab (no top bar)
 function supMark(what, s) {                                           // the button says the code while support looks
-  const b = $(what === 'app' ? '#supapp' : '#suptv');
   const text = s && s.open ? T('support.stop_sub', { code: s.code, min: s.min }) : T(what === 'app' ? 'support.this_app' : 'support.short');
-  if (what === 'app') b.textContent = text;
-  else b.replaceChildren(el('span', { className: 'ico', textContent: '👁️' }), el('span', { className: 'lbl', textContent: ' ' + text }));   // the top bar's icon + label
-  b.classList.toggle('on', !!(s && s.open));
+  for (const b of supBtns(what).map((q) => $(q)).filter(Boolean)) {
+    if (b.id === 'suptvcard') b.textContent = s && s.open ? text : T('support.tv_title');
+    else if (b.id !== 'suptv') b.textContent = text;
+    else b.replaceChildren(el('span', { className: 'ico', textContent: '👁️' }), el('span', { className: 'lbl', textContent: ' ' + text }));   // the top bar's icon + label
+    b.classList.toggle('on', !!(s && s.open));
+  }
 }
-for (const what of ['app', 'tv']) $(what === 'app' ? '#supapp' : '#suptv').addEventListener('click', async () => {
+for (const what of ['app', 'tv']) for (const q of supBtns(what)) $(q)?.addEventListener('click', async () => {
   const now = await api(supPath(what), null, true);
   if (now && now.open) return supShow(what, now);
   const said = await askSaid(); if (!said) return;

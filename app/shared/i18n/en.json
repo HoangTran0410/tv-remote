@@ -4488,6 +4488,7 @@
  "said.text": "A few words, if you like (optional)",
  "said.send": "Send",
  "support.tv_note": "Support reads the TV's state and log for 30 minutes, changing nothing. You read them an 8-digit code.",
+ "support.tv_title": "Let support look at this TV",
  "support.no_net_here": "Could not send: no Internet on this device. Check the network, then try again.",
  "support.read_out_stop": "Read this code out to whoever helps you. They can look for {min} min; press Stop here when done.",
  "support.app_sub": "When the app fails or loses the TV: support reads this device's log and network, nothing pressed or changed",

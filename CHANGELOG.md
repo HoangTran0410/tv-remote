@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Find a feature: every result shows its icon; "support" / "support code" now finds Let support look at this TV (the top bar's 👁️ Support). The phone app's Manage screen had no way to it (no top bar): its TV tab has a Remote support card.
 - LG TVs (#36): newer webOS firmware closed the connection with "invalid origin"; the apps no longer send an Origin header to LG TVs, as other webOS libraries do.
 - VIDAA TVs (#39, thanks @stevene1919): pairing also tries the other makers' VIDAA logins (Toshiba, Sharp, Loewe, Philips...), says when another phone is already pairing, and reads more of the TV's state (screensaver, home screen, live TV).
 - Phone app: a phone whose video decoder refuses the TV's picture (Samsung Galaxy A20) no longer closes the app; it tries Android's own decoder, else says the picture could not start.
