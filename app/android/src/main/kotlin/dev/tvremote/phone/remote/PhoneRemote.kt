@@ -98,6 +98,7 @@ internal val phoneActions: Map<String, MainActivity.(String?) -> Unit> = mapOf(
     "clip" to act { clipDialog() },
     "screenOff" to act { screenOff() },
     "dim" to act { if (!needsAdb()) managing.open(host, then = "fromRemote(dimOpen)") },
+    "audio" to act { if (!needsAdb()) managing.open(host, then = "fromRemote(audioOpen)") },
     "vbox" to act { if (!needsAdb()) managing.open(host, then = "fromRemote(videoOpen)") },
     "share" to act { if (!needsAdb()) managing.open(host, then = "fromRemote(shareDialog)") },
     "inputs" to act { inputsMenu() },

@@ -296,6 +296,8 @@ const FRIENDLY = [
   [/apps:noapk/, T('core.fr_tvapps_noapk')],
   [/apps:offline/, T('core.fr_tvapps_offline')],
   [/launcher:home/, T('core.fr_launcher_home')],
+  [/audio:old/, T('errors.audio_old')],
+  [/audio:/, T('errors.audio_refused')],
   [/launcher:play/, T('core.fr_launcher_play')],
   [/launcher:noplay/, T('core.fr_launcher_noplay')],
   [/launcher:self/, T('core.fr_launcher_self')],

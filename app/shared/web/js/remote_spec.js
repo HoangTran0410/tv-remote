@@ -71,6 +71,7 @@ const REMOTE_DO = {
   clip: () => clipDialog(),
   screenOff: () => screenOff(),
   dim: () => dimOpen(),
+  audio: () => audioOpen(),
   vbox: () => videoOpen(),
   share: () => shareDialog(),
   inputs: () => inputsMenu(),

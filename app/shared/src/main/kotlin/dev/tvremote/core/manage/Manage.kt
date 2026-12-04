@@ -128,6 +128,14 @@ class Manage(private val link: AdbLink, private val labels: Labels?, private val
                 "crash" -> return crash(r)
                 "screen/state" -> if (!post) return HttpServer.Response.json(JSONObject().put("off", ScreenOff.isOff { sh(it) }))
                 "dim" -> return HttpServer.Response.json(dev.tvremote.core.ontv.Dim.call({ sh(it) }, if (post) r.json() else null))
+                "sound/out" -> {                                       // GET: the TV's sound outputs; POST {id}: sound there (0: the TV's own pick); POST {settings: true}: the TV's sound screen
+                    val h = (helper ?: throw IllegalStateException("not here"))()
+                    if (!post) return HttpServer.Response.json(dev.tvremote.core.ontv.AudioOut.list(link.get(), h))
+                    val d = r.json()
+                    if (d.optBoolean("settings")) return HttpServer.Response.json(JSONObject().put("ok", dev.tvremote.core.ontv.AudioOut.settings { sh(it) }))
+                    dev.tvremote.core.ontv.AudioOut.choose(link.get(), h, d.getInt("id"))
+                    return HttpServer.Response.json(dev.tvremote.core.ontv.AudioOut.list(link.get(), h))
+                }
                 "speed" -> if (!post) return HttpServer.Response.json(dev.tvremote.core.ontv.SpeedTest.read { sh(it) })
                 "log" -> return text(TvShell.log(r.q("pkg"), r.q("since")), 20000)
                 "diagnose/setup" -> {                                 // Fire TV, first setup unfinished: Home / Alexa keys dead (Diagnose.SETUP_OFF)
