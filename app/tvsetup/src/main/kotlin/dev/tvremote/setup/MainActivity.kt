@@ -399,7 +399,7 @@ class MainActivity : Activity() {
         webCol.orientation = LinearLayout.VERTICAL
         webCol.background = box(TvUi.CARD, 18, 0)
         webCol.setPadding(dp(18), dp(14), dp(18), dp(14))
-        webBtn = smallButton("") { RemoteService.setEnabled(this, !RemoteService.enabled(this)); showWeb(); webBtn.requestFocus() }
+        webBtn = smallButton("") { RemoteService.setEnabled(this, !RemoteService.enabled(this)); showWeb(); webBtn.requestFocus(); webSecureWait() }
         if (phone) {                                                  // header, status, then the card (what a phone is mostly here for), the tiles, the log
             left.addView(webCol, 3, margins(top = 16))
             scroll.isNestedScrollingEnabled = true
@@ -637,9 +637,20 @@ class MainActivity : Activity() {
     /** This TV's address on the home network, read from the network interfaces (ADB not needed). */
     private fun wifiIp(): String = RemoteService.lanIp()
 
+    /** HTTPS comes up a few seconds after the web remote is switched on (its key may be made first): the card shows plain HTTP until then and
+     *  would stay so, so look again every 2 s, at most 10 times, only after that switch. */
+    private var webSecureShown = false
+    private fun webSecureWait(n: Int = 0) {
+        webCol.postDelayed({
+            if (isDestroyed || !RemoteService.enabled(this)) return@postDelayed
+            if (RemoteService.secure() != webSecureShown) showWeb() else if (n < 10) webSecureWait(n + 1)
+        }, 2000)
+    }
+
     /** The right-hand card: the web remote's QR code and address, pairing, and the phone app. */
     private fun showWeb() {
         val on = RemoteService.enabled(this)
+        webSecureShown = RemoteService.secure()
         val ip = lanIp.ifEmpty { wifiIp() }
         val focused = currentFocus
         webCol.removeAllViews()
