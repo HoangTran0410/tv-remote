@@ -90,9 +90,11 @@ class WebSocket private constructor(private val sock: Socket) : Closeable {
     companion object {
         private val RANDOM = SecureRandom()
 
-        /** Connects and upgrades to [path] on [host]:[port]. IOException with the TV's status line when it says no. */
+        /** Connects and upgrades to [path] on [host]:[port]. IOException with the TV's status line when it says no.
+         *  [origin] false sends no Origin header: newer LG firmware closes with 1008 "invalid origin" on ours (#36),
+         *  and aiowebostv / bscpylgtv send none. */
         @Throws(IOException::class)
-        fun open(host: String, port: Int, path: String, secure: Boolean, timeoutMs: Int = 4000): WebSocket {
+        fun open(host: String, port: Int, path: String, secure: Boolean, timeoutMs: Int = 4000, origin: Boolean = true): WebSocket {
             val plain = dev.tvremote.core.Lan.connect(host, port, timeoutMs)
             var s: Socket = plain                                      // the plain one is closed on any failure below, handshake included
             try {
@@ -103,7 +105,7 @@ class WebSocket private constructor(private val sock: Socket) : Closeable {
                 }
                 val nonce = B64.encode(ByteArray(16).also { RANDOM.nextBytes(it) })
                 val req = "GET $path HTTP/1.1\r\nHost: $host:$port\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
-                    "Sec-WebSocket-Key: $nonce\r\nSec-WebSocket-Version: 13\r\nOrigin: http://$host\r\n\r\n"
+                    "Sec-WebSocket-Key: $nonce\r\nSec-WebSocket-Version: 13\r\n" + (if (origin) "Origin: http://$host\r\n" else "") + "\r\n"
                 s.getOutputStream().write(req.toByteArray(Charsets.ISO_8859_1))
                 s.getOutputStream().flush()
                 val head = StringBuilder()

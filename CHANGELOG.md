@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- LG TVs (#36): newer webOS firmware closed the connection with "invalid origin"; the apps no longer send an Origin header to LG TVs, as other webOS libraries do.
 - VIDAA TVs (#39, thanks @stevene1919): pairing also tries the other makers' VIDAA logins (Toshiba, Sharp, Loewe, Philips...), says when another phone is already pairing, and reads more of the TV's state (screensaver, home screen, live TV).
 - Phone app: a phone whose video decoder refuses the TV's picture (Samsung Galaxy A20) no longer closes the app; it tries Android's own decoder, else says the picture could not start.
 - TV Setup: on a TV whose ADB port is open but USB debugging is off (a HiSilicon TV on Android 9), it no longer says "tick Always allow" for a question that can never show; it says to turn on USB debugging.

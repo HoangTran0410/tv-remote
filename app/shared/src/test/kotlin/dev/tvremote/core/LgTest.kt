@@ -248,6 +248,15 @@ class LgTest {
         assertEquals(1, tv.registers)
     }
 
+    @Test fun sendsNoOrigin() {                                       // issue #36: newer firmware closed with 1008 "invalid origin" on ours
+        val tv = tv()
+        val a = lg(tv.ws.port)
+        a.connect { }
+        assertTrue(a.ready())
+        assertTrue(tv.ws.origins.isNotEmpty())
+        assertEquals(listOf(""), tv.ws.origins.distinct())
+    }
+
     @Test fun oldWebosHasNoPowerStateAndNoScreenOff() {
         val tv = tv(webos = "old")
         val a = lg(tv.ws.port)

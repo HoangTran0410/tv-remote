@@ -85,7 +85,7 @@ class Lg(private val dir: File, private val host: String, private val ports: Lis
         var last: IOException? = null
         var socket: WebSocket? = null
         for ((p, tls) in ports.sortedBy { if (it.first == knownPort) 0 else 1 }) {
-            try { socket = WebSocket.open(host, p, "/", tls); port = p; secure = tls; break } catch (e: IOException) { last = e; WireLog.all.add("·", "LG $host:$p $e") }
+            try { socket = WebSocket.open(host, p, "/", tls, origin = false); port = p; secure = tls; break } catch (e: IOException) { last = e; WireLog.all.add("·", "LG $host:$p $e") }
         }
         val s = socket ?: throw last ?: IOException("no port")
         if (closed) { s.close(); throw IOException("closed") }
@@ -242,7 +242,7 @@ class Lg(private val dir: File, private val host: String, private val ports: Lis
             ?: throw IOException("the TV gave no input socket")
         val u = URL(path.replaceFirst(Regex("^ws"), "http"))
         val tls = path.startsWith("wss")
-        val p = WebSocket.open(u.host, if (u.port > 0) u.port else if (tls) 443 else 80, u.file.ifEmpty { "/" }, tls)
+        val p = WebSocket.open(u.host, if (u.port > 0) u.port else if (tls) 443 else 80, u.file.ifEmpty { "/" }, tls, origin = false)
         p.timeout(0)
         Thread({ try { while (p.read() != null) { } } catch (ignored: Exception) { } }, "lg-pointer").apply { isDaemon = true }.start()   // answers its pings
         pointer = p

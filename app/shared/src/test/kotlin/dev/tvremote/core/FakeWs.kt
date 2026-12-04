@@ -24,6 +24,7 @@ class FakeWs(
     val port: Int get() = server.localPort
     val conns = CopyOnWriteArrayList<Conn>()
     val paths = CopyOnWriteArrayList<String>()
+    val origins = CopyOnWriteArrayList<String>()                      // each upgrade's Origin header, "" when none came
 
     class Conn(private val s: Socket, val path: String) {
         private val out: OutputStream = s.getOutputStream()
@@ -58,6 +59,7 @@ class FakeWs(
             while (!head.endsWith("\r\n\r\n")) { val b = inp.read(); if (b < 0) return; head.append(b.toChar()) }
             val path = head.split(" ")[1]
             val key = Regex("(?im)^sec-websocket-key:\\s*(\\S+)").find(head)?.groupValues?.get(1)
+            if (key != null) origins.add(Regex("(?im)^origin:\\s*(\\S+)").find(head)?.groupValues?.get(1) ?: "")
             if (key == null) {
                 val body = onHttp(path)
                 val res = if (body == null) "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
