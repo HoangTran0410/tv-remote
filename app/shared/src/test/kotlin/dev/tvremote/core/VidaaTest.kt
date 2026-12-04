@@ -31,9 +31,12 @@ class VidaaTest {
     private var legacy = false                                        // an old TV: the fixed login, no code
     private var hangUps = 0                                           // logins hung up on (no CONNACK), as some firmwares refuse
     @Volatile private var deviceInfo = """{"model_name":"65U8K","brand":"Hisense","device_name":" Living room ","friendly_name":"x","wifi_mac":"aa-bb-cc-00-11-22"}"""
+    @Volatile private var tvState = """{"statetype":"app","name":"Netflix"}"""
     private var silent = 0                                           // logins taken that never show a code
     private var tokenEarly = false                                    // the token comes as soon as the code is taken, unasked
     private var noWildcard = false                                    // a firmware that refuses "#" subscriptions: only exact topics get answers
+    private var acceptBrand = "his"                                   // OEM brand prefix accepted by the mock TV
+    private var busyOnCode = false                                    // simulates authenticationcodetoast (remote slot busy)
     private var server: ServerSocket? = null
     private val dir: File = Files.createTempDirectory("vidaa").toFile()
 
@@ -64,7 +67,7 @@ class VidaaTest {
         val ok = when {
             user == Vidaa.STATIC_USER -> legacy
             pass == "ACC1" || pass == "REF1" -> true
-            user.startsWith("his$") -> !legacy
+            user.startsWith("$acceptBrand$") -> !legacy
             else -> false
         }
         send(out, 0x20, byteArrayOf(0, if (ok) 0 else 5))
@@ -86,11 +89,15 @@ class VidaaTest {
             fun say(t: String, p: String) { if (mobile + t in subs || (!noWildcard && "$mobile/#" in subs)) publish(out, mobile + t, p) }
             when (action) {
                 "vidaa_app_connect" -> if (!mute) say("/ui_service/data/authentication", "")
-                "gettvstate" -> if (pass == Vidaa.STATIC_PASS && !legacy) say("/ui_service/data/authentication", "") else say("/ui_service/data/gettvstate", """{"statetype":"app","name":"Netflix"}""")
-                "authenticationcode" -> if (tokenEarly && payload.contains("1234")) {
-                    say("/platform_service/data/tokenissuance", """{"accesstoken":"ACC1","refreshtoken":"REF1","accesstoken_time":${System.currentTimeMillis() / 1000},"accesstoken_duration_day":2}""")
-                    say("/ui_service/data/authenticationcode", """{"result":1}""")
-                } else say("/ui_service/data/authenticationcode", if (payload.contains("1234")) """{"result":1}""" else """{"result":0}""")
+                "gettvstate" -> if (pass == Vidaa.STATIC_PASS && !legacy) say("/ui_service/data/authentication", "") else say("/ui_service/data/gettvstate", tvState)
+                "authenticationcode" -> when {
+                    busyOnCode -> say("/ui_service/data/authenticationcodetoast", "{}")
+                    tokenEarly && payload.contains("1234") -> {
+                        say("/platform_service/data/tokenissuance", """{"accesstoken":"ACC1","refreshtoken":"REF1","accesstoken_time":${System.currentTimeMillis() / 1000},"accesstoken_duration_day":2}""")
+                        say("/ui_service/data/authenticationcode", """{"result":1}""")
+                    }
+                    else -> say("/ui_service/data/authenticationcode", if (payload.contains("1234")) """{"result":1}""" else """{"result":0}""")
+                }
                 "gettoken" -> if (!tokenEarly) say("/platform_service/data/tokenissuance", """{"accesstoken":"ACC1","refreshtoken":"REF1","accesstoken_time":${System.currentTimeMillis() / 1000},"accesstoken_duration_day":2}""")
                 "applist" -> say("/ui_service/data/applist", """[{"appId":"3","name":"Netflix","url":"netflix","storeType":0},{"appId":"7","name":"YouTube","url":"youtube"}]""")
                 "sourcelist" -> say("/ui_service/data/sourcelist", """[{"sourceid":"4","sourcename":"HDMI 2","displayname2":"PlayStation","is_signal":"1"},{"sourceid":"0","sourcename":"TV"}]""")
@@ -368,6 +375,7 @@ class VidaaTest {
         val mine = Vidaa.MINE
         assertTrue(mine.contains("ui_service/data/authentication"))
         assertTrue(mine.contains("ui_service/data/authenticationcode"))
+        assertTrue(mine.contains("ui_service/data/authenticationcodetoast"))
         assertTrue(mine.contains("ui_service/data/applist"))
         assertTrue(mine.contains("ui_service/data/sourcelist"))
         assertTrue(mine.contains("platform_service/data/getdeviceinfo"))
@@ -381,5 +389,94 @@ class VidaaTest {
         v.connect {}
         assertEquals("Living room", v.model)
         v.close()
+    }
+
+    @Test fun oemBrandsDeriveCredentialsAndFallbackOnAuthRejection() {
+        assertEquals("tos", Vidaa.normalizeBrand("Toshiba"))
+        assertEquals("tpv", Vidaa.normalizeBrand("Philips"))
+        assertEquals("his", Vidaa.normalizeBrand("TCL"))
+        assertEquals("his", Vidaa.normalizeBrand("XYZ"))
+        assertEquals("his", Vidaa.normalizeBrand(""))
+        assertEquals("AA:BB:CC:DD:EE:FF\$tos\$637064_vidaacommon_001", Vidaa.clientId("AA:BB:CC:DD:EE:FF", "tos"))
+        val (u, p) = Vidaa.credentials("AA:BB:CC:DD:EE:FF", 1700000000, "modern", "tos")
+        assertTrue(u.startsWith("tos$"))
+        assertEquals(32, p.length)
+
+        acceptBrand = "tos"
+        val v = Vidaa(dir, "127.0.0.1", start())
+        v.startPairing()
+        v.finishPairing("1234")
+        v.connect {}
+        assertTrue(v.ready())
+        assertTrue(logins.any { it.startsWith("tos$") })
+        assertTrue(File(dir, "vidaa-127.0.0.1.json").readText().contains("\"brand\":\"tos\""))
+        v.close()
+    }
+
+    @Test fun pairingSlotBusyRaisesClearError() {
+        busyOnCode = true
+        val v = Vidaa(dir, "127.0.0.1", start())
+        v.startPairing()
+        try {
+            v.finishPairing("1234")
+            fail("expected busy error")
+        } catch (e: IOException) {
+            assertEquals(Vidaa.BUSY, e.message)
+        }
+        assertTrue(Errors.say(IOException(Vidaa.BUSY), "en").contains("Another phone or app"))
+        assertTrue(Errors.say(IOException(Vidaa.BUSY), "vi").contains("TV"))
+        v.close()
+    }
+
+    @Test fun wrongRememberedBrandStillFallsBackToHisense() {
+        File(dir, "vidaa-127.0.0.1.json").writeText("""{"brand":"tos"}""")
+        val v = Vidaa(dir, "127.0.0.1", start())
+        v.startPairing()
+        v.finishPairing("1234")
+        v.connect {}
+        assertTrue(v.ready())
+        assertTrue(File(dir, "vidaa-127.0.0.1.json").readText().contains("\"brand\":\"his\""))
+        v.close()
+    }
+
+    @Test fun stateUpdatesHandleScreensaverLauncherAndFakeSleep() {
+        legacy = true
+        val port = start()
+        tvState = """{"statetype":"fake_sleep_1"}"""
+        val v1 = Vidaa(dir, "127.0.0.1", port)
+        v1.connect {}
+        waitFor { v1.isOn == true }
+        assertEquals(true, v1.isOn)
+        v1.close()
+
+        tvState = """{"statetype":"remote_launcher"}"""
+        val v2 = Vidaa(dir, "127.0.0.1", port)
+        v2.connect {}
+        waitFor { v2.app == "Home Launcher" }
+        assertEquals(true, v2.isOn)
+        assertEquals("Home Launcher", v2.app)
+        v2.close()
+
+        tvState = """{"statetype":"app","appName":"Disney+"}"""
+        val v3 = Vidaa(dir, "127.0.0.1", port)
+        v3.connect {}
+        waitFor { v3.app == "Disney+" }
+        assertEquals("Disney+", v3.app)
+        v3.close()
+
+        tvState = """{"statetype":"screensaver"}"""
+        val v4 = Vidaa(dir, "127.0.0.1", port)
+        v4.connect {}
+        waitFor { v4.isOn == true }
+        assertEquals(true, v4.isOn)
+        v4.close()
+
+        tvState = """{"statetype":"fake_sleep_0"}"""
+        val v5 = Vidaa(dir, "127.0.0.1", port)
+        v5.connect {}
+        waitFor { v5.isOn == false }
+        assertEquals(false, v5.isOn)
+        assertEquals("", v5.app)
+        v5.close()
     }
 }
