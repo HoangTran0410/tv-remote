@@ -3,6 +3,7 @@ package dev.tvremote.phone.remote
 import dev.tvremote.phone.MainActivity
 import dev.tvremote.phone.ir.title
 import dev.tvremote.phone.media.say
+import dev.tvremote.phone.picker.diagnose
 import dev.tvremote.phone.picker.message
 import dev.tvremote.phone.picker.name
 import dev.tvremote.phone.picker.offerWireless
@@ -109,9 +110,21 @@ internal fun MainActivity.startBasic(ip: String, justPaired: Boolean) {
             else pair(ip)
         } catch (e: Exception) {
             a.close()
-            ui.post { message(explain(e.message), true) }
+            ui.post {
+                val words = explain(e.message)
+                // a TV that did not answer (LG, Samsung, Roku, VIDAA, an Android TV on its remote link alone): the self-check says why
+                // (off, another Wi-Fi, moved to a new address, VPN) instead of one guess; Roku's, VIDAA's and the VPN's own words stay
+                if (host == null && !isFinishing && unanswered(e.message)) diagnose(ip, entry, words) else message(words, true)
+            }
         }
     }.start()
+}
+
+/** An error that says the TV did not answer at all (not Roku's, VIDAA's or the VPN's own words, which explain() keeps). */
+internal fun unanswered(err: String?): Boolean {
+    val e = err?.lowercase(Locale.ROOT) ?: return false
+    if (e.contains(dev.tvremote.core.remote.Roku.LIMITED) || err.contains(Vidaa.NO_CERT) || err.contains(dev.tvremote.core.Lan.BLOCKED)) return false
+    return e.contains("timed out") || e.contains("timeout") || e.contains("unreachable") || e.contains("no route") || e.contains("failed to connect") || e.contains("refused") && !e.contains("refused:") || e.contains("econnrefused")
 }
 
 /** The keys-only connection ended: away, it is opened again on return (onStart); on screen, at once. */

@@ -44,5 +44,28 @@ sealed class TypedAddress {
             val host = m.groupValues[1]
             return if (NAME.matches(host) && host.any { it.isLetter() }) Ok(host, p) else Bad
         }
+
+        /**
+         * The Wireless debugging pairing box: "192.168.1.5:38429", "192.168.1.5 38429" (a number pad has no colon), "192 168 1 5 38429",
+         * or only the port ("38429": the TV being set up is the host). Returns (host, port), host "" for a port alone; null when it is
+         * neither, or the port is outside 1..65535.
+         */
+        fun pairing(raw: String): Pair<String, Int>? {
+            val t = raw.trim()
+            if (t.isEmpty()) return null
+            if (t.all { it.isDigit() }) return t.length.takeIf { it in 2..5 }?.let { port(t) }?.takeIf { it > 0 }?.let { "" to it }
+            if (t.all { it.isDigit() || it in " .,;:" }) {
+                val parts = t.split(SEP).filter { it.isNotEmpty() }
+                if (parts.size != 5 || !parts.all { DIGITS.matches(it) }) return null
+                val octets = parts.take(4).map { it.toInt() }
+                if (octets.any { it > 255 } || octets[0] == 0) return null
+                return port(parts[4])?.takeIf { it > 0 }?.let { octets.joinToString(".") to it }
+            }
+            V6.matchEntire(t)?.let { m -> return port(m.groupValues[2])?.takeIf { it > 0 }?.let { m.groupValues[1] to it } }
+            val m = Regex("(.+?)[:\\s,;]+(\\d{1,5})").matchEntire(t) ?: return null
+            val host = m.groupValues[1]
+            val p = port(m.groupValues[2])?.takeIf { it > 0 } ?: return null
+            return if (NAME.matches(host) && host.any { it.isLetter() }) host to p else null
+        }
     }
 }

@@ -40,4 +40,22 @@ class TypedAddressTest {
         assertEquals(TypedAddress.Bad, TypedAddress.parse("192.168.1.5:99999"))
         assertEquals(TypedAddress.Empty, TypedAddress.parse("   "))
     }
+
+    @Test fun pairingBox() {
+        assertEquals("192.168.1.5" to 38429, TypedAddress.pairing("192.168.1.5:38429"))
+        assertEquals("192.168.1.5" to 38429, TypedAddress.pairing(" 192.168.1.5 38429 "))
+        assertEquals("192.168.1.5" to 38429, TypedAddress.pairing("192 168 1 5 38429"))
+        assertEquals("" to 38429, TypedAddress.pairing("38429"))
+        assertEquals("tv.local" to 37000, TypedAddress.pairing("tv.local:37000"))
+        assertEquals("fe80::1" to 37000, TypedAddress.pairing("[fe80::1]:37000"))
+    }
+
+    @Test fun pairingBoxRefuses() {
+        assertEquals(null, TypedAddress.pairing("192.168.1.5:99999"))
+        assertEquals(null, TypedAddress.pairing("99999"))
+        assertEquals(null, TypedAddress.pairing("192.168.1.5"))
+        assertEquals(null, TypedAddress.pairing("1"))
+        assertEquals(null, TypedAddress.pairing("hello 5555"))
+        assertEquals(null, TypedAddress.pairing(""))
+    }
 }

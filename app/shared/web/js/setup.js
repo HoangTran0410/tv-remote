@@ -450,19 +450,28 @@ async function adbHelp() {
     say(T('setup.adb_done_note')));
 }
 const WIRELESS_STEPS = T('setup.wireless_steps');
+// "ip:port", "ip port" (a number pad has no colon), "192 168 1 5 38429" or only a port -> [host, port]; null when neither or the port is not 1..65535
+// (the phone's TypedAddress.pairing says the same)
+function pairAddr(text) {
+  const t = text.trim(); let m;
+  if (/^\d{2,5}$/.test(t)) m = ['', t];
+  else if (/^[\d\s.,;:]+$/.test(t)) { const p = t.split(/[\s,;.:]+/).filter(Boolean); m = p.length === 5 && p.slice(0, 4).every((x) => +x <= 255) ? [p.slice(0, 4).join('.'), p[4]] : null; }
+  else { const x = t.match(/^(.+?)[:\s,;]+(\d{1,5})$/); m = x && [x[1], x[2]]; }
+  return m && +m[1] >= 1 && +m[1] <= 65535 ? [m[0], +m[1]] : null;
+}
 // Wireless debugging (Android 11+): the TV shows a 6-digit code and an IP:port to pair with; the port to connect to is found by itself
 async function wirelessPair() {
-  const addr = el('input', { type: 'text', placeholder: T('setup.ph_addr'), inputMode: 'decimal', autocomplete: 'off' });
+  const addr = el('input', { type: 'text', placeholder: T('setup.ph_addr'), inputMode: 'text', autocomplete: 'off' });
   const code = el('input', { type: 'text', placeholder: T('setup.ph_code6'), inputMode: 'numeric', maxLength: 7, autocomplete: 'off' });
   const port = el('input', { type: 'text', placeholder: T('setup.ph_port'), inputMode: 'numeric', autocomplete: 'off' });
   const status = el('p', { className: 'note' });
   const pair = async () => {
-    const m = addr.value.trim().match(/^(?:(.+):)?(\d{2,5})$/);
+    const m = pairAddr(addr.value);
     if (!m || (code.hidden ? !/^\d{2,5}$/.test(port.value.trim()) : !/^\s*\d{3}\s?\d{3}\s*$/.test(code.value))) {   // paired already: only the connect port is left
       status.textContent = code.hidden ? T('setup.enter_port') : T('setup.enter_addr_code'); return;
     }
     status.textContent = T('setup.pairing');
-    const r = await api('/api/adb/pair', { host: m[1] || '', port: +m[2], code: code.hidden ? '' : code.value, connectPort: +port.value || 0 });
+    const r = await api('/api/adb/pair', { host: m[0], port: m[1], code: code.hidden ? '' : code.value, connectPort: +port.value || 0 });
     if (!r) { status.textContent = ''; return; }
     if (r.needPort) { status.textContent = T('setup.need_port'); code.value = ''; code.hidden = true; port.hidden = false; port.focus(); return; }
     adbNow({ state: r.state }); $('#assist').close(); toast(T('setup.paired_connected')); await refresh();

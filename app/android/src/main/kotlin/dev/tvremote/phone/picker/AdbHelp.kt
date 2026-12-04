@@ -151,14 +151,14 @@ internal fun MainActivity.wirelessPair(target: String? = host) {
     }.start()
     Popup.Builder(this).setTitle(T("setup.wireless_title")).setView(inDialog(body))
         .setPositiveButton(T("keys_only.pair")) { _, _ ->
-            val m = Regex("^(?:(.+):)?(\\d{2,5})$").find(addr.text.toString().trim())
+            val m = dev.tvremote.core.TypedAddress.pairing(addr.text.toString())
             val c = dev.tvremote.core.adb.AdbTls.cleanCode(code.text.toString())
             if (m == null || c == null) { Toast.makeText(this, T("setup.enter_addr_code"), Toast.LENGTH_LONG).show(); return@setPositiveButton }
-            val dest = m.groupValues[1].ifEmpty { ip ?: "" }
+            val dest = m.first.ifEmpty { ip ?: "" }
             Toast.makeText(this, T("setup.pairing"), Toast.LENGTH_SHORT).show()
             Thread {
                 try {
-                    dev.tvremote.core.adb.AdbTls.pair(dev.tvremote.core.adb.Adb(filesDir), dest, m.groupValues[2].toInt(), c)
+                    dev.tvremote.core.adb.AdbTls.pair(dev.tvremote.core.adb.Adb(filesDir), dest, m.second, c)
                     var port = 0
                     for (i in 0..2) if (port <= 0) port = dev.tvremote.core.adb.AdbTls.discoverConnect(dest)
                     if (port > 0) ui.post { pairedAt(dest, port) } else ui.post { askConnectPort(dest) }

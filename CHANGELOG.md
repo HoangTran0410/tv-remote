@@ -6,6 +6,8 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Wireless debugging pairing box (phone, computer, web): the pairing address also takes "ip port" and "192 168 1 5 38429" (a number pad has no colon), and a port above 65535 gets the plain "enter IP:port and code" words; the web address box now lets you type names.
+- Phone app: an LG, Samsung, Roku or VIDAA TV (or an Android TV on its remote link only) that does not answer now gets the self-check (off, other Wi-Fi, moved to a new address, VPN) instead of one guess.
 - Computer app and web page: the typed TV address is checked like the phone's box: "192 168 1 5", a name (tv.local, a Tailscale name) and "ip:port" work, a Downloader code or a wrong address says what is wrong in plain words instead of "not an IP address".
 - Anonymous reports (stats ping, crash, support) now carry the SHA-256 of the APK's signing certificate (the same for every install of a build); the census worker marks reports from builds signed by another key (forks) so they can be told apart. Nothing is blocked.
 - Sound output: More keys → Tools → Sound output lists the TV's outputs (speakers, HDMI ARC / eARC, optical, headphones, Bluetooth) and a tap switches to one (Android 10+); a button to the TV's own sound settings is always there.
