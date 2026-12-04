@@ -560,7 +560,7 @@ function askSaid() {
     } }));
     const box = el('input', { maxLength: 280, spellcheck: false, placeholder: T('said.text') });
     const d = el('dialog', { className: 'ask' }, el('form', { className: 'card', onsubmit: (e) => { e.preventDefault(); d.returnValue = 'yes'; d.close(); } },
-      el('p', { textContent: T('said.title') }), el('div', { className: 'fchips', role: 'group' }, ...chips), box,
+      el('p', { textContent: T('said.title') }), el('div', { className: 'fchips wrap', role: 'group' }, ...chips), box,
       el('div', { className: 'acts' }, el('button', { type: 'button', textContent: T('common.cancel'), onclick: () => d.close() }),
         el('button', { type: 'submit', className: 'primary', textContent: T('said.send') }))));
     d.addEventListener('close', () => { d.remove(); done(d.returnValue === 'yes' ? { problem, text: box.value.trim() } : null); });

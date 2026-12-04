@@ -174,7 +174,7 @@ async function watchReboot(t0) {
 // "Hold to use Input / Settings" (HoldKeys.kt in TV Setup): the remote's own keys need a 2 s hold; keys sent from here are not filtered.
 // Read with the rules, at most every 20 s while the TV tab is open (card "Remote buttons"); an older TV Setup answers without "holdkeys" and is asked to update when the switch is used.
 let holdAt = 0, holdBusy = false, holdSeen = '', holdGen = 0;
-function holdReset() { holdGen++; holdAt = 0; holdSeen = ''; $('#hhold').replaceChildren(); if (typeof currentTab !== 'undefined' && currentTab === 'tv') loadHold(true); }
+function holdReset() { holdGen++; holdBusy = false; holdAt = 0; holdSeen = ''; $('#hhold').replaceChildren(); if (typeof currentTab !== 'undefined' && currentTab === 'tv') loadHold(true); }
 onTvChange(holdReset);
 async function loadHold(now) {
   if (holdBusy || (!now && Date.now() - holdAt < 20000)) return;
@@ -182,8 +182,9 @@ async function loadHold(now) {
   if (!now && box.contains(document.activeElement) && document.activeElement !== document.body) return;   // not under a D-pad's focus
   holdBusy = true; holdAt = Date.now();
   const r = await api('/api/rules', null, true);
+  if (gen !== holdGen) return;                                         // another TV: it reset holdBusy and reads for itself
   holdBusy = false;
-  if (gen !== holdGen || !r) return;
+  if (!r) return;
   checkSet('mic', !!r.mic);
   const seen = JSON.stringify([r.holdkeys, r.mic, r.mic_offline, r.voice, r.mic_lang, r.mic_tv_lang, r.mic_langs, r.mic_engine, r.mic_freespeech, r.mic_secure, r.mic_block, r.mic_block_app, r.adb, r.voice_search, r.voice_youtube, r.voice_tubes]) + window.LANG;
   if (seen === holdSeen) return;                                       // nothing new: keep what is on screen

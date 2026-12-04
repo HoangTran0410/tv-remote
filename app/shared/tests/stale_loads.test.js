@@ -175,3 +175,17 @@ test('home.js: the unused wall helpers are gone', () => {
   const src = js('home.js');
   assert.ok(!/homeOwnWall|wallFace/.test(src));
 });
+
+test('tvset.js: a TV change while the old TV\'s Hold card is being read starts the new TV\'s read at once', async () => {
+  const src = js('tvset.js');
+  const ctx = sandbox({ document: { activeElement: null, body: {} }, currentTab: 'tv', checkSet() {} });
+  ctx.$ = () => ({ replaceChildren() {}, contains: () => false });
+  vm.runInContext([
+    src.match(/^let holdAt = .*$/m)[0], src.match(/^function holdReset\(\).*$/m)[0], tvChange(src, 'holdReset'),
+    fn(src, 'loadHold'), 'this.loadHold = loadHold;',
+  ].join('\n'), ctx);
+  const p = ctx.loadHold(true);
+  ctx.resets.forEach((f) => f());                                  // the person picks another TV: its read starts, it does not wait for the old one
+  assert.equal(ctx.calls.length, 2, 'the new TV is read without waiting for the old TV');
+  ctx.waiting[0](null); await p.catch(() => {});
+});

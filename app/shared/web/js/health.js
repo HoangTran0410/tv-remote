@@ -61,7 +61,7 @@ const slClock = (t) => new Date(t * 1000).toLocaleTimeString(window.LOCALE, { ho
 const slWhen = (t) => { const d = new Date(t * 1000), today = new Date().toDateString() === d.toDateString();
   return slClock(t) + (today ? '' : ' ' + d.getDate() + '/' + (d.getMonth() + 1)); };
 let sleepAt = 0, sleepBusy = false, sleepGen = 0, sleepSeen = '', sleepShown = 7;
-function sleepReset() { sleepGen++; sleepAt = 0; sleepSeen = ''; sleepShown = 7; $('#hsleep').replaceChildren(); }
+function sleepReset() { sleepGen++; sleepBusy = false; sleepAt = 0; sleepSeen = ''; sleepShown = 7; $('#hsleep').replaceChildren(); }
 onTvChange(sleepReset);
 async function loadSleep(now) {
   if (hmode !== 'sleep' || sleepBusy || (!now && Date.now() - sleepAt < 60000)) return;
@@ -70,8 +70,9 @@ async function loadSleep(now) {
   if (!box.childElementCount) box.replaceChildren(el('div', { className: 'muted waiting', textContent: T('health.reading_from_the_tv') }));
   sleepBusy = true; sleepAt = Date.now();
   const [p, rules] = await Promise.all([api('/api/power', null, true), api('/api/rules', null, true)]);
+  if (gen !== sleepGen) return;                                        // another TV: it reset sleepBusy and reads for itself
   sleepBusy = false;
-  if (gen !== sleepGen || hmode !== 'sleep') return;
+  if (hmode !== 'sleep') return;
   if (!p) {
     if (!sleepSeen) failed(box, () => loadSleep(true));
     return;
@@ -380,7 +381,7 @@ async function loadErrors() {
 let hsub = 'tv', hlast = null, hliveT = 0, hliveBusy = false, hramAt = 0;
 const HLIVE_MS = 2000, HKEEP = 31;                                    // 31 readings: the last 60 s
 let hhist = [];                                                       // [{t, cpu, mem, rx, tx}], oldest first
-onTvChange(() => { hhist = []; hlast = null; hramAt = 0; $('#hramapps').replaceChildren(); $('#hcpuapps').replaceChildren(); $('#hnetapps').replaceChildren(); });
+onTvChange(() => { healthBusy = hliveBusy = false; hhist = []; hlast = null; hramAt = 0; $('#hramapps').replaceChildren(); $('#hcpuapps').replaceChildren(); $('#hnetapps').replaceChildren(); });
 document.querySelectorAll('#hsub button').forEach((b) => b.addEventListener('click', () => {
   hsub = b.dataset.v;
   document.querySelectorAll('#hsub button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
@@ -398,9 +399,9 @@ function hliveGo(now) {
   hliveT = setTimeout(async () => {
     if (hliveBusy) return;                                            // the reading in flight goes on from here
     if (!hliveOn()) { hliveT = 0; return; }
-    hliveBusy = true;
+    hliveBusy = true; const gen = tvGen;
     const r = await api('/api/health/live' + (hsub === 'net' ? '?net=1' : ''), null, true);
-    hliveBusy = false;
+    if (gen === tvGen) hliveBusy = false;                            // another TV: it reset hliveBusy, and r is null (api drops it)
     if (r && hliveOn()) {
       const m = r.mem || {};
       hhist.push({ t: Date.now(), cpu: r.cpu, mem: m.total ? memUsed(m) * 100 / m.total : null, rx: r.net && r.net.rx, tx: r.net && r.net.tx });
@@ -524,7 +525,7 @@ let hfull = null;
 let suspAt = 0, suspBusy = false;
 const GOOGLE_TV = 'com.google.android.apps.tv.launcherx';
 let suspBy = new Map();                                              // locked app → its suspenders, from the last read (the Apps tab's ⋯)
-onTvChange(() => { suspAt = 0; suspBy = new Map(); for (const c of ['#hsusp', '#appssusp']) put(c, 'hidden', true); $('#hsuspl').replaceChildren(); $('#appssuspl').replaceChildren(); });
+onTvChange(() => { suspAt = 0; suspBusy = false; suspBy = new Map(); for (const c of ['#hsusp', '#appssusp']) put(c, 'hidden', true); $('#hsuspl').replaceChildren(); $('#appssuspl').replaceChildren(); });
 // Lifts what [b] locked: asks first unless it is the shell's own (nothing is reset then), then draws both cards again
 async function suspUnlock(b, list, btn) {
   const by = b.pkg === GOOGLE_TV ? 'Google TV' : b.name || b.pkg;
@@ -555,8 +556,9 @@ function drawSusp(r) {
 }
 async function suspCheck() {
   if (suspBusy || Date.now() - suspAt < 60000) return;
-  suspBusy = true; suspAt = Date.now();
+  suspBusy = true; suspAt = Date.now(); const gen = tvGen;
   const r = await api('/api/health/suspended', null, true);
+  if (gen !== tvGen) return;                                          // another TV: it reset suspBusy
   suspBusy = false;
   if (r && r.apps && currentTab === 'health') drawSusp(r);
 }
@@ -567,7 +569,7 @@ async function loadHealth() {
   if (!hliveT) hliveGo(true);                                         // not again while it runs: one reading every 2 s
   // a picture shown outside this page (the phone app's own remote screen, its PiP, another device): the TV's own count
   const [h, seen] = await Promise.all([api('/api/health' + (hsub === 'cpu' ? '?apps=1' : ''), null, true), screenOn ? {} : watchersNow()]);
-  healthBusy = false;
+  if (gen === tvGen) healthBusy = false;                              // another TV: it reset healthBusy (onTvChange below)
   if (!h && gen === tvGen && currentTab === 'health' && !$('.health').classList.contains('ready')) failed($('#hwait'), loadHealth);   // never read yet
   if (!h || currentTab !== 'health') return;
   if (!$('.health').classList.contains('ready')) $('.health').classList.add('ready');

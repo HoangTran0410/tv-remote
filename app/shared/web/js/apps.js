@@ -117,7 +117,7 @@ function renderApps() {
     onclick: () => { appsFilter = key; renderApps(); if (key === 'open') recentsNow(true); } }, label,
     el('b', { textContent: key === 'open' ? recentsList(q).length : found.filter((p) => ok(p, appsInfo.get(p) || {})).length }))),   // a system app open (Settings) counts too
     el('button', { className: 'sys' + (sys ? ' on' : ''), type: 'button', ariaPressed: String(sys), title: T('apps.show_system'),   // which apps are listed at all: a switch, not a kind
-      onclick: () => { $('#appssys').checked = !sys; loadApps(); } }, (sys ? '✓ ' : '') + T('apps.system_apps')));
+      onclick: () => { $('#appssys').checked = !sys; loadApps(); } }, T('apps.system_apps')));
   const mk = (pkg) => {
     const info = appsInfo.get(pkg) || {};
     const icon = appsIcon(pkg, info.off), title = el('span', { textContent: META.get(pkg)?.label || pkg.split('.').pop() });

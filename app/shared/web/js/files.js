@@ -44,7 +44,7 @@ function renderFiles() {
     if (['video', 'audio', 'image'].includes(kind)) acts.append(btn('▶ TV', T('files.open_on_tv'), () => api('/api/file/open', { path: full }).then((r) => r && toast(T('files.opened_on_tv', { name: i.name })))));
     acts.append(btn('⋯', T('page.more_actions'), (e) => popover(e.currentTarget, [   // one row on a phone too: the rest behind ⋯, as on the Apps tab
       i.dir ? null : ['⬇', T('files.download_here'), () => el('a', { href: '/api/file?path=' + encodeURIComponent(full), download: i.name }).click()],
-      ['✎', T('files.rename'), async () => { const n = await ask(T('files.new_name'), { value: i.name }); if (n && n !== i.name) fileAct('/api/file/rename', { path: full, name: n }, T('files.renamed')); }],
+      ['✎', T('files.rename'), async () => { const n = await ask(T('files.new_name'), { value: i.name }); if (n && n.trim() && n.trim() !== i.name) fileAct('/api/file/rename', { path: full, name: n.trim() }, T('files.renamed')); }],
       ['🗑', T('files.delete'), async () => { if (await ask(T(i.dir ? 'files.delete_folder_ask' : 'files.delete_ask', { path: full }), { ok: T('files.delete'), danger: true })) fileAct('/api/file/delete', { path: full }, T('files.deleted')); }, 'danger'],
     ]), 'iconbtn'));
     const open = i.dir ? () => loadFiles(full) : kind === 'image' ? () => { $('#preview img').src = '/api/file?inline=1&path=' + encodeURIComponent(full); $('#preview').showModal(); } : null;
@@ -59,7 +59,7 @@ function renderFiles() {
 $('#filesq').addEventListener('input', renderFiles);
 $('#filessort').addEventListener('change', renderFiles);
 $('#filesreload').addEventListener('click', () => loadFiles(cwd));
-$('#mkdir').addEventListener('click', async () => { const n = await ask(T('files.new_folder_name'), { value: '' }); if (n) fileAct('/api/file/mkdir', { path: join(n.trim()) }, T('files.folder_created')); });
+$('#mkdir').addEventListener('click', async () => { const n = await ask(T('files.new_folder_name'), { value: '' }); if (n && n.trim()) fileAct('/api/file/mkdir', { path: join(n.trim()) }, T('files.folder_created')); });
 $('#upfile').addEventListener('change', (e) => { [...e.target.files].forEach((f) => upload(f, 'file', cwd)); e.target.value = ''; });
 $('#preview').addEventListener('click', () => { $('#preview').close(); $('#preview img').removeAttribute('src'); });
 const fc = $('#filescard');

@@ -13,6 +13,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 - Sound output: More keys → Tools → Sound output lists the TV's outputs (speakers, HDMI ARC / eARC, optical, headphones, Bluetooth) and a tap switches to one (Android 10+); a button to the TV's own sound settings is always there.
 - Sound output: Back returns to Tools, two outputs with the same name are told apart, only the one in use is ticked, a refused or vanished output refreshes the list, and a TV whose sound screen cannot be opened says so instead of doing nothing.
 - Pasting more than 500 characters onto the TV now says the rest was cut; right-clicking the picture as a guest who may only watch no longer sends Back; Ctrl+Enter in Notify can no longer send a message twice.
+- Switching TV while a page was still reading the old one (Health: sleep, readings, locked apps; TV tab: remote buttons; Apps: open apps) left the new TV's card empty until the next refresh, and TV Apps showed the old TV's list for a moment; the new TV is now read at once.
 
 ## 0.60.1 - 2026-12-04
 

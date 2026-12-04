@@ -2,7 +2,8 @@
 // downloaded here from its author's own release, checked against its author's certificate, and installed over ADB; the app updates
 // itself afterwards. The TV Apps app on the TV shows the same list (app/tvapps).
 let tvappsRunning = false, tvappsCat = '';
-onTvChange(() => { tvappsRunning = false; tvappsCat = ''; $('#tvappsbody').replaceChildren(); });
+let tvappsList = null;                                                // the list as read for one TV: what is installed and what fits is that TV's
+onTvChange(() => { tvappsRunning = false; tvappsCat = ''; tvappsList = null; $('#tvappsbody').replaceChildren(); });
 
 const tvappsWords = (m) => (m && (m[LANG] || m.en)) || '';
 const TVAPPS_WHY = { sdk: 'launcher.why_sdk', abi: 'launcher.why_abi' };
@@ -37,7 +38,6 @@ function tvappsDetails(a) {
   document.body.append(d); d.showModal();
 }
 
-let tvappsList = null;
 function tvappsDraw() {
   const r = tvappsList, body = $('#tvappsbody');
   if (!r) return;

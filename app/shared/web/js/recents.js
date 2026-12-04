@@ -99,4 +99,4 @@ function procStop(a) {
   const name = META.get(a.pkg)?.label || a.label;
   return act(T('health.stop_btn'), async () => { if (await api('/api/procs/kill', { pkg: a.pkg })) { toast(T('health.stopped_app', { name })); recentsBg = recentsBg.filter((b) => b !== a); renderApps(); setTimeout(() => recentsNow(true), 800); } });   // gone at once: a service may start it again, the next read says so
 }
-onTvChange(() => { recentsOpen = new Map(); recentsMb = new Map(); recentsBg = []; recentsAt = 0; });
+onTvChange(() => { recentsOpen = new Map(); recentsMb = new Map(); recentsBg = []; recentsAt = 0; recentsAgain = recentsBusy; });   // a read of the old TV in flight: the new TV is read as soon as it ends
