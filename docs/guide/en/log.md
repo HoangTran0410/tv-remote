@@ -14,7 +14,7 @@
 
 > 💡 **Let support look for 30 min** only reads the state, never presses or changes anything; stop it any time.
 
-> 💡 For the TV from a phone or computer: the **👁️ Support** button in the top bar. For the phone or computer app itself: **About**.
+> 💡 For the TV: the **👁️ Support** button in the top bar; phone app: **Setup → Remote support**. For the app itself: **About**.
 
 > 💡 The support buttons ask it first too.
 

@@ -14,7 +14,7 @@
 
 > 💡 **Cho hỗ trợ xem 30 phút** chỉ cho đọc trạng thái, không bấm hay đổi gì; dừng được bất cứ lúc nào.
 
-> 💡 Mở cho TV từ điện thoại hay máy tính: nút **👁️ Hỗ trợ** trên thanh trên cùng. Cho xem chính app điện thoại hay máy tính: **Giới thiệu**.
+> 💡 Cho TV: nút **👁️ Hỗ trợ** trên thanh trên cùng; app điện thoại: **Thiết lập → Hỗ trợ từ xa**. Cho chính app: **Giới thiệu**.
 
 > 💡 Các nút hỗ trợ cũng hỏi trước.
 
