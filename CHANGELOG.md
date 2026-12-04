@@ -4,7 +4,9 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.60.1 - 2026-12-04
+
+Web 0.60.1 · Phone app 0.57.1 · TV app 0.58.1 · TV Home 0.36.2 · TV Channels 0.26.2 · TV Games 0.26.2 · TV Apps 0.10.2
 
 - Find a feature: every result shows its icon; "support" / "support code" now finds Let support look at this TV (the top bar's 👁️ Support). The phone app's Manage screen had no way to it (no top bar): its TV tab has a Remote support card.
 - LG TVs (#36): newer webOS firmware closed the connection with "invalid origin"; the apps no longer send an Origin header to LG TVs, as other webOS libraries do.
