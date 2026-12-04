@@ -1870,14 +1870,34 @@
   "note": "not our code: minified script the browser injected into the TV web page; errbox now drops stacks whose every frame is the page itself"
  },
  "52b902dfab9195f27703bb1b|0.49.0": {
-  "at": "2026-11-12T14:57:17+07:00",
+  "at": "2026-12-04T21:01:25+07:00",
   "n": 1,
-  "note": "user state: ZTE B860H V5.0 Allow question not answered (the same box's rules_no_adb 4c31f555); TV Setup points to Wireless debugging after it"
+  "note": "ADB allow unanswered: 4 installs on ZTE B860H V5 Telkom (ISP box, sdk 31) on 2026-12-04; likely the operator firmware hides the Allow question (as FPT); no device to prove it, nothing to change yet"
  },
  "52b902dfab9195f27703bb1b|0.50.0": {
-  "at": "2026-11-12T14:57:17+07:00",
+  "at": "2026-12-04T21:01:25+07:00",
   "n": 1,
-  "note": "user state: ZTE B860H V5.0 Allow question not answered (the same box's rules_no_adb 4c31f555); TV Setup points to Wireless debugging after it"
+  "note": "ADB allow unanswered: 4 installs on ZTE B860H V5 Telkom (ISP box, sdk 31) on 2026-12-04; likely the operator firmware hides the Allow question (as FPT); no device to prove it, nothing to change yet"
+ },
+ "52b902dfab9195f27703bb1b|0.52.0": {
+  "at": "2026-12-04T21:01:25+07:00",
+  "n": 1,
+  "note": "ADB allow unanswered: 4 installs on ZTE B860H V5 Telkom (ISP box, sdk 31) on 2026-12-04; likely the operator firmware hides the Allow question (as FPT); no device to prove it, nothing to change yet"
+ },
+ "52b902dfab9195f27703bb1b|0.53.1": {
+  "at": "2026-12-04T21:01:25+07:00",
+  "n": 1,
+  "note": "ADB allow unanswered: 4 installs on ZTE B860H V5 Telkom (ISP box, sdk 31) on 2026-12-04; likely the operator firmware hides the Allow question (as FPT); no device to prove it, nothing to change yet"
+ },
+ "52b902dfab9195f27703bb1b|0.56.0": {
+  "at": "2026-12-04T21:01:25+07:00",
+  "n": 1,
+  "note": "ADB allow unanswered: 4 installs on ZTE B860H V5 Telkom (ISP box, sdk 31) on 2026-12-04; likely the operator firmware hides the Allow question (as FPT); no device to prove it, nothing to change yet"
+ },
+ "52b902dfab9195f27703bb1b|0.58.0": {
+  "at": "2026-12-04T21:01:25+07:00",
+  "n": 4,
+  "note": "ADB allow unanswered: 4 installs on ZTE B860H V5 Telkom (ISP box, sdk 31) on 2026-12-04; likely the operator firmware hides the Allow question (as FPT); no device to prove it, nothing to change yet"
  },
  "535993e358ec33bffb4a2ab7|0.27.0": {
   "at": "2026-11-04T03:07:28+07:00",
