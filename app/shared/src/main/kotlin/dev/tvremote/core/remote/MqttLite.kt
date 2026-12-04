@@ -33,7 +33,7 @@ class MqttLite(private val socket: Socket, private val onMessage: (String, ByteA
         send(0x10, body.toByteArray())
         val (type, ack) = read() ?: throw IOException("the TV closed the connection")
         if (type shr 4 != 2 || ack.size < 2) throw IOException("mqtt: no CONNACK")
-        if (ack[1].toInt() != 0) throw Rejected(ack[1].toInt())
+        if (ack[1].toInt() != 0) throw Rejected(ack[1].toInt() and 0xff)
         socket.soTimeout = 0
         Thread({ loop() }, "mqtt-read").apply { isDaemon = true }.start()
         Thread({

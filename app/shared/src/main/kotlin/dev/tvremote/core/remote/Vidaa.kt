@@ -67,7 +67,8 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
     private val waits = CopyOnWriteArrayList<Pair<(String) -> Boolean, ArrayBlockingQueue<Pair<String, String>>>>()   // no CompletableFuture: Android 5 and 6
 
     private val me: String = id(dir)                                  // our made-up MAC: the TV knows this phone / computer by it
-    private val cid = clientId(me)
+    @Volatile private var brand: String = (remembered("brand") as? String)?.takeIf { it.isNotBlank() } ?: "his"
+    @Volatile private var cid = clientId(me, brand)
     private val tokenFile = File(dir, "vidaa-" + host.replace(Regex("[^\\w.-]"), "_") + ".json")
 
     override fun ready(): Boolean = live && !closed
@@ -199,18 +200,51 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
     /** Logs in the way this TV takes and makes it show its code. */
     override fun startPairing() {
         pairing?.close(); pairing = null
-        val (ts, protocol) = tvClock()
+        val (ts, protocol, discoveredBrand) = tvProbe()
+        if (discoveredBrand != null && brand == "his") {
+            brand = discoveredBrand
+            cid = clientId(me, brand)
+            remember("brand", brand)
+        }
         val profiles = when {
             remembered("static") == true -> listOf("static")
             protocol in 3000 until 3290 -> listOf("middle", "modern", "remotenow", "static")
             protocol in 1 until 3000 -> listOf("remotenow", "middle", "modern", "static")
             else -> listOf("modern", "middle", "remotenow", "static")
         }
+        val (ok, why) = tryProfiles(profiles, ts, brand)
+        if (ok) return
+
+        // If default 'his' was rejected on dynamic profiles, probe OEM brand prefixes
+        if (brand == "his" && remembered("static") != true) {
+            val oemProfiles = profiles.filter { it != "remotenow" && it != "static" }
+            for (candidate in OEM_BRANDS) {
+                brand = candidate
+                cid = clientId(me, candidate)
+                val (matched, _) = tryProfiles(oemProfiles, ts, candidate)
+                if (matched) {
+                    remember("brand", candidate)
+                    return
+                }
+            }
+            brand = "his"
+            cid = clientId(me, "his")
+        }
+        throw why ?: IOException("the TV did not take any kind of login")
+    }
+
+    private fun tryProfiles(profiles: List<String>, ts: Long, targetBrand: String): Pair<Boolean, IOException?> {
         var why: IOException? = null
         for (p in profiles) {
-            val (user, pass) = if (p == "static") STATIC_USER to STATIC_PASS else credentials(me, ts, p)
-            val m = try { session(user, pass) } catch (e: MqttLite.Rejected) { continue }
-            catch (e: IOException) { if (!portOpen()) throw e; why = e; continue }   // some firmwares hang up on a login they do not take instead of refusing it (issue #8)
+            val (user, pass) = if (p == "static") STATIC_USER to STATIC_PASS else credentials(me, ts, p, targetBrand)
+            val m = try { session(user, pass) } catch (e: MqttLite.Rejected) {
+                if (!isAuthReject(e.code)) why = e
+                continue
+            } catch (e: IOException) {
+                if (!portOpen()) throw e
+                why = e
+                continue                                              // some firmwares hang up on a login they do not take instead of refusing it (issue #8)
+            }
             pairing = m; pairUser = user; pairStatic = p == "static"
             val shown = if (p == "static") expect(8000, { it.endsWith("/ui_service/data/authentication") }) { m.publish(ui("gettvstate")) }
             else (0 until 3).firstNotNullOfOrNull {
@@ -219,10 +253,10 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
                 }
             }
             if (shown == null) { m.close(); pairing = null; why = IOException("the TV did not show a code"); continue }   // logged in, no code: the next kind may show it (issue #8)
-            WireLog.all.add("←", "VIDAA $host shows its code ($p)")
-            return
+            WireLog.all.add("←", "VIDAA $host shows its code ($targetBrand/$p)")
+            return true to null
         }
-        throw why ?: IOException("the TV did not take any kind of login")
+        return false to why
     }
 
     /** IllegalArgumentException: wrong code. Saves the token the TV gives; [connect] then logs in with it. */
@@ -234,10 +268,15 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         waits.add(tokenWait)
         try {
             val n = code.filter { it.isDigit() }.toIntOrNull() ?: throw IllegalArgumentException("wrong code")
-            val (topic, said) = expect(15_000, { it.endsWith("/ui_service/data/authenticationcode") || it.endsWith("/ui_service/data/authenticationcodeclose") }) {
+            val (topic, said) = expect(15_000, {
+                it.endsWith("/ui_service/data/authenticationcode") ||
+                    it.endsWith("/ui_service/data/authenticationcodeclose") ||
+                    it.endsWith("/ui_service/data/authenticationcodetoast")
+            }) {
                 m.publish(ui("authenticationcode"), JSONObject().put("authNum", n).toString())
             } ?: throw IOException("the TV did not answer the code")
-            if (topic.endsWith("close")) throw IOException("the TV closed its code")
+            if (topic.endsWith("authenticationcodeclose")) throw IOException("the TV closed its code")
+            if (topic.endsWith("authenticationcodetoast")) throw IOException("the TV pairing slot is busy")
             if (json(said)?.optInt("result") != 1) throw IllegalArgumentException("wrong code")
             if (pairStatic) {
                 save(JSONObject().put("profile", "legacy").put("user", STATIC_USER).put("access", STATIC_PASS))
@@ -285,8 +324,10 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         return at > 0 && days > 0 && at + days * 86400L < System.currentTimeMillis() / 1000
     }
 
-    /** The TV's clock (its web server's Date header: the login is made from it) and its protocol number; ours when it does not say. */
-    private fun tvClock(): Pair<Long, Int> {
+    private data class TvProbe(val ts: Long, val protocol: Int, val brand: String?)
+
+    /** The TV's clock (its web server's Date header: the login is made from it), protocol number, and OEM brand hint. */
+    private fun tvProbe(): TvProbe {
         for (p in listOf(38400, 18400)) try {
             val c = dev.tvremote.core.Lan.open(URL("http://$host:$p/MediaServer/rendererdevicedesc.xml")) as HttpURLConnection
             c.connectTimeout = 1500; c.readTimeout = 1500
@@ -294,10 +335,16 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
                 val body = c.inputStream.use { String(it.readBytes(), Charsets.UTF_8) }
                 val ts = c.getHeaderFieldDate("Date", 0L) / 1000
                 val proto = Regex("transport_protocol>\\s*(\\d+)").find(body)?.groupValues?.get(1)?.toIntOrNull() ?: 0
-                if (ts > 0) return ts to proto
+                val rawBrand = Regex("brand=([A-Za-z0-9_-]+)").find(body)?.groupValues?.get(1)
+                    ?: Regex("<manufacturer>\\s*([^<]+?)\\s*</manufacturer>", RegexOption.IGNORE_CASE).find(body)?.groupValues?.get(1)
+                        ?.takeIf { it.trim().lowercase() !in GENERIC_MANUFACTURERS }
+                val resolvedBrand = rawBrand?.let { normalizeBrand(it) }
+                if (ts > 0 || proto > 0 || resolvedBrand != null) {
+                    return TvProbe(if (ts > 0) ts else System.currentTimeMillis() / 1000, proto, resolvedBrand)
+                }
             } finally { c.disconnect() }
         } catch (ignored: Exception) { }
-        return System.currentTimeMillis() / 1000 to 0
+        return TvProbe(System.currentTimeMillis() / 1000, 0, null)
     }
 
     // ---------------------------------------------------------------- what the TV says
@@ -318,12 +365,20 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
 
     private fun state(o: JSONObject) {
         val st = o.optString("statetype").lowercase()
+        val powerOn = o.opt("is_power_on")?.toString()?.lowercase()
         isOn = when {
             "off" in st || st == "fake_sleep_0" -> false
-            st.isNotEmpty() -> true
+            st in setOf("screen_saver", "screensaver") -> true
+            st.isNotEmpty() || powerOn == "1" || powerOn == "true" -> true
             else -> isOn
         }
-        app = if (st == "app") o.optString("name").ifEmpty { o.optString("appId") } else ""
+        app = when {
+            isOn == false || st in setOf("sourceswitch", "livetv") -> ""
+            st in setOf("launcher", "remote_launcher") -> "Home Launcher"
+            st == "app" -> listOf("name", "appName", "appname", "appId", "activeAppId", "appid")
+                .firstNotNullOfOrNull { o.optString(it).takeIf(String::isNotBlank) } ?: ""
+            else -> o.optString("appname").takeIf(String::isNotBlank) ?: app
+        }
     }
 
     private fun vol(o: JSONObject) {
@@ -338,7 +393,8 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
     }
 
     private fun device(o: JSONObject) {
-        (NAME_FIELDS.map { o.optString(it) } + o.optString("model_name") + o.optString("model"))   // the name the TV gives itself, set by its owner, before the model
+        (NAME_FIELDS.map { o.optString(it) }.filter { it.trim() != "Renderer" } +
+            listOf("model_name", "model_code", "tv_model", "model", "modelNumber").map { o.optString(it) })
             .firstOrNull { it.isNotBlank() }?.let { model = it.trim() }
         o.optString("brand").ifEmpty { o.optString("manufacturer") }.takeIf { it.isNotBlank() }?.let { vendor = it.trim() }
         o.optString("firmware_version").ifEmpty { o.optString("sw_version") }.takeIf { it.isNotBlank() }?.let { version = it.trim() }
@@ -459,7 +515,7 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
 
     private fun save(o: JSONObject) {
         val old = try { if (tokenFile.isFile) JSONObject(tokenFile.readText()) else JSONObject() } catch (e: Exception) { JSONObject() }
-        for (k in listOf("tls", "static", "mac", "macs")) if (!o.has(k) && old.has(k)) o.put(k, old.get(k))
+        for (k in listOf("tls", "static", "mac", "macs", "brand")) if (!o.has(k) && old.has(k)) o.put(k, old.get(k))
         dir.mkdirs(); tokenFile.writeText(o.toString())
     }
 
@@ -483,7 +539,7 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         const val STATIC_PASS = "multimqttservice"
         private const val BROADCAST = "/remoteapp/mobile/broadcast/"
         /** Every answer [message] and the waits read, under our own topic: subscribed by name too (see [login]). */
-        internal val MINE = listOf("authentication", "authenticationcode", "authenticationcodeclose", "vidaa_app_connect",
+        internal val MINE = listOf("authentication", "authenticationcode", "authenticationcodeclose", "authenticationcodetoast", "vidaa_app_connect",
             "gettvstate", "state", "sourcelist", "applist").map { "ui_service/data/$it" } +
             listOf("tokenissuance", "gettoken", "getvolume", "getdeviceinfo", "gettvinfo").map { "platform_service/data/$it" }
         private const val PATTERN = "38D65DC30F45109A369A86FCE866A85B"
@@ -521,16 +577,71 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
             183 to "KEY_RED", 184 to "KEY_GREEN", 185 to "KEY_YELLOW", 186 to "KEY_BLUE", 175 to "KEY_SUBTITLE", 165 to "KEY_INFO",
             170 to "KEY_LIVETV", 172 to "KEY_EPG", 284 to "KEY_APPS", 190 to "KEY_YOUTUBE", 191 to "KEY_NETFLIX", 195 to "KEY_PRIME") + (0..9).associate { (7 + it) to "KEY_$it" }
 
+        private fun isAuthReject(code: Int) = code == 4 || code == 5 || code == 134 || code == 135
+
+        private val OEM_BRANDS = listOf("tos", "loe", "tpv", "shp", "jvc", "tpo")
+        private val GENERIC_MANUFACTURERS = setOf("", "smarttv", "smart tv", "smarttv.com", "http://www.smarttv.com", "https://www.smarttv.com", "unknown")
+        private val BRAND_CODE_MAP = mapOf(
+            "his" to "his", "hisense" to "his",
+            "tos" to "tos", "toshiba" to "tos",
+            "loe" to "loe", "loewe" to "loe",
+            "tpv" to "tpv", "philips" to "tpv", "aoc" to "tpv",
+            "shp" to "shp", "sharp" to "shp",
+            "jvc" to "jvc",
+            "sch" to "sch", "schneider" to "sch",
+            "aka" to "aka", "akai" to "aka",
+            "bek" to "bek", "beko" to "bek",
+            "tel" to "tel", "telefunken" to "tel",
+            "bus" to "bus", "bush" to "bus",
+            "vic" to "vic", "vizio" to "vic",
+            "phi" to "phi", "philco" to "phi",
+            "nob" to "nob", "noblex" to "nob",
+            "san" to "san", "sansei" to "san",
+            "ilo" to "ilo",
+            "pio" to "pio", "pioneer" to "pio",
+            "sei" to "sei", "seiki" to "sei",
+            "ton" to "ton", "tonomac" to "ton",
+            "psc" to "psc", "panasonic" to "psc",
+            "sma" to "sma",
+            "qua" to "qua", "quantum" to "qua",
+            "adi" to "adi", "admiral" to "adi",
+            "rca" to "rca",
+            "sin" to "sin", "sinotec" to "sin",
+            "ves" to "ves", "vestel" to "ves",
+            "bra" to "bra", "brandt" to "bra",
+            "met" to "met", "metz" to "met",
+            "lei" to "lei", "leica" to "lei",
+            "tpo" to "tpo", "toptro" to "tpo",
+        )
+
+        /** Normalize any brand string or manufacturer name to its canonical 3-letter VIDAA cryptographic prefix. */
+        internal fun normalizeBrand(brandOrMfg: String?): String {
+            val cleaned = brandOrMfg?.trim()?.lowercase()?.ifEmpty { return "his" } ?: return "his"
+            BRAND_CODE_MAP[cleaned]?.let { return it }
+            for (token in cleaned.replace('-', ' ').replace('_', ' ').split(Regex("\\s+"))) {
+                BRAND_CODE_MAP[token]?.let { return it }
+            }
+            for ((key, code) in BRAND_CODE_MAP) {
+                if (key.length >= 4 && key in cleaned) return code
+            }
+            if (cleaned.length == 3 && cleaned.all { it.isLetterOrDigit() }) return cleaned
+            return "his"
+        }
+
         private fun md5(s: String): String = MessageDigest.getInstance("MD5").digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02X".format(it) }
 
-        internal fun clientId(mac: String) = "$mac\$his\$" + md5("$PATTERN\$$mac").take(6) + "_vidaacommon_001"
+        internal fun clientId(mac: String, brand: String = "his"): String {
+            val b = brand.trim().lowercase().ifEmpty { "his" }
+            return "$mac\$$b\$" + md5("$PATTERN\$$mac").take(6) + "_vidaacommon_001"
+        }
 
         /** The first login's user and password for a TV generation, from the TV's clock [ts] (seconds). */
-        internal fun credentials(mac: String, ts: Long, profile: String): Pair<String, String> {
+        internal fun credentials(mac: String, ts: Long, profile: String, brand: String = "his"): Pair<String, String> {
+            val b = brand.trim().lowercase().ifEmpty { "his" }
             val salt = if (profile == "modern") MODERN_SALT else STANDARD_SALT
-            val user = if (profile == "remotenow") "his\$$ts" else "his\$" + (ts xor TIME_XOR)
+            val user = if (profile == "remotenow") "$b\$$ts" else "$b\$" + (ts xor TIME_XOR)
             val digit = ts.toString().sumOf { it - '0' } % 10
-            return user to md5("$ts\$" + md5("his$digit$salt").take(6))
+            return user to md5("$ts\$" + md5("$b$digit$salt").take(6))
         }
 
         /** Ours for good: a random MAC (locally administered), the name this device pairs under. */
