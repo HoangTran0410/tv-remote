@@ -15,7 +15,9 @@ async function audioOpen() {
     busy = true; list.classList.add('busy');
     const r = await api('/api/sound/out', { id });                         // the same list again, with the new one marked
     busy = false; list.classList.remove('busy');
-    if (r) { s = r; draw(); }
+    if (r) { s = r; draw(); return; }
+    const again = await api('/api/sound/out', null, true);               // refused or gone: show what the TV has now, not the old list
+    if (again) { s = again; draw(); }
   };
   const row = (id, icon, name, sub, on) => el('button', { type: 'button', className: 'mitem' + (on ? ' on' : ''), onclick: () => set(id) },
     el('span', { className: 'mi', innerHTML: '<svg class="ic" aria-hidden="true"><use href="#i-' + icon + '"/></svg>' }),
@@ -34,7 +36,7 @@ async function audioOpen() {
   const d = el('dialog', { className: 'ask menu' }, el('div', { className: 'card' },
     el('div', { className: 'card-head' }, el('h2', { textContent: T('audio.title') }), el('button', { className: 'small iconbtn', textContent: '✕', title: T('common.close'), 'aria-label': T('common.close'), onclick: () => d.close() })),
     list, note,
-    el('div', { className: 'actions' }, el('button', { textContent: T('audio.settings'), onclick: async () => { const r = await api('/api/sound/out', { settings: true }); if (r && r.ok) d.close(); } }))));
+    el('div', { className: 'actions' }, el('button', { textContent: T('audio.settings'), onclick: async () => { const r = await api('/api/sound/out', { settings: true }); if (r && r.ok) d.close(); else if (r) toast(T('errors.audio_refused')); } }))));
   d.addEventListener('close', () => d.remove());
   draw();
   document.body.append(d); d.showModal();

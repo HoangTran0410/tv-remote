@@ -281,6 +281,8 @@ dialog.menu .card-head { margin:0 0 4px; }
 .mitem small { font-size:12px; opacity:.7; line-height:1.3; }
 .mitem .mgo { opacity:.5; font-size:20px; }
 .mitem .mi { display:flex; flex:none; }
+.audiolist { display:flex; flex-direction:column; gap:6px; }
+.audiolist.busy { opacity:.55; pointer-events:none; }   /* the TV takes a second or two to switch: one tap at a time */
 /* ⋯ menus (core.js popover) */
 .pop { position:absolute; z-index:50; display:flex; flex-direction:column; min-width:190px; padding:6px; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
 .pop[popover] { position:fixed; inset:auto; margin:0; overflow:visible; color:var(--ink); }   /* shown in the top layer: placed by popover() */

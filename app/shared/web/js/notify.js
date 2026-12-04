@@ -41,7 +41,12 @@ async function notifyDialog() {
     aloud.replaceChildren(UI.chips([[false, 'notify.speak_no'], [true, 'notify.speak_yes']].map(([v, id]) => ({ label: T(id), on: p.speak === v, fn: () => { p.speak = v; draw(); } }))));
   };
   draw();
+  let sending = false;                                              // Ctrl+Enter beside the button, or twice: one message
   const send = async () => {
+    if (sending) return; sending = true;
+    try { await sendNow(); } finally { sending = false; }
+  };
+  const sendNow = async () => {
     if (!title.value.trim() && !text.value.trim()) { toast(T('notify.type_something')); text.focus(); return; }
     if (p.speak && !await setupFor('speak')) return;                // an older TV Setup would only show it: asked to update first
     if (later && !await setupFor('notifylater')) return;           // an older TV Setup would show it at once: asked to update first
