@@ -1213,6 +1213,7 @@
  "remote.turn_off": "Tắt TV",
  "remote.app_key_missing": "App của nút này chưa có trên TV: cài nó ở Mở trên TV → Tải app",
  "remote.key_no_reaction": "TV đã nhận nút này, nhưng màn hình hiện tại không phản hồi",
+ "remote.paste_cut": "Chỉ dán 500 ký tự đầu, phần còn lại đã bị cắt",
  "remote.opened_name": "Đã mở {name}",
  "remote.sent_no_adb": "Đã gửi cho TV (không qua ADB: vài TV bỏ qua lệnh này)",
  "remote.this_needs_adb": "Việc này cần ADB. Bật ADB cho TV này rồi thử lại.",

@@ -1279,6 +1279,7 @@
  "remote.turn_off": "Turn the TV off",
  "remote.app_key_missing": "This button's app is not on the TV: get it in Open on TV → Get apps",
  "remote.key_no_reaction": "The TV got the key, but the current screen did not react",
+ "remote.paste_cut": "Pasted the first 500 characters only; the rest was cut",
  "remote.opened_name": "Opened {name}",
  "remote.sent_no_adb": "Sent to the TV (not through ADB: some TVs ignore this)",
  "remote.this_needs_adb": "This needs ADB. Turn on ADB for this TV, then try again.",

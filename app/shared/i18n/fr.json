@@ -1285,6 +1285,7 @@
   "remote.turn_off": "Éteindre la TV",
   "remote.app_key_missing": "L’application de ce bouton n’est pas sur la TV : installez-la dans Ouvrir sur la TV → Obtenir des applications",
   "remote.key_no_reaction": "La TV a reçu la touche, mais l’écran actuel n’a pas réagi",
+  "remote.paste_cut": "Seuls les 500 premiers caractères ont été collés, le reste a été coupé",
   "remote.opened_name": "{name} ouverte",
   "remote.sent_no_adb": "Envoyé à la TV (sans ADB : certaines TV l’ignorent)",
   "remote.this_needs_adb": "ADB est nécessaire. Activez ADB pour cette TV, puis réessayez.",

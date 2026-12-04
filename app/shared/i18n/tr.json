@@ -1297,6 +1297,7 @@
  "remote.turn_off": "TV’yi kapat",
  "remote.app_key_missing": "Bu düğmenin uygulaması TV’de yok: TV’de Aç → Uygulama al’dan al",
  "remote.key_no_reaction": "TV tuşu aldı ama şu anki ekran tepki vermedi",
+ "remote.paste_cut": "Yalnızca ilk 500 karakter yapıştırıldı, geri kalanı kesildi",
  "remote.opened_name": "{name} açıldı",
  "remote.sent_no_adb": "TV’ye gönderildi (ADB üzerinden değil: bazı TV’ler yok sayar)",
  "remote.this_needs_adb": "Bunun için ADB gerekir. Bu TV için ADB’yi aç, sonra yeniden dene.",

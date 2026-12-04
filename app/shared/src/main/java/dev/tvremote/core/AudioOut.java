@@ -49,10 +49,12 @@ public final class AudioOut {
         }
         System.out.println("api " + api);
         Object pref = api >= 29 ? preferred(am) : null;
+        boolean marked = false;                                        // outputs of one type and address (a TV's built-in ones) look alike: the first only is "in use"
         for (AudioDeviceInfo d : outs) {
             String type = kind(d.getType());
             if (type == null) continue;                                // a telephony or a virtual output: not a place for the TV's sound
-            boolean on = same(pref, d);
+            boolean on = !marked && same(pref, d);
+            if (on) marked = true;
             System.out.println(d.getId() + "\t" + type + "\t" + String.valueOf(d.getProductName()).replace('\t', ' ').replace('\n', ' ') + "\t" + (on ? 1 : 0));
         }
         System.out.println("ok");

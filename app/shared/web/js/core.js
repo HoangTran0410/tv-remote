@@ -67,9 +67,14 @@ async function askTime(text, minutes, max = 1440) {
 // the one in use now (drawn on, css/kit.css), or -1. The menu closes first, then fn runs, so fn can ask the next question.
 // A menu opened from a choice of another (now, or once its list came in) has Back to it, and Esc goes there too.
 let menuFrom = null;
-function menuDlg(title, primary, items, current = -1, alone = false) {   // alone: a question of its own, never a Back to the last menu
+// the menu this screen was opened from (a Back button goes there), taken once; a dialog of its own (audio.js) asks too
+function menuTake(title, alone) {
   const from = !alone && menuFrom && menuFrom.title !== title && Date.now() - menuFrom.at < 8000 ? menuFrom.open : null;
   menuFrom = null;
+  return from;
+}
+function menuDlg(title, primary, items, current = -1, alone = false) {   // alone: a question of its own, never a Back to the last menu
+  const from = menuTake(title, alone);
   const icon = (name) => { const [n, tint] = name.split(':'); const s = el('span', { className: 'mi', innerHTML: '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>' }); if (tint) s.style.color = tint; return s; };   // "dot:#e5484d": remote.json's tint
   const back = () => { d.close(); from(); };
   const d = el('dialog', { className: 'ask menu' }, el('div', { className: 'card' },

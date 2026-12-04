@@ -237,7 +237,7 @@ function touch(a, p, extra) {
     e.preventDefault(); if (Date.now() - lastWheel < 90) return;
     lastWheel = Date.now(); touch('scroll', p, { dy: e.deltaY > 0 ? -1 : 1 });
   }, { passive: false });
-  scr.addEventListener('contextmenu', (e) => { e.preventDefault(); api('/api/key', { key: 'BACK' }); });   // right click = Back
+  scr.addEventListener('contextmenu', (e) => { e.preventDefault(); if (can('control')) api('/api/key', { key: 'BACK' }); });   // right click = Back
 });
 $('#kbdbtn').addEventListener('click', () => { if ($('#kbdbtn').classList.contains('on')) { kbdFollow.closed(); setKbd(false); } else kbdGo(); });
 // The computer keyboard is the TV's keyboard on the Remote tab, no need to click into the box first:
@@ -275,7 +275,7 @@ document.addEventListener('keyup', (e) => keyUp(e.key, true));
 window.addEventListener('blur', () => Object.keys(held).forEach((k) => keyUp(k, false)));   // let go elsewhere: no keyup here, the TV must not stay held
 document.addEventListener('paste', (e) => {                           // Cmd+V anywhere on the Remote tab pastes onto the TV
   if (window.ONTV || currentTab !== 'remote' || typingHere() || document.querySelector('dialog[open]') || !(typeOk())) return;
-  const t = (e.clipboardData || window.clipboardData).getData('text'); if (t) { e.preventDefault(); queue('/api/type', { text: t.slice(0, 500) }); }
+  const t = (e.clipboardData || window.clipboardData).getData('text'); if (t) { e.preventDefault(); queue('/api/type', { text: t.slice(0, 500) }); if (t.length > 500) toast(T('remote.paste_cut')); }
 });
 
 
