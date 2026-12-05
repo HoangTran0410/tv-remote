@@ -4,7 +4,9 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.61.0 - 2026-12-05
+
+Web 0.61.0 · Phone app 0.58.0 · TV app 0.59.0 · TV Home 0.37.0 · TV Channels 0.27.0 · TV Games 0.27.0 · TV Apps 0.11.0
 
 - Wireless debugging pairing box (phone, computer, web): the pairing address also takes "ip port" and "192 168 1 5 38429" (a number pad has no colon), and a port above 65535 gets the plain "enter IP:port and code" words; the web address box now lets you type names.
 - Phone app: an LG, Samsung, Roku or VIDAA TV (or an Android TV on its remote link only) that does not answer now gets the self-check (off, other Wi-Fi, moved to a new address, VPN) instead of one guess.
