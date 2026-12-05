@@ -209,6 +209,8 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
     internal val reach = HashMap<String, Boolean>()                    // absent: not checked yet
     internal val trying = HashSet<String>()                            // TVs that did not answer, being asked again right now
     internal val awayFrom = HashMap<String, Boolean>()                 // a TV that is off can only be woken from its own Wi-Fi
+    internal val probeFails = java.util.concurrent.ConcurrentHashMap<String, Int>()     // consecutive failed on-link probe rounds per saved TV
+    internal val movedFindAt = java.util.concurrent.ConcurrentHashMap<String, Long>()   // last time Diagnose.Real().find ran for a saved TV
     internal val probe = Runnable { probeSaved() }
     internal var netWatch: android.net.ConnectivityManager.NetworkCallback? = null   // PickerScreen.kt: a network came or went, ask again
 

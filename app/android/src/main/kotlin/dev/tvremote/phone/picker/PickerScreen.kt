@@ -162,21 +162,84 @@ internal fun MainActivity.save(ip: String, model: String) {
     dev.tvremote.phone.NotificationRemote.sync(this)               // the first TV saved: the notification's remote can show
 }
 
+private const val MOVED_FAILS = 3
+private const val MOVED_COOLDOWN_MS = 60_000L
+
+/** Records [newIp] as the home LAN address of saved TV [entry] and folds any duplicate row via [SameTv]. */
+internal fun MainActivity.saveMoved(entry: String, newIp: String) {
+    if (newIp.isEmpty() || newIp == entry || entry !in savedIps()) return
+    prefs.edit().putString("lan:$entry", newIp).apply()
+    foldSaved(entry)
+}
+
 /** Asks each saved TV, every 8 s while the picker shows, whether it answers, and through which of its addresses. */
 internal fun MainActivity.probeSaved() {
     ui.removeCallbacks(probe)
     if (host == null && !waking) for (ip in savedIps()) {
-        if (reach[ip] == false && trying.add(ip)) showReach(ip, false)   // says it is trying again, not only that it failed
+        if (reach[ip] == false && awayFrom[ip] != true && trying.add(ip)) showReach(ip, false)   // says it is trying again, not only that it failed
+        val savedName = name(ip)
+        val kind = kindOf(ip)
+        val tsIp = pref("ts:$ip")
+        val savedLan = pref("lan:$ip")
+        val lastRoute = route[ip]
+        val atvPaired = prefs.getBoolean("atv:$ip", false)
         Thread {
             val t0 = System.currentTimeMillis()
-            // the saved address first, then the TV's other one: its Tailscale IP when away, its home IP when at home
-            val via = listOf(ip, pref("ts:$ip"), pref("lan:$ip")).filter { it.isNotEmpty() }.distinct()
-                .firstOrNull { h -> kindOf(ip).let { k -> if (k != Remote.Kind.ANDROID) Remote.Kind.ports(k).any { open(h, it, 1500) } else adbPortUp(h, 2500) > 0 || prefs.getBoolean("atv:$ip", false) && open(h, 6466, 1500) } }
+            val curNet = dev.tvremote.core.Lan.net()
+            val lanAddr = savedLan.ifEmpty { ip.takeIf { dev.tvremote.core.Lan.home(it) != null } ?: "" }
+            val onLan = if (lanAddr.isNotEmpty()) dev.tvremote.core.Lan.onLink(lanAddr, curNet) else null
+            val away = if (onLan != null) !onLan else (lanAddr.isNotEmpty() && !Wol.sameNetwork(lanAddr))   // the phone is not on the TV's own Wi-Fi
+            val candidates = listOfNotNull(
+                lastRoute,
+                savedLan.takeIf { it.isNotEmpty() && it != ip && dev.tvremote.core.Lan.onLink(it, curNet) == true },
+                ip,
+                tsIp.takeIf { it.isNotEmpty() },
+                savedLan.takeIf { it.isNotEmpty() }
+            ).distinct()
+            val toDial = candidates.filter { dev.tvremote.core.Lan.reachable(it, curNet) }
+            fun probeHost(h: String): Boolean = if (kind != Remote.Kind.ANDROID) Remote.Kind.ports(kind).any { open(h, it, 1500) }
+                else adbPortUp(h, 2500) > 0 || (atvPaired && open(h, 6466, 1500))
+            var via = toDial.firstOrNull { probeHost(it) }
+            var movedIp: String? = null
+            if (via != null) {
+                probeFails.remove(ip)
+            } else {
+                if (onLan == true) {
+                    val fails = (probeFails[ip] ?: 0) + 1
+                    probeFails[ip] = fails
+                    val now = System.currentTimeMillis()
+                    if (fails >= MOVED_FAILS && savedName.isNotBlank() && now - (movedFindAt[ip] ?: 0L) >= MOVED_COOLDOWN_MS) {
+                        movedFindAt[ip] = now
+                        val notIp = lanAddr.ifEmpty { ip }
+                        val found = try { dev.tvremote.core.Diagnose.Real().find(kind, savedName, notIp) } catch (e: Exception) { null }
+                        if (found != null && found.ip.isNotEmpty() && found.ip != ip && found.ip != savedLan) {
+                            movedIp = found.ip
+                            if (probeHost(found.ip)) {
+                                via = found.ip
+                                probeFails.remove(ip)
+                            }
+                        }
+                    }
+                } else {
+                    probeFails.remove(ip)
+                }
+                if (via == null && toDial.isNotEmpty()) {
+                    try { Thread.sleep((1000 - (System.currentTimeMillis() - t0)).coerceAtLeast(0)) } catch (e: InterruptedException) { }   // a refused port answers at once: "trying again" must still be seen
+                }
+            }
             val up = via != null
-            if (!up) try { Thread.sleep((1000 - (System.currentTimeMillis() - t0)).coerceAtLeast(0)) } catch (e: InterruptedException) { }   // a refused port answers at once: "trying again" must still be seen
-            val lan = pref("lan:$ip")
-            val away = lan.isNotEmpty() && !Wol.sameNetwork(lan)   // the phone is not on the TV's own Wi-Fi
-            ui.post { trying.remove(ip); if (via != null) route[ip] = via else route.remove(ip); reach[ip] = up; awayFrom[ip] = away; showReach(ip, up) }
+            ui.post {
+                trying.remove(ip)
+                if (movedIp != null) {
+                    val before = savedIps()
+                    saveMoved(ip, movedIp)
+                    if (savedIps() != before) refreshSaved()
+                }
+                if (via != null) route[ip] = via else route.remove(ip)
+                reach[ip] = up
+                awayFrom[ip] = if (movedIp != null && up) false else away
+                showReach(ip, up)
+            }
         }.start()
     }
     ui.postDelayed(probe, 8000)
@@ -229,6 +292,7 @@ internal fun MainActivity.askRemove(ip: String) {
             val ips = savedIps()
             ips.remove(ip)
             prefs.edit().putString("ips", TextUtils.join(",", ips)).also { e -> PER_TV.forEach { e.remove("$it:$ip") } }.remove("atv:$ip").apply()
+            probeFails.remove(ip); movedFindAt.remove(ip)
             refreshSaved()
         }.setNegativeButton(T("common.cancel"), null).show()
 }

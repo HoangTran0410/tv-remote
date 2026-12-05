@@ -2,6 +2,7 @@ package dev.tvremote.core
 
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -16,7 +17,11 @@ import java.net.URLConnection
 /** Which way a TV is dialed with a VPN up: the Wi-Fi under it or the VPN's own, and what is said when neither reaches it. */
 class LanTest {
     private val real = Lan.dial
-    @After fun back() { Lan.dial = real; Lan.wifi = { null }; Lan.forget() }
+    @After fun back() { Lan.dial = real; Lan.wifi = { null }; Lan.net = { Lan.wifi() }; Lan.forget() }
+
+    private class NetOnly(val subnets: List<Pair<String, Int>>, override val vpn: Boolean = false) : Lan.Net {
+        override fun onLink(ip: InetAddress) = subnets.any { (s, p) -> Lan.inSubnet(ip, InetAddress.getByName(s), p) }
+    }
 
     private class Wifi(val subnet: String, val prefix: Int, override val vpn: Boolean = true) : Lan.Wifi {
         override fun bind(s: Socket) {}
@@ -85,5 +90,51 @@ class LanTest {
         val (tried, e) = tries("192.168.1.21") { false }
         assertEquals(listOf(true, false), tried)
         assertTrue("no VPN to blame: $e", e != null && !e.message!!.contains(Lan.BLOCKED))
+    }
+
+    @Test fun tailnetAddresses() {
+        for (h in listOf("100.64.0.0", "100.101.102.103", "100.127.255.254", "living-room.ts.net")) assertTrue(h, Lan.tailnet(h))
+        for (h in listOf("100.63.255.255", "100.128.0.0", "192.168.1.5", "8.8.8.8", "")) assertFalse(h, Lan.tailnet(h))
+    }
+
+    @Test fun reachableSkipsOffLinkAndTailnetWithoutVpn() {
+        Lan.net = { NetOnly(listOf("192.168.1.0" to 24), vpn = false) }
+        assertTrue(Lan.reachable("192.168.1.20"))
+        assertFalse(Lan.reachable("192.168.2.20"))
+        assertFalse(Lan.reachable("10.0.0.5"))
+        assertFalse(Lan.reachable("100.101.102.103"))
+        assertFalse(Lan.reachable("tv.ts.net"))
+        assertTrue(Lan.reachable("8.8.8.8"))
+        assertTrue(Lan.reachable("tv.lan"))
+        assertEquals(true, Lan.onLink("192.168.1.20"))
+        assertEquals(false, Lan.onLink("192.168.2.20"))
+
+        // Mobile data only (no Wi-Fi/Ethernet subnets, no VPN)
+        Lan.net = { NetOnly(emptyList(), vpn = false) }
+        assertFalse(Lan.reachable("192.168.1.20"))
+        assertFalse(Lan.reachable("100.101.102.103"))
+        assertTrue(Lan.reachable("8.8.8.8"))
+        assertEquals(false, Lan.onLink("192.168.1.20"))
+
+        // Non-/24 subnet (/22 covers 192.168.0.0 - 192.168.3.255)
+        Lan.net = { NetOnly(listOf("192.168.0.0" to 22), vpn = false) }
+        assertTrue(Lan.reachable("192.168.2.50"))
+        assertFalse(Lan.reachable("192.168.4.50"))
+    }
+
+    @Test fun reachableAllowsAllWithVpnOrUnknownNet() {
+        for (subnets in listOf(listOf("192.168.1.0" to 24), emptyList())) {
+            Lan.net = { NetOnly(subnets, vpn = true) }
+            assertTrue(Lan.reachable("192.168.1.20"))
+            assertTrue(Lan.reachable("10.0.0.5"))
+            assertTrue(Lan.reachable("100.101.102.103"))
+            assertTrue(Lan.reachable("tv.ts.net"))
+        }
+
+        // Desktop / pre-API 23 (no Lan.Net provider)
+        Lan.net = { null }
+        assertTrue(Lan.reachable("192.168.1.20"))
+        assertTrue(Lan.reachable("100.101.102.103"))
+        assertNull(Lan.onLink("192.168.1.20"))
     }
 }

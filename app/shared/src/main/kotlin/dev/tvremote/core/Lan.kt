@@ -19,23 +19,34 @@ import java.util.concurrent.ConcurrentHashMap
  * Only a literal private address goes around: names and Tailscale's 100.64/10 are what the VPN is there for.
  */
 object Lan {
+    /** Active network state for pre-probe reachability checks (Wi-Fi/Ethernet link subnets and VPN status). */
+    interface Net {
+        /** A VPN is the way out (else Wi-Fi or mobile data). */
+        val vpn: Boolean get() = false
+        /** [ip] is inside a Wi-Fi or Ethernet subnet on this device. */
+        fun onLink(ip: InetAddress): Boolean
+    }
+
     /** The Wi-Fi (or Ethernet) under the VPN, or beside the mobile data. */
-    interface Wifi {
+    interface Wifi : Net {
         /** A VPN is the way out (else the mobile data): only then is "let the LAN through in the VPN app" the advice. */
-        val vpn: Boolean get() = true
+        override val vpn: Boolean get() = true
         /** Puts [s] on the Wi-Fi; throws when the VPN forbids it (Android's "Block connections without VPN"). */
         fun bind(s: Socket)
         /** [ip] is inside the Wi-Fi's own subnet: meant for the room, not for a network behind the VPN. */
-        fun onLink(ip: InetAddress): Boolean
+        override fun onLink(ip: InetAddress): Boolean
         fun open(url: URL): URLConnection
     }
 
     /** Asked at each connect (VPNs and networks come and go): null when the Wi-Fi is the way out, or there is no Wi-Fi. */
     @Volatile var wifi: () -> Wifi? = { null }
+    /** Asked before probing saved TVs: exposes VPN state and Wi-Fi/Ethernet subnets even when Wi-Fi is the default route. */
+    @Volatile var net: () -> Net? = { wifi() }
 
     /** In the error when neither way reached the TV with a VPN up: Errors.say asks to let the LAN through in the VPN app. */
     const val BLOCKED = "the home network is out of reach under the VPN"
 
+    private val TAILNET = InetAddress.getByName("100.64.0.0")
     private val viaWifi = ConcurrentHashMap<String, Boolean>()        // which way reached each address last: tried first next time
 
     /** A private address written as one (10/8, 172.16/12, 192.168/16, 169.254/16, IPv6 link-local and ULA), else null. */
@@ -61,6 +72,35 @@ object Lan {
             if ((a[i].toInt() and mask) != (b[i].toInt() and mask)) return false
         }
         return true
+    }
+
+    /** True when [host] is a Tailscale address (100.64.0.0/10 or *.ts.net). */
+    fun tailnet(host: String): Boolean {
+        val h = host.trim()
+        if (h.endsWith(".ts.net", true)) return true
+        if (!Regex("""\d{1,3}(\.\d{1,3}){3}""").matches(h)) return false
+        val a = try { InetAddress.getByName(h) } catch (e: Exception) { return false }
+        return inSubnet(a, TAILNET, 10)
+    }
+
+    /**
+     * Whether [host] is worth probing on [n]:
+     * - When [n] is null (desktop / pre-API 23) or a VPN is up: true (a VPN may route 100.64/10 or home subnets).
+     * - Without a VPN: skip Tailscale (100.64/10, *.ts.net) and private home addresses not on-link on Wi-Fi/Ethernet.
+     * - Public addresses and hostnames: true.
+     */
+    fun reachable(host: String, n: Net? = net()): Boolean {
+        if (n == null || n.vpn) return true
+        if (tailnet(host)) return false
+        val ip = home(host) ?: return true
+        return try { n.onLink(ip) } catch (e: Exception) { true }
+    }
+
+    /** Whether private address [host] is on a local Wi-Fi/Ethernet link, or null when [host] is not private or [n] is unavailable. */
+    fun onLink(host: String, n: Net? = net()): Boolean? {
+        val ip = home(host) ?: return null
+        if (n == null) return null
+        return try { n.onLink(ip) } catch (e: Exception) { null }
     }
 
     /**
