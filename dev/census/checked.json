@@ -949,6 +949,11 @@
   "n": 1,
   "note": "fixed: Watch.art w<=0 guard (next release)"
  },
+ "2f41bdef066d8815937a9710|0.59.0": {
+  "at": "2026-12-05T17:23:07+07:00",
+  "n": 1,
+  "note": "Hisense HiSmart 2K sdk 30: add-on stopped + another a11y service on, firmware drops ours: known kind, clients say so"
+ },
  "2f7b4a5845c32315a71d9ed8|0.48.0": {
   "at": "2026-11-28T20:12:13+07:00",
   "n": 1,
