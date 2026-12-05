@@ -168,6 +168,7 @@ private const val MOVED_COOLDOWN_MS = 60_000L
 /** Records [newIp] as the home LAN address of saved TV [entry] and folds any duplicate row via [SameTv]. */
 internal fun MainActivity.saveMoved(entry: String, newIp: String) {
     if (newIp.isEmpty() || newIp == entry || entry !in savedIps()) return
+    if (newIp in savedIps() || savedOwner(newIp).let { it != null && it != entry }) return   // another saved TV, not this one moved
     prefs.edit().putString("lan:$entry", newIp).apply()
     foldSaved(entry)
 }
@@ -197,8 +198,8 @@ internal fun MainActivity.probeSaved() {
                 savedLan.takeIf { it.isNotEmpty() }
             ).distinct()
             val toDial = candidates.filter { dev.tvremote.core.Lan.reachable(it, curNet) }
-            fun probeHost(h: String): Boolean = if (kind != Remote.Kind.ANDROID) Remote.Kind.ports(kind).any { open(h, it, 1500) }
-                else adbPortUp(h, 2500) > 0 || (atvPaired && open(h, 6466, 1500))
+            fun probeHost(h: String): Boolean = (if (kind != Remote.Kind.ANDROID) Remote.Kind.ports(kind).any { open(h, it, 1500) }
+                else adbPortUp(h, 2500) > 0 || (atvPaired && open(h, 6466, 1500))).also { ok -> dev.tvremote.core.Lan.recordProbe(h, ok, curNet) }
             var via = toDial.firstOrNull { probeHost(it) }
             var movedIp: String? = null
             if (via != null) {
@@ -212,7 +213,8 @@ internal fun MainActivity.probeSaved() {
                         movedFindAt[ip] = now
                         val notIp = lanAddr.ifEmpty { ip }
                         val found = try { dev.tvremote.core.Diagnose.Real().find(kind, savedName, notIp) } catch (e: Exception) { null }
-                        if (found != null && found.ip.isNotEmpty() && found.ip != ip && found.ip != savedLan) {
+                        if (found != null && found.ip.isNotEmpty() && found.ip != ip && found.ip != savedLan &&
+                            found.ip !in savedIps() && savedOwner(found.ip).let { it == null || it == ip }) {
                             movedIp = found.ip
                             if (probeHost(found.ip)) {
                                 via = found.ip
@@ -253,7 +255,7 @@ internal fun MainActivity.watchNetworks(on: Boolean) {
     netWatch?.let { try { cm.unregisterNetworkCallback(it) } catch (e: Exception) { } }
     netWatch = null
     if (!on) return
-    val again = Runnable { if (host == null) probe.run() }
+    val again = Runnable { dev.tvremote.core.Lan.networkChanged(); if (host == null) probe.run() }
     val cb = object : android.net.ConnectivityManager.NetworkCallback() {
         override fun onAvailable(n: android.net.Network) { ui.removeCallbacks(again); ui.postDelayed(again, 1500) }   // a burst of changes: one round
         override fun onLost(n: android.net.Network) { ui.removeCallbacks(again); ui.postDelayed(again, 1500) }

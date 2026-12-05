@@ -7,6 +7,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.URL
 import java.net.URLConnection
+import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -48,6 +49,7 @@ object Lan {
 
     private val TAILNET = InetAddress.getByName("100.64.0.0")
     private val viaWifi = ConcurrentHashMap<String, Boolean>()        // which way reached each address last: tried first next time
+    private val offLinkFailed = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())   // off-link private hosts that failed on the current network
 
     /** A private address written as one (10/8, 172.16/12, 192.168/16, 169.254/16, IPv6 link-local and ULA), else null. */
     fun home(host: String): InetAddress? {
@@ -74,27 +76,42 @@ object Lan {
         return true
     }
 
+    /** True when [ip] is inside Tailscale's 100.64.0.0/10 range. */
+    fun tailnet(ip: InetAddress): Boolean = inSubnet(ip, TAILNET, 10)
+
     /** True when [host] is a Tailscale address (100.64.0.0/10 or *.ts.net). */
     fun tailnet(host: String): Boolean {
         val h = host.trim()
         if (h.endsWith(".ts.net", true)) return true
         if (!Regex("""\d{1,3}(\.\d{1,3}){3}""").matches(h)) return false
         val a = try { InetAddress.getByName(h) } catch (e: Exception) { return false }
-        return inSubnet(a, TAILNET, 10)
+        return tailnet(a)
     }
 
     /**
      * Whether [host] is worth probing on [n]:
      * - When [n] is null (desktop / pre-API 23) or a VPN is up: true (a VPN may route 100.64/10 or home subnets).
-     * - Without a VPN: skip Tailscale (100.64/10, *.ts.net) and private home addresses not on-link on Wi-Fi/Ethernet.
+     * - Without a VPN: skip Tailscale (100.64/10, *.ts.net); allow on-link private IPs; allow off-link private IPs
+     *   once per network change and skip after that dial fails (handles routed home VLANs/meshes without VPN).
      * - Public addresses and hostnames: true.
      */
     fun reachable(host: String, n: Net? = net()): Boolean {
         if (n == null || n.vpn) return true
         if (tailnet(host)) return false
         val ip = home(host) ?: return true
-        return try { n.onLink(ip) } catch (e: Exception) { true }
+        if (try { n.onLink(ip) } catch (e: Exception) { true }) return true
+        return host !in offLinkFailed
     }
+
+    /** Records whether probing [host] succeeded so an unreachable off-link private IP is skipped until the network changes. */
+    fun recordProbe(host: String, up: Boolean, n: Net? = net()) {
+        if (n == null || n.vpn || tailnet(host) || home(host) == null) return
+        if (up) offLinkFailed.remove(host)
+        else if (onLink(host, n) == false) offLinkFailed.add(host)
+    }
+
+    /** Clears cached off-link probe failures (called when the active network changes). */
+    fun networkChanged() { offLinkFailed.clear() }
 
     /** Whether private address [host] is on a local Wi-Fi/Ethernet link, or null when [host] is not private or [n] is unavailable. */
     fun onLink(host: String, n: Net? = net()): Boolean? {
@@ -148,5 +165,5 @@ object Lan {
         }
     }
 
-    internal fun forget() = viaWifi.clear()                           // tests
+    internal fun forget() { viaWifi.clear(); offLinkFailed.clear() }    // tests
 }

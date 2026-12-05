@@ -97,11 +97,13 @@ class LanTest {
         for (h in listOf("100.63.255.255", "100.128.0.0", "192.168.1.5", "8.8.8.8", "")) assertFalse(h, Lan.tailnet(h))
     }
 
-    @Test fun reachableSkipsOffLinkAndTailnetWithoutVpn() {
+    @Test fun reachableSkipsOffLinkAfterFailureAndTailnetWithoutVpn() {
         Lan.net = { NetOnly(listOf("192.168.1.0" to 24), vpn = false) }
         assertTrue(Lan.reachable("192.168.1.20"))
-        assertFalse(Lan.reachable("192.168.2.20"))
-        assertFalse(Lan.reachable("10.0.0.5"))
+        // Off-link private IPs are tried once per network (routed VLANs / meshes without VPN)
+        assertTrue(Lan.reachable("192.168.2.20"))
+        assertTrue(Lan.reachable("10.0.0.5"))
+        // Tailscale is skipped immediately without a VPN
         assertFalse(Lan.reachable("100.101.102.103"))
         assertFalse(Lan.reachable("tv.ts.net"))
         assertTrue(Lan.reachable("8.8.8.8"))
@@ -109,16 +111,32 @@ class LanTest {
         assertEquals(true, Lan.onLink("192.168.1.20"))
         assertEquals(false, Lan.onLink("192.168.2.20"))
 
+        // Recording failure skips off-link private IPs until the network changes; on-link stays probed
+        Lan.recordProbe("192.168.1.20", false)
+        Lan.recordProbe("192.168.2.20", false)
+        Lan.recordProbe("10.0.0.5", true)
+        assertTrue(Lan.reachable("192.168.1.20"))
+        assertFalse(Lan.reachable("192.168.2.20"))
+        assertTrue(Lan.reachable("10.0.0.5"))
+
+        // Network change clears cached off-link failures
+        Lan.networkChanged()
+        assertTrue(Lan.reachable("192.168.2.20"))
+
         // Mobile data only (no Wi-Fi/Ethernet subnets, no VPN)
         Lan.net = { NetOnly(emptyList(), vpn = false) }
+        assertTrue(Lan.reachable("192.168.1.20"))
+        Lan.recordProbe("192.168.1.20", false)
         assertFalse(Lan.reachable("192.168.1.20"))
         assertFalse(Lan.reachable("100.101.102.103"))
         assertTrue(Lan.reachable("8.8.8.8"))
         assertEquals(false, Lan.onLink("192.168.1.20"))
 
         // Non-/24 subnet (/22 covers 192.168.0.0 - 192.168.3.255)
+        Lan.networkChanged()
         Lan.net = { NetOnly(listOf("192.168.0.0" to 22), vpn = false) }
         assertTrue(Lan.reachable("192.168.2.50"))
+        Lan.recordProbe("192.168.4.50", false)
         assertFalse(Lan.reachable("192.168.4.50"))
     }
 
