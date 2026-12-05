@@ -75,6 +75,7 @@ internal object TvStatus {
 
     fun read(ip: String): FleetStatus.Status {
         val (addr, kind, keys) = resolve(ip) ?: return FleetStatus.Status(ip)
+        if (!dev.tvremote.core.Lan.reachable(addr)) return FleetStatus.Status(ip)
         val link = if (kind == Remote.Kind.ANDROID) link(ip, addr, keys) else null
         return FleetStatus.read(addr, kind, { FleetStatus.reach(addr, it) }, link).copy(host = ip)
     }
@@ -103,7 +104,10 @@ private fun MainActivity.statusRound() {
     val ips = savedIps()
     if (ips.isEmpty() || !TvStatus.busy.compareAndSet(false, true)) { ui.postDelayed(statusTick, EVERY_MS); return }
     Thread {
-        val out = try { TvStatus.board().round(ips, 9000) } catch (e: Exception) { emptyList() } finally { TvStatus.busy.set(false) }
+        val out = try {
+            val toRead = ips.filter { dev.tvremote.core.Lan.reachable(route[it] ?: it) }
+            if (toRead.isEmpty()) emptyList() else TvStatus.board().round(toRead, 9000)
+        } catch (e: Exception) { emptyList() } finally { TvStatus.busy.set(false) }
         ui.post {
             if (isFinishing) return@post
             for (s in out) if (s.state != FleetStatus.UNKNOWN) TvStatus.last[s.host] = s
@@ -238,6 +242,7 @@ private fun MainActivity.shotRound() {
                 TvStatus.gate.acquire()
                 try {
                     val (addr, kind, keys) = TvStatus.resolve(ip) ?: return@execute
+                    if (!dev.tvremote.core.Lan.reachable(addr)) return@execute
                     if (kind != Remote.Kind.ANDROID) return@execute
                     val png = Thumb.screen(TvStatus.link(ip, addr, keys).get())?.let { Thumb.small(it, 240) }
                     if (png != null) bmp = BitmapFactory.decodeByteArray(png, 0, png.size)

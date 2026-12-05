@@ -330,7 +330,7 @@ object Diagnose {
         }
     } catch (e: Exception) { false }
 
-    private fun tailnet(a: InetAddress) = Lan.inSubnet(a, InetAddress.getByName("100.64.0.0"), 10)
+    private fun tailnet(a: InetAddress) = Lan.tailnet(a)
 
     /** This device against [host]'s address, from its own addresses [mine]. */
     fun netOf(host: String, mine: List<Local>): Net {

@@ -32,7 +32,11 @@ internal fun MainActivity.diagnose(ip: String, entry: String?, error: String) {
             val found = r.found
             if (r.code == Diagnose.MOVED && found != null) Popup.Builder(this).setTitle(T("diagnosing.the_tv_has_a"))
                 .setMessage(T("diagnosing.is_at_it_was", "name" to found.name, "ip" to found.ip, "ip2" to ip))
-                .setPositiveButton(T("diagnosing.use_the_new_address")) { _, _ -> connect(found.ip, entry) }
+                .setPositiveButton(T("diagnosing.use_the_new_address")) { _, _ ->
+                    val saved = entry ?: ip.takeIf { it in savedIps() }
+                    if (saved != null) saveMoved(saved, found.ip)
+                    connect(found.ip, saved)
+                }
                 .setNegativeButton(T("common.close"), null).show()
         }
     }.start()

@@ -61,6 +61,24 @@ internal fun Context.reachAroundVpn() {
             override fun open(url: java.net.URL): java.net.URLConnection = n.openConnection(url)
         }
     }
+    Lan.net = net@{
+        if (android.os.Build.VERSION.SDK_INT < 23) return@net null
+        val out = try { cm.getNetworkCapabilities(cm.activeNetwork) } catch (e: Exception) { null }
+        val vpn = out?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) == true
+        @Suppress("DEPRECATION")
+        val lan = cm.allNetworks.filter { n ->
+            cm.getNetworkCapabilities(n)?.let { c ->
+                !c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) &&
+                    (c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET))
+            } == true
+        }
+        object : Lan.Net {
+            override val vpn = vpn
+            override fun onLink(ip: java.net.InetAddress) = lan.any { n ->
+                cm.getLinkProperties(n)?.linkAddresses?.any { Lan.inSubnet(ip, it.address, it.prefixLength) } == true
+            }
+        }
+    }
 }
 
 /** The Wi-Fi (or Ethernet) itself, under any VPN: with Tailscale on (an exit node above all) the home network is not reachable
