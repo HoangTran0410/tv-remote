@@ -72,6 +72,7 @@ public final class AudioOut {
     }
 
     /** The hidden AudioDeviceAttributes of an output: its own constructor from the device (API 31+), else role OUTPUT + type + address. */
+    @android.annotation.TargetApi(29)                                 // only on "set", refused before API 29
     private static Object attrs(AudioDeviceInfo d) throws Exception {
         Class<?> ada = Class.forName("android.media.AudioDeviceAttributes");
         try { return ada.getConstructor(AudioDeviceInfo.class).newInstance(d); } catch (NoSuchMethodException old) {
@@ -79,6 +80,7 @@ public final class AudioOut {
         }
     }
 
+    @android.annotation.TargetApi(29)                                 // a pinned output (pref) exists only on API 29+
     private static boolean same(Object a, AudioDeviceInfo d) {
         if (a == null) return false;
         try {
