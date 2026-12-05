@@ -4,6 +4,10 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
+## Unreleased
+
+- Phone app: the list of TVs no longer keeps dialing a saved TV the phone cannot reach (a Tailscale address with Tailscale off, a home address while on another network), and finds a saved TV again after the router gives it a new address (thanks @stevene1919, #40)
+
 ## 0.61.0 - 2026-12-05
 
 Web 0.61.0 · Phone app 0.58.0 · TV app 0.59.0 · TV Home 0.37.0 · TV Channels 0.27.0 · TV Games 0.27.0 · TV Apps 0.11.0
