@@ -190,12 +190,12 @@ internal class FilesApi(core: ManageCore, private val copy: TvCopy, private val 
             val got = LongArray(tvs.size)                                     // bytes each TV has: the bar is their sum
             val ok = java.util.concurrent.ConcurrentLinkedQueue<String>()
             val failed = java.util.concurrent.ConcurrentLinkedQueue<String>()
-            val busy = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
-            val news = { j.put("msg", if (busy.isEmpty()) "" else Words.get(lang, "files.sending_to", "tv" to busy.joinToString(", "))) }
+            val busy = LinkedHashSet<String>()                    // the TVs still sending, under its own lock (newKeySet is API 24)
+            val news = { synchronized(busy) { j.put("msg", if (busy.isEmpty()) "" else Words.get(lang, "files.sending_to", "tv" to busy.joinToString(", "))) } }
             // all TVs at once, each reading from this one: a TV that is off waits out its own timeout, the others do not wait for it
             val threads = tvs.mapIndexed { i, (tvName, tvLink) ->
                 Thread {
-                    busy.add(tvName); news()
+                    synchronized(busy) { busy.add(tvName) }; news()
                     try {
                         val there = TvCopy(ManageCore(tvLink, null, dir))
                         there.ensureRoom(to, total, 1)
@@ -222,7 +222,7 @@ internal class FilesApi(core: ManageCore, private val copy: TvCopy, private val 
                         ok.add(tvName)
                     } catch (e: Exception) {
                         if (cancel?.stopped != true) failed.add(tvName + ": " + Errors.say(e, lang))
-                    } finally { busy.remove(tvName); news() }
+                    } finally { synchronized(busy) { busy.remove(tvName) }; news() }
                 }.apply { isDaemon = true; start() }
             }
             threads.forEach { it.join() }
