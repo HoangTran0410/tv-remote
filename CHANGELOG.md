@@ -4,7 +4,9 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.62.0 - 2026-12-06
+
+Web 0.62.0 · Phone app 0.59.0 · TV app 0.60.0 · TV Home 0.37.0 · TV Channels 0.27.0 · TV Games 0.27.0 · TV Apps 0.11.0
 - Phone app: a saved TV that got a new address on the same Wi-Fi is found again by itself; while away from home, TVs that cannot be reached from there are not tried (#40, by StevenE)
 - Files: 📤 Send to other TVs: a file or folder goes straight from this TV to the saved TVs you tick, all at once, into the same folder, with progress and Stop (phone and computer apps)
 - Several TVs: 📤 Copy apps from one TV to the others (each app read once, then installed on each TV, with progress and Stop); Install APK also takes a 💾 .tar backup
