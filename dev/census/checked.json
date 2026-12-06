@@ -1805,9 +1805,44 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout), not a code fault"
  },
  "4cc2cadf89af8d0bb8d9ca4c|0.42.2": {
-  "at": "2026-11-05T18:53:04+07:00",
+  "at": "2026-12-07T06:02:35+07:00",
   "n": 1,
-  "note": "ADB health report: nobody answered Allow on the TV (MiTV); prompt handling as designed"
+  "note": "Xiaomi MiTV-MZTU0 (Android 14, mt5896): 4 installs over 3 weeks left the Allow question unanswered; adbd up, 5555 open, secure=1. Nothing broken on our side seen; no device or support log; watch if it grows"
+ },
+ "4cc2cadf89af8d0bb8d9ca4c|0.51.0": {
+  "at": "2026-12-07T06:02:35+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MZTU0 (Android 14, mt5896): 4 installs over 3 weeks left the Allow question unanswered; adbd up, 5555 open, secure=1. Nothing broken on our side seen; no device or support log; watch if it grows"
+ },
+ "4cc2cadf89af8d0bb8d9ca4c|0.52.0": {
+  "at": "2026-12-07T06:02:35+07:00",
+  "n": 2,
+  "note": "Xiaomi MiTV-MZTU0 (Android 14, mt5896): 4 installs over 3 weeks left the Allow question unanswered; adbd up, 5555 open, secure=1. Nothing broken on our side seen; no device or support log; watch if it grows"
+ },
+ "4cc2cadf89af8d0bb8d9ca4c|0.53.0": {
+  "at": "2026-12-07T06:02:35+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MZTU0 (Android 14, mt5896): 4 installs over 3 weeks left the Allow question unanswered; adbd up, 5555 open, secure=1. Nothing broken on our side seen; no device or support log; watch if it grows"
+ },
+ "4cc2cadf89af8d0bb8d9ca4c|0.56.0": {
+  "at": "2026-12-07T06:02:35+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MZTU0 (Android 14, mt5896): 4 installs over 3 weeks left the Allow question unanswered; adbd up, 5555 open, secure=1. Nothing broken on our side seen; no device or support log; watch if it grows"
+ },
+ "4cc2cadf89af8d0bb8d9ca4c|0.57.0": {
+  "at": "2026-12-07T06:02:35+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MZTU0 (Android 14, mt5896): 4 installs over 3 weeks left the Allow question unanswered; adbd up, 5555 open, secure=1. Nothing broken on our side seen; no device or support log; watch if it grows"
+ },
+ "4cc2cadf89af8d0bb8d9ca4c|0.58.0": {
+  "at": "2026-12-07T06:02:35+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MZTU0 (Android 14, mt5896): 4 installs over 3 weeks left the Allow question unanswered; adbd up, 5555 open, secure=1. Nothing broken on our side seen; no device or support log; watch if it grows"
+ },
+ "4cc2cadf89af8d0bb8d9ca4c|0.59.0": {
+  "at": "2026-12-07T06:02:35+07:00",
+  "n": 2,
+  "note": "Xiaomi MiTV-MZTU0 (Android 14, mt5896): 4 installs over 3 weeks left the Allow question unanswered; adbd up, 5555 open, secure=1. Nothing broken on our side seen; no device or support log; watch if it grows"
  },
  "4ccc484580e6ccb279185260|0.19.0": {
   "at": "2026-10-29T17:19:31+07:00",
