@@ -222,7 +222,7 @@ class HomeActivity : Activity() {
         shortcutWatch = Pins.watch(this) { r -> bg.execute(r) }
         if (!Pins.listed(this)) bg.execute { Pins.refresh(this) }       // the first Home: + Add has the apps' shortcuts to list
         Store.advance(this, true)                                     // a rotation on "each time Home is shown" (or one that fell due while away): before the first paint, so nothing is drawn twice
-        conf = Store.shown(this); readNames(); Pics.ids = picIds(); if (Pics.dir(this).isDirectory) bg.execute { Pics.sweep(this, Pics.ids.values + Pics.frame) }; Pins.resize(pinW())
+        conf = Store.shown(this); readNames(); Pics.ids = picIds(); if (Pics.present(this)) bg.execute { Pics.sweep(this, Pics.ids.values + Pics.frame) }; Pins.resize(pinW())
         val root = FrameLayout(this)
         backdrop = Backdrop(window.decorView)
 
@@ -1666,7 +1666,7 @@ class HomeActivity : Activity() {
     private fun readPics() {
         val wasFrame = Pics.frame
         val now = picIds(); val was = Pics.ids
-        if (now == was) { if (Pics.frame != wasFrame && Pics.dir(this).isDirectory) { val keep = now.values + Pics.frame; bg.execute { Pics.sweep(this, keep) } }; return }   // a frame photo removed: its file goes
+        if (now == was) { if (Pics.frame != wasFrame && Pics.present(this)) { val keep = now.values + Pics.frame; bg.execute { Pics.sweep(this, keep) } }; return }   // a frame photo removed: its file goes
         Pics.ids = now
         val changed = (now.keys + was.keys).filter { now[it] != was[it] }.toSet()
         val mine = (apps + pins).filter { it.pkg in changed }

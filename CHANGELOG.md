@@ -7,6 +7,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 ## Unreleased
 
 - TV Home: the photo frame reads its photos again a minute later when none could be read (after a power cut the TV's storage can come after Home), instead of staying empty until photos are added again (#32)
+- TV Home: the photo frame's and the tiles' own pictures are kept in TV Home's own storage, out of reach of other apps' cleaners; photos lost at power cuts on a Xiaomi TV (#32)
 
 ## 0.62.0 - 2026-12-06
 

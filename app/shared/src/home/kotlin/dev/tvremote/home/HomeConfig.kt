@@ -143,8 +143,8 @@ import org.json.JSONObject
  *   names   the person's own names for apps and shortcuts: {"<package or pin:...>": "name"}, at most [NAMES_MAX], each [NAME_MAX] characters;
  *           shown wherever TV Home shows the app's name, and always on a banner tile (two YouTubes look the same). Not a theme key
  *   pics    the person's own picture for an app's tile: {"<package or pin:...>": "<8 hex id>"}, at most [PICS_MAX]; the id names a JPEG of
- *           at most [PIC_W] x [PIC_H] in TV Home's external files folder (pics/<id>.jpg, [picPath]) that a client put there or sent to
- *           the page's server. It replaces the tile's banner or icon wherever TV Home draws it; removing the key brings the app's own back.
+ *           at most [PIC_W] x [PIC_H] that a client put in TV Home's external files folder (pics/<id>.jpg, [picPath]) or sent to the page's
+ *           server; TV Home keeps it in its own storage (moved in at once: other apps' cleaners cannot reach it there, #32). It replaces the tile's banner or icon wherever TV Home draws it; removing the key brings the app's own back.
  *           Not a theme key
  *   frame   the photo frame widget's photos: ["<8 hex id>", ...] in the order shown, at most [FRAME_MAX]; the same small JPEGs as "pics"
  *           (pics/<id>.jpg, sent the same way, [FRAME] as the target), so one sweep keeps both. Not a theme key
@@ -286,7 +286,7 @@ object HomeConfig {
     fun photoName(id: String) = "wall" + id.removePrefix("photo") + ".jpg"
     fun photoPath(id: String) = PHOTO.substringBeforeLast('/') + "/" + photoName(id)
     fun isPhoto(id: String) = id in PHOTOS
-    /** The file of the own picture [id] (see "pics"), in the same folder as the photos so that the shell may write it. */
+    /** Where a client puts the own picture [id] (see "pics"): beside the photos, where the shell may write; TV Home moves it into its own storage. */
     fun picPath(id: String) = PHOTO.substringBeforeLast('/') + "/pics/" + id + ".jpg"
     /** The length of an interval in ms ("day" and "show" are not lengths: 0). */
     fun everyMs(e: String) = when (e) { "30m" -> 30 * 60_000L; "1h" -> 3_600_000L; "6h" -> 6 * 3_600_000L; else -> 0L }

@@ -113,4 +113,17 @@ class PicsBadFilesTest {
         assertNull(Pics.load(c, "nothere1"))
         assertEquals(false, File(Pics.dir(c), "nothere1.jpg").exists())
     }
+
+    /** #32: a picture a client put in the external folder is moved into TV Home's own storage, where other apps' cleaners cannot reach it. */
+    @Test fun aClientsPictureIsMovedInAndSurvivesTheExternalFolderGoing() {
+        val inbox = Pics.inbox(c)!!.also { it.mkdirs() }
+        File(inbox, "0c0ffee0.jpg").writeBytes(jpeg(480, 270))
+        File(inbox, "0dead000.jpg").apply { writeBytes(jpeg(480, 270)); setLastModified(0) }   // named by nobody, old: swept
+        Pics.sweep(c, listOf("0c0ffee0"))
+        assertTrue(File(Pics.dir(c), "0c0ffee0.jpg").isFile)
+        assertEquals(false, File(inbox, "0c0ffee0.jpg").exists())
+        assertEquals(false, File(inbox, "0dead000.jpg").exists())
+        inbox.deleteRecursively()                                     // what the Xiaomi A2 seemed to do at a power cut
+        assertNotNull(Pics.load(c, "0c0ffee0"))
+    }
 }
