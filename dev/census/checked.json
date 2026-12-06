@@ -2030,29 +2030,34 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
  "57bf114e6db642676f25d4b4|0.55.0": {
-  "at": "2026-12-04T22:26:47+07:00",
+  "at": "2026-12-06T13:13:56+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro (#23 box): TV Setup cannot reach its own 5555 (timeout though open); known, waiting for live look on #23"
+  "note": "TCL Smart TV Pro (#23 box) again on 0.59.0: TV Setup's own 5555 connect times out though open, the sleep timer could not turn it off; known, #23 waits for the user's live look"
  },
  "57bf114e6db642676f25d4b4|0.56.0": {
-  "at": "2026-12-04T22:26:47+07:00",
+  "at": "2026-12-06T13:13:56+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro (#23 box): TV Setup cannot reach its own 5555 (timeout though open); known, waiting for live look on #23"
+  "note": "TCL Smart TV Pro (#23 box) again on 0.59.0: TV Setup's own 5555 connect times out though open, the sleep timer could not turn it off; known, #23 waits for the user's live look"
  },
  "57bf114e6db642676f25d4b4|0.57.0": {
-  "at": "2026-12-04T22:26:47+07:00",
+  "at": "2026-12-06T13:13:56+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro (#23 box): TV Setup cannot reach its own 5555 (timeout though open); known, waiting for live look on #23"
+  "note": "TCL Smart TV Pro (#23 box) again on 0.59.0: TV Setup's own 5555 connect times out though open, the sleep timer could not turn it off; known, #23 waits for the user's live look"
  },
  "57bf114e6db642676f25d4b4|0.58.0": {
-  "at": "2026-12-04T22:26:47+07:00",
+  "at": "2026-12-06T13:13:56+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro (#23 box): TV Setup cannot reach its own 5555 (timeout though open); known, waiting for live look on #23"
+  "note": "TCL Smart TV Pro (#23 box) again on 0.59.0: TV Setup's own 5555 connect times out though open, the sleep timer could not turn it off; known, #23 waits for the user's live look"
  },
  "57bf114e6db642676f25d4b4|0.58.1": {
-  "at": "2026-12-04T22:26:47+07:00",
+  "at": "2026-12-06T13:13:56+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro (#23 box): TV Setup cannot reach its own 5555 (timeout though open); known, waiting for live look on #23"
+  "note": "TCL Smart TV Pro (#23 box) again on 0.59.0: TV Setup's own 5555 connect times out though open, the sleep timer could not turn it off; known, #23 waits for the user's live look"
+ },
+ "57bf114e6db642676f25d4b4|0.59.0": {
+  "at": "2026-12-06T13:13:56+07:00",
+  "n": 1,
+  "note": "TCL Smart TV Pro (#23 box) again on 0.59.0: TV Setup's own 5555 connect times out though open, the sleep timer could not turn it off; known, #23 waits for the user's live look"
  },
  "5829f9352b7b17a070bc391f|0.44.0": {
   "at": "2026-11-07T05:15:46+07:00",
