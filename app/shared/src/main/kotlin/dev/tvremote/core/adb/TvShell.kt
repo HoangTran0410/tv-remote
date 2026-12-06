@@ -115,8 +115,9 @@ object TvShell {
     }
 
     fun backup(pkg: String): String {
-        pkg(pkg)
-        return "trap '' HUP PIPE; p=$pkg; d=/data/local/tmp/tvr-bk-\$\$; rm -rf \$d; mkdir -p \$d/apk && cd \$d || exit 1; " +
+        pkg(pkg)                                                      // exec 2>/dev/null: ADB sends stderr in the same stream, and dumpsys's
+                                                                      // "Failed to write ... Broken pipe" (grep -m1 ends early) began every .tar, so none restored
+        return "exec 2>/dev/null; trap '' HUP PIPE; p=$pkg; d=/data/local/tmp/tvr-bk-\$\$; rm -rf \$d; mkdir -p \$d/apk && cd \$d || exit 1; " +
             "for f in \$(pm path \$p | sed 's/^package://'); do ln -s \"\$f\" apk/\${f##*/}; done; " +
             "for k in obb data; do [ -d /sdcard/Android/\$k/\$p ] && ln -s /sdcard/Android/\$k/\$p \$k; done; " +
             "echo \$p > package.txt; dumpsys package \$p | grep -m1 versionName | cut -d= -f2 > version.txt; " +

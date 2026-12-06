@@ -5,6 +5,7 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
 ## Unreleased
+- Apps: a backup (💾 .tar) restores again, here or on another TV; every backup began with an error line from the TV and was refused as "not a backup"
 - Several TVs: the app list opens as soon as one TV answers and grows as the others do (a TV that is off no longer holds the rest back); the asking box names the TVs still waited for and has Cancel. On the computer, each TV's row shows as it answers
 - Phone app: the remote screen loses its Disconnect button (Back and ‹ do the same)
 
