@@ -5006,5 +5006,22 @@
  "audio.t_bluetooth": "Bluetooth",
  "audio.t_usb": "USB",
  "errors.audio_old": "Bu TV'nin Android sürümü buradan değiştirmek için çok eski: TV'nin ses ayarlarını açın.",
- "errors.audio_refused": "TV ses çıkışını değiştirmedi. Değiştirmek için TV'nin ses ayarlarını açın."
+ "errors.audio_refused": "TV ses çıkışını değiştirmedi. Değiştirmek için TV'nin ses ayarlarını açın.",
+ "fleet.do_copy": "📤 Uygulamaları diğer TV'lere kopyala",
+ "fleet.copy_which": "📤 Hangi uygulamalar kopyalansın?",
+ "fleet.copy_from": "Uygulamaları şuradan al:",
+ "fleet.copy_to": "{from} → {tvs}.",
+ "fleet.copy_none": "Kopyalamak için en az bir TV daha işaretleyin.",
+ "fleet.copy_what": "Her uygulama ve ortak depolamadaki klasörleri kopyalanır; özel verileri (oturumlar, ayarları) kopyalanmaz.",
+ "fleet.copy_go": "Kopyala",
+ "fleet.step_copy_read": "uygulamalar diğer TV'den alınıyor…",
+ "fleet.step_copy_send": "kopyalanıp yükleniyor…",
+ "fleet.copy_gone": "{name} kaynak TV'de artık yok",
+ "fleet.step_copied": {
+  "one": "✓ {n} uygulama kopyalandı",
+  "other": "✓ {n} uygulama kopyalandı"
+ },
+ "fleet.pick_one_app": "En az bir uygulama seçin",
+ "fleet.copy_to_which": "{from} cihazından hangi TV'lere kopyalansın?",
+ "fleet.copy_title": "{name} kopyalanıyor"
 }

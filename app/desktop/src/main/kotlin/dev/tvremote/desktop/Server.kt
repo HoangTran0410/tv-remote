@@ -409,6 +409,15 @@ class Server(private val repo: File, private val keys: File, private val pass: P
                 Response.ok()
             }
             "/api/scenes", "/api/scene/run", "/api/scene/pin" -> scenes(s).handle(r)
+            "/api/fleet/copy" -> {                                       // Copy an app: from one saved TV to the others picked
+                val from = d.optString("from")
+                val pkgs = d.optString("pkg").split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                if (pkgs.isEmpty()) throw IllegalArgumentException("no app")
+                val hosts = d.optJSONArray("hosts")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty().filter { it != from }
+                val src = targets(listOf(from), s).first().second
+                val (work, end) = fleets.copy(src, pkgs)
+                Response.json(fleets.run("copy " + pkgs.joinToString(","), targets(hosts, s), end, work))
+            }
             "/api/fleet/do" -> {
                 val work = fleets.action(d.optString("action"), d.optString("pkg"))
                 val hosts = d.optJSONArray("hosts")?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList()
@@ -746,7 +755,7 @@ class Server(private val repo: File, private val keys: File, private val pass: P
             "SLEEP", "WAKE")                                          // Sony ignores SLEEP sent over the remote protocol
         val OPENERS = setOf("MENU", "SETTINGS", "INPUT", "GUIDE", "LIVE", "YOUTUBE", "NETFLIX", "PRIME")   // keys that should bring up a screen of their own
         val OURS = setOf("/api/key", "/api/app", "/api/volume", "/api/text", "/api/clip", "/api/touch", "/api/type", "/api/wake", "/api/tv/select", "/api/tv/save",
-            "/api/tv/remove", "/api/voice", "/api/scenes", "/api/scene/run", "/api/scene/pin", "/api/fleet/do", "/api/assist", "/api/pair/start", "/api/pair/finish", "/api/vidaa/cert", "/api/shutdown", "/api/support/app",
+            "/api/tv/remove", "/api/voice", "/api/scenes", "/api/scene/run", "/api/scene/pin", "/api/fleet/do", "/api/fleet/copy", "/api/assist", "/api/pair/start", "/api/pair/finish", "/api/vidaa/cert", "/api/shutdown", "/api/support/app",
             "/api/update")
         const val SIDE_IDLE = 120_000L                                // a hook's session to a TV not selected: closed this long after its last call
         /** POSTs sent many times a second while someone uses the remote: they change nothing tvInfo reads (model, Tailscale, FLauncher, addresses). */

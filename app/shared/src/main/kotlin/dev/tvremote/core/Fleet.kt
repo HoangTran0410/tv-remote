@@ -35,6 +35,41 @@ object Fleet {
     @Throws(IOException::class)
     fun info(adb: Adb): Info = parse(adb.shell(INFO, 15000))
 
+    /**
+     * Copy an app (the user, 2026-12-06: the .tar had to come to this device and could not go to the other TVs): each app read
+     * once from the TV it is on, as 💾 makes it, into [dir]; then each TV picked gets it through Manage.restore. A .tar without
+     * an APK (the app is gone from that TV) is refused here, before any TV is touched.
+     */
+    @Throws(IOException::class)
+    fun readApps(pkgs: List<String>, dir: java.io.File, backup: (String, java.io.OutputStream) -> Unit): List<java.io.File> {
+        pkgs.forEach { if (!Pkg.valid(it)) throw IllegalArgumentException("bad package name") }
+        dir.mkdirs()
+        return pkgs.map { p ->
+            val f = java.io.File(dir, "$p.tar")
+            f.outputStream().use { backup(p, it) }
+            if (tarApks(f) == 0) { f.delete(); throw IllegalArgumentException("copy:gone $p") }
+            f
+        }
+    }
+
+    /** How many APKs a 💾 .tar holds (ustar headers: the name at 0, the size in octal at 124). */
+    fun tarApks(f: java.io.File): Int {
+        var n = 0
+        java.io.RandomAccessFile(f, "r").use { r ->
+            val h = ByteArray(512)
+            var at = 0L
+            while (at + 512 <= r.length()) {
+                r.seek(at); r.readFully(h)
+                if (h[0].toInt() == 0) break
+                val name = String(h, 0, 100, Charsets.ISO_8859_1).substringBefore('\u0000')
+                val size = String(h, 124, 12, Charsets.ISO_8859_1).trim('\u0000', ' ').toLongOrNull(8) ?: break
+                if (name.startsWith("apk/") && name.endsWith(".apk") && size > 0) n++
+                at += 512 + (size + 511) / 512 * 512
+            }
+        }
+        return n
+    }
+
     /** Refused here, before any TV is touched: a name that is not a package, or an app the TV or this project needs. */
     fun canUninstall(pkg: String): String? =
         if (!Pkg.valid(pkg)) "bad package name"

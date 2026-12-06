@@ -128,7 +128,27 @@ class Fleets(private val keys: File, private val cache: File) {
 
     fun install(link: AdbLink, part: JSONObject, apk: File): String {
         part.put("pct", 10)
+        if (apk.name.endsWith(".tar", true)) return "restored " + apk.inputStream().use { Manage(link, null, cache).restore(it, apk.length(), part, current.get()) }   // a 💾 backup
         return apk.inputStream().use { Manage(link, null, cache).install(it, apk.length(), part, current.get()) }
+    }
+
+    /**
+     * Copy an app: the apps read once from [from] (Fleet.readApps, the first TV to start waits for it, the others with it), then
+     * each put on one TV picked. Returns the work and what to do when the job ends (the copies are deleted).
+     */
+    fun copy(from: AdbLink, pkgs: List<String>): Pair<(AdbLink, JSONObject) -> String, () -> Unit> {
+        val dir = File(cache, "copy-" + UUID.randomUUID().toString().take(8))
+        val tars = lazy { Fleet.readApps(pkgs, dir) { p, o -> Manage(from, null, cache).backup(p, o) } }
+        val work: (AdbLink, JSONObject) -> String = { link, part ->
+            part.put("msg", "copy_read")
+            val files = tars.value
+            for (f in files) {                                        // the copy's percent goes in the TV's line, app after app
+                part.put("msg", "copy_send").put("pct", 0)
+                f.inputStream().use { Manage(link, null, cache).restore(it, f.length(), part, current.get()) }
+            }
+            "copied " + files.size
+        }
+        return work to { dir.deleteRecursively() }
     }
 
     /** The welcome screen's file (from this computer, copied once) pushed to one TV, then its choices set. */

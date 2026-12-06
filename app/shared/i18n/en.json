@@ -4952,5 +4952,22 @@
  "audio.t_bluetooth": "Bluetooth",
  "audio.t_usb": "USB",
  "errors.audio_old": "This TV's Android is too old to switch from here: open the TV's sound settings to change it.",
- "errors.audio_refused": "The TV refused to switch the sound. Open the TV's sound settings to change it."
+ "errors.audio_refused": "The TV refused to switch the sound. Open the TV's sound settings to change it.",
+ "fleet.do_copy": "📤 Copy apps to other TVs",
+ "fleet.copy_which": "📤 Copy which apps?",
+ "fleet.copy_from": "Take the apps from:",
+ "fleet.copy_to": "From {from} to: {tvs}.",
+ "fleet.copy_none": "Tick at least one other TV to copy to.",
+ "fleet.copy_what": "Copies each app and its folders in shared storage, not its private data (sign-ins, its settings).",
+ "fleet.copy_go": "Copy",
+ "fleet.step_copy_read": "getting the apps from the other TV…",
+ "fleet.step_copy_send": "copying and installing…",
+ "fleet.copy_gone": "{name} is no longer on the TV it was copied from",
+ "fleet.step_copied": {
+  "one": "✓ copied {n} app",
+  "other": "✓ copied {n} apps"
+ },
+ "fleet.pick_one_app": "Pick at least one app",
+ "fleet.copy_to_which": "Copy from {from} to which TVs?",
+ "fleet.copy_title": "Copy {name}"
 }

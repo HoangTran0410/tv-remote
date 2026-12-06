@@ -174,8 +174,19 @@ internal class InstallApi(core: ManageCore, private val copy: TvCopy) : ManagePa
     /** 📥 a backup made by 💾, sent to the TV whole, then installed and put back there. Not a background job, as with installUpload. */
     fun restore(r: HttpServer.Request) {
         if (r.length <= 0) throw IllegalArgumentException("empty upload")
+        restoreHere(r.body, r.length, null)                          // FilesApi.upload has set the Stop already
+    }
+
+    /** A backup .tar from this device onto the TV, installed and its folders put back: an upload, or Several TVs (copy an app, a .tar
+     *  given to Install). Returns the package. */
+    fun restore(input: java.io.InputStream, length: Long, job: JSONObject?, cancel: Cancel? = null): String {
+        current.set(cancel)
+        try { return restoreHere(input, length, job) } finally { current.remove() }
+    }
+
+    private fun restoreHere(input: java.io.InputStream, length: Long, job: JSONObject?): String {
         val tar = "/data/local/tmp/tvr-rs-%08x.tar".format(java.util.Random().nextInt())
-        copy.push(r.body, r.length, tar, null, 2)
+        copy.push(input, length, tar, job, 2)
         val adb = link.get()
         val out = try { adb.shell(TvShell.restore(tar), 600000) } finally { adb.shell("rm -f $tar") }
         if (!out.contains("Success")) throw IllegalArgumentException(out.trim().takeLast(300).ifEmpty { "restore failed" })
@@ -184,6 +195,13 @@ internal class InstallApi(core: ManageCore, private val copy: TvCopy) : ManagePa
             Thread.sleep(3000)
             if (!adb.shell("pm path $pkg 2>/dev/null; echo .").contains("package:")) throw IllegalArgumentException("removed by the TV right after install: $pkg")
         }
+        return pkg
+    }
+
+    /** 💾 one app as a .tar into [out] (TvShell.backup): what Several TVs copies to the other TVs. */
+    fun backup(pkg: String, out: java.io.OutputStream) {
+        val cmd = TvShell.backup(pkg)
+        pipe(link.get().exec(cmd), out)
     }
 
     /** The link opened, its redirects followed: also from http to https, which the computer's Java will not do by itself

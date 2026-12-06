@@ -72,7 +72,8 @@ private class Part(val ip: String, val line: TextView) {
     val job = JSONObject()                                            // Manage.install puts the copy's progress here
 }
 
-/** The TV could not be reached at all: said as is, not through Errors (whose "network is slow" would mislead here). */
+/** The TV could not be reached at all, or a line already in the person's words: said as is, not through Errors (whose
+ *  "network is slow" would mislead here). */
 private class Unreachable(msg: String) : Exception(msg)
 
 private fun MainActivity.toast(text: String) = Toast.makeText(this, dev.tvremote.tvui.Marks.plain(text), Toast.LENGTH_SHORT).show()   // a toast has no icons: no marks
@@ -95,7 +96,7 @@ private fun MainActivity.fleetMenu() = menu(T("many_tvs.several_tvs_at_once_2"),
         try {
             @Suppress("DEPRECATION")
             startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE)
-                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/vnd.android.package-archive", "application/octet-stream", "application/zip", "application/x-zip-compressed", "application/vnd.xapk")), PICK_FLEET)
+                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/vnd.android.package-archive", "application/octet-stream", "application/zip", "application/x-zip-compressed", "application/vnd.xapk", "application/x-tar")), PICK_FLEET)
         } catch (e: Exception) { toast(T("media.this_phone_has_no")) }
     },
     Triple("@home|" + T("fleet.menu_welcome"), "") {
@@ -115,6 +116,7 @@ private fun MainActivity.fleetMenu() = menu(T("many_tvs.several_tvs_at_once_2"),
     Triple("@close|" + T("many_tvs.remove_apps"), "") {
         fleetPick(T("many_tvs.remove_apps_on_which")) { fleetUninstall(it) }
     },
+    Triple("@send|" + T("fleet.do_copy").removePrefix("📤 "), "") { fleetCopy() },
     Triple("@tv|" + T("fleet.menu_launcher"), "") { fleetLauncher() },
     Triple("@power|" + T("fleet.menu_restart"), "") {
         fleetPick(T("many_tvs.restart_which_tvs")) { ips ->
@@ -306,8 +308,8 @@ private fun MainActivity.launcherCards(g: dev.tvremote.core.ontv.Launchers.Galle
 }
 
 /** The saved TVs to tick; the ones that answered (or not checked yet) come ticked. */
-private fun MainActivity.fleetPick(title: String, then: (List<String>) -> Unit) {
-    val ips = savedIps()
+private fun MainActivity.fleetPick(title: String, except: String? = null, then: (List<String>) -> Unit) {
+    val ips = savedIps().filter { it != except }                      // Copy apps: the TV they come from is not a place to put them
     val names = ips.map { title(it) + if (reach[it] == false) T("many_tvs.no_answer") else "" }.toTypedArray()
     val on = BooleanArray(ips.size) { reach[ips[it]] != false }
     Popup.Builder(this).setTitle(title)
@@ -316,6 +318,84 @@ private fun MainActivity.fleetPick(title: String, then: (List<String>) -> Unit) 
             val chosen = ips.filterIndexed { i, _ -> on[i] }
             if (chosen.isEmpty()) toast(T("fleet.pick_one")) else then(chosen)
         }.setNegativeButton(T("common.cancel"), null).show()
+}
+
+/**
+ * 📤 Copy apps (the user, 2026-12-06: the .tar had to come to the phone and could not go on to the other TVs): one saved TV to take
+ * them from, its apps to tick, then the TVs to put them on. Each app is read once from that TV (Fleet.readApps, 💾's .tar: its APKs
+ * and its folders in shared storage, not its private data) by the first TV to start, the others wait for it; the computer's
+ * page does the same (js/fleet.js fleetCopy, app/desktop Fleet.kt copy).
+ */
+private fun MainActivity.fleetCopy() {
+    val ips = savedIps()
+    menu(T("fleet.copy_from"), maxOf(0, ips.indexOf(host ?: "")), ips.map { ip ->
+        Triple("@tv|" + title(ip), if (reach[ip] == false) T("many_tvs.no_answer").trim() else "") { fleetCopyFrom(ip) }
+    })
+}
+
+private fun MainActivity.fleetCopyFrom(src: String) {
+    var apps: List<String> = emptyList()
+    var names: Map<String, String> = emptyMap()
+    lateinit var a: Asking
+    a = askEach(listOf(src), { ip, link ->
+        val adb = link.get()
+        val mine = Fleet.info(adb).apps.filter { it != "dev.tvremote.setup" && it != "com.tailscale.ipn" }
+        val rl = RemoteLabels(link, { assets.open("tvr-helper.jar").use { it.readBytes() } }, File(cacheDir, "meta/" + ip.replace(Regex("[^\\w.-]"), "_")))
+        val label = try { rl.names() } catch (e: Exception) { emptyMap() }
+        link.close()
+        return@askEach { apps = mine; names = label }
+    }, open = {
+        a.stop()
+        val picked = LinkedHashSet<String>()
+        val rows = col()
+        rows.setPadding(dp(16), dp(4), dp(16), 0)
+        val note = label(T("fleet.copy_what"), 13, MUTED)
+        note.setPadding(dp(20), dp(4), dp(20), dp(4))
+        if (apps.isEmpty()) rows.addView(label(T("fleet.no_apps"), 14, MUTED))
+        for (p in apps.sortedBy { q -> (names[q] ?: q).lowercase() }) rows.addView(android.widget.CheckBox(this).apply {
+            text = (names[p] ?: p.substringAfterLast('.')) + "\n" + p
+            setTextColor(TEXT); textSize = 15f
+            buttonTintList = android.content.res.ColorStateList.valueOf(ACCENT)
+            setOnCheckedChangeListener { _, c -> if (c) picked.add(p) else picked.remove(p) }
+        })
+        val sv = ScrollView(this); sv.addView(rows)
+        val body = col(); body.addView(note); body.addView(sv)
+        Popup.Builder(this).setTitle(T("fleet.copy_which")).setView(body)
+            .setPositiveButton(T("draw.next")) { _, _ ->
+                val pkgs = picked.toList()
+                if (pkgs.isEmpty()) { toast(T("fleet.pick_one_app")); return@setPositiveButton }
+                fleetCopyTo(src, pkgs, names)
+            }
+            .setNegativeButton(T("common.cancel"), null).show()
+    }, changed = {})
+}
+
+private fun MainActivity.fleetCopyTo(src: String, pkgs: List<String>, names: Map<String, String>) {
+    val what = pkgs.joinToString(", ") { names[it] ?: it }.let { if (it.length > 40) it.take(39) + "…" else it }
+    fleetPick(T("fleet.copy_to_which", "from" to title(src)), except = src) { ips ->
+        if (ips.isEmpty()) { toast(T("fleet.copy_none")); return@fleetPick }
+        val dir = File(cacheDir, "copy-" + System.currentTimeMillis())
+        val tars = lazy {
+            val from = AdbLink(filesDir, route[src] ?: src)
+            try { Fleet.readApps(pkgs, dir) { p, o -> Manage(from, null, cacheDir).backup(p, o) } } finally { from.close() }
+        }
+        val left = java.util.concurrent.atomic.AtomicInteger(ips.size)
+        fleetRun(T("fleet.copy_title", "name" to what), ips, stoppable = true) { link, p ->
+            try {
+                p.step = T("fleet.step_copy_read")
+                val files = try { tars.value } catch (e: IllegalArgumentException) {
+                    val m = e.message ?: ""
+                    if (m.startsWith("copy:gone ")) throw Unreachable(T("fleet.copy_gone", "name" to (names[m.substring(10)] ?: m.substring(10)))) else throw e
+                }
+                for (f in files) {
+                    p.job.put("pct", 0)
+                    p.step = T("fleet.step_copy_send")
+                    f.inputStream().use { Manage(link, null, cacheDir).restore(it, f.length(), p.job, p.cancel) }
+                }
+                T("fleet.step_copied", "n" to files.size).removePrefix("✓ ")
+            } finally { if (left.decrementAndGet() == 0) dir.deleteRecursively() }   // the copies go once every TV has had them
+        }
+    }
 }
 
 /** The APK chosen in the file picker: copied here once, since it goes to several TVs, then the TVs to put it on. */
@@ -334,7 +414,8 @@ internal fun MainActivity.fleetApk(uri: Uri) {
             if (!ok) { toast(T("many_tvs.could_not_read_this")); return@post }
             fleetPick(T("many_tvs.install_on_which_tvs", "name" to name)) { ips ->
                 fleetRun(T("many_tvs.install", "name" to name), ips, stoppable = true) { link, p ->
-                    FileInputStream(apk).use { Manage(link, null, cacheDir).install(it, apk.length(), p.job, p.cancel) }
+                    if (name.endsWith(".tar", true)) FileInputStream(apk).use { Manage(link, null, cacheDir).restore(it, apk.length(), p.job, p.cancel) }   // a 💾 backup
+                    else FileInputStream(apk).use { Manage(link, null, cacheDir).install(it, apk.length(), p.job, p.cancel) }
                     T("many_tvs.installed")
                 }
             }

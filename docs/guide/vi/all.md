@@ -1283,7 +1283,8 @@ Home Assistant gửi mã qua header `x-tvr-hook`, không lộ trong log.
 
 1. Lưu từng TV: nối vào TV một lần, nó nằm trong **💾 TV đã lưu**.
 2. Đổi TV bằng **📺 Đổi TV**.
-3. Cần làm cho nhiều TV: mở **📦 Nhiều TV cùng lúc**, tích các TV rồi chọn **📦 Cài APK** hoặc **🔁 Khởi động lại**.
+3. Cần làm cho nhiều TV: mở **📦 Nhiều TV cùng lúc**, tích các TV rồi chọn **📦 Cài APK** (nhận cả file 💾.tar sao lưu) hoặc **🔁 Khởi động lại**.
+4. **📤 Chép app sang TV khác**: chọn TV nguồn, tích app, chọn TV đích. App được đọc một lần rồi cài lên từng TV (không chép dữ liệu riêng của app).
 
 > 💡 App điện thoại có danh sách TV với cùng các nút.
 

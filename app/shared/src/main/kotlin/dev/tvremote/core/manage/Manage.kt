@@ -104,6 +104,14 @@ class Manage(private val link: AdbLink, private val labels: Labels?, private val
     @Throws(IOException::class)
     fun install(input: InputStream, length: Long, job: JSONObject?, cancel: Cancel? = null): String = installs.install(input, length, job, cancel)
 
+    /** A backup .tar (💾) onto this TV, returns the package: Several TVs' Copy an app, or a .tar given to its Install. */
+    @Throws(IOException::class)
+    fun restore(input: InputStream, length: Long, job: JSONObject?, cancel: Cancel? = null): String = installs.restore(input, length, job, cancel)
+
+    /** One app of this TV as a .tar (💾), written to [out]: the source of Several TVs' Copy an app. */
+    @Throws(IOException::class)
+    fun backup(pkg: String, out: java.io.OutputStream) = installs.backup(pkg, out)
+
     /** The welcome screen on one of several TVs (Fleet): see [SetupApi.welcomeBulk]. */
     @Throws(IOException::class)
     fun welcomeBulk(input: InputStream?, length: Long, name: String, cfg: JSONObject, job: JSONObject?, cancel: Cancel?) = setupApi.welcomeBulk(input, length, name, cfg, job, cancel)

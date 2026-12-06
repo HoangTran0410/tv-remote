@@ -1283,7 +1283,8 @@ Home Assistant sends the token in the `x-tvr-hook` header, out of the logs.
 
 1. Save each TV: connect once and it stays in **💾 Saved TVs**.
 2. Switch with **📺 Change TV**.
-3. To act on many: open **📦 Several TVs at once**, tick the TVs, then choose **📦 Install APK** or **🔁 Restart**.
+3. To act on many: open **📦 Several TVs at once**, tick the TVs, then choose **📦 Install APK** (a 💾.tar backup works too) or **🔁 Restart**.
+4. **📤 Copy apps to other TVs**: pick the TV they come from, tick the apps, pick the TVs. Each app is read once, then installed on each TV (the app's private data is not copied).
 
 > 💡 The phone app has the same on its TV list.
 

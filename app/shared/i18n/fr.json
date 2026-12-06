@@ -4988,5 +4988,22 @@
  "audio.t_bluetooth": "Bluetooth",
  "audio.t_usb": "USB",
  "errors.audio_old": "L'Android de cette TV est trop ancien pour changer d'ici : ouvrez les réglages son de la TV.",
- "errors.audio_refused": "La TV a refusé de changer la sortie son. Ouvrez les réglages son de la TV pour le faire."
+ "errors.audio_refused": "La TV a refusé de changer la sortie son. Ouvrez les réglages son de la TV pour le faire.",
+  "fleet.do_copy": "📤 Copier des applis vers d'autres TV",
+  "fleet.copy_which": "📤 Quelles applis copier ?",
+  "fleet.copy_from": "Prendre les applis sur :",
+  "fleet.copy_to": "De {from} vers : {tvs}.",
+  "fleet.copy_none": "Cochez au moins une autre TV où copier.",
+  "fleet.copy_what": "Copie chaque appli et ses dossiers du stockage partagé, pas ses données privées (connexions, réglages).",
+  "fleet.copy_go": "Copier",
+  "fleet.step_copy_read": "récupération des applis sur l'autre TV…",
+  "fleet.step_copy_send": "copie et installation…",
+  "fleet.copy_gone": "{name} n'est plus sur la TV d'origine",
+  "fleet.step_copied": {
+    "one": "✓ {n} appli copiée",
+    "other": "✓ {n} applis copiées"
+  },
+  "fleet.pick_one_app": "Choisissez au moins une appli",
+  "fleet.copy_to_which": "Copier depuis {from} vers quelles TV ?",
+  "fleet.copy_title": "Copie de {name}"
 }

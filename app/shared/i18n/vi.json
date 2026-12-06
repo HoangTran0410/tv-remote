@@ -4814,5 +4814,19 @@
  "audio.t_bluetooth": "Bluetooth",
  "audio.t_usb": "USB",
  "errors.audio_old": "TV này dùng Android cũ, không đổi được từ xa: mở cài đặt âm thanh của TV để đổi.",
- "errors.audio_refused": "TV không chịu đổi đường ra âm thanh. Mở cài đặt âm thanh của TV để đổi."
+ "errors.audio_refused": "TV không chịu đổi đường ra âm thanh. Mở cài đặt âm thanh của TV để đổi.",
+ "fleet.do_copy": "📤 Chép app sang TV khác",
+ "fleet.copy_which": "📤 Chép app nào?",
+ "fleet.copy_from": "Lấy app từ TV:",
+ "fleet.copy_to": "Từ {from} sang: {tvs}.",
+ "fleet.copy_none": "Tick thêm ít nhất một TV khác để chép sang.",
+ "fleet.copy_what": "Chép app và thư mục của nó trong bộ nhớ chung; dữ liệu riêng (đăng nhập, cài đặt trong app) thì không.",
+ "fleet.copy_go": "Chép",
+ "fleet.step_copy_read": "đang lấy app từ TV kia…",
+ "fleet.step_copy_send": "đang chép và cài…",
+ "fleet.copy_gone": "{name} không còn trên TV nguồn",
+ "fleet.step_copied": "✓ đã chép {n} app",
+ "fleet.pick_one_app": "Chọn ít nhất một app",
+ "fleet.copy_to_which": "Chép từ {from} sang TV nào?",
+ "fleet.copy_title": "Chép {name}"
 }

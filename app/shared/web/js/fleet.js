@@ -3,7 +3,7 @@
 let fleetTvs = [], fleetPick = new Set(), fleetRow = {}, fleetBlocked = [];   // fleetBlocked: apps Check-out never clears (the computer's hard list)
 const FLEET_STEP = { waiting: T('fleet.step_waiting'), connecting: T('fleet.step_connecting'), 'installing on TV': T('fleet.step_installing'), 'checking the TV kept it': T('fleet.step_checking'),
   installed: T('fleet.step_installed'), 'launcher download': T('fleet.step_ldownload'), 'launcher install': T('fleet.step_linstall'),
-  'launcher swap': T('fleet.step_lswap'), 'launcher kept': T('fleet.step_lkept'), uninstalled: T('fleet.step_removed'), restarting: T('fleet.step_restarting'), set: T('fleet.step_welcome_set'), off: T('fleet.step_welcome_off'), done: T('fleet.step_done') };
+  'launcher swap': T('fleet.step_lswap'), 'launcher kept': T('fleet.step_lkept'), uninstalled: T('fleet.step_removed'), restarting: T('fleet.step_restarting'), set: T('fleet.step_welcome_set'), copy_read: T('fleet.step_copy_read'), copy_send: T('fleet.step_copy_send'), off: T('fleet.step_welcome_off'), done: T('fleet.step_done') };
 const FLEET_ADB = { asking: T('fleet.adb_asking'), closed: T('fleet.adb_closed'), unauthorized: T('fleet.adb_unauthorized'),
   offline: T('fleet.adb_offline'), error: T('fleet.adb_error') };
 
@@ -64,7 +64,7 @@ $('#fleetstop').addEventListener('click', () => { if (fleetStop) fleetStop(); pu
 const fleetStopShow = (fn) => { fleetStop = fn; put('#fleetstop', 'hidden', !fn); put('#fleetstop', 'disabled', false); };
 async function fleetFollow(j) {
   const id = j.id;
-  if (/^(install|welcome |launcher)/.test(j.title)) fleetStopShow(() => api('/api/fleet/cancel', { id }, true));   // only an install or a file copy has a half way to stop at
+  if (/^(install|welcome |launcher|copy )/.test(j.title)) fleetStopShow(() => api('/api/fleet/cancel', { id }, true));   // only an install or a file copy has a half way to stop at
   try { await fleetFollowing(j); } finally { fleetStopShow(null); }
 }
 async function fleetFollowing(j) {
@@ -73,8 +73,8 @@ async function fleetFollowing(j) {
     for (const [host, p] of Object.entries(j.tvs)) {
       const s = fleetRow[host]; if (!s) continue;
       s.className = 'fleetstep ' + p.status;
-      s.textContent = p.status === 'cancelled' ? T('fleet.stopped_line') : p.status === 'error' ? '✗ ' + (/^adb:/.test(p.msg) ? FLEET_ADB[p.msg.slice(4)] || p.msg : friendly(p.msg))
-        : (fleetCheckoutWords(p.msg) || (/^uninstalled \d+$/.test(p.msg) ? T('fleet.step_removed_n', { n: +p.msg.slice(12) }) : FLEET_STEP[p.msg] || p.msg)) + (p.status === 'running' && p.pct ? ' ' + p.pct + '%' : '');
+      s.textContent = p.status === 'cancelled' ? T('fleet.stopped_line') : p.status === 'error' ? '✗ ' + (/^adb:/.test(p.msg) ? FLEET_ADB[p.msg.slice(4)] || p.msg : /^copy:gone /.test(p.msg) ? T('fleet.copy_gone', { name: appName(p.msg.slice(10)) }) : friendly(p.msg))
+        : (fleetCheckoutWords(p.msg) || (/^uninstalled \d+$/.test(p.msg) ? T('fleet.step_removed_n', { n: +p.msg.slice(12) }) : /^copied \d+$/.test(p.msg) ? T('fleet.step_copied', { n: +p.msg.slice(7) }) : /^restored /.test(p.msg) ? T('fleet.step_installed') : FLEET_STEP[p.msg] || p.msg)) + (p.status === 'running' && p.pct ? ' ' + p.pct + '%' : '');
     }
     if (j.status === 'cancelled') { toast(T('fleet.stopped')); return; }   // every part says "Đã dừng" above
     if (j.status === 'done') {
@@ -120,6 +120,7 @@ async function fleetDo(action, pkg, what) {
 $('#fleetwelcome').addEventListener('click', () => fleetWelcomeFile.click());
 $('#fleetwelcomeoff').addEventListener('click', () => fleetDo('welcome_off', '', T('fleet.ask_welcome_off')));
 $('#fleetremove').addEventListener('click', () => fleetUninstall());
+$('#fleetcopy').addEventListener('click', () => fleetCopy());
 $('#fleetlaunch').addEventListener('click', () => fleetLauncher());
 $('#fleetreboot').addEventListener('click', () => fleetDo('reboot', '', T('fleet.ask_restart')));
 $('#fleetcheckout').addEventListener('click', () => fleetCheckout());
@@ -181,6 +182,44 @@ function fleetUninstall() {
     list,
     el('div', { className: 'acts fleetgo' }, el('button', { type: 'button', textContent: T('common.cancel'), onclick: () => $('#infodlg').close() }), go));
   sync(); $('#infodlg').showModal();
+}
+
+// 📤 Copy an app (the user, 2026-12-06): from one TV that answered to the other TVs ticked. The computer reads each app once
+// from that TV (💾's .tar: its APKs and its folders in shared storage, not its private data), then puts it on each TV.
+function fleetCopy(from) {
+  const srcs = fleetTvs.filter((t) => t.state === 'ready' && t.apps && t.apps.length);
+  if (!srcs.length) { toast(T('fleet.pick_one')); return; }
+  const src = srcs.find((t) => t.host === from) || srcs.find((t) => t.host === STATE.host) || srcs[0];
+  const to = fleetChosen().filter((t) => t.host !== src.host);
+  put('#infotitle', 'textContent', T('fleet.copy_which'));
+  const picked = new Set(), rows = new Map();
+  const go = el('button', { className: 'primary', type: 'button', disabled: true });
+  const sync = () => { go.disabled = !picked.size || !to.length; go.textContent = T('fleet.copy_go') + (picked.size ? ' (' + picked.size + ')' : ''); };
+  const chips = srcs.length > 1 ? el('div', { className: 'fchips' }, ...srcs.map((t) => el('button', { type: 'button', className: t === src ? 'on' : '',
+    textContent: t.name || t.host, onclick: () => { if (t !== src) fleetCopy(t.host); } }))) : null;
+  const apps = src.apps.filter((p) => !/^(dev\.tvremote\.setup|com\.tailscale\.ipn)$/.test(p)).sort((a, b) => appName(a).localeCompare(appName(b)));
+  const row = (p) => {
+    const icon = appIcon(p), name = el('span', { textContent: appName(p) });
+    onMeta(p, (m) => { icon.fill(m); put(name, 'textContent', appName(p)); });
+    const box = el('input', { type: 'checkbox', onchange: (e) => { e.target.checked ? picked.add(p) : picked.delete(p); r.classList.toggle('on', e.target.checked); sync(); } });
+    const r = el('label', { className: 'item pick', title: p }, icon, el('div', { className: 'name' }, name, el('small', { textContent: p })), box);
+    r.key = (appName(p) + ' ' + p).toLowerCase(); rows.set(p, r); return r;
+  };
+  const list = el('div', { className: 'list fleetapps' }, ...apps.map(row));
+  const q = el('input', { type: 'search', placeholder: T('common.search_by_app_name'), autocomplete: 'off', oninput: () => {
+    const k = q.value.trim().toLowerCase(); rows.forEach((r) => { r.hidden = !!k && !r.key.includes(k); }); } });
+  go.onclick = async () => {
+    const ps = [...picked]; $('#infodlg').close();
+    const r = await api('/api/fleet/copy', { from: src.host, pkg: ps.join(','), hosts: to.map((t) => t.host) });
+    if (r) fleetFollow(r);
+  };
+  $('#infobody').replaceChildren(
+    chips ? UI.note(T('fleet.copy_from')) : null, chips,
+    UI.note((to.length ? T('fleet.copy_to', { from: src.name || src.host, tvs: to.map((t) => t.name || t.host).join(' · ') }) : T('fleet.copy_none')) + ' ' + T('fleet.copy_what')),
+    apps.length > 6 ? el('div', { className: 'line fleetpick' }, q) : null,
+    apps.length ? list : UI.empty(T('fleet.no_apps')),
+    el('div', { className: 'acts fleetgo' }, el('button', { type: 'button', textContent: T('common.cancel'), onclick: () => $('#infodlg').close() }), go));
+  sync(); if (!$('#infodlg').open) $('#infodlg').showModal();
 }
 
 // The welcome screen on every TV ticked (welcome.js, Welcome.kt): the file goes up from here once, the computer copies it to each TV,
