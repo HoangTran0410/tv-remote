@@ -1819,6 +1819,11 @@
   "n": 1,
   "note": "AdbReport: ADB not linked on the user's TV (debugging off / refused / not paired), not a code fault"
  },
+ "4fd6dfb7a5e2bf0670b7f85e|0.59.0": {
+  "at": "2026-12-06T11:48:08+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MOOR1 sdk 30 on 0.59.0: taken out 3x, rs -, bound 1: firmware kind (as MiTV-ASTR0), nothing to fix"
+ },
  "50c2bc6eeec582dfacfe151c|0.29.0": {
   "at": "2026-10-30T09:08:12+07:00",
   "n": 1,
