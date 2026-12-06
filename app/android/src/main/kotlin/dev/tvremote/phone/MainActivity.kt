@@ -740,13 +740,16 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
         line(T("allow.the_tv_is_asking"), 18f, MUTED, false, 10)
         line(T("phone.1_tick_always_allow"), 20f, TEXT, true, 26)
         val fp = try { dev.tvremote.core.adb.Adb(filesDir).fingerprint() } catch (e: Exception) { "" }
-        if (fp.isNotEmpty()) line(T("phone.the_code_on_the", "fp" to fp), 13f, MUTED, false, 18)
+        if (fp.isNotEmpty()) line(T("phone.the_code_on_the", "fp" to fp.replace(":", ":\u200B")), 13f, MUTED, false, 18)   // wraps between pairs, not inside one
         val helper = TextView(this).apply { textSize = 15f; setTextColor(ACCENT_TEXT); gravity = Gravity.CENTER; visibility = View.GONE }
         col.addView(helper, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) })
         line(T("phone.this_screen_closes_by"), 15f, MUTED, false, 26)
         askSetup(fp, helper)
         col.addView(button(T("common.later"), CARD).apply { setOnClickListener { d.dismiss() } }, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(30) })
-        d.setContentView(col)
+        d.setContentView(android.widget.ScrollView(this).apply {       // big fonts (or a small phone): taller than the screen, so it scrolls
+            isFillViewport = true; setBackgroundColor(BG)
+            addView(col, android.widget.FrameLayout.LayoutParams(-1, -2))
+        })
         allowBox = d
         try { d.show() } catch (e: Exception) { allowBox = null }
     }

@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Phone app: the “Look at the TV” screen scrolls with big fonts or a large display size (the Later button was off the screen), and the key's code wraps between pairs
 - Phone app: the list of TVs no longer keeps dialing a saved TV the phone cannot reach (a Tailscale address with Tailscale off, a home address while on another network), and finds a saved TV again after the router gives it a new address (thanks @stevene1919, #40)
 
 ## 0.61.0 - 2026-12-05
