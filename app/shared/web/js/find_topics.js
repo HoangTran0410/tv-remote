@@ -40,7 +40,7 @@ const FIND_TOPICS = [
   ["channels","TV Channels, kênh truyền hình miễn phí","TV Channels, free TV channels","downloader 8135635 lich phat song epg guide kenh tv truyen hinh iptv iptv-org vtv htv xem tivi mien phi nhom yeu thich ghim quan ly kenh manage channels"],
   ["games","TV Games, game trên TV","TV Games, games on the TV","downloader 2294968 game tro choi retro libretro tay cam phone pad qr nes snes gba gameboy megadrive genesis mastersystem gamegear pcengine keyboard ps1 arcade fbneo mame neogeo zip homebrew games"],
   ["tvapps","TV Apps, kho app cho TV","TV Apps, free apps for the TV","downloader 1082201 kho app store cai app mien phi ma nguon mo open source smarttube kodi vlc jellyfin moonlight localsend tvapps"],
-  ["files","Tệp và cài APK","Files and installing APKs","tep file apk cai upload tai len keo tha terminal thu muc doi ten xoa"],
+  ["files","Tệp và cài APK","Files and installing APKs","tep file apk cai upload tai len keo tha terminal thu muc doi ten xoa gui sang tv khac chep copy"],
   ["health","Sức khỏe TV","TV health","suc khoe ram cpu nhiet do temperature mang wifi network bluetooth giai phong bo nho health toc do mang speed test"],
   ["privacy","Kiểm tra quyền riêng tư","Privacy check","quyen rieng tu privacy adb khoa key micro camera vi tri acr theo doi tracking nghe len"],
   ["census","Thống kê ẩn danh","Anonymous stats","thong ke an danh census gui hang model tv chip ay tat telemetry anonymous stats privacy"],

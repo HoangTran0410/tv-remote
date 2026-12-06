@@ -118,7 +118,11 @@ class Server(private val repo: File, private val keys: File, private val pass: P
     private fun kindOf(host: String): String = saved.find(host)?.optString("kind")?.takeIf { it.isNotEmpty() }?.let { Remote.Kind.of(it) }
         ?: kinds[host] ?: (if (host.isEmpty()) null else Remote.Kind.detect(host)?.also { kinds[host] = it }) ?: Remote.Kind.ANDROID
 
-    private fun session(host: String) = Session(host, keys, cache, helper, jar, kindOf(host))
+    private fun session(host: String) = Session(host, keys, cache, helper, jar, kindOf(host)).also { se ->
+        se.manage?.others = { h ->                                    // Files → 📤 Send to other TVs: another saved Android TV, through the Several TVs links
+            saved.find(h)?.takeIf { h != host && Remote.Kind.of(it.optString("kind")) == Remote.Kind.ANDROID }?.let { (it.optString("name").ifEmpty { h }) to fleets.link(h) }
+        }
+    }
 
     /** Another TV: a whole new session; the old one is closed after (it may be in the middle of a request). */
     @Synchronized private fun switch(host: String) {

@@ -5237,5 +5237,13 @@
  },
  "fleet.pick_one_app": "اختر تطبيقًا واحدًا على الأقل",
  "fleet.copy_to_which": "النسخ من {from} إلى أي أجهزة تلفاز؟",
- "fleet.copy_title": "نسخ {name}"
+ "fleet.copy_title": "نسخ {name}",
+ "files.send_tv": "إرسال إلى أجهزة تلفزيون أخرى",
+ "files.send_no_tvs": "لا يوجد تلفزيون آخر محفوظ. وصّل تلفزيونًا آخر أولًا.",
+ "files.send_title": "إرسال {name}",
+ "files.send_go": "إرسال",
+ "files.send_where": "يُرسل إلى {dest} على أجهزة التلفزيون التي تختارها. يُستبدل الملف الذي يحمل الاسم نفسه هناك.",
+ "files.send_where_usb": "أجهزة التلفزيون الأخرى ليس فيها وحدة USB هذه، لذا يُرسل إلى {dest}. يُستبدل الملف الذي يحمل الاسم نفسه هناك.",
+ "files.sending_to": "جارٍ الإرسال إلى {tv}…",
+ "files.sent_to": "أُرسل إلى {tvs}: {dest}"
 }

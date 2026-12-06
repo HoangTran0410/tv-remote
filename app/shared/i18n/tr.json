@@ -5023,5 +5023,13 @@
  },
  "fleet.pick_one_app": "En az bir uygulama seçin",
  "fleet.copy_to_which": "{from} cihazından hangi TV'lere kopyalansın?",
- "fleet.copy_title": "{name} kopyalanıyor"
+ "fleet.copy_title": "{name} kopyalanıyor",
+ "files.send_tv": "Diğer TV'lere gönder",
+ "files.send_no_tvs": "Kayıtlı başka TV yok. Önce başka bir TV bağlayın.",
+ "files.send_title": "{name} gönderiliyor",
+ "files.send_go": "Gönder",
+ "files.send_where": "Seçtiğiniz TV'lerde {dest} klasörüne gider. Orada aynı adlı dosya varsa değiştirilir.",
+ "files.send_where_usb": "Diğer TV'lerde bu USB bellek yok, bu yüzden {dest} klasörüne gider. Orada aynı adlı dosya varsa değiştirilir.",
+ "files.sending_to": "{tv} cihazına gönderiliyor…",
+ "files.sent_to": "{tvs} cihazına gönderildi: {dest}"
 }

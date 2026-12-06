@@ -4828,5 +4828,13 @@
  "fleet.step_copied": "✓ đã chép {n} app",
  "fleet.pick_one_app": "Chọn ít nhất một app",
  "fleet.copy_to_which": "Chép từ {from} sang TV nào?",
- "fleet.copy_title": "Chép {name}"
+ "fleet.copy_title": "Chép {name}",
+ "files.send_tv": "Gửi sang TV khác",
+ "files.send_no_tvs": "Chưa có TV nào khác được lưu. Hãy kết nối thêm một TV trước.",
+ "files.send_title": "Gửi {name}",
+ "files.send_go": "Gửi",
+ "files.send_where": "Gửi vào {dest} trên các TV bạn chọn. File trùng tên ở đó sẽ bị thay.",
+ "files.send_where_usb": "TV khác không có ổ USB này, nên file vào {dest}. File trùng tên ở đó sẽ bị thay.",
+ "files.sending_to": "Đang gửi sang {tv}…",
+ "files.sent_to": "Đã gửi sang {tvs}: {dest}"
 }

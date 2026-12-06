@@ -11,6 +11,8 @@ import org.json.JSONObject
 /** What every part of [Manage] shares: the TV's link, the names of its apps, this app's own folder and the jobs the page polls. */
 internal class ManageCore(val link: AdbLink, val labels: Manage.Labels?, val dir: java.io.File?) {
     val jobs = Jobs()
+    /** Another saved TV by its address: its name and a link to it (Files → Send to other TVs); null where there are none (the TV's own page). */
+    @Volatile var others: ((String) -> Pair<String, AdbLink>?)? = null
 
     @Throws(IOException::class)
     fun sh(cmd: String): String = link.get().shell(cmd)

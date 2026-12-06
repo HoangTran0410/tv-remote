@@ -53,6 +53,10 @@ class Manage(private val link: AdbLink, private val labels: Labels?, private val
     private val promptLock = Any()
 
     private val core = ManageCore(link, labels, dir)
+    /** The Phone and Computer apps give their other saved TVs: Files → 📤 Send to other TVs copies there, TV to TV. */
+    var others: ((String) -> Pair<String, AdbLink>?)?
+        get() = core.others
+        set(v) { core.others = v }
     private val jobs = core.jobs
     // the parts, made on first use: a Manage is also made for one install or one welcome on several TVs at once
     private val copy by lazy { TvCopy(core) }

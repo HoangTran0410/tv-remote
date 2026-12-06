@@ -6,6 +6,7 @@ import dev.tvremote.phone.picker.message
 import dev.tvremote.phone.picker.name
 import dev.tvremote.phone.picker.open
 import dev.tvremote.phone.picker.save
+import dev.tvremote.phone.picker.savedIps
 import dev.tvremote.phone.picker.setupAgain
 import dev.tvremote.phone.scenes.SceneStore
 import dev.tvremote.phone.ui.BG
@@ -89,6 +90,7 @@ internal class Managing(private val a: MainActivity, root: FrameLayout) : HttpSe
     private var manage: Manage? = null
     private var labels: RemoteLabels? = null
     private var forHost: String? = null
+    private val otherLinks = HashMap<String, AdbLink>()                // Files → 📤 Send to other TVs: one link per TV, kept for the next send
     private var lastTab: String? = null                               // open's tab and "then", replayed when the WebView is rebuilt
     private var lastThen: String? = null
     private var loaded = false                                        // the page is loaded for [forHost]
@@ -208,7 +210,8 @@ internal class Managing(private val a: MainActivity, root: FrameLayout) : HttpSe
         dev.tvremote.core.ontv.Launchers.useTestFile(a.getExternalFilesDir(null))   // a test list, when one was put there
         dev.tvremote.core.ontv.Launchers.dir = java.io.File(a.cacheDir, "launchers")   // the gallery's list and pictures kept: it opens without waiting on the network
         manage = Manage(l, names, a.cacheDir) { a.assets.open("tvr-helper.jar").use { it.readBytes() } }
-            .apply { canPair = true; onWork = { w -> a.ui.post { a.working(w) } } }
+            .apply { canPair = true; onWork = { w -> a.ui.post { a.working(w) } }
+                others = { h -> if (h != tvHost && h in a.savedIps()) a.title(h) to synchronized(otherLinks) { otherLinks.getOrPut(h) { AdbLink(a.filesDir, a.route[h] ?: h) } } else null } }   // Files → 📤 Send to other TVs
         forHost = tvHost
         loaded = false
     }
@@ -330,6 +333,8 @@ internal class Managing(private val a: MainActivity, root: FrameLayout) : HttpSe
         }
         // this phone's scenes (the widget, tiles and shortcuts use them too); "Export" lands in the phone's Download folder
         Scenes.Routes({ SceneStore.all(a) }, { SceneStore.save(a, it) }, { "adb: not connected" }) { link?.let { l -> Scenes.Shell({ l.get().shell(it) }) } }.also { rt -> link?.let { l -> rt.pin = { sc -> Scenes.pinThroughSetup({ l.get().shell(it) }, sc) }; rt.publish = { sl -> Scenes.publishThroughSetup({ l.get().shell(it) }, sl) } } }.handle(r)?.let { return it }
+        if (r.path == "/api/tvs")                                      // the saved TVs, for Files → 📤 Send to other TVs (the computer app answers the same)
+            return HttpServer.Response.json(JSONObject().put("current", forHost ?: "").put("tvs", org.json.JSONArray(a.savedIps().map { JSONObject().put("host", it).put("name", a.title(it)) })))
         if (r.path == "/api/watchers") {                               // the TV's own count: this phone's remote screen and PiP too
             val c = try { link?.get()?.shell(dev.tvremote.core.picture.Watchers.CMD)?.let { dev.tvremote.core.picture.Watchers.parse(it) } } catch (e: Exception) { null }
             return HttpServer.Response.json(if (c == null) JSONObject() else JSONObject().put("watch", c.watch).put("listen", c.listen))

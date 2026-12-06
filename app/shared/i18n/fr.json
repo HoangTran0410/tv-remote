@@ -5005,5 +5005,13 @@
   },
   "fleet.pick_one_app": "Choisissez au moins une appli",
   "fleet.copy_to_which": "Copier depuis {from} vers quelles TV ?",
-  "fleet.copy_title": "Copie de {name}"
+  "fleet.copy_title": "Copie de {name}",
+  "files.send_tv": "Envoyer vers d'autres téléviseurs",
+  "files.send_no_tvs": "Aucun autre téléviseur enregistré. Connectez-en d'abord un autre.",
+  "files.send_title": "Envoi de {name}",
+  "files.send_go": "Envoyer",
+  "files.send_where": "Il va dans {dest} sur les téléviseurs choisis. Un fichier du même nom y est remplacé.",
+  "files.send_where_usb": "Les autres téléviseurs n'ont pas cette clé USB : il va dans {dest}. Un fichier du même nom y est remplacé.",
+  "files.sending_to": "Envoi vers {tv}…",
+  "files.sent_to": "Envoyé vers {tvs} : {dest}"
 }

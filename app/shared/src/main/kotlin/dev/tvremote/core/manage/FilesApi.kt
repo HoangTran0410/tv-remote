@@ -1,4 +1,5 @@
 package dev.tvremote.core.manage
+import dev.tvremote.core.Errors
 import dev.tvremote.core.Words
 import dev.tvremote.core.adb.Adb
 import dev.tvremote.core.manage.TvPaths.CAST_DIR
@@ -8,6 +9,7 @@ import dev.tvremote.core.manage.TvPaths.safeName
 import dev.tvremote.core.manage.TvPaths.given
 import dev.tvremote.core.manage.TvPaths.safePath
 import dev.tvremote.core.web.Cancel
+import dev.tvremote.core.web.Cancelled
 import dev.tvremote.core.web.HttpServer
 import java.io.IOException
 import java.io.InputStream
@@ -28,6 +30,7 @@ internal class FilesApi(core: ManageCore, private val copy: TvCopy, private val 
         return when (what) {
             "upload" -> HttpServer.Response.json(upload(r))
             "file/delete", "file/rename", "file/mkdir", "file/open" -> fileOp(what.substring(5), r.json())
+            "file/send" -> HttpServer.Response.json(send(r.json(), r.lang))
             else -> null
         }
     }
@@ -156,6 +159,76 @@ internal class FilesApi(core: ManageCore, private val copy: TvCopy, private val 
         } finally {
             current.remove()
             if (uid.isNotEmpty()) stops.remove(uid)
+        }
+    }
+
+    /**
+     * Files → 📤 Send to other TVs: a file or a folder of this TV copied to each TV picked, TV to TV through this app (nothing
+     * kept here: each TV reads it from this one again, so a 4 GB film needs no room on the phone). It lands in the same folder
+     * there, or in Download when it sat on a USB drive (another TV has another drive). One TV failing does not stop the others.
+     */
+    private fun send(d: JSONObject, lang: String): JSONObject {
+        val find = core.others ?: throw IllegalArgumentException("no other TVs here")
+        val path = safePath(given(d.optString("path")))
+        val hosts = d.optJSONArray("hosts")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty().filter { it.isNotEmpty() }.distinct()
+        if (hosts.isEmpty()) throw IllegalArgumentException("pick a TV")
+        val tvs = hosts.map { find(it) ?: throw IllegalArgumentException("pick saved TVs") }
+        val name = path.substringAfterLast('/')
+        val base = path.substringBeforeLast('/')
+        val to = if (base == "/sdcard" || base.startsWith("/sdcard/")) base else "/sdcard/Download"
+        val adb = link.get()
+        val q = Adb.q(path)
+        // every file under it with its size (one file: itself), then the folders, so an empty one comes too; cut at the first `/` of the name
+        val out = adb.shell("cd " + Adb.q(base) + " && { find ./" + Adb.q(name) + " -type f -print0 | xargs -0 stat -c '%s %n'; echo '#--'; find ./" + Adb.q(name) + " -type d; } 2>/dev/null").jsplit("#--", -1)
+        val files = out[0].lines().mapNotNull { l -> val sp = l.indexOf(' '); if (sp < 1) null else l.substring(sp + 1).removePrefix("./") to (l.substring(0, sp).toLongOrNull() ?: return@mapNotNull null) }
+        val dirs = if (out.size > 1) out[1].lines().map { it.trim().removePrefix("./") }.filter { it.isNotEmpty() } else emptyList()
+        if (files.isEmpty() && dirs.isEmpty()) throw IllegalArgumentException("cannot read this file")
+        if (adb.shell("[ -e $q ] && echo y").trim() != "y") throw IllegalArgumentException("cannot read this file")
+        val total = files.sumOf { it.second }.coerceAtLeast(1)
+        return job("send $name", "send", name) { j ->
+            val cancel = current.get()
+            val got = LongArray(tvs.size)                                     // bytes each TV has: the bar is their sum
+            val ok = java.util.concurrent.ConcurrentLinkedQueue<String>()
+            val failed = java.util.concurrent.ConcurrentLinkedQueue<String>()
+            val busy = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+            val news = { j.put("msg", if (busy.isEmpty()) "" else Words.get(lang, "files.sending_to", "tv" to busy.joinToString(", "))) }
+            // all TVs at once, each reading from this one: a TV that is off waits out its own timeout, the others do not wait for it
+            val threads = tvs.mapIndexed { i, (tvName, tvLink) ->
+                Thread {
+                    busy.add(tvName); news()
+                    try {
+                        val there = TvCopy(ManageCore(tvLink, null, dir))
+                        there.ensureRoom(to, total, 1)
+                        dirs.chunked(40).forEach { c -> tvLink.get().shell("mkdir -p " + c.joinToString(" ") { Adb.q("$to/$it") }) }
+                        var sent = 0L
+                        for ((rel, size) in files) {
+                            cancel?.check()
+                            val s = adb.exec("cat " + Adb.q("$base/$rel") + " 2>/dev/null")
+                            cancel?.onStop { s.close() }
+                            val done0 = sent
+                            val input = object : InputStream() {          // this TV's copy as it is read, for the bar
+                                override fun read(): Int { val b = ByteArray(1); return if (read(b, 0, 1) < 0) -1 else b[0].toInt() and 0xff }
+                                override fun read(b: ByteArray, off: Int, len: Int): Int {
+                                    cancel?.check()
+                                    val n = s.read(b, off, len, 0)
+                                    if (n > 0) { got[i] = minOf(got[i] + n, done0 + size); j.put("pct", (got.sum() * 100 / (tvs.size * total)).toInt().coerceAtMost(99)) }
+                                    return n
+                                }
+                                override fun close() = s.close()
+                            }
+                            input.use { there.push(it, size, "$to/$rel", null) }
+                            sent += size; got[i] = sent
+                        }
+                        ok.add(tvName)
+                    } catch (e: Exception) {
+                        if (cancel?.stopped != true) failed.add(tvName + ": " + Errors.say(e, lang))
+                    } finally { busy.remove(tvName); news() }
+                }.apply { isDaemon = true; start() }
+            }
+            threads.forEach { it.join() }
+            if (cancel?.stopped == true) throw Cancelled()
+            if (ok.isEmpty()) throw IOException(failed.joinToString(" · "))
+            Words.get(lang, "files.sent_to", "tvs" to ok.joinToString(", "), "dest" to "$to/$name") + if (failed.isEmpty()) "" else " · ✗ " + failed.joinToString(" · ")
         }
     }
 }

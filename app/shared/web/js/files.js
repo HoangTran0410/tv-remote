@@ -44,6 +44,7 @@ function renderFiles() {
     if (['video', 'audio', 'image'].includes(kind)) acts.append(btn('▶ TV', T('files.open_on_tv'), () => api('/api/file/open', { path: full }).then((r) => r && toast(T('files.opened_on_tv', { name: i.name })))));
     acts.append(btn('⋯', T('page.more_actions'), (e) => popover(e.currentTarget, [   // one row on a phone too: the rest behind ⋯, as on the Apps tab
       i.dir ? null : ['⬇', T('files.download_here'), () => el('a', { href: '/api/file?path=' + encodeURIComponent(full), download: i.name }).click()],
+      CORE === 'tv' ? null : ['📤', T('files.send_tv'), () => sendToTvs(full, i)],
       ['✎', T('files.rename'), async () => { const n = await ask(T('files.new_name'), { value: i.name }); if (n && n.trim() && n.trim() !== i.name) fileAct('/api/file/rename', { path: full, name: n.trim() }, T('files.renamed')); }],
       ['🗑', T('files.delete'), async () => { if (await ask(T(i.dir ? 'files.delete_folder_ask' : 'files.delete_ask', { path: full }), { ok: T('files.delete'), danger: true })) fileAct('/api/file/delete', { path: full }, T('files.deleted')); }, 'danger'],
     ]), 'iconbtn'));
@@ -55,6 +56,35 @@ function renderFiles() {
     return row;
   });
   $('#fileslist').replaceChildren(...(rows.length ? rows : [el('p', { className: 'empty pad', textContent: q ? T('files.nothing_matches') : T('files.empty_folder') })]));
+}
+// 📤 Send to other TVs (FilesApi.send): this file or folder copied TV to TV by the app, to the same folder there. The phone and
+// computer apps keep the saved TVs; the TV's own page knows no other TV, so it has no such entry.
+async function sendToTvs(path, item) {
+  const r = await api('/api/tvs', null, true);
+  const tvs = ((r && r.tvs) || []).filter((t) => t.host && t.host !== STATE.host && (!t.kind || t.kind === 'android'));
+  if (!tvs.length) { toast(T('files.send_no_tvs')); return; }
+  put('#infotitle', 'textContent', '📤 ' + T('files.send_title', { name: item.name }));
+  let last = []; try { last = JSON.parse(localStorage.getItem('tvr-send-to') || '[]'); } catch (e) { }   // the TVs sent to last time come ticked
+  const picked = new Set(tvs.length === 1 ? [tvs[0].host] : tvs.map((t) => t.host).filter((h) => last.includes(h)));
+  const go = el('button', { className: 'primary', type: 'button' });
+  const sync = () => { go.disabled = !picked.size; go.textContent = T('files.send_go') + (picked.size > 1 ? ' (' + picked.size + ')' : ''); };
+  const rows = tvs.map((t) => {
+    const box = el('input', { type: 'checkbox', checked: picked.has(t.host), onchange: (e) => { e.target.checked ? picked.add(t.host) : picked.delete(t.host); row.classList.toggle('on', e.target.checked); sync(); } });
+    const row = el('label', { className: 'item pick' + (picked.has(t.host) ? ' on' : '') }, el('div', { className: 'name' }, el('span', { textContent: t.name || t.host }), el('small', { textContent: t.host })), box);
+    return row;
+  });
+  go.onclick = async () => {
+    $('#infodlg').close();
+    try { localStorage.setItem('tvr-send-to', JSON.stringify([...picked])); } catch (e) { }
+    const j = await api('/api/file/send', { path, hosts: [...picked] });
+    if (j) trackJob(j, T('files.send_title', { name: item.name }));
+  };
+  const base = path.replace(/\/[^/]*$/, '');
+  $('#infobody').replaceChildren(
+    UI.note(T(/^\/sdcard(\/|$)/.test(base) ? 'files.send_where' : 'files.send_where_usb', { dest: /^\/sdcard(\/|$)/.test(base) ? base : '/sdcard/Download' })),
+    el('div', { className: 'list fleetapps' }, ...rows),
+    el('div', { className: 'actions end' }, el('button', { type: 'button', textContent: T('common.cancel'), onclick: () => $('#infodlg').close() }), go));
+  sync(); $('#infodlg').showModal();
 }
 $('#filesq').addEventListener('input', renderFiles);
 $('#filessort').addEventListener('change', renderFiles);
@@ -78,7 +108,7 @@ function mark(src, j) {
 // Gives back its row, so a job can put its own buttons there (a launcher's Keep / Go back).
 // A job's title and result in the viewer's language from the parts the server sends (kind, name, dest); an id T does not have
 // yet, or an older server, keeps the title / msg as sent.
-const JOB_T = { download: 'files.job_download', install: 'files.install_name', upload: 'files.job_upload' };
+const JOB_T = { download: 'files.job_download', install: 'files.install_name', upload: 'files.job_upload', send: 'files.send_title' };
 function jobTitle(j) { const k = JOB_T[j.kind]; return k && j.name ? T(k, { name: j.name }) : j.title; }
 function jobMsg(j) {
   if (j.status === 'running' && j.note === 'play_protect') return T('core.play_protect_asks');   // PlayProtect.watch: the TV shows Google's question

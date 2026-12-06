@@ -4969,5 +4969,13 @@
  },
  "fleet.pick_one_app": "Pick at least one app",
  "fleet.copy_to_which": "Copy from {from} to which TVs?",
- "fleet.copy_title": "Copy {name}"
+ "fleet.copy_title": "Copy {name}",
+ "files.send_tv": "Send to other TVs",
+ "files.send_no_tvs": "No other TV is saved yet. Connect another TV first.",
+ "files.send_title": "Send {name}",
+ "files.send_go": "Send",
+ "files.send_where": "It goes into {dest} on the TVs you pick. A file with the same name there is replaced.",
+ "files.send_where_usb": "The other TVs don't have this USB drive, so it goes into {dest}. A file with the same name there is replaced.",
+ "files.sending_to": "Sending to {tv}…",
+ "files.sent_to": "Sent to {tvs}: {dest}"
 }
