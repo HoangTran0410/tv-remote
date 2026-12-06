@@ -50,11 +50,14 @@ object FrameShow {
  * ImageViews (centre-crop; the frame's outline clips the corners), nothing drawn by hand. The swap timer runs only while the frame
  * is on a shown screen and Home is resumed ([FrameShow.runs]); one photo is still, none shows a hint.
  */
+private const val RETRY_MS = 55_000L                                // unreadable photos are read again at the next minute's rebuild, not before
+
 internal class FrameView(c: Context, private val dp: (Number) -> Int) : FrameLayout(c) {
     private var ids: List<String> = emptyList()
     private var every = 30_000L
     private var at = -1
-    private var busy = false; private var bad = false                 // a read under way; none of the photos could be read (tried again when the list changes)
+    private var busy = false; private var bad = false                 // a read under way; none of the photos could be read
+    private var badAt = 0L                                            // when: tried again a minute later (at boot the storage can come after Home, #32)
     private var gen = 0                                              // a read that comes back after a newer one started is dropped
     private var dueAt = 0L                                            // uptime of the next swap: the minute's rebuild re-attaches the frame, the wait goes on
     private var boxW = 0; private var boxH = 0
@@ -87,7 +90,7 @@ internal class FrameView(c: Context, private val dp: (Number) -> Int) : FrameLay
         val sized = w != boxW || h != boxH
         boxW = w; boxH = h
         if (everyMs != every) { every = everyMs; dueAt = 0 }
-        if (photos == ids && !sized && (shown || ids.isEmpty() || busy || bad)) { arm(); return }   // the minute's rebuild: nothing read again
+        if (photos == ids && !sized && (shown || ids.isEmpty() || busy || (bad && SystemClock.uptimeMillis() - badAt < RETRY_MS))) { arm(); return }   // the minute's rebuild: nothing read again
         val was = ids; val wasAt = at
         ids = photos; bad = false
         at = FrameShow.keep(was, wasAt, photos)
@@ -112,7 +115,7 @@ internal class FrameView(c: Context, private val dp: (Number) -> Int) : FrameLay
             post {
                 if (g != gen) return@post
                 busy = false
-                if (got == null) { bad = true; clear(); hint.visibility = View.VISIBLE; return@post }   // none of them can be read: the hint, no timer
+                if (got == null) { bad = true; badAt = SystemClock.uptimeMillis(); clear(); hint.visibility = View.VISIBLE; return@post }   // none of them can be read: the hint, no timer
                 at = got.first
                 hint.visibility = View.GONE
                 show(got.second, animate && Motion.on && shown)
