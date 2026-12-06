@@ -846,6 +846,7 @@
   },
   "fleet.step_restarting": "✓ redémarrage",
   "fleet.step_done": "✓ terminé",
+  "fleet.adb_asking": "Interrogation…",
   "fleet.adb_closed": "la TV est éteinte, sur un autre réseau, ou ADB n’est pas activé",
   "fleet.adb_unauthorized": "la TV demande « Autoriser le débogage USB ? » : appuyez sur Autoriser sur la TV",
   "fleet.adb_offline": "ADB de la TV est hors ligne : éteignez puis rallumez la TV",
@@ -855,6 +856,7 @@
     "other": "· {n} TV"
   },
   "fleet.asking_each": "Interrogation de chaque TV...",
+ "fleet.asking_wait": "En attente de : {tvs}…",
   "fleet.disk_free": "{free} libres sur {total}",
   "fleet.name_in_use": "{name} · en cours d’utilisation",
   "fleet.pick_one": "Choisissez au moins une TV",
@@ -2110,7 +2112,6 @@
   "remote_screen.channel_up": "Chaîne suivante",
   "remote_screen.channel_down": "Chaîne précédente",
   "remote_screen.live_typing": "Saisie en direct",
-  "remote_screen.disconnect": "Déconnecter",
   "remote_screen.taking_a_screenshot_of": "Capture d’écran de la TV...",
   "remote_screen.the_tv_sent_no": "la TV n’a envoyé aucune image",
   "remote_screen.saved_to_download": "Enregistré dans Téléchargements : {file}",

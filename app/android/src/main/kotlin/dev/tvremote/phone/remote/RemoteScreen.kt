@@ -494,13 +494,6 @@ internal fun MainActivity.buildRemote() {
     askBox = { kbdGo(ask) }
     setLive(prefs.getBoolean("live", false))
 
-    val bye = button(T("remote_screen.disconnect"), 0)
-    bye.setTextColor(RED)
-    bye.setOnClickListener { leave() }
-    val bp = LinearLayout.LayoutParams(-1, dp(48))
-    bp.topMargin = dp(10)
-    controls.addView(bye, bp)
-
     val sv = ScrollView(this)
     sv.addView(controls)
     remote.addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))

@@ -154,49 +154,59 @@ private fun checkoutStep(msg: String): String {
  * suggestions that are installed, come ticked), the volume, and one last question: it signs the guest out and cannot be undone.
  */
 private fun MainActivity.fleetCheckout(ips: List<String>) {
-    val wait = Popup.Builder(this).setMessage(T("fleet.asking_each")).setCancelable(false).show()
     val apps = HashMap<String, Int>()                                 // package -> how many TVs have it
     val names = HashMap<String, String>()
-    val answered = HashSet<String>()
-    val pool = Executors.newFixedThreadPool(PARALLEL)
-    for (ip in ips) pool.execute {
-        val link = AdbLink(filesDir, route[ip] ?: ip)
-        try {
-            val adb = link.get()
-            val info = Fleet.info(adb)
-            val mine = (info.apps + Checkout.here { adb.shell(it) }).distinct()           // a system YouTube counts too
-            val rl = RemoteLabels(link, { assets.open("tvr-helper.jar").use { it.readBytes() } }, File(cacheDir, "meta/" + ip.replace(Regex("[^\\w.-]"), "_")))
-            val label = try { rl.names() } catch (e: Exception) { emptyMap() }
-            synchronized(apps) { mine.forEach { apps[it] = (apps[it] ?: 0) + 1 }; names.putAll(label); answered.add(ip) }
-        } catch (ignored: Exception) {                                // a TV that does not answer is told so on its own line when the run starts
-        } finally { link.close() }
+    val saved = try { prefs.getString("checkout", null)?.let { JSONObject(it) } } catch (e: Exception) { null }
+    val cfg = Checkout.Config.of(saved)
+    val want = (cfg.apps ?: Checkout.SUGGEST.keys.toList()).toSet()
+    val picked = HashMap<String, Boolean>()                           // what the person changed, kept while rows come and go
+    val rows = col()
+    rows.setPadding(dp(16), dp(4), dp(16), 0)
+    val head = label("", 13, MUTED)
+    head.setPadding(dp(20), dp(4), dp(20), dp(4))
+    lateinit var a: Asking
+    val draw = {
+        val list = apps.keys.filter { Checkout.blocked(it) == null }
+            .sortedWith(compareBy({ it !in want }, { -(apps[it] ?: 0) }, { (names[it] ?: it).lowercase() }))
+        rows.removeAllViews()
+        if (list.isEmpty() && a.waiting.isEmpty()) rows.addView(label(T("fleet.co_none"), 14, MUTED))
+        for (p in list) rows.addView(android.widget.CheckBox(this).apply {
+            text = (names[p] ?: p.substringAfterLast('.')) + "  ·  " + T("fleet.on_tvs", "n" to (apps[p] ?: 0), "total" to a.answered.size)
+            setTextColor(TEXT); textSize = 15f
+            buttonTintList = android.content.res.ColorStateList.valueOf(ACCENT)
+            isChecked = picked[p] ?: (p in want)
+            setOnCheckedChangeListener { _, c -> picked[p] = c }
+        })
+        head.text = a.status()
+        head.visibility = if (head.text.isEmpty()) View.GONE else View.VISIBLE
     }
-    pool.shutdown()
-    Thread {
-        pool.awaitTermination(3, java.util.concurrent.TimeUnit.MINUTES)
-        ui.post {
-            wait.dismiss()
-            if (isFinishing) return@post
-            checkoutNames = HashMap(names)
-            val saved = try { prefs.getString("checkout", null)?.let { JSONObject(it) } } catch (e: Exception) { null }
-            val cfg = Checkout.Config.of(saved)
-            val want = (cfg.apps ?: Checkout.SUGGEST.keys.toList()).toSet()
-            val list = apps.keys.filter { Checkout.blocked(it) == null }
-                .sortedWith(compareBy({ it !in want }, { -(apps[it] ?: 0) }, { (names[it] ?: it).lowercase() }))
-            val labels = list.map { (names[it] ?: it.substringAfterLast('.')) + "  ·  " + T("fleet.on_tvs", "n" to (apps[it] ?: 0), "total" to answered.size) }.toTypedArray()
-            val on = BooleanArray(list.size) { list[it] in want }
-            val pickVolume = { chosen: List<String> ->
-                val levels = listOf(10, 25, 40, 60)
-                menu(T("fleet.co_volume"), levels.indexOf(cfg.volume), levels.map { v ->   // the filled one is the level kept from last time, as the page's chosen chip
-                    Triple("@vol_up|$v%", "") { fleetCheckoutAsk(ips, Checkout.Config(chosen, v)) }
-                })
-            }
-            val box = Popup.Builder(this).setTitle(T("fleet.co_apps"))
-            if (list.isEmpty()) box.setMessage(T("fleet.co_none")) else box.setMultiChoiceItems(labels, on) { _, i, c -> on[i] = c }
-            box.setPositiveButton(T("draw.next")) { _, _ -> pickVolume(list.filterIndexed { i, _ -> on[i] }) }
-                .setNegativeButton(T("common.cancel"), null).show()
+    a = askEach(ips, { ip, link ->
+        val adb = link.get()
+        val info = Fleet.info(adb)
+        val mine = (info.apps + Checkout.here { adb.shell(it) }).distinct()           // a system YouTube counts too
+        val rl = RemoteLabels(link, { assets.open("tvr-helper.jar").use { it.readBytes() } }, File(cacheDir, "meta/" + ip.replace(Regex("[^\\w.-]"), "_")))
+        val label = try { rl.names() } catch (e: Exception) { emptyMap() }
+        link.close()
+        return@askEach { mine.forEach { apps[it] = (apps[it] ?: 0) + 1 }; names.putAll(label) }   // merged on the UI thread
+    }, open = {
+        checkoutNames = HashMap(names)
+        val sv = ScrollView(this); sv.addView(rows)
+        val body = col(); body.addView(head); body.addView(sv)
+        val pickVolume = { chosen: List<String> ->
+            val levels = listOf(10, 25, 40, 60)
+            menu(T("fleet.co_volume"), levels.indexOf(cfg.volume), levels.map { v ->   // the filled one is the level kept from last time, as the page's chosen chip
+                Triple("@vol_up|$v%", "") { fleetCheckoutAsk(ips, Checkout.Config(chosen, v)) }
+            })
         }
-    }.start()
+        Popup.Builder(this).setTitle(T("fleet.co_apps")).setView(body)
+            .setPositiveButton(T("draw.next")) { _, _ ->
+                a.stop()                                               // a TV still asked would come too late for this list
+                checkoutNames = HashMap(names)
+                pickVolume(apps.keys.filter { Checkout.blocked(it) == null && (picked[it] ?: (it in want)) })
+            }
+            .setNegativeButton(T("common.cancel"), null).setOnDismissListener { a.stop() }.show()
+        draw()
+    }, changed = { checkoutNames = HashMap(names); draw() })
 }
 
 private fun MainActivity.fleetCheckoutAsk(ips: List<String>, cfg: Checkout.Config) {
@@ -369,11 +379,64 @@ private fun MainActivity.fleetWelcomeRun(name: String, file: File, ips: List<Str
 }
 
 /** One app of the removal list: its package, the name the TV gave, and the TVs that have it. */
-private class AppRow(val pkg: String, val name: String, val on: List<String>, val named: Boolean) {
+/**
+ * Asking each TV picked (its apps) before a choice. Every TV on its own thread: one that does not answer (off, away) held the
+ * three slots of PARALLEL and kept the rest waiting up to its ADB timeout. A box says "2/4 answered, waiting: …" with Cancel
+ * until the first TV answers; then [open] shows the list, and [changed] grows it as each later TV answers (the user,
+ * 2026-12-06: the list waited for the slowest TV and could not be cancelled). [stop] (Cancel, the list closed or its
+ * next step taken) drops the rest: their answers are thrown away.
+ */
+private class Asking(val ips: List<String>, val title: (String) -> String) {
+    @Volatile var over = false
+    val waiting = LinkedHashSet(ips)                                   // touched on the UI thread only
+    val answered = LinkedHashSet<String>()
+    val links = java.util.Collections.synchronizedList(ArrayList<AdbLink>())
+    var onStop: () -> Unit = {}
+    fun stop() { if (over) return; over = true; synchronized(links) { links.forEach { it.close() } }; onStop() }
+    /** The list's head while TVs are still asked, then the ones that never answered; "" when all did. */
+    fun status(): String = when {
+        waiting.isNotEmpty() -> T("fleet.asking_wait", "tvs" to waiting.joinToString(", ") { title(it) })
+        answered.size < ips.size -> T("fleet.remove_skipped", "n" to ips.size - answered.size)
+        else -> ""
+    }
+}
+
+/** [work] runs on the TV's own thread with its link and returns what to merge (run on the UI thread, before [changed]). */
+private fun MainActivity.askEach(ips: List<String>, work: (String, AdbLink) -> (() -> Unit), open: () -> Unit, changed: () -> Unit): Asking {
+    val a = Asking(ips) { title(it) }
+    val wait = Popup.Builder(this).setMessage(T("fleet.asking_each") + "\n" + a.status()).setCancelable(false)
+        .setNegativeButton(T("common.cancel")) { _, _ -> a.stop() }.show()
+    var opened = false
+    val pool = Executors.newFixedThreadPool(maxOf(1, ips.size)) { Thread(it, "fleet-ask").apply { isDaemon = true } }
+    a.onStop = { pool.shutdownNow() }
+    for (ip in ips) pool.execute {
+        val link = AdbLink(filesDir, route[ip] ?: ip)
+        a.links.add(link)
+        val merge = if (a.over) null else try { work(ip, link) } catch (e: Exception) { link.close(); null }
+        ui.post {
+            if (a.over || isFinishing) { if (!opened) wait.dismiss(); return@post }
+            a.waiting.remove(ip)
+            if (merge != null) { a.answered.add(ip); merge() }
+            if (!opened && a.answered.isEmpty() && a.waiting.isEmpty()) {   // none answered: say so, no empty list
+                opened = true; wait.dismiss(); a.stop()
+                Popup.Builder(this).setMessage(a.status()).setPositiveButton(T("common.ok"), null).show()
+            }
+            else if (!opened && merge != null) { opened = true; wait.dismiss(); open() }
+            else if (!opened) wait.setMessage(T("fleet.asking_each") + "\n" + a.status())
+            else changed()
+        }
+    }
+    pool.shutdown()
+    return a
+}
+
+private class AppRow(val pkg: String, val name: String, val named: Boolean) {
+    val on = ArrayList<String>()                                       // the TVs that have it, more as they answer
     var picked = false
     lateinit var view: View
     lateinit var tick: android.widget.CheckBox
     lateinit var title: TextView
+    lateinit var count: TextView
     lateinit var letter: TextView
     lateinit var image: android.widget.ImageView
     val key = (name + " " + pkg).lowercase()
@@ -382,154 +445,148 @@ private class AppRow(val pkg: String, val name: String, val on: List<String>, va
 /**
  * Asks each TV picked for its apps, then which to remove from the TVs that have them: one row per app (its picture, its name, "on
  * 3/5 TVs"), a tap anywhere on a row ticks it (the .on tint, as the page), a search once the list is long, Select all, and the main
- * button "Remove (n)". The pictures come from the first TV that has the app, one at a time after the box is open.
+ * button "Remove (n)". The list opens with the first TV that answers and grows as the others do (askEach). The pictures come from
+ * the first TV that has the app, a few at a time after each row appears.
  */
 private fun MainActivity.fleetUninstall(ips: List<String>) {
-    val wait = Popup.Builder(this).setMessage(T("fleet.asking_each")).setCancelable(false).show()
     val apps = HashMap<String, MutableList<String>>()                 // package -> the TVs that have it
     val names = HashMap<String, String>()
     val labels = HashMap<String, RemoteLabels>()                      // per TV, kept until the box closes: the pictures are read through its link
-    val links = ArrayList<AdbLink>()
-    val answered = HashSet<String>()
-    val pool = Executors.newFixedThreadPool(PARALLEL)
-    for (ip in ips) pool.execute {
-        val link = AdbLink(filesDir, route[ip] ?: ip)
-        try {
-            val info = Fleet.info(link.get())
-            val rl = RemoteLabels(link, { assets.open("tvr-helper.jar").use { it.readBytes() } }, File(cacheDir, "meta/" + ip.replace(Regex("[^\\w.-]"), "_")))
-            val label = try { rl.names() } catch (e: Exception) { emptyMap() }
-            synchronized(apps) { info.apps.forEach { apps.getOrPut(it) { ArrayList() }.add(ip) }; names.putAll(label); labels[ip] = rl; links.add(link); answered.add(ip) }
-        } catch (ignored: Exception) {                                // a TV that does not answer has nothing to remove
-            link.close()
+    val rowOf = LinkedHashMap<String, AppRow>()
+    lateinit var a: Asking
+    lateinit var box: Popup
+    var query = ""
+    val rows = col()
+    rows.setPadding(dp(16), dp(8), dp(16), 0)
+    val none = label(T("fleet.no_match"), 14, MUTED)
+    none.setPadding(dp(4), dp(8), 0, 0)
+    val head = label("", 13, MUTED)
+    val toggle = button(T("fleet.pick_all"), BTN)
+    toggle.textSize = 13f
+    val q = input(T("common.search_by_app_name"))
+    q.background = box(BTN, 12)                                       // input()'s CARD is the dialog's own: no edge would show
+    val pics = Executors.newFixedThreadPool(4) { Thread(it, "fleet-pic").apply { isDaemon = true } }   // four at a time: 16 took 0.49 s one by one, 0.18 s so
+    val list = { rowOf.values.sortedWith(compareBy({ -it.on.size }, { it.name.lowercase() })) }
+    val shown = { rowOf.values.filter { it.view.visibility == View.VISIBLE } }
+    val sync = {
+        val n = rowOf.values.count { it.picked }
+        box.getButton(Popup.BUTTON_POSITIVE).let { it.isEnabled = n > 0; it.text = T("fleet.remove") + if (n > 0) " ($n)" else "" }
+        val vis = shown()
+        toggle.isEnabled = vis.isNotEmpty()
+        toggle.text = if (vis.isNotEmpty() && vis.all { it.picked }) T("fleet.pick_none") else T("fleet.pick_all")
+        none.text = if (rowOf.isEmpty() && a.waiting.isEmpty()) T("fleet.no_apps") else T("fleet.no_match")
+        none.visibility = if (vis.isEmpty() && (rowOf.isNotEmpty() || a.waiting.isEmpty())) View.VISIBLE else View.GONE
+        q.visibility = if (rowOf.size > 6) View.VISIBLE else View.INVISIBLE   // INVISIBLE: still takes the row's width, so the toggle stays put
+    }
+    val setPicked = { r: AppRow, on: Boolean ->
+        r.picked = on
+        r.tick.isChecked = on
+        r.view.background = onBox(on, 12)
+        r.title.setTextColor(if (on) ACCENT_TEXT else TEXT)
+    }
+    val rowView = { r: AppRow ->
+        val hue = r.pkg.fold(7) { h, c -> (h * 31 + c.code) % 360 }.toFloat()   // the page's placeholder: a colour from the package
+        val tile = android.widget.FrameLayout(this)
+        r.letter = label((r.name.firstOrNull { it.isLetterOrDigit() } ?: '?').uppercaseChar().toString(), 18, android.graphics.Color.WHITE)
+        r.letter.typeface = android.graphics.Typeface.DEFAULT_BOLD
+        r.letter.gravity = Gravity.CENTER
+        r.letter.background = box(android.graphics.Color.HSVToColor(floatArrayOf(hue, 0.62f, 0.46f)), 10)
+        r.image = android.widget.ImageView(this)
+        r.image.visibility = View.GONE
+        r.image.background = box(BTN, 10)
+        r.image.clipToOutline = true
+        r.image.outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+        r.image.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        tile.addView(r.letter, android.widget.FrameLayout.LayoutParams(-1, -1))
+        tile.addView(r.image, android.widget.FrameLayout.LayoutParams(-1, -1))
+        val text = col()
+        r.title = label(r.name, 16, TEXT)
+        r.title.typeface = android.graphics.Typeface.DEFAULT_BOLD
+        r.title.maxLines = 1
+        r.title.ellipsize = android.text.TextUtils.TruncateAt.END
+        text.addView(r.title)
+        r.count = label("", 12, MUTED)
+        text.addView(r.count)
+        if (!r.named) text.addView(label(r.pkg, 11, MUTED).also { it.maxLines = 1; it.ellipsize = android.text.TextUtils.TruncateAt.MIDDLE })   // no name from the TV: the package, so two are not alike
+        r.tick = android.widget.CheckBox(this)
+        r.tick.buttonTintList = android.content.res.ColorStateList.valueOf(ACCENT)
+        r.tick.isClickable = false                                    // the row takes the tap
+        val row = LinearLayout(this)
+        row.gravity = Gravity.CENTER_VERTICAL
+        row.setPadding(dp(10), dp(8), dp(6), dp(8))
+        row.addView(tile, LinearLayout.LayoutParams(dp(40), dp(40)))
+        row.addView(text, LinearLayout.LayoutParams(0, -2, 1f).also { it.leftMargin = dp(12) })
+        row.addView(r.tick)
+        row.background = onBox(false, 12)
+        row.setOnClickListener { setPicked(r, !r.picked); sync() }
+        r.view = row
+        pics.execute {
+            if (a.over) return@execute
+            val png = r.on.toList().firstNotNullOfOrNull { ip -> try { labels[ip]?.icon(r.pkg) } catch (e: Exception) { null } } ?: return@execute
+            val bmp = android.graphics.BitmapFactory.decodeByteArray(png, 0, png.size) ?: return@execute
+            ui.post { if (!a.over) { r.image.setImageBitmap(bmp); r.image.visibility = View.VISIBLE; r.letter.visibility = View.GONE } }
         }
     }
-    pool.shutdown()
-    Thread {
-        pool.awaitTermination(3, java.util.concurrent.TimeUnit.MINUTES)
-        ui.post {
-            val closeLinks = { links.forEach { it.close() } }
-            if (isFinishing) { closeLinks(); return@post }
-            wait.dismiss()
-            val list = apps.filterKeys { Fleet.canUninstall(it) == null && it != "com.tailscale.ipn" }
-                .map { (pkg, on) -> AppRow(pkg, names[pkg] ?: pkg.substringAfterLast('.'), on, names[pkg] != null) }
-                .sortedWith(compareBy({ -it.on.size }, { it.name.lowercase() }))
-            if (list.isEmpty()) { closeLinks(); toast(T("fleet.no_apps")); return@post }
-            lateinit var box: Popup
-            val rows = col()
-            val none = label(T("fleet.no_match"), 14, MUTED)
-            none.visibility = View.GONE
-            none.setPadding(dp(4), dp(8), 0, 0)
-            val toggle = button(T("fleet.pick_all"), BTN)
-            toggle.textSize = 13f
-            val shown = { list.filter { it.view.visibility == View.VISIBLE } }
-            val sync = {
-                val n = list.count { it.picked }
-                box.getButton(Popup.BUTTON_POSITIVE).let { it.isEnabled = n > 0; it.text = T("fleet.remove") + if (n > 0) " ($n)" else "" }
-                val vis = shown()
-                toggle.isEnabled = vis.isNotEmpty()
-                toggle.text = if (vis.isNotEmpty() && vis.all { it.picked }) T("fleet.pick_none") else T("fleet.pick_all")
-                none.visibility = if (vis.isEmpty()) View.VISIBLE else View.GONE
-            }
-            val setPicked = { r: AppRow, on: Boolean ->
-                r.picked = on
-                r.tick.isChecked = on
-                r.view.background = onBox(on, 12)
-                r.title.setTextColor(if (on) ACCENT_TEXT else TEXT)
-            }
-            list.forEach { r ->
-                val hue = r.pkg.fold(7) { h, c -> (h * 31 + c.code) % 360 }.toFloat()   // the page's placeholder: a colour from the package
-                val tile = android.widget.FrameLayout(this)
-                r.letter = label((r.name.firstOrNull { it.isLetterOrDigit() } ?: '?').uppercaseChar().toString(), 18, android.graphics.Color.WHITE)
-                r.letter.typeface = android.graphics.Typeface.DEFAULT_BOLD
-                r.letter.gravity = Gravity.CENTER
-                r.letter.background = box(android.graphics.Color.HSVToColor(floatArrayOf(hue, 0.62f, 0.46f)), 10)
-                r.image = android.widget.ImageView(this)
-                r.image.visibility = View.GONE
-                r.image.background = box(BTN, 10)
-                r.image.clipToOutline = true
-                r.image.outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
-                r.image.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-                tile.addView(r.letter, android.widget.FrameLayout.LayoutParams(-1, -1))
-                tile.addView(r.image, android.widget.FrameLayout.LayoutParams(-1, -1))
-                val text = col()
-                r.title = label(r.name, 16, TEXT)
-                r.title.typeface = android.graphics.Typeface.DEFAULT_BOLD
-                r.title.maxLines = 1
-                r.title.ellipsize = android.text.TextUtils.TruncateAt.END
-                text.addView(r.title)
-                text.addView(label(T("fleet.on_tvs", "n" to r.on.size, "total" to answered.size), 12, MUTED))
-                if (!r.named) text.addView(label(r.pkg, 11, MUTED).also { it.maxLines = 1; it.ellipsize = android.text.TextUtils.TruncateAt.MIDDLE })   // no name from the TV: the package, so two are not alike
-                r.tick = android.widget.CheckBox(this)
-                r.tick.buttonTintList = android.content.res.ColorStateList.valueOf(ACCENT)
-                r.tick.isClickable = false                            // the row takes the tap
-                val row = LinearLayout(this)
-                row.gravity = Gravity.CENTER_VERTICAL
-                row.setPadding(dp(10), dp(8), dp(6), dp(8))
-                row.addView(tile, LinearLayout.LayoutParams(dp(40), dp(40)))
-                row.addView(text, LinearLayout.LayoutParams(0, -2, 1f).also { it.leftMargin = dp(12) })
-                row.addView(r.tick)
-                row.background = onBox(false, 12)
-                row.setOnClickListener { setPicked(r, !r.picked); sync() }
-                r.view = row
-                rows.addView(row, gap(4))
-            }
-            rows.addView(none)
-            rows.setPadding(dp(16), dp(8), dp(16), 0)
-            val head = col()
-            head.setPadding(dp(20), dp(4), dp(20), dp(4))
-            val skipped = ips.size - answered.size
-            head.addView(label(T("fleet.remove_from", "tvs" to ips.joinToString(" · ") { title(it) }) + if (skipped > 0) " " + T("fleet.remove_skipped", "n" to skipped) else "", 13, MUTED))
-            val tools = LinearLayout(this)
-            tools.gravity = Gravity.CENTER_VERTICAL
-            if (list.size > 6) {
-                val q = input(T("common.search_by_app_name"))
-                q.background = box(BTN, 12)                               // input()'s CARD is the dialog's own: no edge would show
-                q.addTextChangedListener(object : android.text.TextWatcher {
-                    override fun afterTextChanged(e: android.text.Editable?) {
-                        val k = e.toString().trim().lowercase()
-                        list.forEach { it.view.visibility = if (k.isEmpty() || it.key.contains(k)) View.VISIBLE else View.GONE }
-                        sync()
-                    }
-                    override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                    override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                })
-                tools.addView(q, LinearLayout.LayoutParams(0, dp(44), 1f))
-            } else tools.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-            tools.addView(toggle, LinearLayout.LayoutParams(-2, dp(44)).also { it.leftMargin = dp(8) })
-            head.addView(tools, gap(8))
-            toggle.setOnClickListener {
-                val vis = shown()
-                val every = vis.all { it.picked }
-                vis.forEach { setPicked(it, !every) }
-                sync()
-            }
-            val body = col()
-            body.addView(head)
-            body.addView(rows)
-            box = Popup.Builder(this).setTitle(T("many_tvs.remove_which_apps")).setView(body)
-                .setPositiveButton(T("fleet.remove")) { _, _ ->
-                    val chosen = list.filter { it.picked }
-                    val pkgs = chosen.map { it.pkg }
-                    val on = chosen.flatMap { it.on }.distinct()
-                    val what = if (pkgs.size == 1) chosen[0].name else T("many_tvs.apps", "n" to pkgs.size)
-                    Popup.Builder(this).setMessage(T("many_tvs.remove_from_these_tvs", "what" to what) +
-                        (if (pkgs.size > 1) "\n" + chosen.joinToString("\n") { "• " + it.name } else "") + "\n\n" + T("many_tvs.tvs") + "\n" + on.joinToString("\n") { "• " + title(it) })
-                        .setPositiveButton(T("fleet.remove")) { _, _ ->
-                            fleetRun(T("many_tvs.remove", "what" to what), on) { link, _ -> val n = Fleet.uninstall(link.get(), pkgs); T("many_tvs.removed_apps", "n" to n) }
-                        }.setNegativeButton(T("common.cancel"), null).show()
-                }.setNegativeButton(T("common.cancel"), null).setOnDismissListener { closeLinks() }.show()
-            sync()
-            // the pictures, four at a time (the TV answers each on its own stream: 16 took 0.49 s one by one, 0.18 s four at a time), each from the first TV that has the app (a TV that gives none leaves the letter)
-            val pics = Executors.newFixedThreadPool(4)
-            for (r in list) pics.execute {
-                if (!box.isShowing) return@execute
-                val png = r.on.firstNotNullOfOrNull { ip -> try { labels[ip]?.icon(r.pkg) } catch (e: Exception) { null } } ?: return@execute
-                val bmp = android.graphics.BitmapFactory.decodeByteArray(png, 0, png.size) ?: return@execute
-                ui.post { if (box.isShowing) { r.image.setImageBitmap(bmp); r.image.visibility = View.VISIBLE; r.letter.visibility = View.GONE } }
-            }
-            pics.shutdown()
+    val draw = {                                                      // the rows as the TVs that answered so far have them, picks and search kept
+        for ((pkg, on) in apps) {
+            if (Fleet.canUninstall(pkg) != null || pkg == "com.tailscale.ipn") continue
+            val r = rowOf.getOrPut(pkg) { AppRow(pkg, names[pkg] ?: pkg.substringAfterLast('.'), names[pkg] != null).also { rowView(it) } }
+            r.on.clear(); r.on.addAll(on)
         }
-    }.start()
+        rows.removeAllViews()
+        for (r in list()) {
+            r.count.text = T("fleet.on_tvs", "n" to r.on.size, "total" to a.answered.size)
+            r.view.visibility = if (query.isEmpty() || r.key.contains(query)) View.VISIBLE else View.GONE
+            rows.addView(r.view, gap(4))
+        }
+        rows.addView(none)
+        val status = a.status()
+        head.text = T("fleet.remove_from", "tvs" to a.answered.joinToString(" · ") { title(it) }) + if (status.isNotEmpty()) " $status" else ""
+        sync()
+    }
+    a = askEach(ips, { ip, link ->
+        val info = Fleet.info(link.get())
+        val rl = RemoteLabels(link, { assets.open("tvr-helper.jar").use { it.readBytes() } }, File(cacheDir, "meta/" + ip.replace(Regex("[^\\w.-]"), "_")))
+        val label = try { rl.names() } catch (e: Exception) { emptyMap() }
+        return@askEach { info.apps.forEach { apps.getOrPut(it) { ArrayList() }.add(ip) }; names.putAll(label); labels[ip] = rl }
+    }, open = {
+        q.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(e: android.text.Editable?) { query = e.toString().trim().lowercase(); draw() }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        val top = col()
+        top.setPadding(dp(20), dp(4), dp(20), dp(4))
+        top.addView(head)
+        val tools = LinearLayout(this)
+        tools.gravity = Gravity.CENTER_VERTICAL
+        tools.addView(q, LinearLayout.LayoutParams(0, dp(44), 1f))
+        tools.addView(toggle, LinearLayout.LayoutParams(-2, dp(44)).also { it.leftMargin = dp(8) })
+        top.addView(tools, gap(8))
+        toggle.setOnClickListener {
+            val vis = shown()
+            val every = vis.all { it.picked }
+            vis.forEach { setPicked(it, !every) }
+            sync()
+        }
+        val body = col()
+        body.addView(top)
+        body.addView(rows)
+        box = Popup.Builder(this).setTitle(T("many_tvs.remove_which_apps")).setView(body)
+            .setPositiveButton(T("fleet.remove")) { _, _ ->
+                val chosen = list().filter { it.picked }
+                val pkgs = chosen.map { it.pkg }
+                val on = chosen.flatMap { it.on }.distinct()
+                val what = if (pkgs.size == 1) chosen[0].name else T("many_tvs.apps", "n" to pkgs.size)
+                Popup.Builder(this).setMessage(T("many_tvs.remove_from_these_tvs", "what" to what) +
+                    (if (pkgs.size > 1) "\n" + chosen.joinToString("\n") { "• " + it.name } else "") + "\n\n" + T("many_tvs.tvs") + "\n" + on.joinToString("\n") { "• " + title(it) })
+                    .setPositiveButton(T("fleet.remove")) { _, _ ->
+                        fleetRun(T("many_tvs.remove", "what" to what), on) { link, _ -> val n = Fleet.uninstall(link.get(), pkgs); T("many_tvs.removed_apps", "n" to n) }
+                    }.setNegativeButton(T("common.cancel"), null).show()
+            }.setNegativeButton(T("common.cancel"), null).setOnDismissListener { a.stop(); pics.shutdownNow() }.show()
+        draw()
+    }, changed = { draw() })
+    a.onStop.let { before -> a.onStop = { before(); pics.shutdownNow() } }   // Cancel before the list opened
 }
 
 /** One line per TV under its name, until every TV is done; the work goes on if the box is closed. */

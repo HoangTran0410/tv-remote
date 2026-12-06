@@ -5,6 +5,8 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
 ## Unreleased
+- Several TVs: the app list opens as soon as one TV answers and grows as the others do (a TV that is off no longer holds the rest back); the asking box names the TVs still waited for and has Cancel. On the computer, each TV's row shows as it answers
+- Phone app: the remote screen loses its Disconnect button (Back and ‹ do the same)
 
 - Phone app: the “Look at the TV” screen scrolls with big fonts or a large display size (the Later button was off the screen), and the key's code wraps between pairs
 - Phone app: the list of TVs no longer keeps dialing a saved TV the phone cannot reach (a Tailscale address with Tailscale off, a home address while on another network), and finds a saved TV again after the router gives it a new address (thanks @stevene1919, #40)

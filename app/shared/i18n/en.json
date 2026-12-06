@@ -846,6 +846,7 @@
  },
  "fleet.step_restarting": "✓ restarting",
  "fleet.step_done": "✓ done",
+ "fleet.adb_asking": "Asking…",
  "fleet.adb_closed": "the TV is off, on another network or ADB is not on",
  "fleet.adb_unauthorized": "the TV is asking “Allow USB debugging?”: press Allow on the TV",
  "fleet.adb_offline": "the TV’s ADB is offline: switch the TV off and on",
@@ -855,6 +856,7 @@
   "other": "· {n} TVs"
  },
  "fleet.asking_each": "Asking each TV...",
+ "fleet.asking_wait": "Still waiting for: {tvs}…",
  "fleet.disk_free": "{free} free / {total}",
  "fleet.name_in_use": "{name} · in use",
  "fleet.pick_one": "Pick at least one TV",
@@ -2104,7 +2106,6 @@
  "remote_screen.channel_up": "Channel up",
  "remote_screen.channel_down": "Channel down",
  "remote_screen.live_typing": "Live typing",
- "remote_screen.disconnect": "Disconnect",
  "remote_screen.taking_a_screenshot_of": "Taking a screenshot of the TV...",
  "remote_screen.the_tv_sent_no": "the TV sent no picture",
  "remote_screen.saved_to_download": "Saved to Download: {file}",

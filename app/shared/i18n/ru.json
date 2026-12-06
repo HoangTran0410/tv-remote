@@ -863,6 +863,7 @@
  },
  "fleet.step_restarting": "✓ перезагрузка",
  "fleet.step_done": "✓ готово",
+ "fleet.adb_asking": "Спрашиваем…",
  "fleet.adb_closed": "ТВ выключен, в другой сети или ADB выключен",
  "fleet.adb_unauthorized": "ТВ спрашивает «Разрешить отладку по USB?»: нажмите «Разрешить» на ТВ",
  "fleet.adb_offline": "ADB на ТВ не отвечает: выключите и включите ТВ",
@@ -874,6 +875,7 @@
   "other": "· {n} ТВ"
  },
  "fleet.asking_each": "Опрос каждого ТВ…",
+ "fleet.asking_wait": "Ещё ждём: {tvs}…",
  "fleet.disk_free": "{free} свободно / {total}",
  "fleet.name_in_use": "{name} · занят",
  "fleet.pick_one": "Выбрать хотя бы один ТВ",
@@ -2154,7 +2156,6 @@
  "remote_screen.channel_up": "Канал вверх",
  "remote_screen.channel_down": "Канал вниз",
  "remote_screen.live_typing": "Живой ввод",
- "remote_screen.disconnect": "Отключить",
  "remote_screen.taking_a_screenshot_of": "Снимок экрана ТВ…",
  "remote_screen.the_tv_sent_no": "ТВ не прислал картинку",
  "remote_screen.saved_to_download": "Сохранено в Загрузки: {file}",

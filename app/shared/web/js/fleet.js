@@ -4,7 +4,7 @@ let fleetTvs = [], fleetPick = new Set(), fleetRow = {}, fleetBlocked = [];   //
 const FLEET_STEP = { waiting: T('fleet.step_waiting'), connecting: T('fleet.step_connecting'), 'installing on TV': T('fleet.step_installing'), 'checking the TV kept it': T('fleet.step_checking'),
   installed: T('fleet.step_installed'), 'launcher download': T('fleet.step_ldownload'), 'launcher install': T('fleet.step_linstall'),
   'launcher swap': T('fleet.step_lswap'), 'launcher kept': T('fleet.step_lkept'), uninstalled: T('fleet.step_removed'), restarting: T('fleet.step_restarting'), set: T('fleet.step_welcome_set'), off: T('fleet.step_welcome_off'), done: T('fleet.step_done') };
-const FLEET_ADB = { closed: T('fleet.adb_closed'), unauthorized: T('fleet.adb_unauthorized'),
+const FLEET_ADB = { asking: T('fleet.adb_asking'), closed: T('fleet.adb_closed'), unauthorized: T('fleet.adb_unauthorized'),
   offline: T('fleet.adb_offline'), error: T('fleet.adb_error') };
 
 
@@ -12,17 +12,27 @@ function fleetCheck(n) {                                              // called 
   put('#fleet', 'hidden', n < 2); put('#fleetcount', 'textContent', n ? T('fleet.count', { n }) : '');
   if (n >= 2 && $('#fleet').open) fleetLoad();
 }
-async function fleetLoad() {
+let fleetGen = 0, fleetAuto = false;                                 // fleetAuto: nothing picked by hand yet, so each TV that answers is ticked
+async function fleetLoad() {                                          // the saved TVs at once, then each row as its TV answers: a TV that is off no longer holds the rest
+  const gen = ++fleetGen;
   $('#fleetlist').replaceChildren(el('div', { className: 'muted', textContent: T('fleet.asking_each') }));
-  const r = await api('/api/fleet'); if (!r) return;
-  fleetTvs = r.tvs; fleetBlocked = r.blocked || [];
-  if (!fleetPick.size) fleetTvs.forEach((t) => { if (t.state === 'ready') fleetPick.add(t.host); });   // the ones that can do it, to start with
+  const r = await api('/api/fleet?list=1'); if (!r || gen !== fleetGen) return;
+  fleetTvs = r.tvs; fleetBlocked = []; fleetAuto = !fleetPick.size;
   fleetDraw();
+  await Promise.all(fleetTvs.map(async (t) => {
+    const one = await api('/api/fleet?host=' + encodeURIComponent(t.host), null, true);
+    if (gen !== fleetGen) return;
+    const row = (one && one.tvs && one.tvs[0]) || { ...t, state: 'error' };
+    fleetTvs = fleetTvs.map((x) => (x.host === t.host ? row : x));
+    (one && one.blocked || []).forEach((b) => { if (!fleetBlocked.includes(b)) fleetBlocked.push(b); });
+    if (fleetAuto && row.state === 'ready') fleetPick.add(row.host);   // the ones that can do it, to start with
+    fleetDraw();
+  }));
 }
 function fleetDraw() {
   fleetRow = {};
   $('#fleetlist').replaceChildren(...fleetTvs.map((t) => {
-    const box = el('input', { type: 'checkbox', checked: fleetPick.has(t.host), onchange: (e) => { if (e.target.checked) fleetPick.add(t.host); else fleetPick.delete(t.host); row.classList.toggle('on', e.target.checked); fleetSum(); } });
+    const box = el('input', { type: 'checkbox', checked: fleetPick.has(t.host), onchange: (e) => { fleetAuto = false; if (e.target.checked) fleetPick.add(t.host); else fleetPick.delete(t.host); row.classList.toggle('on', e.target.checked); fleetSum(); } });
     const facts = t.state !== 'ready' ? FLEET_ADB[t.state] || t.state
       : [t.model, t.android ? 'Android ' + t.android : '', t.disk_total ? T('fleet.disk_free', { free: fmtSize(t.disk_free), total: fmtSize(t.disk_total) }) : '',
         t.ram ? 'RAM ' + fmtSize(t.ram) : '', t.setup ? 'TV Setup ' + t.setup : ''].filter(Boolean).join(' · ');
@@ -115,6 +125,7 @@ $('#fleetreboot').addEventListener('click', () => fleetDo('reboot', '', T('fleet
 $('#fleetcheckout').addEventListener('click', () => fleetCheckout());
 $('#fleetreread').addEventListener('click', () => fleetLoad());
 $('#fleetall').addEventListener('click', () => {
+  fleetAuto = false;
   const every = fleetTvs.length && fleetTvs.every((t) => fleetPick.has(t.host));
   fleetTvs.forEach((t) => (every ? fleetPick.delete(t.host) : fleetPick.add(t.host))); fleetDraw();
 });

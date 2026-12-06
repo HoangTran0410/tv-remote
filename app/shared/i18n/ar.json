@@ -890,6 +890,7 @@
  },
  "fleet.step_restarting": "✓ جارٍ إعادة التشغيل",
  "fleet.step_done": "✓ تم",
+ "fleet.adb_asking": "جارٍ السؤال…",
  "fleet.adb_closed": "التلفزيون مطفأ، أو على شبكة أخرى، أو ADB غير مفعّل",
  "fleet.adb_unauthorized": "التلفزيون يسأل “Allow USB debugging?”: اضغط “Allow” على التلفزيون",
  "fleet.adb_offline": "ADB التلفزيون غير متاح: أطفئ التلفزيون وشغّله",
@@ -902,6 +903,7 @@
   "other": "· {n} تلفزيون"
  },
  "fleet.asking_each": "جارٍ سؤال كل تلفزيون...",
+ "fleet.asking_wait": "ما زلنا ننتظر: {tvs}…",
  "fleet.disk_free": "{free} متاح / {total}",
  "fleet.name_in_use": "{name} · مستخدم",
  "fleet.pick_one": "اختر تلفزيونًا واحدًا على الأقل",
@@ -2218,7 +2220,6 @@
  "remote_screen.channel_up": "القناة التالية",
  "remote_screen.channel_down": "القناة السابقة",
  "remote_screen.live_typing": "الكتابة المباشرة",
- "remote_screen.disconnect": "افصل",
  "remote_screen.taking_a_screenshot_of": "جارٍ أخذ لقطة شاشة للتلفزيون...",
  "remote_screen.the_tv_sent_no": "لم يرسل التلفزيون أي صورة",
  "remote_screen.saved_to_download": "حُفظت في Download: {file}",

@@ -846,6 +846,7 @@
  },
  "fleet.step_restarting": "✓ yeniden başlatılıyor",
  "fleet.step_done": "✓ bitti",
+ "fleet.adb_asking": "Soruluyor…",
  "fleet.adb_closed": "TV kapalı, başka ağda ya da ADB açık değil",
  "fleet.adb_unauthorized": "TV, “USB ile hata ayıklamaya izin verilsin mi?” diye soruyor: TV’de İzin ver’e bas",
  "fleet.adb_offline": "TV’nin ADB’si çevrimdışı: TV’yi kapatıp aç",
@@ -855,6 +856,7 @@
   "other": "· {n} TV"
  },
  "fleet.asking_each": "Her TV’ye soruluyor...",
+ "fleet.asking_wait": "Hâlâ bekleniyor: {tvs}…",
  "fleet.disk_free": "{free} boş / {total}",
  "fleet.name_in_use": "{name} · kullanımda",
  "fleet.pick_one": "En az bir TV seç",
@@ -2122,7 +2124,6 @@
  "remote_screen.channel_up": "Sonraki kanal",
  "remote_screen.channel_down": "Önceki kanal",
  "remote_screen.live_typing": "Canlı yazma",
- "remote_screen.disconnect": "Bağlantıyı kes",
  "remote_screen.taking_a_screenshot_of": "TV’nin ekran görüntüsü alınıyor...",
  "remote_screen.the_tv_sent_no": "TV görüntü göndermedi",
  "remote_screen.saved_to_download": "İndirilenler’e kaydedildi: {file}",

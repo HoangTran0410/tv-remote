@@ -304,7 +304,7 @@ class Server(private val repo: File, private val keys: File, private val pass: P
             "/api/watchers" -> return Response.json(s.feeds.count(if (native(s)) "" else try { sh(s, Watchers.CMD) } catch (e: Exception) { "" }))   // how many watch this TV (Watchers.kt)
             "/api/scenes" -> return scenes(s).handle(r)!!
             "/api/clip" -> return clip(s.control().clipboard())
-            "/api/fleet" -> return fleetInfo(s)
+            "/api/fleet" -> return fleetInfo(s, r.q("host"), r.q("list") == "1")
             "/api/fleet/checkout" -> return Response.json(Checkout.Config.of(saved.checkout.takeIf { it.length() > 0 }).json()   // what was chosen last time; no "apps" = never chosen
                 .put("suggest", JSONArray(Checkout.SUGGEST.keys)))
             "/api/fleet/status" -> return fleetView.status()
@@ -681,8 +681,14 @@ class Server(private val repo: File, private val keys: File, private val pass: P
         if (h.isEmpty() || h.any { saved.find(it) == null || Remote.Kind.of(saved.find(it)?.optString("kind")) != Remote.Kind.ANDROID }) throw IllegalArgumentException("pick saved TVs")
     }.map { it to fleets.link(it) }
 
-    private fun fleetInfo(s: Session): Response {
+    /**
+     * The Several TVs card's list. `list=1`: the saved Android TVs at once, no TV asked; `host=`: that one TV's row; the page asks
+     * each on its own and draws it as it answers (the user, 2026-12-06: the card waited for the slowest TV). Neither: all, together.
+     */
+    private fun fleetInfo(s: Session, one: String = "", list: Boolean = false): Response {
         val hosts = saved.tvs.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.filter { Remote.Kind.of(it.optString("kind")) == Remote.Kind.ANDROID }   // the others have no ADB
+            .filter { one.isEmpty() || it.optString("host") == one }
+        if (list) return Response.json(JSONObject().put("current", s.host).put("tvs", JSONArray(hosts.map { JSONObject().put("host", it.optString("host")).put("name", it.optString("name")).put("state", "asking") })))
         val pool = java.util.concurrent.Executors.newCachedThreadPool()
         try {
             val rows = hosts.map { t -> pool.submit<JSONObject> { fleets.info(t.optString("host"), fleets.link(t.optString("host"))).put("name", t.optString("name")) } }.map { it.get() }
