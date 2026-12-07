@@ -5244,6 +5244,11 @@
   "n": 1,
   "note": "ADB off / not allowed / unpaired on the user's TV: TV Setup's own notice, no code fault"
  },
+ "e9538b0f712b6d7bada1ce14|0.60.0": {
+  "at": "2026-12-08T01:19:38+07:00",
+  "n": 2,
+  "note": "Our own API 34 TV emulator (profiles test 2026-12-08: fresh install, rs appop set by hand, generic Android TV model); not a user"
+ },
  "e966b83874d60582b3123b92|0.55.0": {
   "at": "2026-11-25T08:37:18+07:00",
   "n": 1,
