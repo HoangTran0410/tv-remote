@@ -57,6 +57,7 @@ object Store {
         // on until someone turns it off: older builds saved "off" for 2 GB boxes nobody had asked (it costs no memory, only frames)
         if (!prefs(c).getBoolean("anim_chosen", false)) conf.put("anim", true)
         conf.put("dream", Dream.isOn(c))
+        if (HomeConfig.kidsNow(conf) && conf.has("allow")) conf.put("hidden", org.json.JSONArray(HomeConfig.allowedOnly(conf, Apps.packages(c))))   // a kids home: only its list, an app installed later stays off (HomeConfig.allowFrom)
         return conf.put("theme", themeNow(conf))
     }
 
@@ -88,6 +89,8 @@ object Store {
             .put("qrOk", true)                                    // QR widgets (an older one would clean them away)
             .put("foldersOk", true)                               // folders on the grid (HomeConfig "folders", "folder:<id>" in tiles and order)
             .put("infoOk", true)                                  // the market and news widgets, own RSS links ("feeds"), the weather map
+            .put("profilesOk", true)                              // profiles: saved homes (HomeConfig "profiles", "profile"); the clients read names and kids, not each home's settings
+            .also { o -> o.optJSONArray("profiles")?.let { a -> o.put("profiles", org.json.JSONArray((0 until a.length()).map { i -> a.getJSONObject(i).let { p -> JSONObject().put("id", p.getString("id")).put("name", p.getString("name")).put("kids", p.optBoolean("kids")) } })) } }
             .put("themesOk", true)                                // themes (HomeConfig "theme"): the ready-made ones ([get] has which look is on now)
             .put("themesBuiltin", org.json.JSONArray(HomeConfig.ready.map { r -> JSONObject().put("id", r.id).put("names", JSONObject(r.names)).put("conf", r.conf).put("look", r.look).put("tiles", org.json.JSONArray(r.live)).also { o -> if (r.community) o.put("community", true).put("by", r.by) } }))
             .let { Keys.report(c, it) }                           // keys that open apps: "keysOk", and whether TV Setup took them
@@ -154,13 +157,16 @@ object Store {
     private const val TUCK_MIN = 4                                // the grid keeps at least this many apps for a first run to tuck the rest
 
     /** @throws SecurityException "dream" without WRITE_SECURE_SETTINGS (a client grants it over ADB first; the TV's own switch falls back to the system's screen) */
-    fun change(c: Context, change: JSONObject): JSONObject {
+    fun change(c: Context, change0: JSONObject): JSONObject {
+        val change = tuckForProfile(c, change0)
         if (change.has("dream")) Dream.set(c, change.optBoolean("dream"))
         val n = HomeConfig.merge(get(c), change, { k -> LiveWidgets.status(c) == LiveWidgets.OK && LiveWidgets.available(c).any { it.key == k } },
-            { it == HomeConfig.BING || Walls.usable(c, it) })           // Bing is fetched once it shows, so a theme with it is not turned into Night on a TV that has none yet
+            { it == HomeConfig.BING || Walls.usable(c, it) })
+        if (change.has("hidden") || change.has("dock") || change.has("folders")) HomeConfig.allowAfter(n, Apps.packages(c).toList())   // a kids home edited: its list follows what it shows           // Bing is fetched once it shows, so a theme with it is not turned into Night on a TV that has none yet
         if (change.has("wall")) Videos.forgetPerf(c, change.optString("wall"))   // a video that was too slow gets another try when it is chosen again
         val e = prefs(c).edit().putString("conf", n.toString())
-        val applied = change.optJSONObject("theme")?.has("apply") == true      // a theme sets the motion and the background too
+        val switched = change.optJSONObject("profile")?.let { it.has("switch") || it.has("del") } == true   // another home: its own background
+        val applied = switched || change.optJSONObject("theme")?.has("apply") == true      // a theme sets the motion and the background too
         if (change.has("anim") || applied) e.putBoolean("anim_chosen", true)  // from now on the choice is theirs
         if (change.has("wall") || change.has("walls") || change.has("wevery") || applied) e.putLong("wlast", System.currentTimeMillis())   // a new choice gets its whole turn
         e.apply()
@@ -169,6 +175,21 @@ object Store {
         val out = effective(c, JSONObject(n.toString()))
         change.optJSONObject("theme")?.let { ThemeShots.after(c, it, n) }   // the previews' pictures: taken when a theme is saved, dropped when it goes
         onChange?.invoke()
+        return out
+    }
+
+    /**
+     * A new empty profile starts with every installed app off the grid (still in + Add, as on a first run): the op carries the list, the
+     * clients do not know which apps this TV has. A change with no such op is returned as it is.
+     */
+    private fun tuckForProfile(c: Context, change: JSONObject): JSONObject {
+        val op = change.optJSONObject("profile") ?: return change
+        val add = op.optJSONObject("add"); val kids = op.optJSONObject("kids")
+        if (add == null && kids == null) return change
+        val all = Apps.packages(c).sorted().take(300)                          // 300 = HomeConfig HIDDEN_MAX
+        val out = JSONObject(change.toString()); val o = out.getJSONObject("profile")
+        o.optJSONObject("add")?.let { it.put("have", org.json.JSONArray(all)); if (it.optBoolean("empty")) it.put("hidden", org.json.JSONArray(all)) }
+        o.optJSONObject("kids")?.put("have", org.json.JSONArray(all))             // the list a kids home is made from: what is installed now
         return out
     }
 

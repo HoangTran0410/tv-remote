@@ -96,6 +96,7 @@ object Customize {
             "look" -> a.getString(if (c.optString("focus", "glass") == "ring") R.string.c_focus_ring else R.string.c_focus_glass) + " · " +
                 a.getString(R.string.g_cols_n, c.optInt("cols", HomeConfig.COLS_DEFAULT)) + " · " +
                 (c.optDouble("rows", 0.0).let { if (it < 1) a.getString(R.string.g_rows_auto) else a.getString(R.string.g_rows_n, rowsWord(a, it)) })
+            "profiles" -> Profiles.on(c)?.name ?: a.getString(R.string.pf_none)
             "widgets" -> a.getString(R.string.g_widgets_n, c.optJSONArray("widgets")?.length() ?: 0)
             "dream" -> on("dream").replaceFirstChar { it.uppercase() }
             "keys" -> a.getString(R.string.g_keys_sum, HomeConfig.keyApps(c.optJSONObject("keyapps")).size.takeIf { c.optBoolean("keyon") } ?: 0,
@@ -369,7 +370,8 @@ object Customize {
             Group(a, "widgets", R.string.w_widgets, R.drawable.ic_gauge),
             Group(a, "dream", R.string.g_dream, R.drawable.ic_moon), Group(a, "keys", R.string.g_keys, R.drawable.ic_keyboard),
             Group(a, "system", R.string.g_system, R.drawable.ic_power),
-            Group(a, "lang", R.string.c_lang, R.drawable.ic_globe))     // the language list: opened from System's Language row, no row of its own
+            Group(a, "lang", R.string.c_lang, R.drawable.ic_globe),     // the language list: opened from System's Language row, no row of its own
+            Group(a, "profiles", R.string.g_profiles, R.drawable.ic_users))   // last, so its row follows System; its page is built below (groups[8])
         groups[7].parent = groups[6]
         for (g in groups) g.col.setPadding(dp(28), dp(8), dp(28), dp(28))
         val top = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false; setPadding(dp(28), dp(26), dp(28), dp(28)) }
@@ -1078,6 +1080,43 @@ object Customize {
                 if (k == now) groups[7].start = { row }
                 col.addView(row, LinearLayout.LayoutParams(-1, -2).apply { if (col.childCount > 0) topMargin = dp(8) })
             }
+        }
+        groups[8].fill = {
+            // profiles (HomeConfig "profiles"): OK switches, hold OK / Menu on one renames, marks kids, deletes; two rows add one
+            val c = Store.get(a)
+            fun redo() {                                                // drawn again as it is now, the focus on the row it was on
+                val g = groups[8]; val at = (0 until g.col.childCount).firstOrNull { g.col.getChildAt(it).hasFocus() } ?: 0
+                g.col.removeAllViews(); g.last = null; g.start = null; conf = Store.get(a); col = g.col; g.made?.invoke(); g.seen = Store.stamp(a)
+                (g.col.getChildAt(minOf(at, g.col.childCount - 1)).takeIf { it.isFocusable } ?: firstFocusable(g.col))?.requestFocus()
+            }
+            fun row(ic: Int, title: String, sub: String?, tick: Boolean, act: () -> Unit, more: (() -> Unit)? = null) {
+                val r = LinearLayout(a).apply {
+                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; isFocusable = true; isClickable = true
+                    setPadding(dp(16), dp(13), dp(16), dp(13))
+                    background = TvGlass.rowBg(a, 16)
+                    addView(icon(ic, Color.WHITE, dp(22)).first, LinearLayout.LayoutParams(dp(22), dp(22)))
+                    addView(LinearLayout(a).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(label(title, 16f, Color.WHITE).apply { maxLines = 1 })
+                        if (sub != null) addView(label(sub, 12f, DIM))
+                    }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
+                    if (tick) { val (iv, sz) = icon(R.drawable.ic_check, ACCENT, dp(20)); addView(iv, LinearLayout.LayoutParams(sz, sz)) }
+                    onFocusChangeListener = View.OnFocusChangeListener { v, f -> lit(v, f) }
+                    setOnClickListener { act() }
+                    if (more != null) {
+                        setOnLongClickListener { more(); true }
+                        setOnKeyListener { _, code, e -> if (code == android.view.KeyEvent.KEYCODE_MENU && e.action == android.view.KeyEvent.ACTION_DOWN) { more(); true } else false }
+                    }
+                }
+                col.addView(r, LinearLayout.LayoutParams(-1, -2).apply { if (col.childCount > 0) topMargin = dp(8) })
+            }
+            val list = Profiles.list(c); val now = Profiles.on(c)
+            if (list.isEmpty()) col.addView(label(a.getString(R.string.pf_none), 14f, DIM))
+            for (p in list) row(R.drawable.ic_user, p.name, if (p.kids) a.getString(R.string.pf_kids) else null, p.id == now?.id,
+                { if (p.id != now?.id) { Profiles.change(a, JSONObject().put("switch", p.id)); redo() } }, { Profiles.more(a, p) { redo() } })
+            if (list.isNotEmpty()) col.addView(label(a.getString(R.string.pf_hint), 12f, DIM), LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(10) })
+            row(R.drawable.ic_plus, a.getString(R.string.pf_add_copy), null, false, { Profiles.add(a, empty = false) { redo() } })
+            row(R.drawable.ic_plus, a.getString(R.string.pf_add_empty), null, false, { Profiles.add(a, empty = true) { redo() } })
         }
         fun build(g: Group) {
             val f = g.fill ?: return

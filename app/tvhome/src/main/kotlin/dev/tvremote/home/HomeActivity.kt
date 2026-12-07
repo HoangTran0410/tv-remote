@@ -119,6 +119,7 @@ class HomeActivity : Activity() {
     private lateinit var dateLine: TextView
     private lateinit var rule: View
     private lateinit var greetLine: TextView
+    private lateinit var profilePill: BarBtn                  // profiles (HomeConfig "profiles"): GONE with none saved, no listener or timer of its own
     private lateinit var netPill: BarBtn
     private lateinit var settingsPill: BarBtn
     private lateinit var inputsPill: BarBtn                    // showInputs, default off: GONE then, no listener or timer of its own
@@ -272,6 +273,7 @@ class HomeActivity : Activity() {
         slot.addView(left, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL))
         head.addView(slot, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = -dp(14); rightMargin = dp(16) })   // its padding is the ring's room: the clock stays where it was
         bar = TopBar(this, ::dp)
+        profilePill = BarBtn(this, R.drawable.ic_user, getString(R.string.g_profiles), ::dp) { if (editing) barMenu(profilePill) else profileMenu() }
         netPill = BarBtn(this, R.drawable.ic_wifi, getString(R.string.wifi), ::dp) { if (editing) barMenu(netPill) else open(Settings.ACTION_WIFI_SETTINGS) }
         inputsPill = BarBtn(this, R.drawable.ic_input, getString(R.string.inputs), ::dp) { if (editing) barMenu(inputsPill) else inputs() }
         // one button for the TV's settings, TV Home's and the everyday switches: the Control Center (ui/ControlCenter.kt); a second button beside it read as the same thing
@@ -279,7 +281,7 @@ class HomeActivity : Activity() {
             if (editing) { barMenu(settingsPill); return@BarBtn }
             open = dev.tvremote.home.ui.ControlCenter.show(this, bar.capsule, { open(it) }, { inputs() }, { customize() })
         }
-        for (b in listOf(netPill, inputsPill, settingsPill)) bar.add(b)
+        for (b in listOf(profilePill, netPill, inputsPill, settingsPill)) bar.add(b)
         for (b in bar.buttons) b.setOnLongClickListener { barMenu(b); true }
         for (b in bar.buttons) b.setOnKeyListener { v, code, e ->           // Down from the bar: the widget below it first, the grid only when there is none
             if (code == KeyEvent.KEYCODE_MENU) { if (e.action == KeyEvent.ACTION_UP) barMenu(v as BarBtn); return@setOnKeyListener true }
@@ -593,6 +595,7 @@ class HomeActivity : Activity() {
         switchItem(R.drawable.ic_message, R.string.greet, "greet"), switchItem(R.drawable.ic_updown, R.string.fix_head, "fixHead", false), moreItem(), editItem()), anchor = headLeft)
 
     private fun barMenu(b: BarBtn) {
+        if (b === profilePill) { profileMenu(); return }                   // hold or Menu on the chip: the same chooser
         val gear = b === settingsPill
         val ins = b === inputsPill
         elementMenu(b.label, listOf(hideItem(if (gear) R.string.el_hide_gear else if (ins) R.string.el_hide_inputs else R.string.el_hide_net, if (gear) "showGear" else if (ins) "showInputs" else "showNet"), moreItem(), editItem()),
@@ -1038,6 +1041,7 @@ class HomeActivity : Activity() {
 
     private val changed = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
+            Apps.forgetPackages()                                     // a kids home measures its list against what is installed now (HomeConfig.allowedOnly)
             val pkg = i.data?.schemeSpecificPart
             if (pkg == null) { loadApps(); return }
             if (i.action == Intent.ACTION_PACKAGE_REMOVED && i.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return   // the new version's ADDED follows
@@ -1075,7 +1079,7 @@ class HomeActivity : Activity() {
             val list = Apps.list(this)
             list.forEach { it.load(this) }                            // the pictures off the main thread: dozens of apps on a slow chip
             if (Pins.can(this)) Links.installed(this)                 // + Add's channel rows, ready before it opens
-            runOnUiThread { if (!isDestroyed) { apps = (list + apps.filter { it.grid }).sortedBy { it.label.lowercase() }; shownKey = ""; show() } }
+            runOnUiThread { if (!isDestroyed) { apps = (list + apps.filter { it.grid }).sortedBy { it.label.lowercase() }; if (HomeConfig.kidsNow(conf)) conf = Store.shown(this); shownKey = ""; show() } }
         }
     }
 
@@ -1107,6 +1111,7 @@ class HomeActivity : Activity() {
                     && one.info?.iconResource == was.info?.iconResource && one.info?.bannerResource == was.info?.bannerResource
                     && one.info?.applicationInfo?.sourceDir == was.info?.applicationInfo?.sourceDir) return@runOnUiThread
                 apps = (apps.filter { it.pkg != pkg } + listOfNotNull(one)).sortedBy { it.label.lowercase() }
+                if (HomeConfig.kidsNow(conf)) conf = Store.shown(this)   // a kids home's "hidden" is measured against the installed apps: read again with the new one
                 shownKey = ""; show()
                 pinsRead()                                            // an app's pins leave with it
             }
@@ -2163,6 +2168,10 @@ class HomeActivity : Activity() {
         clock.visibility = if (HomeConfig.barClock(conf, placed)) View.VISIBLE else View.GONE   // a clock widget is the clock then
         dateLine.visibility = if (HomeConfig.barDate(conf, placed)) View.VISIBLE else View.GONE
         rule.visibility = if (clock.isShown && (dateLine.isShown || greetLine.isShown)) View.VISIBLE else View.GONE   // the line between them only while there are two sides
+        Profiles.on(conf).let { p ->                                       // the chip: only with profiles, the name's first letter in a ring
+            profilePill.visibility = if (p != null) View.VISIBLE else View.GONE
+            if (p != null) { profilePill.setImageDrawable(Profiles.initial(this, p.name)); profilePill.label = p.name; profilePill.contentDescription = getString(R.string.pf_chip, p.name); bar.relabel(profilePill) }
+        }
         netPill.visibility = if (conf.optBoolean("showNet", true)) View.VISIBLE else View.GONE
         inputsPill.visibility = if (conf.optBoolean("showInputs", false)) View.VISIBLE else View.GONE
         settingsPill.visibility = if (conf.optBoolean("showGear", true)) View.VISIBLE else View.GONE
@@ -2768,6 +2777,19 @@ class HomeActivity : Activity() {
     internal fun customize(at: String? = null) = layoutGate { customizeNow(at) }
     private fun customizeNow(at: String? = null) { open = Customize.show(this, at).also { panel = it } }
 
+    /** The chip's chooser: the profiles (OK switches; leaving a kids one asks the PIN, [layoutGate]) and the way to manage them. */
+    private fun profileMenu() {
+        val now = Profiles.on(conf)
+        val items = Profiles.list(conf).map { p ->
+            TvGlass.Item(R.drawable.ic_user, p.name, hint = if (p.kids) getString(R.string.pf_kids) else "") {
+                if (p.id != now?.id) layoutGate { Profiles.change(this, JSONObject().put("switch", p.id)); layoutOpenUntil = 0L }   // the PIN's few minutes end with the switch: back in a kids profile it asks again
+            }.also { if (p.id == now?.id) it.on = { true } }
+        } + gi(R.drawable.ic_sliders, getString(R.string.pf_manage)) { customize("profiles") }
+        val dlg = TvGlass.menu(this, R.style.Menu, getString(R.string.pf_who), items, checkIcon = R.drawable.ic_check, font = glassFont)
+        dlg.setOnDismissListener { ui.postDelayed({ if (!isDestroyed) settle() }, 350) }
+        open = dlg
+    }
+
     // ---- the layout lock (HomeConfig "lockLayout", default off: with it off [layoutGate] only calls [then]; nothing else runs) ----
     private var layoutOpenUntil = 0L                                  // TV Setup's "home_open" from the last right code (ms)
     private var layoutPending: (() -> Unit)? = null                   // what to run when the person comes back from the PIN screen and the layout is open
@@ -2778,7 +2800,7 @@ class HomeActivity : Activity() {
      * Setup, a TV Setup older than "home:unlock" (its answer has no "home_open"), or the screen not opening, never lock a parent out.
      */
     private fun layoutGate(then: () -> Unit) {
-        if (!conf.optBoolean("lockLayout", false) || layoutOpenUntil > System.currentTimeMillis()) { then(); return }
+        if (!(conf.optBoolean("lockLayout", false) || HomeConfig.kidsNow(conf)) || layoutOpenUntil > System.currentTimeMillis()) { then(); return }   // a kids profile locks like the switch, whatever it says
         bg.execute {
             val out = SetupHand.control(this, "home:unlock")
             val until = out?.optLong("home_open") ?: 0L

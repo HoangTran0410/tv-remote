@@ -173,6 +173,16 @@ import org.json.JSONObject
  *           ones (the site's signed docs/home/themes.json: ids, names per language). A TV Home that has this reports "themesOk": true,
  *           "themesBuiltin": [{id, names, conf}] and "theme": the id of the one whose look is on now ("" none). A theme's pictures and videos stay while it
  *           keeps them ([themeUses], Videos.refs)
+ *   profiles  saved homes on one TV, like Kodi's (the user, issue #46): [PROFILES_MAX] of [{id, name, kids, conf}], conf = that home's per-person keys
+ *           ([PROFILE_KEYS]: [THEME_KEYS] (the look) + dock, hidden, allow, order, folders, tiles, qrs, names, pics, frame, the header's words and type, the
+ *           show* switches, infold, fixHead, watchAt). EVERYTHING ELSE is the TV's, shared by every profile and never saved in one: lang, dream*,
+ *           keyon / keyapps / keydbl / keyhold, autoon*, lockLayout, homebar, shift, note, place, market, feeds, photo, vfps, vres, the
+ *           themes list and "before", the pictures' files. "profile" is the id of the one on now (the live keys ARE that home; its saved
+ *           conf is brought up to date when the person leaves it). None saved (or one) = the one home of today: "profiles" and "profile"
+ *           are then absent and nothing shows. Changed by ONE field, "profile": {"add": {name, kids, empty, main}} | {"switch": id} |
+ *           {"rename": {id, name}} | {"kids": {id, on}} | {"del": id} ([merge] reads it, never stored): a switch is ONE write of the whole
+ *           config, so a kill in between leaves one home or the other, never a half. A kids profile ([kidsNow]) asks TV Home's PIN lock
+ *           ([lockLayout]'s gate) to leave it or to open Customize. A TV Home that has this reports "profilesOk": true (clients get no confs)
  *   infold  the Inputs list shows the connected HDMI ports first and folds the rest (jacks always; a port only when the TV says "disconnected" and its
  *           answers can be trusted) behind a "More inputs" row; default off (nothing new runs)
  *   fixHead the top row (clock, day, greeting, buttons) stays in place while the apps scroll under it; default off (the row scrolls away)
@@ -211,7 +221,7 @@ object HomeConfig {
     const val DOCK_MAX = 6
     const val COLS_MIN = 4; const val COLS_MAX = 8; const val COLS_DEFAULT = 5
     const val ROWS_MAX = 10.0
-    private const val HIDDEN_MAX = 300
+    const val HIDDEN_MAX = 300
     private const val ORDER_MAX = 800
     /** "sky" (in [PLAIN]) is a gradient that follows the sun from where the TV is ([Sun]); its colours are worked out on the TV and repainted every [Sun.REPAINT_MS]. */
     const val SKY = "sky"
@@ -698,6 +708,130 @@ object HomeConfig {
 
     val SHOWS = listOf("showClock", "showDate", "showNet", "showGear", "showAdd", "showSuggest", "showWatch")
 
+    // ---- profiles: saved homes on one TV; the per-person keys are swapped as one ----
+    const val PROFILES_MAX = 5
+    const val PROFILE_NAME_MAX = 16
+    private val PROFILE_ID = Regex("p[0-9]{1,4}")
+    /** What a profile holds: the look ([THEME_KEYS]) and the layout and header it sits in; the rest of the config is the TV's, shared. One list: [pickProfile], the load and the docs read it. */
+    val PROFILE_KEYS: List<String> by lazy {
+        THEME_KEYS + listOf("dock", "hidden", "allow", "order", "folders", "tiles", "qrs", "names", "pics", "frame", "gstyle", "gname", "gtext", "dstyle", "dtext") +
+            HEAD_TYPE.keys + HEAD_FLAGS + SHOWS + listOf("showInputs", "infold", "fixHead", "watchAt")
+    }
+
+    /** [c] (a cleaned config) cut down to [PROFILE_KEYS]. */
+    fun pickProfile(c: JSONObject): JSONObject {
+        val out = JSONObject()
+        for (k in PROFILE_KEYS) if (c.has(k)) out.put(k, c.get(k))
+        return out
+    }
+
+    /**
+     * A kids home shows ONLY the apps its "allow" list names: an app installed later is not on the list, so it never appears there (a kid
+     * must not see new apps). [allowFrom] makes the list when a home becomes a kids one (what it shows now: of [have], the installed apps,
+     * those not hidden); [allowedOnly] is the "hidden" the screens must use for a kids home (every installed app off the list, but the
+     * dock's and a folder's); [allowAfter] keeps the list true when the person edits that home (a hidden list at the cap never adds).
+     */
+    fun allowFrom(conf: JSONObject, have: List<String>): JSONArray { val h = strs(conf.optJSONArray("hidden")).toSet(); return JSONArray(have.filter { it !in h }.take(HIDDEN_MAX)) }
+    fun allowedOnly(conf: JSONObject, have: Collection<String>): List<String> {
+        if (!kidsNow(conf) || !conf.has("allow")) return strs(conf.optJSONArray("hidden"))
+        val allow = strs(conf.optJSONArray("allow")).toSet(); val keep = strs(conf.optJSONArray("dock")).toSet() + Folders.members(conf)
+        return have.filter { it !in allow && it !in keep && Target.kind(it) == Target.Kind.APP }
+    }
+    fun allowAfter(n: JSONObject, have: List<String>): JSONObject {
+        if (!kidsNow(n) || !n.has("allow")) return n
+        val hidden = strs(n.optJSONArray("hidden")); val old = strs(n.optJSONArray("allow"))
+        val loose = hidden.size < HIDDEN_MAX                                    // a list cut at the cap hides only some: it can take away, never give
+        return n.put("allow", JSONArray((if (loose) have else old.filter { it in have }).filter { it !in hidden }.take(HIDDEN_MAX)))
+    }
+
+    fun profileName(s: String) = s.replace(Regex("\\s+"), " ").trim().take(PROFILE_NAME_MAX).trim()
+
+    /** The saved homes: valid ids, names and a conf each, no repeat, [PROFILES_MAX] at most; fewer than two are no profiles at all. */
+    private fun customProfiles(o: JSONObject?): List<JSONObject> {
+        val a = o?.optJSONArray("profiles") ?: return emptyList()
+        val seen = HashSet<String>(); val out = ArrayList<JSONObject>()
+        for (i in 0 until a.length()) {
+            val p = a.optJSONObject(i) ?: continue
+            val id = p.optString("id"); val name = profileName(p.optString("name")); val conf = p.optJSONObject("conf")
+            if (!PROFILE_ID.matches(id) || name.isEmpty() || conf == null || !seen.add(id)) continue
+            out += JSONObject().put("id", id).put("name", name).put("kids", p.optBoolean("kids", false)).put("conf", pickProfile(conf))
+            if (out.size >= PROFILES_MAX) break
+        }
+        return if (out.size < 2) emptyList() else out
+    }
+    /** The id of the profile on now: the saved one [o] names, else the first; "" with no profiles. */
+    private fun activeProfile(o: JSONObject?, list: List<JSONObject>) = list.firstOrNull { it.optString("id") == o?.optString("profile") }?.optString("id") ?: list.firstOrNull()?.optString("id") ?: ""
+    /** Whether the profile on now is a kids one (TV Home then asks the PIN to leave it and to open Customize). */
+    fun kidsNow(c: JSONObject?): Boolean { val l = customProfiles(c); val id = activeProfile(c, l); return l.any { it.optString("id") == id && it.optBoolean("kids") } }
+
+    /** Only the words of the "profile" field, each short and of the right kind (what [forward] lets through). */
+    fun profileOp(o: JSONObject?): JSONObject? {
+        if (o == null) return null
+        val out = JSONObject()
+        o.optJSONObject("add")?.let { a ->
+            val name = profileName(a.optString("name"))
+            if (name.isNotEmpty()) out.put("add", JSONObject().put("name", name).put("kids", a.optBoolean("kids", false)).put("empty", a.optBoolean("empty", false))
+                .put("main", profileName(a.optString("main"))).put("hidden", JSONArray(pkgs(a.optJSONArray("hidden"), HIDDEN_MAX)))
+                .put("have", JSONArray(pkgs(a.optJSONArray("have"), HIDDEN_MAX))))
+        }
+        o.optJSONObject("rename")?.let { r ->
+            val id = r.optString("id"); val name = profileName(r.optString("name"))
+            if (PROFILE_ID.matches(id) && name.isNotEmpty()) out.put("rename", JSONObject().put("id", id).put("name", name))
+        }
+        o.optJSONObject("kids")?.let { k -> k.optString("id").takeIf { PROFILE_ID.matches(it) }?.let { out.put("kids", JSONObject().put("id", it).put("on", k.optBoolean("on", false)).put("have", JSONArray(pkgs(k.optJSONArray("have"), HIDDEN_MAX)))) } }
+        o.optString("del").takeIf { PROFILE_ID.matches(it) }?.let { out.put("del", it) }
+        o.optString("switch").takeIf { PROFILE_ID.matches(it) }?.let { out.put("switch", it) }
+        return if (out.length() == 0) null else out
+    }
+
+    /** [n] (cleaned) with the "profile" field [op] done, in this order: add, rename, kids, del, switch. Everything is written to [n] here and saved by the caller in one write. */
+    private fun doProfile(n: JSONObject, op: JSONObject, usable: (String) -> Boolean): JSONObject {
+        val list = customProfiles(n).map { JSONObject(it.toString()) }.toMutableList()
+        var active = if (list.isEmpty()) "" else activeProfile(n, list)
+        fun entry(id: String) = list.firstOrNull { it.optString("id") == id }
+        fun keepActive() { entry(active)?.put("conf", pickProfile(clean(n))) }     // the live keys are the active home: saved when it is left
+        fun load(id: String) {
+            val conf = entry(id)?.optJSONObject("conf") ?: return
+            for (k in PROFILE_KEYS) n.remove(k)                                    // what the saved home lacks is the default, not the last home's value
+            for (k in conf.keys()) n.put(k, conf.get(k))
+            fixWalls(n, conf, usable)
+            active = id
+        }
+        fun nextId() = "p" + ((list.mapNotNull { it.optString("id").drop(1).toIntOrNull() }.maxOrNull() ?: 0) + 1)
+        op.optJSONObject("add")?.let { a ->
+            if (list.isEmpty()) { list += JSONObject().put("id", "p1").put("name", a.optString("main").ifEmpty { "Home" }).put("kids", false).put("conf", pickProfile(clean(n))); active = "p1" }
+            if (list.size < PROFILES_MAX) {
+                val conf = if (a.optBoolean("empty")) pickProfile(clean(JSONObject().put("hidden", a.optJSONArray("hidden") ?: JSONArray()))) else pickProfile(clean(n))
+                if (a.optBoolean("kids")) conf.put("allow", allowFrom(conf, strs(a.optJSONArray("have")))) else conf.remove("allow")
+                list += JSONObject().put("id", nextId()).put("name", a.optString("name")).put("kids", a.optBoolean("kids")).put("conf", conf)
+            }
+        }
+        op.optJSONObject("rename")?.let { r -> entry(r.optString("id"))?.put("name", r.optString("name")) }
+        op.optJSONObject("kids")?.let { k ->
+            val e = entry(k.optString("id")); val on = k.optBoolean("on")
+            if (e != null) {
+                val c = if (e.optString("id") == active) n else e.optJSONObject("conf") ?: JSONObject()   // the active home is the live keys: its saved conf is old
+                if (on && !e.optBoolean("kids")) c.put("allow", allowFrom(c, strs(k.optJSONArray("have")))) else if (!on) c.remove("allow")
+                e.put("kids", on)
+            }
+        }
+        op.optString("del").takeIf { it.isNotEmpty() && entry(it) != null }?.let { id ->
+            if (id == active) { list.removeAll { it.optString("id") == id }; list.firstOrNull()?.let { load(it.optString("id")) } }   // the home on is gone: the first of the rest comes up
+            else list.removeAll { it.optString("id") == id }
+        }
+        op.optString("switch").takeIf { it.isNotEmpty() && it != active && entry(it) != null }?.let { id -> keepActive(); load(id) }
+        if (list.size < 2) { n.remove("profiles"); n.remove("profile"); return n }  // one home is no choice: the one of today, with what is live
+        n.put("profiles", JSONArray(list)).put("profile", active)
+        return n
+    }
+
+    /** [n]'s walls after a saved look [conf] was put in it: a picture or video that is gone is skipped, as the rotation skips it; nothing usable at all: Night. */
+    private fun fixWalls(n: JSONObject, conf: JSONObject, usable: (String) -> Boolean) {
+        val walls = strs(conf.optJSONArray("walls")).filter(usable)
+        val wall = conf.optString("wall").takeIf(usable) ?: walls.firstOrNull() ?: "night"
+        n.put("walls", JSONArray(walls.ifEmpty { listOf(wall) })).put("wall", wall)
+    }
+
     /** [c] (a cleaned config) cut down to a theme's settings, the QR widgets left out: their codes (and a Wi-Fi password) are not a look. */
     fun pickTheme(c: JSONObject): JSONObject {
         val out = JSONObject()
@@ -845,9 +979,7 @@ object HomeConfig {
             n.put("widgets", JSONArray(strs(conf.optJSONArray("widgets")) + qr))
             n.put("wsize", JSONObject(conf.optJSONObject("wsize")?.toString() ?: "{}").also { m -> now.optJSONObject("wsize")?.let { g -> for (x in g.keys()) if (x in HomeQr.KEYS) m.put(x, g.get(x)) } })
             // a picture or video that is gone is skipped, as the rotation skips it; nothing usable at all: Night
-            val walls = strs(conf.optJSONArray("walls")).filter(usable)
-            val wall = conf.optString("wall").takeIf(usable) ?: walls.firstOrNull() ?: "night"
-            n.put("walls", JSONArray(walls.ifEmpty { listOf(wall) })).put("wall", wall)
+            fixWalls(n, conf, usable)
             // a ready-made theme's live widgets: put FIRST in the grid and kept beside the person's own (never replaced); one whose provider is not here is skipped
             ready.firstOrNull { it.id == id }?.live?.filter(liveOk)?.takeIf { it.isNotEmpty() }?.let { add ->
                 n.put("tiles", JSONArray((add + strs(n.optJSONArray("tiles"))).distinct().take(TILES_MAX)))
@@ -944,6 +1076,8 @@ object HomeConfig {
             .put("pics", pics(o.optJSONObject("pics")))
             .put("frame", JSONArray(frame(o.optJSONArray("frame"))))
             .put("themes", JSONArray(customThemes(o)))
+            .also { out -> customProfiles(o).let { l -> if (l.isNotEmpty()) out.put("profiles", JSONArray(l)).put("profile", activeProfile(o, l)) } }   // none (or one): the one home of today, no key
+            .also { out -> if (o.has("allow")) out.put("allow", JSONArray(pkgs(o.optJSONArray("allow"), HIDDEN_MAX))) }   // a kids home's list of apps (see [allowedOnly]); absent = no list
             .also { out -> before(o)?.let { out.put(BEFORE, it) } }
             .put("widgets", JSONArray(widgets))
             .put("wsize", sizes(o, widgets))
@@ -968,6 +1102,7 @@ object HomeConfig {
             c.put("wsize", out)
         }
         themeOp(o.optJSONObject("theme"))?.let { c.put("theme", it) }   // an operation, not a setting: it is not in [clean]
+        profileOp(o.optJSONObject("profile"))?.let { c.put("profile", it) }   // the same: an operation (and "profiles" / "profile" as stored are never taken from a client)
         // "wopt" is a delta (what the client changed, defaults included: a value set back to the default must reach the TV); the options
         // of widgets this client does not know (a newer TV Home's, read back from it) pass too, TV Home's own [clean] decides
         c.remove("wopt")
@@ -1007,10 +1142,11 @@ object HomeConfig {
     /** [old] with the fields [change] has (any of them), cleaned. [usable]: whether a wall's file is there, [liveOk] whether a live widget is on offer (a theme's apply passes over one that is not). */
     fun merge(old: JSONObject, change: JSONObject, liveOk: (String) -> Boolean = { true }, usable: (String) -> Boolean = { true }): JSONObject {
         val n = JSONObject(clean(old).toString())
-        for (k in change.keys()) if (k != "theme" && k != "wopt" && k != "wstyle") n.put(k, change.get(k))
+        for (k in change.keys()) if (k != "theme" && k != "profile" && k != "profiles" && k != "wopt" && k != "wstyle") n.put(k, change.get(k))
         if (change.has("wopt") || change.has("wstyle")) n.put("wopt", woptMerge(clean(old).optJSONObject("wopt"), change))
         if (change.has("wall") && !change.has("walls")) n.put("walls", JSONArray().put(change.get("wall")))   // a client that picks one: the set is that one
         themeOp(change.optJSONObject("theme"))?.let { doTheme(n, it, usable, liveOk) }
+        profileOp(change.optJSONObject("profile"))?.let { doProfile(n, it, usable) }
         return clean(n)
     }
 

@@ -44,7 +44,8 @@ const homeKeyName = (code) => HOME_KEY_WORDS[code] ? T(HOME_KEY_WORDS[code]) : c
 const homeThemeName = (t) => (t.names || {})[window.LANG] || (t.names || {}).en || t.id;   // a ready-made theme's name in the page's language (the signed list's)
 const HOME_THEME_KEYS = ['wall', 'walls', 'wurl', 'wcol', 'wdir', 'wmode', 'wsnap', 'wkeep', 'wevery', 'shade', 'wfit', 'wfade', 'widgets', 'wsize', 'wopt', 'wplace', 'cols', 'center', 'rows', 'focus', 'tstyle', 'accent', 'motion', 'anim', 'clock24', 'greet'];   // HomeConfig.THEME_KEYS (tvcopy.test.js keeps them equal)
 const HOME_THEME_FILE_MAX = 32768;                                 // a theme file is a few KB; more is not one
-const HOME_THEMES_MAX = 12;                                           // HomeConfig.THEMES_MAX
+const HOME_PROFILES_MAX = 5, HOME_PROFILE_NAME_MAX = 16;              // HomeConfig.PROFILES_MAX, PROFILE_NAME_MAX
+const HOME_THEMES_MAX = 12;                                          // HomeConfig.THEMES_MAX
 const HOME_PHOTO_MAX = 10;                                            // HomeConfig.PHOTO_MAX
 const HOME_FRAME_MAX = 10;                                            // HomeConfig.FRAME_MAX
 let homeShots = { mine: {}, ready: {}, now: null };                  // the theme previews' backgrounds (TV Home's themeshots), by theme id; now: {key, jpg} the wall in use
@@ -737,7 +738,7 @@ async function homeOpen() {
     const c = r.config;
     drawPrev(c);
     drawTiles(c); drawFolders(c);
-    drawThemes(c);
+    drawThemes(c); drawProfiles(c);
     orderHead.hidden = orderBox.hidden = c.order === undefined;      // a TV Home older than its own order
     if (c.order !== undefined) orderDraw(c, r.apps);
     hidden.replaceChildren(...c.hidden.map((p) => row(p, [el('button', { type: 'button', className: 'small', textContent: T('home.show'), onclick: () => send({ hidden: c.hidden.filter((x) => x !== p) }) })])));
@@ -1230,6 +1231,36 @@ async function homeOpen() {
     put(themeNote, 'textContent', T(themeSave.disabled ? 'home.theme_full' : 'home.theme_note'));
   }
 
+  // profiles: saved homes on one TV (HomeConfig "profiles" / "profile", issue #46); a TV Home older than them reports no "profilesOk" and the part hides
+  const profHint = el('p', { className: 'note', textContent: T('home.prof_hint') }), profList = el('div', { className: 'list proflist' });
+  const profName = el('input', { type: 'text', maxLength: HOME_PROFILE_NAME_MAX, placeholder: T('home.prof_name_ph'), 'aria-label': T('home.prof_name') });
+  const profKids = el('input', { type: 'checkbox' });
+  const profAdd = (empty) => {
+    const have = (r.config.profiles || []).length;
+    send({ profile: { add: { name: profName.value.trim() || T('home.prof_name_n', { n: (have || 1) + 1 }), kids: profKids.checked, empty, main: T('home.prof_main') } } });
+    profName.value = ''; profKids.checked = false;
+  };
+  const profCopy = el('button', { type: 'button', className: 'primary', textContent: T('home.prof_copy'), onclick: () => profAdd(false) });
+  const profEmpty = el('button', { type: 'button', textContent: T('home.prof_empty'), onclick: () => profAdd(true) });
+  profName.addEventListener('keydown', (e) => { if (e.key === 'Enter') profCopy.click(); });
+  const profNote = el('p', { className: 'note', textContent: T('home.prof_note') });
+  const profLine = el('div', { className: 'line' }, profName, profCopy, profEmpty), profKidsRow = el('label', { className: 'check' }, profKids, el('span', { textContent: T('home.prof_kids_new') }));
+  function drawProfiles(c) {
+    const list = c.profiles || [], full = list.length >= HOME_PROFILES_MAX;
+    profList.replaceChildren(...list.map((p) => {
+      const on = c.profile === p.id;
+      return el('div', { className: 'item' }, el('div', { className: 'name' },
+        el('span', { textContent: p.name + (p.kids ? ' · ' + T('home.prof_kids') : '') + (on ? ' · ' + T('home.prof_on') : '') })),
+        el('div', { className: 'acts' },
+          el('button', { type: 'button', className: 'small' + (on ? '' : ' primary'), textContent: T('home.prof_switch'), disabled: on, onclick: () => send({ profile: { switch: p.id } }) }),
+          el('button', { type: 'button', className: 'small', textContent: T('home.rename_edit'), onclick: async () => { const v = await ask(T('home.prof_name'), { value: p.name, ok: T('home.rename_ok') }); if (v && String(v).trim()) send({ profile: { rename: { id: p.id, name: String(v).trim() } } }); } }),
+          el('button', { type: 'button', className: 'small', textContent: T(p.kids ? 'home.prof_kids_off' : 'home.prof_kids_on'), onclick: () => send({ profile: { kids: { id: p.id, on: !p.kids } } }) }),
+          el('button', { type: 'button', className: 'small danger', textContent: T('home.prof_del'), onclick: async () => { if (await ask(T('home.prof_del_q', { name: p.name }), { ok: T('home.prof_del'), danger: true })) send({ profile: { del: p.id } }); } })));
+    }));
+    profCopy.disabled = profEmpty.disabled = full;
+    put(profNote, 'textContent', T(full ? 'home.prof_full' : 'home.prof_note'));
+  }
+
   const page = homeLink.direct;
   // one block of a page (.hsect): its head, if any, is a small-capitals title; a block with nothing shown hides itself (CSS :has)
   const sect = (head, ...kids) => el('div', { className: 'hsect' }, ...(head ? [typeof head === 'string' ? el('h3', { className: 'secthead', textContent: T(head) }) : head] : []), ...kids);
@@ -1237,6 +1268,7 @@ async function homeOpen() {
   const vFold = UI.card(T('home.v_head'), { fold: true }, vfpsHead, vfps, vresHead, vres);   // the video's own settings, in the videos' part
   const GROUPS = [
     ['themes', 'star', 45, 'home.themes', [themeHint, themeMineHead, themeMine, themeLine, themeNote, themeReadyHead, themeReady, themeCommHead, themeComm]],
+    ['profiles', 'users', 120, 'home.profiles', [profHint, profList, profLine, profKidsRow, profNote]],
     ['bg', 'image', 330, 'home.wall', [multiRow, multiNote, everyHead, every, everyNote, shadeHead, shade, shadeNote, fitHead, fit, fitNote, fadeRow, fadeNote,
       hPhotos, photoAct, wPhotos, holdNote, galHead, gal, credit,                       // the person's own first, as TV Home's own screen
       hOnline, wOnline, pageBox, webHead, webLine, webModeHead, webMode, webEveryHead, webEvery, webKeep, webModeNote, sugHead, sugBox, sugNote,
@@ -1292,6 +1324,8 @@ async function homeOpen() {
   function sums(c) {
     rows.themes.hidden = !c.themesOk;                                // a TV Home older than the themes
     put(subs.themes, 'textContent', !c.themesOk ? '' : !c.theme ? T('home.theme_custom') : ((c.themes || []).find((t) => t.id === c.theme) || {}).name || homeThemeName((c.themesBuiltin || []).find((t) => t.id === c.theme) || { id: c.theme }));
+    rows.profiles.hidden = !c.profilesOk;                            // a TV Home older than profiles
+    put(subs.profiles, 'textContent', !c.profilesOk ? '' : (c.profiles || []).length ? ((c.profiles || []).find((p) => p.id === c.profile) || {}).name || '' : T('home.prof_none'));
     const set = c.wrotate && c.wevery && c.wevery !== 'off' && c.wall !== 'web';
     put(subs.bg, 'textContent', [set ? T('home.sum_bg_set', { n: (c.walls || []).length }) : wallWord(c), c.shadeOk ? T('home.sum_shade', { n: c.shade ?? 50 }) : ''].filter(Boolean).join(' · '));
     put(subs.look, 'textContent', [c.focus !== undefined ? T(c.focus === 'ring' ? 'home.focus_ring' : 'home.focus_glass') : '',

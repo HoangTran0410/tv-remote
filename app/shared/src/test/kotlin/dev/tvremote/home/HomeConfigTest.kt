@@ -805,4 +805,88 @@ class HomeConfigTest {
         assertEquals("pics put back to nothing is a change the page can send", 0, HomeConfig.merge(HomeConfig.clean(JSONObject().put("pics", g)), JSONObject().put("pics", JSONObject())).getJSONObject("pics").length())
         assertTrue(HomeConfig.picPath("0a1b2c3d").endsWith("/files/pics/0a1b2c3d.jpg"))
     }
+
+    // ---- profiles (issue #46) ----
+    private fun pop(json: String) = JSONObject().put("profile", JSONObject(json))
+    private fun ids(c: JSONObject) = c.optJSONArray("profiles")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("id") } } ?: emptyList()
+
+    @Test fun noProfilesIsToday() {
+        val c = HomeConfig.merge(JSONObject(), JSONObject().put("cols", 7))
+        assertFalse(c.has("profiles")); assertFalse(c.has("profile")); assertFalse(HomeConfig.kidsNow(c))
+        assertFalse(HomeConfig.merge(c, JSONObject().put("profiles", JSONArray().put(JSONObject().put("id", "p1").put("name", "x").put("conf", JSONObject()))).put("profile", "p1")).has("profiles"))   // a client cannot write them
+    }
+
+    @Test fun profilesSwitchKeepsEachHomeAndSharesTheTvsKeys() {
+        var c = HomeConfig.merge(JSONObject(), JSONObject().put("wall", "teal").put("cols", 7).put("dock", JSONArray(listOf("a.b"))).put("lang", "fr").put("dream", true).put("keyon", true))
+        c = HomeConfig.merge(c, pop("""{"add":{"name":"Kids","kids":true,"empty":true,"main":"Adults","hidden":["x.y","a.b"]}}"""))
+        assertEquals(listOf("p1", "p2"), ids(c)); assertEquals("p1", c.getString("profile"))
+        assertEquals("Adults", c.getJSONArray("profiles").getJSONObject(0).getString("name"))
+        c = HomeConfig.merge(c, pop("""{"switch":"p2"}"""))
+        assertEquals("p2", c.getString("profile")); assertTrue(HomeConfig.kidsNow(c))
+        assertEquals(HomeConfig.COLS_DEFAULT, c.getInt("cols")); assertEquals(0, c.getJSONArray("dock").length())     // the empty home: defaults, the dock is not the adults'
+        assertEquals(listOf("x.y", "a.b"), (0 until c.getJSONArray("hidden").length()).map { c.getJSONArray("hidden").getString(it) })
+        assertEquals("fr", c.getString("lang")); assertTrue(c.getBoolean("dream")); assertTrue(c.getBoolean("keyon"))   // the TV's own keys stay
+        c = HomeConfig.merge(c, JSONObject().put("cols", 4).put("lang", "vi"))                                    // changes now belong to the kids' home (lang to the TV)
+        c = HomeConfig.merge(c, pop("""{"switch":"p1"}"""))
+        assertEquals(7, c.getInt("cols")); assertEquals("teal", c.getString("wall")); assertEquals("a.b", c.getJSONArray("dock").getString(0)); assertEquals("vi", c.getString("lang"))
+        assertFalse(HomeConfig.kidsNow(c))
+        c = HomeConfig.merge(c, pop("""{"switch":"p2"}"""))
+        assertEquals(4, c.getInt("cols"))                                                                         // the kids' home kept its change
+        assertEquals(c.toString(), HomeConfig.clean(c).toString())                                                // a saved config reads back as it is
+    }
+
+    @Test fun profilesLimitsAndSanitizing() {
+        var c = JSONObject()
+        for (i in 1..HomeConfig.PROFILES_MAX + 3) c = HomeConfig.merge(c, pop("""{"add":{"name":"P$i"}}"""))
+        assertEquals(HomeConfig.PROFILES_MAX, ids(c).size)
+        c = HomeConfig.merge(c, pop("""{"rename":{"id":"p2","name":"  ${"x".repeat(40)}  "},"kids":{"id":"p3","on":true}}"""))
+        assertEquals(HomeConfig.PROFILE_NAME_MAX, c.getJSONArray("profiles").getJSONObject(1).getString("name").length)
+        assertTrue(c.getJSONArray("profiles").getJSONObject(2).getBoolean("kids"))
+        assertEquals("p1", HomeConfig.merge(c, pop("""{"switch":"../x"}""")).getString("profile"))               // a bad or unknown id does nothing
+        assertEquals("p1", HomeConfig.merge(c, pop("""{"switch":"p99"}""")).getString("profile"))
+        assertEquals(null, HomeConfig.profileOp(JSONObject("""{"add":{"name":"  "},"del":"x/y"}""")))
+        val bad = JSONObject().put("profiles", JSONArray().put(JSONObject().put("id", "p1").put("name", "a").put("conf", JSONObject())))     // one home is no choice
+        assertFalse(HomeConfig.clean(bad).has("profiles"))
+    }
+
+    @Test fun profilesDeleteAndKeepOneHome() {
+        var c = HomeConfig.merge(JSONObject(), JSONObject().put("cols", 6))
+        c = HomeConfig.merge(c, pop("""{"add":{"name":"B","empty":true}}"""))
+        c = HomeConfig.merge(c, pop("""{"switch":"p2"}""")); c = HomeConfig.merge(c, JSONObject().put("cols", 3))
+        c = HomeConfig.merge(c, pop("""{"del":"p2"}"""))                                                         // the home on is deleted: the other comes up, one left = no profiles
+        assertFalse(c.has("profiles")); assertEquals(6, c.getInt("cols"))
+        c = HomeConfig.merge(c, pop("""{"add":{"name":"B","kids":true}}""")); c = HomeConfig.merge(c, pop("""{"del":"p9"}"""))
+        assertEquals(2, ids(c).size)
+    }
+
+    @Test fun aKidsHomeShowsOnlyItsListSoALaterAppNeverAppears() {
+        val have = listOf("com.a.one", "com.a.two", "com.a.three")
+        var c = HomeConfig.merge(JSONObject(), JSONObject().put("hidden", JSONArray(listOf("com.a.three"))).put("dock", JSONArray(listOf("com.a.one"))))
+        c = HomeConfig.merge(c, pop("""{"add":{"name":"Kids","kids":true,"have":["com.a.one","com.a.two","com.a.three"]}}"""))
+        c = HomeConfig.merge(c, pop("""{"switch":"p2"}"""))
+        assertEquals(listOf("com.a.one", "com.a.two"), (0 until c.getJSONArray("allow").length()).map { c.getJSONArray("allow").getString(it) })   // what the copy showed
+        val later = have + "com.a.new"                                                                             // installed after the kids home was made
+        assertEquals(listOf("com.a.three", "com.a.new"), HomeConfig.allowedOnly(c, later))                          // the dock's app stays, the new one is off
+        c = HomeConfig.merge(c, pop("""{"switch":"p1"}"""))                                                       // the adult home is not a list: nothing changes there
+        assertFalse(c.has("allow")); assertEquals(listOf("com.a.three"), HomeConfig.allowedOnly(c, later))
+        c = HomeConfig.merge(c, pop("""{"switch":"p2"}"""))
+        c = HomeConfig.merge(c, JSONObject().put("hidden", JSONArray(HomeConfig.allowedOnly(c, later) - "com.a.new")))   // the person shows the new app in the kids home
+        HomeConfig.allowAfter(c, later)
+        assertEquals(listOf("com.a.new", "com.a.one", "com.a.two"), (0 until c.getJSONArray("allow").length()).map { c.getJSONArray("allow").getString(it) }.sorted())
+        val full = JSONObject(c.toString()).put("hidden", JSONArray((1..HomeConfig.HIDDEN_MAX).map { "com.b.p$it" }))   // a hidden list at the cap hides only some: it never gives
+        HomeConfig.allowAfter(full, later + (1..HomeConfig.HIDDEN_MAX).map { "com.b.p$it" })
+        assertTrue(full.getJSONArray("allow").length() <= 3)
+        c = HomeConfig.merge(c, pop("""{"kids":{"id":"p2","on":false}}"""))                                      // not kids any more: no list
+        assertFalse(c.has("allow")); assertFalse(HomeConfig.kidsNow(c))
+        c = HomeConfig.merge(c, pop("""{"kids":{"id":"p2","on":true,"have":["com.a.one"]}}"""))                    // made kids again (the live home): a list again
+        assertEquals(1, c.getJSONArray("allow").length()); assertTrue(HomeConfig.kidsNow(c))
+    }
+
+    @Test fun profileWallOfAGoneVideoFallsBack() {
+        val vid = "vid:abcd1234"
+        var c = HomeConfig.merge(JSONObject(), JSONObject().put("wall", vid).put("walls", JSONArray(listOf(vid))))
+        c = HomeConfig.merge(c, pop("""{"add":{"name":"B"}}""")); c = HomeConfig.merge(c, JSONObject().put("wall", "teal"))
+        c = HomeConfig.merge(c, pop("""{"switch":"p2"}"""), usable = { it != vid })
+        assertEquals("night", c.getString("wall"))
+    }
 }

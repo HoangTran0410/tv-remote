@@ -82,6 +82,18 @@ object Apps {
         return out.values.sortedBy { it.label.lowercase() }
     }
 
+    private var namesAt = 0L
+    private var namesNow: Set<String> = emptySet()
+
+    /** The packages [list] draws from, no labels (cheap: kept 3 s): what a kids home's allow list is measured against. */
+    @Synchronized fun packages(c: Context): Set<String> {
+        val now = System.currentTimeMillis()
+        if (now - namesAt > 3000) { namesNow = CATS.flatMap { cat -> found(c, cat, null).map { it.activityInfo.packageName } }.toSet() - c.packageName; namesAt = now }
+        return namesNow
+    }
+
+    @Synchronized fun forgetPackages() { namesAt = 0L }
+
     /** The one app [pkg], as [list] would have it; null when this screen would not list it (or it is gone). */
     fun one(c: Context, pkg: String): App? {
         val out = LinkedHashMap<String, App>()

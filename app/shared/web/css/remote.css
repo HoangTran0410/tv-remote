@@ -329,6 +329,7 @@ dialog.wset .card { width:min(520px, 94vw); }
 .homeqr-view[hidden] { display:none; }
 .homeask .item { flex-wrap:nowrap; }
 .homeask .item .name { flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.homeask .proflist .item { flex-wrap:wrap; }                     /* a profile's name stays whole: the buttons go under it on a narrow screen */
 .homeask .homew .item { flex-wrap:wrap; }               /* the cards' names are sentences: on a narrow screen the buttons go under */
 .homeask .homew .item .name { white-space:normal; flex:1 1 180px; }
 .homeask .item .acts { flex:none; gap:6px; }
