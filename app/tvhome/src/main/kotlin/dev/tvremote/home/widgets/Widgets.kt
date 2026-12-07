@@ -96,6 +96,7 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
         internal val MEDIUM get() = Font.medium
         internal val BOLD get() = Font.bold
         private val BIG = setOf("system", "usage", "calendar", "weather", "air", "market", "news", "recent", "adblock", "prayer")
+        const val MIN_DESIGN_DP = 700                                  // the row's width before it is scaled up: below it three widgets squeeze their words
         const val BIG_H = 180                                          // dp: the widgets' height, fixed: the favourites stay on screen
         const val ROW_GAP = 16                                          // dp between the two rows of "top2"
         fun rowsH(rows: Int) = BIG_H * rows + ROW_GAP * (rows - 1)
@@ -357,10 +358,19 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
      * scaling changed, so the grid sits under what is seen. A side column has no height to give: 1.
      */
     var scale = 1f
+    /** Room (px) the screen leaves for the row as seen: header above it and one whole app row under it are taken off (0 = unknown). */
+    var seenRoom = 0
+    /** What [scale] comes to: a bigger one stops where the row (and one app row under it) fits, and where its narrower layout still has [MIN_DESIGN_DP]. */
+    private var eff = 1f
     private fun fit(rows: Int) {
         val lp = layoutParams as? LinearLayout.LayoutParams ?: return
-        val s = if (side) 1f else scale
         val h = dp(rowsH(rows))
+        var s = if (side) 1f else scale
+        if (s > 1f) {          // never push the first app row off, never narrow the widgets' words: "tall" is as tall as that allows (1 = normal)
+            if (seenRoom > 0) s = minOf(s, seenRoom.toFloat() / h)
+            s = minOf(s, (a.resources.displayMetrics.widthPixels - dp(96)).toFloat() / dp(MIN_DESIGN_DP)).coerceAtLeast(1f)
+        }
+        eff = s
         val w = if (s == 1f) -1 else Math.round((a.resources.displayMetrics.widthPixels - dp(96)) / s)
         val under = Math.round(h * (s - 1f))
         if (!side && (lp.height != h || lp.width != w || lp.bottomMargin != under)) { lp.height = h; lp.width = w; lp.bottomMargin = under; layoutParams = lp }
@@ -368,7 +378,7 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
     }
 
     /** The row's bottom as the person sees it (px, in its parent): [fit] scales it from its top, [getBottom] is the unscaled layout. */
-    fun seenBottom() = top + Math.round(height * (if (side) 1f else scale))
+    fun seenBottom() = top + Math.round(height * (if (side) 1f else eff))
 
     fun show(want: List<String>, f: Facts, note: String, label: (String) -> String, sizes: JSONObject = JSONObject(), qrs: JSONObject = JSONObject()) {
         val keep = hot.firstOrNull { it.hasFocus() }?.tag
@@ -402,7 +412,7 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
         val line: LinearLayout = if (shownRows > 1) LinearLayout(a).apply { orientation = HORIZONTAL; clipChildren = false; clipToPadding = false
             gravity = if (Store.get(a).optBoolean("center", false)) Gravity.CENTER_HORIZONTAL else Gravity.START
             this@Widgets.addView(this, LayoutParams(-1, dp(BIG_H)).apply { if (r > 0) topMargin = dp(ROW_GAP) }) } else this
-        val room = (if (side) sideW(a.resources.displayMetrics) else if (width > 0) width else Math.round((a.resources.displayMetrics.widthPixels - dp(96)) / scale)) - gap * (if (side) 0 else packed.cols.size - 1)
+        val room = (if (side) sideW(a.resources.displayMetrics) else if (width > 0) width else Math.round((a.resources.displayMetrics.widthPixels - dp(96)) / eff)) - gap * (if (side) 0 else packed.cols.size - 1)
         val sum = maxOf(HomeConfig.FLOOR, packed.cols.sumOf { it.weight })
         packed.cols.forEachIndexed { i, col ->
             val w = if (side) room else room * col.weight / sum

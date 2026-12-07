@@ -708,6 +708,8 @@ class HomeActivity : Activity() {
     /** Where the widgets sit ([HomeConfig] "wplace"): top (the row under the top bar), left / right (a column beside the grid). */
     private fun place() = conf.optString("wplace").takeIf { it in HomeConfig.WPLACES } ?: HomeConfig.WPLACES[0]
     /** The gap between app tiles, across and down ("tgap": tight / normal / wide; [GRID_GAP] is the normal one). */
+    /** About one app row's height before the grid is laid out (tiles are about 0.56 as tall as wide). */
+    private fun tileRowEstimate() = ((resources.displayMetrics.widthPixels - dp(96) - (gridCols() - 1) * gridGap()) / gridCols() * 0.56f).toInt()
     private fun gridGap() = dp(HomeConfig.tgapDp(conf.optString("tgap")))
     /** The widgets stand in a column beside the grid now (and there are some). */
     private fun sideNow() = HomeConfig.side(place()) && !noWidgets
@@ -820,6 +822,7 @@ class HomeActivity : Activity() {
         if (none) noWidgets = true                                    // else kept until the read says: reset to false here, chosen widgets with nothing to show rebuilt the grid without end
         widgets.roomPx = (if (scroll.height > 0) scroll.height else resources.displayMetrics.heightPixels) - (if (head.bottom > 0) head.bottom else dp(118)) - dp(SIDE_TOP) - dp(16)   // two full blocks (2 x 180 + 12) under a head with the time (126 dp): 20 dp less above them than the row has, they fit
         widgets.scale = HomeConfig.wheightScale(conf.optString("wheight"))   // before hold / show: they lay the row out for it
+        widgets.seenRoom = (resources.displayMetrics.heightPixels - ((widgets.parent as? View)?.top?.takeIf { it > 0 } ?: dp(150)) - dp(36) - dp(HomeConfig.tgapDp(conf.optString("tgap"))) - tileRowEstimate()).coerceAtLeast(0)
         peek()                                                        // the grid's margin is peek()'s alone: set here too, every minute's read made it jump
         if (none) { widgets.visibility = View.GONE; placedSet(emptyList()); return }
         val sig = want.joinToString(",") + "|" + note.isNotEmpty()
