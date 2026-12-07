@@ -1084,7 +1084,7 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 
 > 💡 Giờ đi ngủ, giới hạn và lịch chờ khi đồng hồ TV còn sai sau khi bật (có box khởi động với sai năm). Giờ theo đồng hồ TV; TV khác múi giờ thì trang báo.
 
-> 💡 TV Home có nhiều hồ sơ? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ có giới hạn riêng, hồ sơ không đặt gì thì không bị giới hạn. PIN dùng chung.
+> 💡 Nhiều hồ sơ TV Home? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ khóa riêng. PIN dùng chung.
 
 ## Màn hình chào
 
@@ -1115,7 +1115,7 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 
 > 💡 Chỉ vài khung giờ: **＋ Thêm khung giờ** ở thẻ **📺 Tổng giờ xem TV** (Chế độ trẻ em) (vd 6:00–12:00 tối đa 1 giờ). Ngoài khung không giới hạn.
 
-> 💡 TV Home có nhiều hồ sơ? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ có giới hạn riêng, hồ sơ không đặt gì thì không bị giới hạn. PIN dùng chung.
+> 💡 Nhiều hồ sơ TV Home? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ khóa riêng. PIN dùng chung.
 
 ## Chế độ trẻ em: thiết lập nhanh
 
@@ -1129,7 +1129,7 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 
 > 💡 Tắt chế độ trẻ em: nút **Tắt chế độ trẻ em** trên thẻ Chế độ trẻ em, hoặc ô cùng tên trên màn hình TV Setup (hỏi PIN).
 
-> 💡 TV Home có nhiều hồ sơ? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ có giới hạn riêng, hồ sơ không đặt gì thì không bị giới hạn. PIN dùng chung.
+> 💡 Nhiều hồ sơ TV Home? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ khóa riêng. PIN dùng chung.
 
 ## Khóa app bằng mã PIN
 
@@ -1148,7 +1148,7 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 
 > 💡 Tắt chế độ trẻ em: nút đỏ **Tắt chế độ trẻ em** ở thẻ này hoặc màn hình chính TV Setup, hay TV Home → **Cài đặt nhanh**.
 
-> 💡 TV Home có nhiều hồ sơ? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ có giới hạn riêng, hồ sơ không đặt gì thì không bị giới hạn. PIN dùng chung.
+> 💡 Nhiều hồ sơ TV Home? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ khóa riêng. PIN dùng chung.
 
 ## Lịch mở app theo ngày và giờ
 
@@ -1164,7 +1164,7 @@ Trong giờ không hỏi PIN, trừ app đã khóa bằng [mã PIN](#lock). Cho 
 
 > 💡 Cần TV Setup bản mới (nhiều khung giờ cần bản mới hơn). Lịch chạy ngay trên TV, không cần điện thoại bật. Không chặn được riêng YouTube Shorts: chỉ chặn được cả app.
 
-> 💡 TV Home có nhiều hồ sơ? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ có giới hạn riêng, hồ sơ không đặt gì thì không bị giới hạn. PIN dùng chung.
+> 💡 Nhiều hồ sơ TV Home? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ khóa riêng. PIN dùng chung.
 
 ## Cảnh (một nút làm nhiều việc)
 

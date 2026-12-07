@@ -10,4 +10,4 @@
 
 > 💡 Bedtime, limits and schedules wait while the TV's clock is still wrong after it starts (some boxes boot in the wrong year). Times follow the TV's clock; if the TV is in another time zone, the page says so.
 
-> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.
+> 💡 Several TV Home profiles? Pick **For** at the top of ⏰ Auto: each has its own locks. The PIN is shared.

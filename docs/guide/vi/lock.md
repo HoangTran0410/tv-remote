@@ -15,4 +15,4 @@
 
 > 💡 Tắt chế độ trẻ em: nút đỏ **Tắt chế độ trẻ em** ở thẻ này hoặc màn hình chính TV Setup, hay TV Home → **Cài đặt nhanh**.
 
-> 💡 TV Home có nhiều hồ sơ? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ có giới hạn riêng, hồ sơ không đặt gì thì không bị giới hạn. PIN dùng chung.
+> 💡 Nhiều hồ sơ TV Home? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ khóa riêng. PIN dùng chung.

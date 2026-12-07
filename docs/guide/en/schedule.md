@@ -12,4 +12,4 @@ No PIN is asked inside the window, unless the app also has a [PIN lock](lock.md)
 
 > 💡 Needs a recent TV Setup (several windows need a newer one). The schedule runs on the TV itself, no phone needs to stay on. It cannot block YouTube Shorts alone, only the whole app.
 
-> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.
+> 💡 Several TV Home profiles? Pick **For** at the top of ⏰ Auto: each has its own locks. The PIN is shared.

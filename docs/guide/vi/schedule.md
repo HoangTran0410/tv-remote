@@ -12,4 +12,4 @@ Trong giờ không hỏi PIN, trừ app đã khóa bằng [mã PIN](lock.md). Ch
 
 > 💡 Cần TV Setup bản mới (nhiều khung giờ cần bản mới hơn). Lịch chạy ngay trên TV, không cần điện thoại bật. Không chặn được riêng YouTube Shorts: chỉ chặn được cả app.
 
-> 💡 TV Home có nhiều hồ sơ? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ có giới hạn riêng, hồ sơ không đặt gì thì không bị giới hạn. PIN dùng chung.
+> 💡 Nhiều hồ sơ TV Home? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ khóa riêng. PIN dùng chung.

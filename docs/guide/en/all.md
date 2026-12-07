@@ -1084,7 +1084,7 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 > 💡 Bedtime, limits and schedules wait while the TV's clock is still wrong after it starts (some boxes boot in the wrong year). Times follow the TV's clock; if the TV is in another time zone, the page says so.
 
-> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.
+> 💡 Several TV Home profiles? Pick **For** at the top of ⏰ Auto: each has its own locks. The PIN is shared.
 
 ## Welcome screen
 
@@ -1115,7 +1115,7 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 > 💡 Some hours only: **＋ Add a time window** on the **📺 Total TV time** card (Kids mode) (e.g. 6:00–12:00, at most 1 hour). Outside windows, no limit.
 
-> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.
+> 💡 Several TV Home profiles? Pick **For** at the top of ⏰ Auto: each has its own locks. The PIN is shared.
 
 ## Kids mode: quick setup
 
@@ -1129,7 +1129,7 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 > 💡 Turn kids mode off: **Turn off kids mode** on the Kids mode card, or the same tile on TV Setup's screen (asks the PIN).
 
-> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.
+> 💡 Several TV Home profiles? Pick **For** at the top of ⏰ Auto: each has its own locks. The PIN is shared.
 
 ## Lock apps with a PIN
 
@@ -1142,13 +1142,13 @@ Once unlocked it stays open until another app comes up or the TV turns off; open
 > 💡 Needs TV Setup. The PIN is kept only on the TV (hashed), never sent anywhere.
 
 1. **🛡️ Kids mode** (same Auto tab): **⚡ Quick setup** does it in one tap, or pick **Lock some apps** / **Kids' apps only**. Other apps ask for a code; TV settings stay locked.
-2. Open **Other ways to unlock** to add **Google Authenticator** (scan the QR, type 6 digits; the TV clock must be right, the page warns if off) or ask a parent on Telegram.
-3. Save the 8 **backup codes** when adding Authenticator (each works once). If a child may know the PIN: change it, or turn it off once Authenticator is on.
+2. Open **Other ways to unlock** to add **Google Authenticator** (scan the QR, type 6 digits) or ask a parent on Telegram.
+3. Save the 8 **backup codes** (each works once). If a child may know the PIN, change it.
 4. **Open 30 min / 1 hour / 2 hours / Rest of today**, **Lock now**, and the **📺 Total TV time** card per day (+30 min when needed).
 
 > 💡 Turn Kids mode off: the red **Turn off kids mode** button here, on TV Setup's main screen, or TV Home → **Quick settings**.
 
-> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.
+> 💡 Several TV Home profiles? Pick **For** at the top of ⏰ Auto: each has its own locks. The PIN is shared.
 
 ## App schedule: days and hours
 
@@ -1164,7 +1164,7 @@ No PIN is asked inside the window, unless the app also has a [PIN lock](#lock). 
 
 > 💡 Needs a recent TV Setup (several windows need a newer one). The schedule runs on the TV itself, no phone needs to stay on. It cannot block YouTube Shorts alone, only the whole app.
 
-> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.
+> 💡 Several TV Home profiles? Pick **For** at the top of ⏰ Auto: each has its own locks. The PIN is shared.
 
 ## Scenes (one tap, many steps)
 
