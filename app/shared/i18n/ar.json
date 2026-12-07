@@ -5282,12 +5282,9 @@
  "home.prof_empty": "شاشة فارغة",
  "home.prof_note": "يبدأ الملف الجديد كنسخة من هذه الشاشة أو فارغًا. حتى 5.",
  "home.prof_full": "الحد الأقصى 5 ملفات.",
- "home.prof_kids_new": "ملف الأطفال (يطلب رمز PIN للخروج منه أو تعديله)",
- "home.prof_kids": "الأطفال",
+ "home.prof_limited": "محدود",
  "home.prof_on": "الحالي",
  "home.prof_switch": "تبديل",
- "home.prof_kids_on": "اجعله للأطفال",
- "home.prof_kids_off": "إلغاء الأطفال",
  "home.prof_del": "حذف",
  "home.prof_del_q": "حذف {name}؟ تختفي شاشته الرئيسية وتبقى التطبيقات.",
  "home.prof_none": "لا يوجد"

@@ -14,7 +14,7 @@ import org.json.JSONObject
 object Store {
     var onChange: (() -> Unit)? = null                                // the screen, while it exists; changes come on the main thread
 
-    private fun prefs(c: Context) = c.getSharedPreferences("home", Context.MODE_PRIVATE)
+    internal fun prefs(c: Context) = c.getSharedPreferences("home", Context.MODE_PRIVATE)
 
     /**
      * The settings as they are now: motion starts off on a weak box (little RAM) until someone chooses, and "dream" is what the
@@ -57,7 +57,7 @@ object Store {
         // on until someone turns it off: older builds saved "off" for 2 GB boxes nobody had asked (it costs no memory, only frames)
         if (!prefs(c).getBoolean("anim_chosen", false)) conf.put("anim", true)
         conf.put("dream", Dream.isOn(c))
-        if (HomeConfig.kidsNow(conf) && conf.has("allow")) conf.put("hidden", org.json.JSONArray(HomeConfig.allowedOnly(conf, Apps.packages(c))))   // a kids home: only its list, an app installed later stays off (HomeConfig.allowFrom)
+        ProfileLimits.only(c, HomeConfig.activeId(conf))?.let { conf.put("hidden", org.json.JSONArray(HomeConfig.onlyHidden(conf, it, Apps.packages(c)))) }   // TV Setup limits this profile to a list: an app installed later is not on it, so it stays off
         return conf.put("theme", themeNow(conf))
     }
 
@@ -89,8 +89,8 @@ object Store {
             .put("qrOk", true)                                    // QR widgets (an older one would clean them away)
             .put("foldersOk", true)                               // folders on the grid (HomeConfig "folders", "folder:<id>" in tiles and order)
             .put("infoOk", true)                                  // the market and news widgets, own RSS links ("feeds"), the weather map
-            .put("profilesOk", true)                              // profiles: saved homes (HomeConfig "profiles", "profile"); the clients read names and kids, not each home's settings
-            .also { o -> o.optJSONArray("profiles")?.let { a -> o.put("profiles", org.json.JSONArray((0 until a.length()).map { i -> a.getJSONObject(i).let { p -> JSONObject().put("id", p.getString("id")).put("name", p.getString("name")).put("kids", p.optBoolean("kids")) } })) } }
+            .put("profilesOk", true)                              // profiles: saved homes (HomeConfig "profiles", "profile"); the clients read names and which are limited, not each home's settings
+            .also { o -> o.optJSONArray("profiles")?.let { a -> o.put("profiles", org.json.JSONArray((0 until a.length()).map { i -> a.getJSONObject(i).let { p -> JSONObject().put("id", p.getString("id")).put("name", p.getString("name")).put("limited", ProfileLimits.limited(c, p.getString("id"))) } })) } }
             .put("themesOk", true)                                // themes (HomeConfig "theme"): the ready-made ones ([get] has which look is on now)
             .put("themesBuiltin", org.json.JSONArray(HomeConfig.ready.map { r -> JSONObject().put("id", r.id).put("names", JSONObject(r.names)).put("conf", r.conf).put("look", r.look).put("tiles", org.json.JSONArray(r.live)).also { o -> if (r.community) o.put("community", true).put("by", r.by) } }))
             .let { Keys.report(c, it) }                           // keys that open apps: "keysOk", and whether TV Setup took them
@@ -162,7 +162,6 @@ object Store {
         if (change.has("dream")) Dream.set(c, change.optBoolean("dream"))
         val n = HomeConfig.merge(get(c), change, { k -> LiveWidgets.status(c) == LiveWidgets.OK && LiveWidgets.available(c).any { it.key == k } },
             { it == HomeConfig.BING || Walls.usable(c, it) })
-        if (change.has("hidden") || change.has("dock") || change.has("folders")) HomeConfig.allowAfter(n, Apps.packages(c).toList())   // a kids home edited: its list follows what it shows           // Bing is fetched once it shows, so a theme with it is not turned into Night on a TV that has none yet
         if (change.has("wall")) Videos.forgetPerf(c, change.optString("wall"))   // a video that was too slow gets another try when it is chosen again
         val e = prefs(c).edit().putString("conf", n.toString())
         val switched = change.optJSONObject("profile")?.let { it.has("switch") || it.has("del") } == true   // another home: its own background
@@ -174,6 +173,7 @@ object Store {
         synchronized(this) { themeKey = null }                    // [raw] is still the text before this change
         val out = effective(c, JSONObject(n.toString()))
         change.optJSONObject("theme")?.let { ThemeShots.after(c, it, n) }   // the previews' pictures: taken when a theme is saved, dropped when it goes
+        if (change.has("profile")) ProfileLimits.announce(c, n)            // TV Setup is told which profile is on (a change of the list or of the one on)
         onChange?.invoke()
         return out
     }
@@ -184,12 +184,10 @@ object Store {
      */
     private fun tuckForProfile(c: Context, change: JSONObject): JSONObject {
         val op = change.optJSONObject("profile") ?: return change
-        val add = op.optJSONObject("add"); val kids = op.optJSONObject("kids")
-        if (add == null && kids == null) return change
+        if (op.optJSONObject("add") == null) return change
         val all = Apps.packages(c).sorted().take(300)                          // 300 = HomeConfig HIDDEN_MAX
         val out = JSONObject(change.toString()); val o = out.getJSONObject("profile")
-        o.optJSONObject("add")?.let { it.put("have", org.json.JSONArray(all)); if (it.optBoolean("empty")) it.put("hidden", org.json.JSONArray(all)) }
-        o.optJSONObject("kids")?.put("have", org.json.JSONArray(all))             // the list a kids home is made from: what is installed now
+        o.optJSONObject("add")?.let { if (it.optBoolean("empty")) it.put("hidden", org.json.JSONArray(all)) }
         return out
     }
 

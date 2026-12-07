@@ -886,7 +886,7 @@
   "pf_none": "Chưa có",
   "pf_hint": "OK: đổi hồ sơ · giữ OK: thêm",
   "pf_who": "Ai đang xem?",
-  "pf_kids": "Trẻ em",
+  "pf_limited": "Có giới hạn",
   "pf_add_copy": "Thêm: sao chép màn hình này",
   "pf_add_empty": "Thêm: màn hình trống",
   "pf_name_q": "Đặt tên hồ sơ",
@@ -895,11 +895,11 @@
   "pf_main": "Chính",
   "pf_full": "Tối đa 5 hồ sơ",
   "pf_rename": "Đổi tên",
-  "pf_kids_sw": "Hồ sơ trẻ em",
-  "pf_kids_sub": "Hỏi PIN để rời đi hoặc sửa",
   "pf_del": "Xoá hồ sơ",
   "pf_del_q": "Xoá hồ sơ này?",
   "pf_del_note": "Màn hình của nó mất, các app vẫn còn.",
+  "pf_limits": "Giới hạn…",
+  "pf_limits_note": "Đặt giới hạn trong app điện thoại hoặc máy tính: tab Tự động, rồi chọn hồ sơ này.",
   "pf_manage": "Quản lý hồ sơ…",
   "pf_chip": "Hồ sơ: %s"
 }

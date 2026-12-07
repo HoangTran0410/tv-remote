@@ -1234,27 +1234,25 @@ async function homeOpen() {
   // profiles: saved homes on one TV (HomeConfig "profiles" / "profile", issue #46); a TV Home older than them reports no "profilesOk" and the part hides
   const profHint = el('p', { className: 'note', textContent: T('home.prof_hint') }), profList = el('div', { className: 'list proflist' });
   const profName = el('input', { type: 'text', maxLength: HOME_PROFILE_NAME_MAX, placeholder: T('home.prof_name_ph'), 'aria-label': T('home.prof_name') });
-  const profKids = el('input', { type: 'checkbox' });
   const profAdd = (empty) => {
     const have = (r.config.profiles || []).length;
-    send({ profile: { add: { name: profName.value.trim() || T('home.prof_name_n', { n: (have || 1) + 1 }), kids: profKids.checked, empty, main: T('home.prof_main') } } });
-    profName.value = ''; profKids.checked = false;
+    send({ profile: { add: { name: profName.value.trim() || T('home.prof_name_n', { n: (have || 1) + 1 }), empty, main: T('home.prof_main') } } });
+    profName.value = '';
   };
   const profCopy = el('button', { type: 'button', className: 'primary', textContent: T('home.prof_copy'), onclick: () => profAdd(false) });
   const profEmpty = el('button', { type: 'button', textContent: T('home.prof_empty'), onclick: () => profAdd(true) });
   profName.addEventListener('keydown', (e) => { if (e.key === 'Enter') profCopy.click(); });
   const profNote = el('p', { className: 'note', textContent: T('home.prof_note') });
-  const profLine = el('div', { className: 'line' }, profName, profCopy, profEmpty), profKidsRow = el('label', { className: 'check' }, profKids, el('span', { textContent: T('home.prof_kids_new') }));
+  const profLine = el('div', { className: 'line' }, profName, profCopy, profEmpty);
   function drawProfiles(c) {
     const list = c.profiles || [], full = list.length >= HOME_PROFILES_MAX;
     profList.replaceChildren(...list.map((p) => {
       const on = c.profile === p.id;
       return el('div', { className: 'item' }, el('div', { className: 'name' },
-        el('span', { textContent: p.name + (p.kids ? ' · ' + T('home.prof_kids') : '') + (on ? ' · ' + T('home.prof_on') : '') })),
+        el('span', { textContent: p.name + (p.limited ? ' · ' + T('home.prof_limited') : '') + (on ? ' · ' + T('home.prof_on') : '') })),
         el('div', { className: 'acts' },
           el('button', { type: 'button', className: 'small' + (on ? '' : ' primary'), textContent: T('home.prof_switch'), disabled: on, onclick: () => send({ profile: { switch: p.id } }) }),
           el('button', { type: 'button', className: 'small', textContent: T('home.rename_edit'), onclick: async () => { const v = await ask(T('home.prof_name'), { value: p.name, ok: T('home.rename_ok') }); if (v && String(v).trim()) send({ profile: { rename: { id: p.id, name: String(v).trim() } } }); } }),
-          el('button', { type: 'button', className: 'small', textContent: T(p.kids ? 'home.prof_kids_off' : 'home.prof_kids_on'), onclick: () => send({ profile: { kids: { id: p.id, on: !p.kids } } }) }),
           el('button', { type: 'button', className: 'small danger', textContent: T('home.prof_del'), onclick: async () => { if (await ask(T('home.prof_del_q', { name: p.name }), { ok: T('home.prof_del'), danger: true })) send({ profile: { del: p.id } }); } })));
     }));
     profCopy.disabled = profEmpty.disabled = full;
@@ -1268,7 +1266,7 @@ async function homeOpen() {
   const vFold = UI.card(T('home.v_head'), { fold: true }, vfpsHead, vfps, vresHead, vres);   // the video's own settings, in the videos' part
   const GROUPS = [
     ['themes', 'star', 45, 'home.themes', [themeHint, themeMineHead, themeMine, themeLine, themeNote, themeReadyHead, themeReady, themeCommHead, themeComm]],
-    ['profiles', 'users', 120, 'home.profiles', [profHint, profList, profLine, profKidsRow, profNote]],
+    ['profiles', 'users', 120, 'home.profiles', [profHint, profList, profLine, profNote]],
     ['bg', 'image', 330, 'home.wall', [multiRow, multiNote, everyHead, every, everyNote, shadeHead, shade, shadeNote, fitHead, fit, fitNote, fadeRow, fadeNote,
       hPhotos, photoAct, wPhotos, holdNote, galHead, gal, credit,                       // the person's own first, as TV Home's own screen
       hOnline, wOnline, pageBox, webHead, webLine, webModeHead, webMode, webEveryHead, webEvery, webKeep, webModeNote, sugHead, sugBox, sugNote,
