@@ -589,6 +589,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (box refused / no Allow / not paired), not a code fault"
  },
+ "18b948374f48c8a452eff2e5|0.60.0": {
+  "at": "2026-12-07T23:41:43+07:00",
+  "n": 1,
+  "note": "Fullscreen refused (WebView/frame): unhandled rejection; falls back to filling the page"
+ },
  "18d5207d7465e70cbd3ae5b1|0.26.3": {
   "at": "2026-10-26T21:47:44+07:00",
   "n": 1,
