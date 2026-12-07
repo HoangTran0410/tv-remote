@@ -18,7 +18,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * This phone's scenes (see Scenes.kt for what a scene is). Edited on the Automation tab of the Manage screen (the web page),
+ * This phone's scenes (see Scenes.kt for what a scene is). Edited on the Auto tab of the Manage screen (the web page),
  * run from the remote's 🎬 button, the home screen widget, the Quick Settings tile and the app icon's shortcuts; all of those
  * are refreshed here whenever the list changes.
  */

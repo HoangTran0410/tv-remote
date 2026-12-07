@@ -73,7 +73,7 @@ Without ADB the Manage page shows you how to turn it on: tap **🧭 Turn ADB on 
 
 A small app on the TV: it runs the TV's web page, the sleep timer, app limits and more.
 
-> 📱 **Have the phone or computer app? No Downloader needed.** Pick the TV (ADB on), open **Manage → ⏰ Automation**, press **⚡ Install TV Setup on the TV**. If the TV asks about Play Protect, choose Install anyway.
+> 📱 **Have the phone or computer app? No Downloader needed.** Pick the TV (ADB on), open **Manage → ⏰ Auto**, press **⚡ Install TV Setup on the TV**. If the TV asks about Play Protect, choose Install anyway.
 
 ### Only the TV: install with Downloader
 
@@ -954,7 +954,7 @@ No phone or computer at hand? Do it on the TV itself with the TV's own remote.
 
 1. Open **TV Setup** on the TV.
 2. Choose **Manage on this TV**. The TV then asks: scan the QR code to manage on a phone (easier typing), or choose **Manage on the TV**.
-3. You get the tabs **Apps**, **Files**, **Health**, **Automation** and **Setup**. Use the arrows and OK to choose. A mouse (Air Mouse, a USB one) clicks and scrolls across the whole screen.
+3. You get the tabs **Apps**, **Files**, **Health**, **Auto** and **Setup**. Use the arrows and OK to choose. A mouse (Air Mouse, a USB one) clicks and scrolls across the whole screen.
 4. Press **Back** to close or leave.
 
 TV Setup also has: **Optimize TV** / **Undo**, **Tailscale**, **Update** (TV Setup's tile, first in the row of apps), a switch for the web remote, and **Unpair** for every device.
@@ -1057,11 +1057,11 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 ## Sleep timer
 
-1. Tap **More keys → Sleep timer**, or open **⏰ Automation → 😴 Sleep timer**.
+1. Tap **More keys → Sleep timer**, or open **⏰ Auto → 😴 Sleep timer**.
 2. Pick 30 minutes, 1 hour or 2 hours. Other lengths (15 min, 45 min, 1h30) and **Custom…** (minutes or a time like 23:30) are under **Other times**.
 3. To keep listening: **Screen off / on**. The first key on the TV's remote only turns the screen back on; it does not open the app in focus.
 4. Cancel with **Cancel the timer**. Want more time: **15 more minutes**.
-5. Asleep in front of the TV? Open **⏰ Automation → 📺 Turn off when nobody uses it**, pick 1 to 4 hours. No key that long: the TV asks “Still watching?”, then turns off.
+5. Asleep in front of the TV? Open **⏰ Auto → 📺 Turn off when nobody uses it**, pick 1 to 4 hours. No key that long: the TV asks “Still watching?”, then turns off.
 
 > 💡 The timer lives on the TV, so it runs even when your phone is off.
 
@@ -1073,7 +1073,7 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 ## Bedtime
 
-1. Tab **⏰ Automation → 🌙 Bedtime**.
+1. Tab **⏰ Auto → 🌙 Bedtime**.
 2. Tap **Add a bedtime** and choose the start and end.
 3. Save. In that window, if anyone turns the TV on, it warns first and goes off a minute later.
 
@@ -1085,7 +1085,7 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 ## Welcome screen
 
-1. Tab **⏰ Automation → 🏠 Welcome screen**, tap **Choose a video or picture** (mp4, webm, mkv, jpg, png, webp; 200 MB at most).
+1. Tab **⏰ Auto → 🏠 Welcome screen**, tap **Choose a video or picture** (mp4, webm, mkv, jpg, png, webp; 200 MB at most).
 2. Choose **Every time it is on** or **After a restart**; for a picture, the seconds. Tap **Show now** to see it at once.
 3. Each time the TV turns on, the welcome screen shows. Any key closes it. Several TVs: **📦 Several TVs at once → ⋯ → Set welcome screen**.
 
@@ -1093,7 +1093,7 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 ## App, volume and memory limits
 
-1. Tab **⏰ Automation → ⏳ Daily app limits**.
+1. Tab **⏰ Auto → ⏳ Daily app limits**.
 2. Tap **Add an app limit**, pick the app and minutes per day (30 min to 4 h).
 3. When time is up the TV warns, then closes that app.
 4. **+30 min** gives the app 30 more minutes today; **Reset** takes them back.
@@ -1114,7 +1114,7 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 ## Kids mode: quick setup
 
-1. Tab **⏰ Automation → 🛡️ Kids mode → ⚡ Quick setup**, tap **Start**: pick the kids' apps, TV time a day and a bedtime.
+1. Tab **⏰ Auto → 🛡️ Kids mode → ⚡ Quick setup**, tap **Start**: pick the kids' apps, TV time a day and a bedtime.
 2. Tap **Apply**. If there is no PIN yet, set one.
 3. **Undo quick setup** removes only what it set. Rules you made stay, and so does the PIN. Every phone and computer sees the same (it is kept on the TV).
 
@@ -1126,7 +1126,7 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 ## Lock apps with a PIN
 
-1. Tab **⏰ Automation → 🔒 Lock apps with a PIN**, tap **＋ Add**.
+1. Tab **⏰ Auto → 🔒 Lock apps with a PIN**, tap **＋ Add**.
 2. Pick the app. The first time, also set a PIN of 4 to 8 digits.
 3. Open that app on the TV: it asks for the PIN. Type it with the remote's number keys or the keypad on screen.
 
@@ -1134,7 +1134,7 @@ Once unlocked it stays open until another app comes up or the TV turns off; open
 
 > 💡 Needs TV Setup. The PIN is kept only on the TV (hashed), never sent anywhere.
 
-1. **🛡️ Kids mode** (same Automation tab): **⚡ Quick setup** does it in one tap, or pick **Lock some apps** / **Kids' apps only**. Other apps ask for a code; TV settings stay locked.
+1. **🛡️ Kids mode** (same Auto tab): **⚡ Quick setup** does it in one tap, or pick **Lock some apps** / **Kids' apps only**. Other apps ask for a code; TV settings stay locked.
 2. Open **Other ways to unlock** to add **Google Authenticator** (scan the QR, type 6 digits; the TV clock must be right, the page warns if off) or ask a parent on Telegram.
 3. Save the 8 **backup codes** when adding Authenticator (each works once). If a child may know the PIN: change it, or turn it off once Authenticator is on.
 4. **Open 30 min / 1 hour / 2 hours / Rest of today**, **Lock now**, and the **📺 Total TV time** card per day (+30 min when needed).
@@ -1145,7 +1145,7 @@ Once unlocked it stays open until another app comes up or the TV turns off; open
 
 For example: YouTube opens only Monday to Friday, 16:00 to 18:00, at most 30 minutes. Outside those hours the app is closed at once and the TV says why.
 
-1. Tab **⏰ Automation → 📅 App schedule**, tap **＋ Add**.
+1. Tab **⏰ Auto → 📅 App schedule**, tap **＋ Add**.
 2. Pick the app, the days it may open, and the start and end time. For a cap on minutes inside the window choose **At most**. To block an app for good tap **Block entirely**.
 3. Different hours on different days (Mon–Fri 16:00–18:00, Sat and Sun 08:00–22:00)? Tap **＋ Add a time window**, each with its own days and hours, remove with **✕**. Up to 8; inside any one it may open.
 
@@ -1159,7 +1159,7 @@ No PIN is asked inside the window, unless the app also has a [PIN lock](#lock). 
 
 A scene is a chain of steps run with one tap. For example “Movie”: turn on the TV, open Netflix, set volume 20.
 
-1. Tab **⏰ Automation → 🎬 Scenes → ＋ New scene**.
+1. Tab **⏰ Auto → 🎬 Scenes → ＋ New scene**.
 2. Name it and pick an icon.
 3. Tap **＋ Add step** and choose a kind (table below).
 4. Tap **▶ Try** to test, **💾 Save** to keep.

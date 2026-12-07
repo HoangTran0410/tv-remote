@@ -2,7 +2,7 @@
 
 For example: YouTube opens only Monday to Friday, 16:00 to 18:00, at most 30 minutes. Outside those hours the app is closed at once and the TV says why.
 
-1. Tab **⏰ Automation → 📅 App schedule**, tap **＋ Add**.
+1. Tab **⏰ Auto → 📅 App schedule**, tap **＋ Add**.
 2. Pick the app, the days it may open, and the start and end time. For a cap on minutes inside the window choose **At most**. To block an app for good tap **Block entirely**.
 3. Different hours on different days (Mon–Fri 16:00–18:00, Sat and Sun 08:00–22:00)? Tap **＋ Add a time window**, each with its own days and hours, remove with **✕**. Up to 8; inside any one it may open.
 

@@ -1,4 +1,4 @@
-// Automation tab: TV Setup's sleep timer, bedtime and daily app limits (they run on the TV itself, see app/tvsetup .../Rules.kt),
+// Auto tab: TV Setup's sleep timer, bedtime and daily app limits (they run on the TV itself, see app/tvsetup .../Rules.kt),
 // and scenes, one button that does several things (each remote keeps its own list, see Scenes.kt).
 const SETUP_APK = 'https://github.com/HoangTran0410/tv-remote/releases/latest/download/tv-setup.apk';
 let RULES = null, rulesSkew = 0, rulesBusy = false, rulesGen = 0;                                      // rulesGen: an answer from the old TV is dropped
@@ -436,7 +436,7 @@ async function updateAll(kinds = ['tv', 'home']) {
 async function updateSetup() {
   if (setupBusy) return;
   setupBusy = true; put('#supacts', 'hidden', true);
-  const b = $('#setupupd'); b.hidden = false; b.className = 'banner ok';   // also from the Automation tab, with the banner put away
+  const b = $('#setupupd'); b.hidden = false; b.className = 'banner ok';   // also from the Auto tab, with the banner put away
   if (!$('#suptitle').textContent) put('#suptitle', 'textContent', T('auto.sup_updating'));   // or from the phone's remote screen, never shown
   const note = (t) => { put('#supnote', 'textContent', t); };
   try {

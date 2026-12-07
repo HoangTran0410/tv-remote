@@ -1,4 +1,4 @@
-// Kids mode (Rules.kt "lock" mode / allow / methods, "unlock_until", "total", "clock"; Totp.kt): the card in the Automation tab that locks
+// Kids mode (Rules.kt "lock" mode / allow / methods, "unlock_until", "total", "clock"; Totp.kt): the card in the Auto tab that locks
 // every app but the few a child may open, the ways a parent opens the rest (PIN, Google Authenticator, Telegram), a timed unlock, and the
 // total time of TV a day. Draws from RULES (auto.js) and sends through loadRules, as the PIN lock does.
 

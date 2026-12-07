@@ -1,6 +1,6 @@
 # App, volume and memory limits
 
-1. Tab **⏰ Automation → ⏳ Daily app limits**.
+1. Tab **⏰ Auto → ⏳ Daily app limits**.
 2. Tap **Add an app limit**, pick the app and minutes per day (30 min to 4 h).
 3. When time is up the TV warns, then closes that app.
 4. **+30 min** gives the app 30 more minutes today; **Reset** takes them back.

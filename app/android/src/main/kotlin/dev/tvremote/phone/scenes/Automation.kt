@@ -31,7 +31,7 @@ import java.util.Locale
 
 // The remote's 😴 and 🎬 buttons and what the 🎤 hears: TV Setup's sleep timer (it runs on the TV, see Rules.kt there), this
 // phone's scenes (SceneStore), and sentences carried out here before the TV's Assistant is asked (Voice.kt). Bedtime, app
-// limits and editing scenes are on the Automation tab of the Manage screen.
+// limits and editing scenes are on the Auto tab of the Manage screen.
 
 private fun MainActivity.toast(text: String) = Toast.makeText(this, dev.tvremote.tvui.Marks.plain(text), Toast.LENGTH_SHORT).show()   // a toast has no icons: no marks
 

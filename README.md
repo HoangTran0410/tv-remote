@@ -91,7 +91,7 @@ Codes go in the **Downloader** app on the TV and always point at the latest rele
 | Now playing, the TV's clipboard, screen off while it keeps playing, dim the screen | ✓ | ✓ | ✓ |
 | Volume limits by time of day, sleep timer, bedtime, app limits, PIN lock | ✓ | ✓ | ✓ |
 | Listen to the TV | ✓, screen off too | ✓, while the page is open | ✓, high quality |
-| Apps, Files, Health, Automation, Setup | ✓ | ✓ | ✓ |
+| Apps, Files, Health, Auto, Setup | ✓ | ✓ | ✓ |
 | *Sharpest* picture quality | | | ✓ |
 | Several TVs | ✓ | only that TV | ✓ |
 | Turn on a TV that is fully off (Wake-on-LAN) | ✓ | | ✓ |

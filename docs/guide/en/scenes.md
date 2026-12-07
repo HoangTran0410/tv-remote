@@ -2,7 +2,7 @@
 
 A scene is a chain of steps run with one tap. For example “Movie”: turn on the TV, open Netflix, set volume 20.
 
-1. Tab **⏰ Automation → 🎬 Scenes → ＋ New scene**.
+1. Tab **⏰ Auto → 🎬 Scenes → ＋ New scene**.
 2. Name it and pick an icon.
 3. Tap **＋ Add step** and choose a kind (table below).
 4. Tap **▶ Try** to test, **💾 Save** to keep.
