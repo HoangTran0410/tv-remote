@@ -5072,12 +5072,9 @@
  "home.prof_empty": "Boş ekran",
  "home.prof_note": "Yeni profil bu ekranın kopyası ya da boş başlar. En çok 5.",
  "home.prof_full": "En çok 5 profil olur.",
- "home.prof_kids_new": "Çocuk profili (çıkmak ve değiştirmek için PIN sorar)",
- "home.prof_kids": "Çocuk",
+ "home.prof_limited": "Sınırlı",
  "home.prof_on": "açık",
  "home.prof_switch": "Geç",
- "home.prof_kids_on": "Çocuk yap",
- "home.prof_kids_off": "Çocuk olmasın",
  "home.prof_del": "Sil",
  "home.prof_del_q": "{name} silinsin mi? Ana ekranı gider, uygulamalar kalır.",
  "home.prof_none": "Yok"

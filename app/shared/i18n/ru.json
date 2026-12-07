@@ -5129,12 +5129,9 @@
  "home.prof_empty": "Пустая страница",
  "home.prof_note": "Новый профиль — копия этой страницы или пустая. До 5.",
  "home.prof_full": "Максимум 5 профилей.",
- "home.prof_kids_new": "Детский профиль (для выхода и правок нужен PIN)",
- "home.prof_kids": "Дети",
+ "home.prof_limited": "Есть ограничения",
  "home.prof_on": "сейчас",
  "home.prof_switch": "Включить",
- "home.prof_kids_on": "Сделать детским",
- "home.prof_kids_off": "Не детский",
  "home.prof_del": "Удалить",
  "home.prof_del_q": "Удалить {name}? Его страница пропадёт, приложения останутся.",
  "home.prof_none": "Нет"

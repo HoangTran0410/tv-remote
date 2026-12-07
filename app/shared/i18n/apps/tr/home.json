@@ -984,7 +984,7 @@
   "pf_none": "Yok",
   "pf_hint": "OK: geç · OK basılı: daha fazla",
   "pf_who": "Kim izliyor?",
-  "pf_kids": "Çocuk",
+  "pf_limited": "Sınırlı",
   "pf_add_copy": "Ekle: bu ekranın kopyası",
   "pf_add_empty": "Ekle: boş ekran",
   "pf_name_q": "Bu profile ad ver",
@@ -993,11 +993,11 @@
   "pf_main": "Ana",
   "pf_full": "En çok 5 profil",
   "pf_rename": "Yeniden adlandır",
-  "pf_kids_sw": "Çocuk profili",
-  "pf_kids_sub": "Çıkmak ve değiştirmek için PIN",
   "pf_del": "Profili sil",
   "pf_del_q": "Bu profil silinsin mi?",
   "pf_del_note": "Ana ekranı gider, uygulamalar kalır.",
+  "pf_limits": "Sınırlar…",
+  "pf_limits_note": "Sınırları telefon veya bilgisayar uygulamasında ayarlayın: Otomatik sekmesi, sonra bu profili seçin.",
   "pf_manage": "Profilleri yönet…",
   "pf_chip": "Profil: %s"
 }

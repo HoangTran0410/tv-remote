@@ -1,5 +1,5 @@
 // node --test app/shared/tests/   The app schedule's windows (js/auto.js): an answer saved before windows reads as one window, and the
-// summary line lists them all. Rules.kt (RulesTest) holds the rule itself; the dialog's look is checked in Chrome.
+// summary line lists them all. RulesInput.kt (RulesTest) holds the rule itself; the dialog's look is checked in Chrome.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -28,9 +28,9 @@ test('windows are listed in order, each with its days', () => {
   assert.equal(schedText({ windows: [{ days: [1, 2, 3, 4, 5, 6, 7], from: '22:00', to: '02:00' }] }), 'Every day 22:00–02:00');   // across midnight is just the two times
 });
 
-test('a block or an empty answer has no window; the cap is 8 like Rules.WINDOWS_MAX', () => {
+test('a block or an empty answer has no window; the cap is 8 like RulesInput.WINDOWS_MAX', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(schedWindows({ block: true }))), []);
   assert.equal(dayText([1]), 'D1');
   assert.equal(SCHED_WINDOWS_MAX, 8);
-  assert.match(fs.readFileSync(path.join(__dirname, '../../tvsetup/src/main/kotlin/dev/tvremote/setup/rules/Rules.kt'), 'utf8'), /const val WINDOWS_MAX = 8/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../../tvsetup/src/main/kotlin/dev/tvremote/setup/rules/RulesInput.kt'), 'utf8'), /const val WINDOWS_MAX = 8/);
 });

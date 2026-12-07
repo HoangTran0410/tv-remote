@@ -5054,12 +5054,9 @@
  "home.prof_empty": "Écran vide",
  "home.prof_note": "Un nouveau profil part d’une copie de cet écran, ou vide. 5 au maximum.",
  "home.prof_full": "5 profils au maximum.",
- "home.prof_kids_new": "Profil enfant (demande le PIN pour le quitter ou le modifier)",
- "home.prof_kids": "Enfants",
+ "home.prof_limited": "Limites actives",
  "home.prof_on": "actif",
  "home.prof_switch": "Passer",
- "home.prof_kids_on": "Mettre en enfant",
- "home.prof_kids_off": "Retirer enfant",
  "home.prof_del": "Supprimer",
  "home.prof_del_q": "Supprimer {name} ? Son écran disparaît, les apps restent.",
  "home.prof_none": "Aucun"

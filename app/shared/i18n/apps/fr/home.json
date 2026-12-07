@@ -984,7 +984,7 @@
   "pf_none": "Aucun",
   "pf_hint": "OK : passer · OK long : plus",
   "pf_who": "Qui regarde ?",
-  "pf_kids": "Enfants",
+  "pf_limited": "Limites actives",
   "pf_add_copy": "Ajouter : copie de cet écran",
   "pf_add_empty": "Ajouter : écran vide",
   "pf_name_q": "Nommer ce profil",
@@ -993,11 +993,11 @@
   "pf_main": "Principal",
   "pf_full": "5 profils au maximum",
   "pf_rename": "Renommer",
-  "pf_kids_sw": "Profil enfant",
-  "pf_kids_sub": "PIN pour quitter ou modifier",
   "pf_del": "Supprimer le profil",
   "pf_del_q": "Supprimer ce profil ?",
   "pf_del_note": "Son écran disparaît, les apps restent.",
+  "pf_limits": "Limites…",
+  "pf_limits_note": "Réglez les limites dans l’app du téléphone ou de l’ordinateur : onglet Auto, puis choisissez ce profil.",
   "pf_manage": "Gérer les profils…",
   "pf_chip": "Profil : %s"
 }

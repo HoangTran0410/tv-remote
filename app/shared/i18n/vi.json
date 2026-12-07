@@ -4877,12 +4877,9 @@
  "home.prof_empty": "Màn hình trống",
  "home.prof_note": "Hồ sơ mới bắt đầu từ bản sao màn hình này, hoặc từ màn hình trống. Tối đa 5.",
  "home.prof_full": "Đã đủ 5 hồ sơ.",
- "home.prof_kids_new": "Hồ sơ trẻ em (hỏi mã PIN để rời đi và để sửa)",
- "home.prof_kids": "Trẻ em",
+ "home.prof_limited": "Có giới hạn",
  "home.prof_on": "đang dùng",
  "home.prof_switch": "Dùng",
- "home.prof_kids_on": "Đặt là trẻ em",
- "home.prof_kids_off": "Bỏ trẻ em",
  "home.prof_del": "Xoá",
  "home.prof_del_q": "Xoá hồ sơ {name}? Màn hình của nó mất, các app vẫn còn.",
  "home.prof_none": "Chưa có"

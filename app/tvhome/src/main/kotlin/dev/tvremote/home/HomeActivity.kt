@@ -328,6 +328,7 @@ class HomeActivity : Activity() {
             addDataScheme("package")
         }
         registerReceiver(changed, pkgs)
+        ProfileLimits.announce(this)                                  // with 2+ profiles TV Setup learns which is on (and its limits come back); with none nothing runs
         registerReceiver(tick, IntentFilter().apply {
             addAction(Intent.ACTION_TIME_TICK); addAction(Intent.ACTION_TIME_CHANGED); addAction(Intent.ACTION_TIMEZONE_CHANGED)
             @Suppress("DEPRECATION") addAction(ConnectivityManager.CONNECTIVITY_ACTION)
@@ -1041,7 +1042,7 @@ class HomeActivity : Activity() {
 
     private val changed = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
-            Apps.forgetPackages()                                     // a kids home measures its list against what is installed now (HomeConfig.allowedOnly)
+            Apps.forgetPackages()                                     // a profile limited to a list measures it against what is installed now (HomeConfig.onlyHidden)
             val pkg = i.data?.schemeSpecificPart
             if (pkg == null) { loadApps(); return }
             if (i.action == Intent.ACTION_PACKAGE_REMOVED && i.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return   // the new version's ADDED follows
@@ -1079,7 +1080,7 @@ class HomeActivity : Activity() {
             val list = Apps.list(this)
             list.forEach { it.load(this) }                            // the pictures off the main thread: dozens of apps on a slow chip
             if (Pins.can(this)) Links.installed(this)                 // + Add's channel rows, ready before it opens
-            runOnUiThread { if (!isDestroyed) { apps = (list + apps.filter { it.grid }).sortedBy { it.label.lowercase() }; if (HomeConfig.kidsNow(conf)) conf = Store.shown(this); shownKey = ""; show() } }
+            runOnUiThread { if (!isDestroyed) { apps = (list + apps.filter { it.grid }).sortedBy { it.label.lowercase() }; if (ProfileLimits.only(this, HomeConfig.activeId(conf)) != null) conf = Store.shown(this); shownKey = ""; show() } }
         }
     }
 
@@ -1111,7 +1112,7 @@ class HomeActivity : Activity() {
                     && one.info?.iconResource == was.info?.iconResource && one.info?.bannerResource == was.info?.bannerResource
                     && one.info?.applicationInfo?.sourceDir == was.info?.applicationInfo?.sourceDir) return@runOnUiThread
                 apps = (apps.filter { it.pkg != pkg } + listOfNotNull(one)).sortedBy { it.label.lowercase() }
-                if (HomeConfig.kidsNow(conf)) conf = Store.shown(this)   // a kids home's "hidden" is measured against the installed apps: read again with the new one
+                if (ProfileLimits.only(this, HomeConfig.activeId(conf)) != null) conf = Store.shown(this)   // a home limited to a list's "hidden" is measured against the installed apps: read again with the new one
                 shownKey = ""; show()
                 pinsRead()                                            // an app's pins leave with it
             }
@@ -2777,12 +2778,12 @@ class HomeActivity : Activity() {
     internal fun customize(at: String? = null) = layoutGate { customizeNow(at) }
     private fun customizeNow(at: String? = null) { open = Customize.show(this, at).also { panel = it } }
 
-    /** The chip's chooser: the profiles (OK switches; leaving a kids one asks the PIN, [layoutGate]) and the way to manage them. */
+    /** The chip's chooser: the profiles (OK switches; leaving a limited one asks the PIN, [layoutGate]) and the way to manage them. */
     private fun profileMenu() {
         val now = Profiles.on(conf)
         val items = Profiles.list(conf).map { p ->
-            TvGlass.Item(R.drawable.ic_user, p.name, hint = if (p.kids) getString(R.string.pf_kids) else "") {
-                if (p.id != now?.id) layoutGate { Profiles.change(this, JSONObject().put("switch", p.id)); layoutOpenUntil = 0L }   // the PIN's few minutes end with the switch: back in a kids profile it asks again
+            TvGlass.Item(if (ProfileLimits.limited(this, p.id)) R.drawable.ic_lock else R.drawable.ic_user, p.name, hint = if (ProfileLimits.limited(this, p.id)) getString(R.string.pf_limited) else "") {
+                if (p.id != now?.id) layoutGate { Profiles.change(this, JSONObject().put("switch", p.id)); layoutOpenUntil = 0L }   // the PIN's few minutes end with the switch: back in a limited profile it asks again
             }.also { if (p.id == now?.id) it.on = { true } }
         } + gi(R.drawable.ic_sliders, getString(R.string.pf_manage)) { customize("profiles") }
         val dlg = TvGlass.menu(this, R.style.Menu, getString(R.string.pf_who), items, checkIcon = R.drawable.ic_check, font = glassFont)
@@ -2799,8 +2800,9 @@ class HomeActivity : Activity() {
      * screen (started from here, SetupHand: Android 14 drops its own start) and [then] waits for [onResume]. It fails open: no PIN set, no TV
      * Setup, a TV Setup older than "home:unlock" (its answer has no "home_open"), or the screen not opening, never lock a parent out.
      */
+    private fun limitedNow() = ProfileLimits.limited(this, HomeConfig.activeId(conf))
     private fun layoutGate(then: () -> Unit) {
-        if (!(conf.optBoolean("lockLayout", false) || HomeConfig.kidsNow(conf)) || layoutOpenUntil > System.currentTimeMillis()) { then(); return }   // a kids profile locks like the switch, whatever it says
+        if (!(conf.optBoolean("lockLayout", false) || limitedNow()) || layoutOpenUntil > System.currentTimeMillis()) { then(); return }   // a limited profile (TV Setup says so) locks like the switch, whatever it says
         bg.execute {
             val out = SetupHand.control(this, "home:unlock")
             val until = out?.optLong("home_open") ?: 0L
