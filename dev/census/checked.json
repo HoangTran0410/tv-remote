@@ -985,29 +985,34 @@
   "note": "Hisense HiSmart 2K sdk 30: add-on stopped + another a11y service on, firmware drops ours: known kind, clients say so"
  },
  "2f7b4a5845c32315a71d9ed8|0.48.0": {
-  "at": "2026-11-28T20:12:13+07:00",
+  "at": "2026-12-07T20:43:41+07:00",
   "n": 1,
-  "note": "Allwinner sun50iw12p1 projector faking ADT-3, sdk 30: firmware drops the a11y entry, nothing to fix"
+  "note": "keyfix_refused on the Allwinner projector that fakes ADT-3 (sdk 30): add-on taken out 3x, rs -, bound 0: firmware drops the a11y entry, known kind (memory keyfix-refused-firmware); clients already say keys work only on TV Home. Nothing to fix"
  },
  "2f7b4a5845c32315a71d9ed8|0.52.0": {
-  "at": "2026-11-28T20:12:13+07:00",
+  "at": "2026-12-07T20:43:41+07:00",
   "n": 1,
-  "note": "Allwinner sun50iw12p1 projector faking ADT-3, sdk 30: firmware drops the a11y entry, nothing to fix"
+  "note": "keyfix_refused on the Allwinner projector that fakes ADT-3 (sdk 30): add-on taken out 3x, rs -, bound 0: firmware drops the a11y entry, known kind (memory keyfix-refused-firmware); clients already say keys work only on TV Home. Nothing to fix"
  },
  "2f7b4a5845c32315a71d9ed8|0.53.1": {
-  "at": "2026-11-28T20:12:13+07:00",
+  "at": "2026-12-07T20:43:41+07:00",
   "n": 2,
-  "note": "Allwinner sun50iw12p1 projector faking ADT-3, sdk 30: firmware drops the a11y entry, nothing to fix"
+  "note": "keyfix_refused on the Allwinner projector that fakes ADT-3 (sdk 30): add-on taken out 3x, rs -, bound 0: firmware drops the a11y entry, known kind (memory keyfix-refused-firmware); clients already say keys work only on TV Home. Nothing to fix"
  },
  "2f7b4a5845c32315a71d9ed8|0.55.0": {
-  "at": "2026-11-28T20:12:13+07:00",
+  "at": "2026-12-07T20:43:41+07:00",
   "n": 1,
-  "note": "Allwinner sun50iw12p1 projector faking ADT-3, sdk 30: firmware drops the a11y entry, nothing to fix"
+  "note": "keyfix_refused on the Allwinner projector that fakes ADT-3 (sdk 30): add-on taken out 3x, rs -, bound 0: firmware drops the a11y entry, known kind (memory keyfix-refused-firmware); clients already say keys work only on TV Home. Nothing to fix"
  },
  "2f7b4a5845c32315a71d9ed8|0.56.0": {
-  "at": "2026-11-28T20:12:13+07:00",
+  "at": "2026-12-07T20:43:41+07:00",
   "n": 1,
-  "note": "Allwinner sun50iw12p1 projector faking ADT-3, sdk 30: firmware drops the a11y entry, nothing to fix"
+  "note": "keyfix_refused on the Allwinner projector that fakes ADT-3 (sdk 30): add-on taken out 3x, rs -, bound 0: firmware drops the a11y entry, known kind (memory keyfix-refused-firmware); clients already say keys work only on TV Home. Nothing to fix"
+ },
+ "2f7b4a5845c32315a71d9ed8|0.60.0": {
+  "at": "2026-12-07T20:43:41+07:00",
+  "n": 1,
+  "note": "keyfix_refused on the Allwinner projector that fakes ADT-3 (sdk 30): add-on taken out 3x, rs -, bound 0: firmware drops the a11y entry, known kind (memory keyfix-refused-firmware); clients already say keys work only on TV Home. Nothing to fix"
  },
  "304d571eb8351582e87856f4|0.26.3": {
   "at": "2026-10-26T21:47:43+07:00",
