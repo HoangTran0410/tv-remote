@@ -1082,7 +1082,7 @@ object Customize {
             }
         }
         groups[8].fill = {
-            // profiles (HomeConfig "profiles"): OK switches, hold OK / Menu on one renames, marks kids, deletes; two rows add one
+            // profiles (HomeConfig "profiles"): OK switches, hold OK / Menu on one renames, shows its limits note, deletes; two rows add one
             val c = Store.get(a)
             fun redo() {                                                // drawn again as it is now, the focus on the row it was on
                 val g = groups[8]; val at = (0 until g.col.childCount).firstOrNull { g.col.getChildAt(it).hasFocus() } ?: 0
@@ -1112,7 +1112,7 @@ object Customize {
             }
             val list = Profiles.list(c); val now = Profiles.on(c)
             if (list.isEmpty()) col.addView(label(a.getString(R.string.pf_none), 14f, DIM))
-            for (p in list) row(R.drawable.ic_user, p.name, if (p.kids) a.getString(R.string.pf_kids) else null, p.id == now?.id,
+            for (p in list) row(R.drawable.ic_user, p.name, if (ProfileLimits.limited(a, p.id)) a.getString(R.string.pf_limited) else null, p.id == now?.id,
                 { if (p.id != now?.id) { Profiles.change(a, JSONObject().put("switch", p.id)); redo() } }, { Profiles.more(a, p) { redo() } })
             if (list.isNotEmpty()) col.addView(label(a.getString(R.string.pf_hint), 12f, DIM), LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(10) })
             row(R.drawable.ic_plus, a.getString(R.string.pf_add_copy), null, false, { Profiles.add(a, empty = false) { redo() } })

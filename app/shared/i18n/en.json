@@ -5014,12 +5014,9 @@
  "home.prof_empty": "Empty home",
  "home.prof_note": "A new profile starts as a copy of this home, or empty. Up to 5.",
  "home.prof_full": "5 profiles is the most.",
- "home.prof_kids_new": "Kids profile (asks the PIN to leave it or change it)",
- "home.prof_kids": "Kids",
+ "home.prof_limited": "Limits on",
  "home.prof_on": "on now",
  "home.prof_switch": "Switch",
- "home.prof_kids_on": "Make kids",
- "home.prof_kids_off": "Not kids",
  "home.prof_del": "Delete",
  "home.prof_del_q": "Delete {name}? Its home screen is gone, the apps stay.",
  "home.prof_none": "None"

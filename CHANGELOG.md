@@ -7,7 +7,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 ## Unreleased
 - TV picture: Full screen where the browser refuses it (a WebView, a page in a frame) now fills the page instead of doing nothing; ✕ or Esc leaves.
 - TV Home: Look → Widget height (Compact / Normal / Tall) and Space between apps (Tight / Normal / Wide), so the second row of apps fits under the widgets, issue #45.
-- TV Home: profiles, a home screen of its own for each person (adults, kids): a button in the top bar switches, a kids profile asks the PIN to leave it or change it, issue #46.
+- TV Home: profiles, a home screen of its own for each person (adults, kids): a button in the top bar switches, each profile has its own limits (set in TV Setup, Auto tab): a limited profile shows a lock, asks the PIN to leave it or change it, and can show only the apps you pick, issue #46.
 - TV Home: the weather widget can show °F (its ⚙ → Temperature unit), issue #44.
 - TV Home: pinning a link from the phone or computer works while another app is playing (it failed with "could not pin this link").
 - TV Home: "Opens with" lists every app that takes the link (SmartTube, TizenTube…), also on TVs where YouTube is set to always open them.

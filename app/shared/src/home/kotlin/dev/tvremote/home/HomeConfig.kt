@@ -173,16 +173,16 @@ import org.json.JSONObject
  *           ones (the site's signed docs/home/themes.json: ids, names per language). A TV Home that has this reports "themesOk": true,
  *           "themesBuiltin": [{id, names, conf}] and "theme": the id of the one whose look is on now ("" none). A theme's pictures and videos stay while it
  *           keeps them ([themeUses], Videos.refs)
- *   profiles  saved homes on one TV, like Kodi's (the user, issue #46): [PROFILES_MAX] of [{id, name, kids, conf}], conf = that home's per-person keys
- *           ([PROFILE_KEYS]: [THEME_KEYS] (the look) + dock, hidden, allow, order, folders, tiles, qrs, names, pics, frame, the header's words and type, the
+ *   profiles  saved homes on one TV, like Kodi's (the user, issue #46): [PROFILES_MAX] of [{id, name, conf}], conf = that home's per-person keys
+ *           ([PROFILE_KEYS]: [THEME_KEYS] (the look) + dock, hidden, order, folders, tiles, qrs, names, pics, frame, the header's words and type, the
  *           show* switches, infold, fixHead, watchAt). EVERYTHING ELSE is the TV's, shared by every profile and never saved in one: lang, dream*,
  *           keyon / keyapps / keydbl / keyhold, autoon*, lockLayout, homebar, shift, note, place, market, feeds, photo, vfps, vres, the
  *           themes list and "before", the pictures' files. "profile" is the id of the one on now (the live keys ARE that home; its saved
  *           conf is brought up to date when the person leaves it). None saved (or one) = the one home of today: "profiles" and "profile"
- *           are then absent and nothing shows. Changed by ONE field, "profile": {"add": {name, kids, empty, main}} | {"switch": id} |
- *           {"rename": {id, name}} | {"kids": {id, on}} | {"del": id} ([merge] reads it, never stored): a switch is ONE write of the whole
- *           config, so a kill in between leaves one home or the other, never a half. A kids profile ([kidsNow]) asks TV Home's PIN lock
- *           ([lockLayout]'s gate) to leave it or to open Customize. A TV Home that has this reports "profilesOk": true (clients get no confs)
+ *           are then absent and nothing shows. Changed by ONE field, "profile": {"add": {name, empty, main}} | {"switch": id} |
+ *           {"rename": {id, name}} | {"del": id} ([merge] reads it, never stored): a switch is ONE write of the whole
+ *           config, so a kill in between leaves one home or the other, never a half. What a profile may do is not here: its limits are TV Setup's, asked by id (TV Home's ProfileLimits: a limited one asks the PIN
+ *           ([lockLayout]'s gate) to leave it or to open Customize, and its grid shows only the apps TV Setup lists, [onlyHidden]). A TV Home that has this reports "profilesOk": true (clients get no confs)
  *   infold  the Inputs list shows the connected HDMI ports first and folds the rest (jacks always; a port only when the TV says "disconnected" and its
  *           answers can be trusted) behind a "More inputs" row; default off (nothing new runs)
  *   fixHead the top row (clock, day, greeting, buttons) stays in place while the apps scroll under it; default off (the row scrolls away)
@@ -714,7 +714,7 @@ object HomeConfig {
     private val PROFILE_ID = Regex("p[0-9]{1,4}")
     /** What a profile holds: the look ([THEME_KEYS]) and the layout and header it sits in; the rest of the config is the TV's, shared. One list: [pickProfile], the load and the docs read it. */
     val PROFILE_KEYS: List<String> by lazy {
-        THEME_KEYS + listOf("dock", "hidden", "allow", "order", "folders", "tiles", "qrs", "names", "pics", "frame", "gstyle", "gname", "gtext", "dstyle", "dtext") +
+        THEME_KEYS + listOf("dock", "hidden", "order", "folders", "tiles", "qrs", "names", "pics", "frame", "gstyle", "gname", "gtext", "dstyle", "dtext") +
             HEAD_TYPE.keys + HEAD_FLAGS + SHOWS + listOf("showInputs", "infold", "fixHead", "watchAt")
     }
 
@@ -726,22 +726,14 @@ object HomeConfig {
     }
 
     /**
-     * A kids home shows ONLY the apps its "allow" list names: an app installed later is not on the list, so it never appears there (a kid
-     * must not see new apps). [allowFrom] makes the list when a home becomes a kids one (what it shows now: of [have], the installed apps,
-     * those not hidden); [allowedOnly] is the "hidden" the screens must use for a kids home (every installed app off the list, but the
-     * dock's and a folder's); [allowAfter] keeps the list true when the person edits that home (a hidden list at the cap never adds).
+     * The "hidden" a profile's screens use when TV Setup says the profile may open ONLY [only] (its "only" list): every installed app
+     * ([have]) off the list, but the dock's and a folder's. An app installed later is not on the list, so it never shows there.
+     * No list (null): the profile's own hidden list.
      */
-    fun allowFrom(conf: JSONObject, have: List<String>): JSONArray { val h = strs(conf.optJSONArray("hidden")).toSet(); return JSONArray(have.filter { it !in h }.take(HIDDEN_MAX)) }
-    fun allowedOnly(conf: JSONObject, have: Collection<String>): List<String> {
-        if (!kidsNow(conf) || !conf.has("allow")) return strs(conf.optJSONArray("hidden"))
-        val allow = strs(conf.optJSONArray("allow")).toSet(); val keep = strs(conf.optJSONArray("dock")).toSet() + Folders.members(conf)
-        return have.filter { it !in allow && it !in keep && Target.kind(it) == Target.Kind.APP }
-    }
-    fun allowAfter(n: JSONObject, have: List<String>): JSONObject {
-        if (!kidsNow(n) || !n.has("allow")) return n
-        val hidden = strs(n.optJSONArray("hidden")); val old = strs(n.optJSONArray("allow"))
-        val loose = hidden.size < HIDDEN_MAX                                    // a list cut at the cap hides only some: it can take away, never give
-        return n.put("allow", JSONArray((if (loose) have else old.filter { it in have }).filter { it !in hidden }.take(HIDDEN_MAX)))
+    fun onlyHidden(conf: JSONObject, only: Collection<String>?, have: Collection<String>): List<String> {
+        if (only == null) return strs(conf.optJSONArray("hidden"))
+        val keep = strs(conf.optJSONArray("dock")).toSet() + Folders.members(conf)
+        return have.filter { it !in only && it !in keep && Target.kind(it) == Target.Kind.APP }
     }
 
     fun profileName(s: String) = s.replace(Regex("\\s+"), " ").trim().take(PROFILE_NAME_MAX).trim()
@@ -754,15 +746,15 @@ object HomeConfig {
             val p = a.optJSONObject(i) ?: continue
             val id = p.optString("id"); val name = profileName(p.optString("name")); val conf = p.optJSONObject("conf")
             if (!PROFILE_ID.matches(id) || name.isEmpty() || conf == null || !seen.add(id)) continue
-            out += JSONObject().put("id", id).put("name", name).put("kids", p.optBoolean("kids", false)).put("conf", pickProfile(conf))
+            out += JSONObject().put("id", id).put("name", name).put("conf", pickProfile(conf))
             if (out.size >= PROFILES_MAX) break
         }
         return if (out.size < 2) emptyList() else out
     }
     /** The id of the profile on now: the saved one [o] names, else the first; "" with no profiles. */
     private fun activeProfile(o: JSONObject?, list: List<JSONObject>) = list.firstOrNull { it.optString("id") == o?.optString("profile") }?.optString("id") ?: list.firstOrNull()?.optString("id") ?: ""
-    /** Whether the profile on now is a kids one (TV Home then asks the PIN to leave it and to open Customize). */
-    fun kidsNow(c: JSONObject?): Boolean { val l = customProfiles(c); val id = activeProfile(c, l); return l.any { it.optString("id") == id && it.optBoolean("kids") } }
+    /** The id of the profile on now in the saved config [c]; "" with no profiles. */
+    fun activeId(c: JSONObject?): String = customProfiles(c).let { activeProfile(c, it) }
 
     /** Only the words of the "profile" field, each short and of the right kind (what [forward] lets through). */
     fun profileOp(o: JSONObject?): JSONObject? {
@@ -770,21 +762,19 @@ object HomeConfig {
         val out = JSONObject()
         o.optJSONObject("add")?.let { a ->
             val name = profileName(a.optString("name"))
-            if (name.isNotEmpty()) out.put("add", JSONObject().put("name", name).put("kids", a.optBoolean("kids", false)).put("empty", a.optBoolean("empty", false))
-                .put("main", profileName(a.optString("main"))).put("hidden", JSONArray(pkgs(a.optJSONArray("hidden"), HIDDEN_MAX)))
-                .put("have", JSONArray(pkgs(a.optJSONArray("have"), HIDDEN_MAX))))
+            if (name.isNotEmpty()) out.put("add", JSONObject().put("name", name).put("empty", a.optBoolean("empty", false))
+                .put("main", profileName(a.optString("main"))).put("hidden", JSONArray(pkgs(a.optJSONArray("hidden"), HIDDEN_MAX))))
         }
         o.optJSONObject("rename")?.let { r ->
             val id = r.optString("id"); val name = profileName(r.optString("name"))
             if (PROFILE_ID.matches(id) && name.isNotEmpty()) out.put("rename", JSONObject().put("id", id).put("name", name))
         }
-        o.optJSONObject("kids")?.let { k -> k.optString("id").takeIf { PROFILE_ID.matches(it) }?.let { out.put("kids", JSONObject().put("id", it).put("on", k.optBoolean("on", false)).put("have", JSONArray(pkgs(k.optJSONArray("have"), HIDDEN_MAX)))) } }
         o.optString("del").takeIf { PROFILE_ID.matches(it) }?.let { out.put("del", it) }
         o.optString("switch").takeIf { PROFILE_ID.matches(it) }?.let { out.put("switch", it) }
         return if (out.length() == 0) null else out
     }
 
-    /** [n] (cleaned) with the "profile" field [op] done, in this order: add, rename, kids, del, switch. Everything is written to [n] here and saved by the caller in one write. */
+    /** [n] (cleaned) with the "profile" field [op] done, in this order: add, rename, del, switch. Everything is written to [n] here and saved by the caller in one write. */
     private fun doProfile(n: JSONObject, op: JSONObject, usable: (String) -> Boolean): JSONObject {
         val list = customProfiles(n).map { JSONObject(it.toString()) }.toMutableList()
         var active = if (list.isEmpty()) "" else activeProfile(n, list)
@@ -799,22 +789,13 @@ object HomeConfig {
         }
         fun nextId() = "p" + ((list.mapNotNull { it.optString("id").drop(1).toIntOrNull() }.maxOrNull() ?: 0) + 1)
         op.optJSONObject("add")?.let { a ->
-            if (list.isEmpty()) { list += JSONObject().put("id", "p1").put("name", a.optString("main").ifEmpty { "Home" }).put("kids", false).put("conf", pickProfile(clean(n))); active = "p1" }
+            if (list.isEmpty()) { list += JSONObject().put("id", "p1").put("name", a.optString("main").ifEmpty { "Home" }).put("conf", pickProfile(clean(n))); active = "p1" }
             if (list.size < PROFILES_MAX) {
                 val conf = if (a.optBoolean("empty")) pickProfile(clean(JSONObject().put("hidden", a.optJSONArray("hidden") ?: JSONArray()))) else pickProfile(clean(n))
-                if (a.optBoolean("kids")) conf.put("allow", allowFrom(conf, strs(a.optJSONArray("have")))) else conf.remove("allow")
-                list += JSONObject().put("id", nextId()).put("name", a.optString("name")).put("kids", a.optBoolean("kids")).put("conf", conf)
+                list += JSONObject().put("id", nextId()).put("name", a.optString("name")).put("conf", conf)
             }
         }
         op.optJSONObject("rename")?.let { r -> entry(r.optString("id"))?.put("name", r.optString("name")) }
-        op.optJSONObject("kids")?.let { k ->
-            val e = entry(k.optString("id")); val on = k.optBoolean("on")
-            if (e != null) {
-                val c = if (e.optString("id") == active) n else e.optJSONObject("conf") ?: JSONObject()   // the active home is the live keys: its saved conf is old
-                if (on && !e.optBoolean("kids")) c.put("allow", allowFrom(c, strs(k.optJSONArray("have")))) else if (!on) c.remove("allow")
-                e.put("kids", on)
-            }
-        }
         op.optString("del").takeIf { it.isNotEmpty() && entry(it) != null }?.let { id ->
             if (id == active) { list.removeAll { it.optString("id") == id }; list.firstOrNull()?.let { load(it.optString("id")) } }   // the home on is gone: the first of the rest comes up
             else list.removeAll { it.optString("id") == id }
@@ -1077,7 +1058,6 @@ object HomeConfig {
             .put("frame", JSONArray(frame(o.optJSONArray("frame"))))
             .put("themes", JSONArray(customThemes(o)))
             .also { out -> customProfiles(o).let { l -> if (l.isNotEmpty()) out.put("profiles", JSONArray(l)).put("profile", activeProfile(o, l)) } }   // none (or one): the one home of today, no key
-            .also { out -> if (o.has("allow")) out.put("allow", JSONArray(pkgs(o.optJSONArray("allow"), HIDDEN_MAX))) }   // a kids home's list of apps (see [allowedOnly]); absent = no list
             .also { out -> before(o)?.let { out.put(BEFORE, it) } }
             .put("widgets", JSONArray(widgets))
             .put("wsize", sizes(o, widgets))
