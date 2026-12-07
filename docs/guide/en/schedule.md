@@ -11,3 +11,5 @@ A window that runs past midnight (22:00 to 02:00) belongs to the day it starts o
 No PIN is asked inside the window, unless the app also has a [PIN lock](lock.md). For more minutes today use **+30 min** on the app's row. Outside the window **+30 min** opens it for 30 minutes.
 
 > 💡 Needs a recent TV Setup (several windows need a newer one). The schedule runs on the TV itself, no phone needs to stay on. It cannot block YouTube Shorts alone, only the whole app.
+
+> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.

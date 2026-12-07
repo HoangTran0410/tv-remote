@@ -14,3 +14,5 @@ Once unlocked it stays open until another app comes up or the TV turns off; open
 4. **Open 30 min / 1 hour / 2 hours / Rest of today**, **Lock now**, and the **📺 Total TV time** card per day (+30 min when needed).
 
 > 💡 Turn Kids mode off: the red **Turn off kids mode** button here, on TV Setup's main screen, or TV Home → **Quick settings**.
+
+> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.

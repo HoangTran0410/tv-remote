@@ -18,3 +18,5 @@
 > 💡 A home screen (TV Home, the TV's own) cannot get a limit: closing it only opens it again.
 
 > 💡 Some hours only: **＋ Add a time window** on the **📺 Total TV time** card (Kids mode) (e.g. 6:00–12:00, at most 1 hour). Outside windows, no limit.
+
+> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.

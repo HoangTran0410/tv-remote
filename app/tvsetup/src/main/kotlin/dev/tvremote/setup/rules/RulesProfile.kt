@@ -109,7 +109,7 @@ internal object RulesProfile {
         val lockOut = JSONObject()
         val lockMine = JSONObject()
         topLock?.let { for (k in it.keys()) if (k in LOCK_SCOPED) lockOut.put(k, it.get(k)) }
-        o.optJSONObject("lock")?.let { l -> for (k in l.keys()) if (k in LOCK_SCOPED) lockMine.put(k, l.get(k)) else lockOut.put(k, l.get(k)) }
+        o.optJSONObject("lock")?.let { l -> for (k in l.keys()) if (k in LOCK_SCOPED) { if ((l.optJSONArray(k)?.length() ?: 1) > 0) lockMine.put(k, l.get(k)) } else lockOut.put(k, l.get(k)) }
         if (lockMine.length() > 0) mine.put("lock", lockMine)
         if (topLock != null || lockOut.length() > 0) out.put("lock", lockOut)
         val all = profiles ?: JSONObject()

@@ -41,10 +41,10 @@ function renderProfiles(r) {
   box.hidden = list.length < 2;
   if (box.hidden) return box.replaceChildren();
   const cur = list.find((p) => p.id === (r.profile || rulesFor)) || list[0];
-  box.replaceChildren(el('section', { className: 'card' }, UI.group(T('auto.for_profile'),
+  box.replaceChildren(UI.card(T('auto.for_profile'), {},
     UI.chips(list.map((p) => ({ label: p.name || p.id, on: p.id === cur.id, title: p.id === r.active ? T('auto.profile_front') : '',
       fn: () => { rulesFor = p.id; loadRules(null, true); } }))),
-    UI.note(T('auto.profile_note', { name: cur.name || cur.id })))));
+    UI.note(T('auto.profile_note', { name: cur.name || cur.id }))));
 }
 
 const SETTINGS_PKGS = ['com.android.tv.settings', 'com.google.android.tv.settings', 'com.android.settings'];   // Kids.kt SETTINGS

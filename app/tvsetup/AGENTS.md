@@ -30,7 +30,7 @@ dev.tvremote.setup/.X`, `HomeInfo`'s authority, appops): the Application, activi
 
 | Folder | Files |
 |---|---|
-| `rules/` | `Rules` (the one door; its modules `RulesStore` load/save, `RulesInput`, `RulesChange` + `RulesChangeTime`, `RulesChangeLimits`, `RulesChangeLock`, `RulesChangeSettings`, `RulesLock`, `RulesTime`, `RulesTotal`, `RulesState`), `Guard`, `IdleOff`, `Clock`, `Kids` (+ `Lockout`), `Totp`, `Usage`: sleep timer, bedtime, limits, the PIN lock, "turn off when nobody uses it" |
+| `rules/` | `Rules` (the one door; its modules `RulesStore` load/save, `RulesInput`, `RulesProfile` (per TV Home profile: scoped keys `profiles.<pid>` overlaid on the top level = main; HomeInfo "profile" sets the one in front; usage stays per TV), `RulesChange` + `RulesChangeTime`, `RulesChangeLimits`, `RulesChangeLock`, `RulesChangeSettings`, `RulesLock`, `RulesTime`, `RulesTotal`, `RulesState`), `Guard`, `IdleOff`, `Clock`, `Kids` (+ `Lockout`), `Totp`, `Usage`: sleep timer, bedtime, limits, the PIN lock, "turn off when nobody uses it" |
 | `home/` | `HomeApp`, `HomeCompile`, `HomeControl`, `HomeKey`, `HomeKeys` (+ `AutoOpen`), `HomePower`, `LiveWidgets`, `LauncherGuard`, `Reoptimize`: what TV Home asks of TV Setup, the home screen swap |
 | `keys/` | `KeyFix`, `KeyList`, `KeyLog`, `KeysAddon`, `HoldKeys`, `MultiKey` (double press and hold per key, flow home-bar K1-K5): the key filter and its add-on |
 | `link/` | `Paired`, `PairBackoff`, `Scope`, `Tls`, `LinkFailure`, `OnPhone`, `DnsWatch`, `KeepAdb`, `KeepAwake`, `TailscaleWatch`: who may reach the TV and keeping the link up |

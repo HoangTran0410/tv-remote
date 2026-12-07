@@ -1084,6 +1084,8 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 > 💡 Bedtime, limits and schedules wait while the TV's clock is still wrong after it starts (some boxes boot in the wrong year). Times follow the TV's clock; if the TV is in another time zone, the page says so.
 
+> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.
+
 ## Welcome screen
 
 1. Tab **⏰ Auto → 🏠 Welcome screen**, tap **Choose a video or picture** (mp4, webm, mkv, jpg, png, webp; 200 MB at most).
@@ -1113,6 +1115,8 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 > 💡 Some hours only: **＋ Add a time window** on the **📺 Total TV time** card (Kids mode) (e.g. 6:00–12:00, at most 1 hour). Outside windows, no limit.
 
+> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.
+
 ## Kids mode: quick setup
 
 1. Tab **⏰ Auto → 🛡️ Kids mode → ⚡ Quick setup**, tap **Start**: pick the kids' apps, TV time a day and a bedtime.
@@ -1124,6 +1128,8 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 > 💡 Lock TV Home's layout: turn on **Ask for the PIN to change TV Home** in TV Home settings. A right PIN opens it for 10 minutes.
 
 > 💡 Turn kids mode off: **Turn off kids mode** on the Kids mode card, or the same tile on TV Setup's screen (asks the PIN).
+
+> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.
 
 ## Lock apps with a PIN
 
@@ -1142,6 +1148,8 @@ Once unlocked it stays open until another app comes up or the TV turns off; open
 
 > 💡 Turn Kids mode off: the red **Turn off kids mode** button here, on TV Setup's main screen, or TV Home → **Quick settings**.
 
+> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.
+
 ## App schedule: days and hours
 
 For example: YouTube opens only Monday to Friday, 16:00 to 18:00, at most 30 minutes. Outside those hours the app is closed at once and the TV says why.
@@ -1155,6 +1163,8 @@ A window that runs past midnight (22:00 to 02:00) belongs to the day it starts o
 No PIN is asked inside the window, unless the app also has a [PIN lock](#lock). For more minutes today use **+30 min** on the app's row. Outside the window **+30 min** opens it for 30 minutes.
 
 > 💡 Needs a recent TV Setup (several windows need a newer one). The schedule runs on the TV itself, no phone needs to stay on. It cannot block YouTube Shorts alone, only the whole app.
+
+> 💡 More than one TV Home profile? Pick **For** at the top of the ⏰ Auto tab: each profile has its own limits, and a profile with none is not limited. The PIN is shared.
 
 ## Scenes (one tap, many steps)
 

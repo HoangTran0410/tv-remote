@@ -106,7 +106,7 @@ test('auto.js: rules read from the old TV are dropped after a TV change', async 
   let drawn = 0;
   const ctx = sandbox({ renderRules: () => { drawn++; } });
   vm.runInContext([
-    'let RULES = null, rulesSkew = 0, rulesBusy = false, rulesGen = 0;', 'onTvChange(() => { rulesGen++; rulesBusy = false; RULES = null; });',
+    'let RULES = null, rulesSkew = 0, rulesBusy = false, rulesGen = 0, rulesFor = \'\'; const withProfile = (c) => c;', 'onTvChange(() => { rulesGen++; rulesBusy = false; RULES = null; });',
     fn(src, 'loadRules'), 'this.loadRules = loadRules; this.st = () => ({ RULES, rulesBusy });',
   ].join('\n'), ctx);
   const p = ctx.loadRules(null, true);

@@ -38,6 +38,7 @@ User 0 is sent as before (`pm clear X`, no `--user`): every Android takes that f
 
 ## Not covered
 
-- Which profile is in front is not read: every user the suspender blocked under is cleared (row 3).
+- Not TV Home's profiles: those are TV Setup's own rules per person (`RulesProfile` in TV Setup: a profile's limits, locks and bedtime are its own, the PIN and sleep timer shared; enforced for the profile TV Home says is in front), never this flow's suspensions.
+- Which Android profile (user) is in front is not read: every user the suspender blocked under is cleared (row 3).
 - The question does not name the user; on a TV with profiles it resets the suspender in each of them.
 - Not tested on a real multi-user TV: row 3 is from the dump format, not a capture.
