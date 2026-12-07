@@ -348,6 +348,7 @@ object HomeConfig {
             k == "prayer" -> listOf(size, Opt("look", "choice", LOOKS, "glass"), Opt("method", "choice", listOf("auto") + PRAYER_METHODS, "auto"),
                 Opt("asr", "choice", listOf("standard", "hanafi"), "standard"), Opt("hijri", "choice", listOf("hijri_m1", "hijri_0", "hijri_p1"), "hijri_0"))
             k == "frame" -> listOf(size, Opt("every", "choice", FRAME_EVERY.keys.toList(), "s30"))
+            k == "weather" -> listOf(size, Opt("look", "choice", LOOKS, "glass"), Opt("unit", "choice", listOf("celsius", "fahrenheit"), "celsius"))   // stored °C, shown in °F on the TV (issue #44)
             k in TONAL -> listOf(size, Opt("look", "choice", LOOKS, "glass"))
             k in WIDGETS -> listOf(size)
             else -> emptyList()

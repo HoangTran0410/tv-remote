@@ -337,7 +337,7 @@ class WeatherMapActivity : Activity() {
         box.addView(loading, FrameLayout.LayoutParams(-1, -1))
         root.addView(box, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 7f))
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = TvGlass.panelBg(this@WeatherMapActivity); setPadding(dpx(16), dpx(16), dpx(16), dpx(12)); clipChildren = false; clipToPadding = false }
-        val fc = Weather.cached(this)
+        val fc = Weather.cached(this)?.let { Weather.shown(it, dev.tvremote.home.HomeConfig.optValue(dev.tvremote.home.Store.get(this), "weather", "unit") == "fahrenheit") }
         val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         if (fc != null) head.addView(Sky(this, fc.kind, fc.night), LinearLayout.LayoutParams(dpx(52), dpx(52)))
         val who = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }

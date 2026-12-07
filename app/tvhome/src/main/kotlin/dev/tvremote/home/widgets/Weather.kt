@@ -53,6 +53,13 @@ object Weather {
         else Forecast(place, Math.round(cur.getDouble("temperature_2m")).toInt(), kind(cur.getInt("weather_code")), cur.optInt("is_day", 1) == 0, days, now)
     } catch (e: Exception) { null }
 
+    /** [f] as the screen shows it: kept and fetched in °C, drawn in °F when the weather widget's "unit" says so (issue #44). */
+    fun shown(f: Forecast, fahrenheit: Boolean): Forecast {
+        if (!fahrenheit) return f
+        fun d(c: Int) = Math.round(c * 9 / 5.0 + 32).toInt()
+        return Forecast(f.place, d(f.temp), f.kind, f.night, f.days.map { Day(it.date, it.kind, d(it.min), d(it.max)) }, f.at)
+    }
+
     fun toJson(f: Forecast) = JSONObject().put("place", f.place).put("temp", f.temp).put("kind", f.kind.name).put("night", f.night).put("at", f.at)
         .put("days", JSONArray(f.days.map { JSONObject().put("date", it.date).put("kind", it.kind.name).put("min", it.min).put("max", it.max) }))
 
