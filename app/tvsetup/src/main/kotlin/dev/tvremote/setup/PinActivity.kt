@@ -218,6 +218,7 @@ class PinActivity : Activity() {
 
     private fun home() {
         showing = null
+        if (homeUnlock) { finish(); return }                        // TV Home's own lock (a kids home above all): back to the screen it was opened from, never the system's home (a way out for a child)
         try { startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
         finish()
     }

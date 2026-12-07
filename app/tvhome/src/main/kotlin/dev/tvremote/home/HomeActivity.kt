@@ -1031,6 +1031,7 @@ class HomeActivity : Activity() {
 
     private val changed = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
+            Apps.forgetPackages()                                     // a kids home measures its list against what is installed now (HomeConfig.allowedOnly)
             val pkg = i.data?.schemeSpecificPart
             if (pkg == null) { loadApps(); return }
             if (i.action == Intent.ACTION_PACKAGE_REMOVED && i.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return   // the new version's ADDED follows
@@ -1068,7 +1069,7 @@ class HomeActivity : Activity() {
             val list = Apps.list(this)
             list.forEach { it.load(this) }                            // the pictures off the main thread: dozens of apps on a slow chip
             if (Pins.can(this)) Links.installed(this)                 // + Add's channel rows, ready before it opens
-            runOnUiThread { if (!isDestroyed) { apps = (list + apps.filter { it.grid }).sortedBy { it.label.lowercase() }; shownKey = ""; show() } }
+            runOnUiThread { if (!isDestroyed) { apps = (list + apps.filter { it.grid }).sortedBy { it.label.lowercase() }; if (HomeConfig.kidsNow(conf)) conf = Store.shown(this); shownKey = ""; show() } }
         }
     }
 
@@ -1100,6 +1101,7 @@ class HomeActivity : Activity() {
                     && one.info?.iconResource == was.info?.iconResource && one.info?.bannerResource == was.info?.bannerResource
                     && one.info?.applicationInfo?.sourceDir == was.info?.applicationInfo?.sourceDir) return@runOnUiThread
                 apps = (apps.filter { it.pkg != pkg } + listOfNotNull(one)).sortedBy { it.label.lowercase() }
+                if (HomeConfig.kidsNow(conf)) conf = Store.shown(this)   // a kids home's "hidden" is measured against the installed apps: read again with the new one
                 shownKey = ""; show()
                 pinsRead()                                            // an app's pins leave with it
             }

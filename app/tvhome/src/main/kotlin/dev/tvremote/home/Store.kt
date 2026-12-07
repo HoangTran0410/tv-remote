@@ -57,6 +57,7 @@ object Store {
         // on until someone turns it off: older builds saved "off" for 2 GB boxes nobody had asked (it costs no memory, only frames)
         if (!prefs(c).getBoolean("anim_chosen", false)) conf.put("anim", true)
         conf.put("dream", Dream.isOn(c))
+        if (HomeConfig.kidsNow(conf) && conf.has("allow")) conf.put("hidden", org.json.JSONArray(HomeConfig.allowedOnly(conf, Apps.packages(c))))   // a kids home: only its list, an app installed later stays off (HomeConfig.allowFrom)
         return conf.put("theme", themeNow(conf))
     }
 
@@ -160,7 +161,8 @@ object Store {
         val change = tuckForProfile(c, change0)
         if (change.has("dream")) Dream.set(c, change.optBoolean("dream"))
         val n = HomeConfig.merge(get(c), change, { k -> LiveWidgets.status(c) == LiveWidgets.OK && LiveWidgets.available(c).any { it.key == k } },
-            { it == HomeConfig.BING || Walls.usable(c, it) })           // Bing is fetched once it shows, so a theme with it is not turned into Night on a TV that has none yet
+            { it == HomeConfig.BING || Walls.usable(c, it) })
+        if (change.has("hidden") || change.has("dock") || change.has("folders")) HomeConfig.allowAfter(n, Apps.packages(c).toList())   // a kids home edited: its list follows what it shows           // Bing is fetched once it shows, so a theme with it is not turned into Night on a TV that has none yet
         if (change.has("wall")) Videos.forgetPerf(c, change.optString("wall"))   // a video that was too slow gets another try when it is chosen again
         val e = prefs(c).edit().putString("conf", n.toString())
         val switched = change.optJSONObject("profile")?.let { it.has("switch") || it.has("del") } == true   // another home: its own background
@@ -181,10 +183,14 @@ object Store {
      * clients do not know which apps this TV has. A change with no such op is returned as it is.
      */
     private fun tuckForProfile(c: Context, change: JSONObject): JSONObject {
-        val add = change.optJSONObject("profile")?.optJSONObject("add") ?: return change
-        if (!add.optBoolean("empty")) return change
-        val all = Apps.list(c).map { it.pkg }.sorted().take(300)               // 300 = HomeConfig HIDDEN_MAX
-        return JSONObject(change.toString()).also { it.getJSONObject("profile").getJSONObject("add").put("hidden", org.json.JSONArray(all)) }
+        val op = change.optJSONObject("profile") ?: return change
+        val add = op.optJSONObject("add"); val kids = op.optJSONObject("kids")
+        if (add == null && kids == null) return change
+        val all = Apps.packages(c).sorted().take(300)                          // 300 = HomeConfig HIDDEN_MAX
+        val out = JSONObject(change.toString()); val o = out.getJSONObject("profile")
+        o.optJSONObject("add")?.let { it.put("have", org.json.JSONArray(all)); if (it.optBoolean("empty")) it.put("hidden", org.json.JSONArray(all)) }
+        o.optJSONObject("kids")?.put("have", org.json.JSONArray(all))             // the list a kids home is made from: what is installed now
+        return out
     }
 
     /** The "hold OK for more" tip: its own flag, outside the settings, so a theme or an import never brings it back. */
