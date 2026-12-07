@@ -604,6 +604,11 @@
   "n": 1,
   "note": "0.51.0 SWTV Android 9: sleep rule could not turn the TV off: adbd running but 5555 refused (network ADB off, e.g. after a restart); 'still connecting' was getQuiet's wait, the next TV Setup names the dial error (d7671a0a)"
  },
+ "1a9a07b184a899085c2ac1f4|0.60.0": {
+  "at": "2026-12-07T10:42:36+07:00",
+  "n": 1,
+  "note": "AQUA (Haier) MatrixTV BE sdk 34 m7632: add-on stopped, rs allow, taken out 3x: stopped kind (the TV force-stops it), nothing to fix"
+ },
  "1b64c0fdb7081f015b2765c2|0.22.1": {
   "at": "2026-11-21T04:53:57+07:00",
   "n": 1,
