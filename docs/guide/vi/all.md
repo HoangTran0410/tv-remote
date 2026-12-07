@@ -523,10 +523,9 @@ Bật **Chọn nhiều hình nền**, đánh ✓ hoặc **Chọn tất cả**: c
 ### Mẹo
 
 - Trên TV: bánh răng góc trên phải → Cài đặt nhanh → Tùy chỉnh, hoặc phím Menu.
-- Giữ OK trên app: mở, ghim, dời, ẩn, đổi tên, gán phím, khóa hoặc giới hạn giờ (hỏi mã PIN phụ huynh), dừng, xóa bộ nhớ đệm.
+- Giữ OK trên app: mở, ghim, dời, ẩn, đổi tên, gán phím, khóa hoặc giới hạn giờ (cần PIN), dừng, xóa bộ nhớ đệm.
 - Widget **To** hoặc **Nhỏ**: 1-2 hàng trên app, hoặc bên cạnh.
-- **Số cột**: 4 đến 8 app mỗi hàng (mặc định 5).
-- **Chiều cao widget** (Gọn, Vừa, Cao) và **khoảng cách giữa các app** (Sát, Vừa, Rộng): Gọn cho hàng app thứ hai hiện lên dưới widget.
+- **Số cột** (4–8), **chiều cao widget**, **khoảng cách giữa app**: widget Gọn chừa chỗ cho hàng app thứ hai.
 - Bấm Home trong một app: về TV Home, đứng đúng ở app đó.
 - **Màn chờ TV Home**: đồng hồ lớn và hình nền khi TV rảnh.
 - App bị khóa có ổ khóa, app có giới hạn hiện ⏳ phút còn lại.
