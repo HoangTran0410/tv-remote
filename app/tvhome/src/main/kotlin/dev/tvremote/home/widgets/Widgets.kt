@@ -347,10 +347,28 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
      * settings pack ("top2" with widgets enough: 2); the last [show]'s count was 1 at start, so the grid sat a row high and then jumped.
      */
     fun hold(rows: Int) {
-        val lp = layoutParams
-        if (!side && lp != null && lp.height != dp(rowsH(rows))) { lp.height = dp(rowsH(rows)); layoutParams = lp }   // a side column has no height to keep: the grid is beside it
+        fit(rows)
         if (visibility == View.GONE) visibility = View.INVISIBLE
     }
+
+    /**
+     * "wheight" (issue #45): the row is built at its normal size, [scale] times that on the screen. It is laid out [scale] ^ -1 as wide
+     * and as tall as the screen gives, drawn from its top-left corner at [scale]; the margin under it takes back (or adds) what the
+     * scaling changed, so the grid sits under what is seen. A side column has no height to give: 1.
+     */
+    var scale = 1f
+    private fun fit(rows: Int) {
+        val lp = layoutParams as? LinearLayout.LayoutParams ?: return
+        val s = if (side) 1f else scale
+        val h = dp(rowsH(rows))
+        val w = if (s == 1f) -1 else Math.round((a.resources.displayMetrics.widthPixels - dp(96)) / s)
+        val under = Math.round(h * (s - 1f))
+        if (!side && (lp.height != h || lp.width != w || lp.bottomMargin != under)) { lp.height = h; lp.width = w; lp.bottomMargin = under; layoutParams = lp }
+        pivotX = 0f; pivotY = 0f; scaleX = s; scaleY = s
+    }
+
+    /** The row's bottom as the person sees it (px, in its parent): [fit] scales it from its top, [getBottom] is the unscaled layout. */
+    fun seenBottom() = top + Math.round(height * (if (side) 1f else scale))
 
     fun show(want: List<String>, f: Facts, note: String, label: (String) -> String, sizes: JSONObject = JSONObject(), qrs: JSONObject = JSONObject()) {
         val keep = hot.firstOrNull { it.hasFocus() }?.tag
@@ -366,7 +384,8 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
         shownRows = rowsPacked.size
         val tall = layoutParams
         val want0 = if (side) -2 else dp(rowsH(shownRows))
-        if (tall != null && tall.height != want0) { tall.height = want0; layoutParams = tall }
+        if (side && tall != null && tall.height != want0) { tall.height = want0; layoutParams = tall }
+        fit(shownRows)                                           // also beside the grid: drops the scale the row had as a top row
         orientation = if (side || shownRows > 1) VERTICAL else HORIZONTAL
         placed = keys - rowsPacked.last().waiting.toSet()
         if ("frame" !in placed) { frame?.release(); frame = null }       // off, or no room: nothing held, no timer
@@ -383,7 +402,7 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
         val line: LinearLayout = if (shownRows > 1) LinearLayout(a).apply { orientation = HORIZONTAL; clipChildren = false; clipToPadding = false
             gravity = if (Store.get(a).optBoolean("center", false)) Gravity.CENTER_HORIZONTAL else Gravity.START
             this@Widgets.addView(this, LayoutParams(-1, dp(BIG_H)).apply { if (r > 0) topMargin = dp(ROW_GAP) }) } else this
-        val room = (if (side) sideW(a.resources.displayMetrics) else if (width > 0) width else a.resources.displayMetrics.widthPixels - dp(96)) - gap * (if (side) 0 else packed.cols.size - 1)
+        val room = (if (side) sideW(a.resources.displayMetrics) else if (width > 0) width else Math.round((a.resources.displayMetrics.widthPixels - dp(96)) / scale)) - gap * (if (side) 0 else packed.cols.size - 1)
         val sum = maxOf(HomeConfig.FLOOR, packed.cols.sumOf { it.weight })
         packed.cols.forEachIndexed { i, col ->
             val w = if (side) room else room * col.weight / sum

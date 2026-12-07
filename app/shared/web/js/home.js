@@ -84,6 +84,10 @@ function homePack(keys, big, note) {
 // HomeConfig.packColumn, the side column ("wplace" left / right): the same walk with the screen's height (dp) as the budget; a block's weight is its height
 const HOME_H = { full: 180, half: 90, gap: 12 };   // HomeConfig.H_FULL / H_HALF / H_GAP
 const HOME_PLACES = ['top', 'top2', 'left', 'right'];   // HomeConfig.WPLACES
+const HOME_WHEIGHTS = ['normal', 'compact', 'tall'];   // HomeConfig.WHEIGHTS: the widgets row's height (issue #45)
+const HOME_WHEIGHT_WORDS = { normal: 'home.wheight_normal', compact: 'home.wheight_compact', tall: 'home.wheight_tall' };
+const HOME_TGAPS = ['normal', 'tight', 'wide'];
+const HOME_TGAP_WORDS = { normal: 'home.tgap_normal', tight: 'home.tgap_tight', wide: 'home.tgap_wide' };   // HomeConfig.TGAPS: the gap between app tiles
 const HOME_PLACE_WORDS = { top: 'home.wplace_top', top2: 'home.wplace_top2', left: 'home.wplace_left', right: 'home.wplace_right' };
 // HomeConfig.packRows ("top2"): the first row without the note, the rest in a second row with the note; one row when all fits in one
 function homePackRows(keys, big, note, rows) {
@@ -539,6 +543,8 @@ async function homeOpen() {
   const ddarkTimes = el('div', { className: 'ddark' }, el('label', {}, el('span', { textContent: T('home.ddark_from') }), ddarkFrom), el('label', {}, el('span', { textContent: T('home.ddark_to') }), ddarkTo));
   const center = el('input', { type: 'checkbox', onchange: () => send({ center: center.checked }) });   // the app grid's tiles in the middle of their row (HomeConfig "center", default off)
   const wplaceHead = el('h3', { textContent: T('home.wplace') }), wplace = el('div', { className: 'fchips wrap' });   // where the widgets sit (HomeConfig "wplace", default top); only a TV Home that reports it
+  const wheightHead = el('h3', { textContent: T('home.wheight') }), wheight = el('div', { className: 'fchips wrap' });   // HomeConfig "wheight" (default normal); only a TV Home that reports "wheightOk"
+  const tgapHead = el('h3', { textContent: T('home.tgap') }), tgap = el('div', { className: 'fchips wrap' });   // HomeConfig "tgap" (default normal); only a TV Home that reports "tgapOk"
   // remote keys that open an app, and the app that opens each time the TV turns on (HomeConfig keyon / keyapps / autoon / autoapp).
   // Both default off. TV Home answers a key on its own screen; TV Setup does it everywhere and the power-on app: said under each
   const keyOn = el('input', { type: 'checkbox', onchange: () => send({ keyon: keyOn.checked }) });
@@ -843,6 +849,11 @@ async function homeOpen() {
     center.checked = !!c.center;
     wplaceHead.hidden = wplace.hidden = c.wplace === undefined;      // a TV Home older than it
     wplace.replaceChildren(...HOME_PLACES.filter((k) => k !== 'top2' || c.wrows2 || c.wplace === 'top2').map((k) => el('button', { type: 'button', className: (c.wplace || 'top') === k ? 'on' : '', 'aria-pressed': String((c.wplace || 'top') === k), onclick: () => send({ wplace: k }) }, T(HOME_PLACE_WORDS[k]))));   // "top2": only a TV Home that reports "wrows2" (an older one reads it as top)
+    const pickChips = (box, keys, cur, key, words) => box.replaceChildren(...keys.map((k) => el('button', { type: 'button', className: cur === k ? 'on' : '', 'aria-pressed': String(cur === k), onclick: () => send({ [key]: k }) }, T(words[k]))));
+    wheightHead.hidden = wheight.hidden = !c.wheightOk || c.wplace === 'left' || c.wplace === 'right';   // beside a widget column the widgets have no height to give
+    pickChips(wheight, HOME_WHEIGHTS, c.wheight || 'normal', 'wheight', HOME_WHEIGHT_WORDS);
+    tgapHead.hidden = tgap.hidden = !c.tgapOk;
+    pickChips(tgap, HOME_TGAPS, c.tgap || 'normal', 'tgap', HOME_TGAP_WORDS);
     center.closest('label').hidden = c.center === undefined;          // a TV Home older than it
     const ka = c.keyapps || {}, kOk = !!c.keysOk;                     // an older TV Home has neither: shown, with its update
     keyOn.checked = !!c.keyon;
@@ -1236,7 +1247,7 @@ async function homeOpen() {
       sect(showHead, check(shows.showClock, 'home.show_clock'), check(shows.showDate, 'home.show_date'), check(fixHead, 'home.fix_head'), check(shows.showNet, 'home.show_net'), check(showInputs, 'home.show_inputs'), check(shows.showGear, 'home.show_gear'),
         check(shows.showAdd, 'home.show_add'), check(shows.showSuggest, 'home.show_suggest'), check(shows.showWatch, 'home.show_watch'), check(infold, 'home.show_infold'), watchAtHead, watchAt),
       sect('home.sec_motion', check(anim, 'home.anim'), motionHead, motion, focusHead, focus, tstyleHead, tstyle, accentHead, accent),
-      sect('home.sec_grid', colsHead, cols, check(center, 'home.center'), wplaceHead, wplace, rowsHead, rowsLine, rowsNote),
+      sect('home.sec_grid', colsHead, cols, check(center, 'home.center'), wplaceHead, wplace, wheightHead, wheight, tgapHead, tgap, rowsHead, rowsLine, rowsNote),
       sect('home.sec_edit', check(lockLayout, 'home.lock_layout'), orderHead, orderBox, foldHead, foldNote, foldBox),
       sect(null, tilesHead, tilesNote, addHome, tilesList),
       sect(null, el('div', { className: 'card-head' }, el('h3', { textContent: T('home.hidden') }), addHidden), hidden),

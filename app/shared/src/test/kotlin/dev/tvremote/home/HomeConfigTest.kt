@@ -48,6 +48,14 @@ class HomeConfigTest {
         for (p in listOf("top", "left", "right")) assertEquals(p, HomeConfig.clean(JSONObject().put("wplace", p)).getString("wplace"))
         assertEquals("top", HomeConfig.clean(JSONObject().put("wplace", "middle")).getString("wplace"))
         assertEquals(true, "wplace" in HomeConfig.THEME_KEYS)
+        // widget height and tile spacing (issue #45): missing / unknown = today's layout
+        assertEquals("normal", HomeConfig.clean(JSONObject()).getString("wheight"))
+        assertEquals("normal", HomeConfig.clean(JSONObject()).getString("tgap"))
+        for (p in listOf("compact", "tall")) assertEquals(p, HomeConfig.clean(JSONObject().put("wheight", p)).getString("wheight"))
+        for (p in listOf("tight", "wide")) assertEquals(p, HomeConfig.clean(JSONObject().put("tgap", p)).getString("tgap"))
+        assertEquals("normal", HomeConfig.clean(JSONObject().put("wheight", "huge")).getString("wheight"))
+        assertEquals("normal", HomeConfig.clean(JSONObject().put("tgap", 7)).getString("tgap"))
+        assertEquals(1f, HomeConfig.wheightScale(null)); assertEquals(32, HomeConfig.tgapDp(null))
     }
 
     @Test fun sideColumnPacking() {

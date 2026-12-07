@@ -84,6 +84,13 @@ import org.json.JSONObject
  *   rows    how many rows of apps the first screen shows under the clock or the widgets, tenths allowed (1.2: row 1 and a fifth of
  *           row 2), 1..[ROWS_MAX]; 0 = by itself (1.2 without widgets, right under them with). More than fit stops where the grid
  *           meets the widgets or the clock (TV Home reports that as "rowsMax", and "rowsOk": true)
+ *   wheight how tall the widgets row is ([WHEIGHTS], issue #45): "normal" (default, also a missing or unknown key) = today's 180 dp a row,
+ *           "compact" = [wheightScale] 0.75 of it (the first app row and most of the second show under the widgets), "tall" = 1.2. The
+ *           row is laid out at its normal size and scaled whole (text, icons, the clock face), so no widget clips; the calendar month
+ *           at compact is the smallest anything gets (its rows scaled by 0.75). Only for "top" / "top2": a side column has no height
+ *           to give. A look. A TV Home that has this reports "wheightOk": true
+ *   tgap    the gap between app tiles, across and down ([TGAPS], issue #45): "normal" (default / unknown) = 32 dp, "tight" = 20 dp,
+ *           "wide" = 44 dp ([tgapDp]). A look. A TV Home that has this reports "tgapOk": true
  *   widgets the widgets between the clock and the favourites, in their order ([WIDGETS]): "system" (memory, storage, network,
  *           ADB), "usage" (the most used apps of the week and the day's app limits, asked of TV Setup: [USAGE]),
  *           "calendar" (the month, the lunar day under every solar day),
@@ -422,6 +429,12 @@ object HomeConfig {
     fun weight(k: String, big: Boolean) = if (!big) W_SMALL else if (k == "calendar") W_CAL else W_BIG
     /** Where the widgets sit: the row under the top bar (default), or a column beside the grid. */
     val WPLACES = listOf("top", "top2", "left", "right")
+    /** The widgets row's height, [wheightScale] times the normal one: "normal" first, so a missing key is today's row. */
+    val WHEIGHTS = listOf("normal", "compact", "tall")
+    fun wheightScale(k: String?) = when (k) { "compact" -> 0.75f; "tall" -> 1.2f; else -> 1f }
+    /** The gap between app tiles in dp: "normal" first, so a missing key is today's 32 dp. */
+    val TGAPS = listOf("normal", "tight", "wide")
+    fun tgapDp(k: String?) = when (k) { "tight" -> 20; "wide" -> 44; else -> 32 }
     fun side(place: String?) = place == "left" || place == "right"
     /** Rows of widgets under the top bar: 2 for "top2", else 1. */
     fun rows(place: String?) = if (place == "top2") 2 else 1
@@ -911,6 +924,8 @@ object HomeConfig {
             .put("ddark", dark(o.optString("ddark")))
             .put("center", o.optBoolean("center", false))
             .put("wplace", o.optString("wplace").takeIf { it in WPLACES } ?: WPLACES[0])
+            .put("wheight", o.optString("wheight").takeIf { it in WHEIGHTS } ?: WHEIGHTS[0])
+            .put("tgap", o.optString("tgap").takeIf { it in TGAPS } ?: TGAPS[0])
             .put("note", o.optString("note").replace(Regex("\\s+"), " ").trim().take(NOTE_MAX))
             .put("place", o.optString("place").replace(Regex("\\s+"), " ").trim().take(PLACE_MAX))
             .put("feeds", JSONArray(feeds(o.optJSONArray("feeds"))))

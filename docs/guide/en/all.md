@@ -526,6 +526,7 @@ A home screen with no ads, set up from the phone or computer. Install it from th
 - Hold OK on an app: open, pin, move, hide, rename, assign a key, lock or limit its time (asks the parent PIN), force stop, clear cache.
 - Widgets **Big** or **Small**: 1-2 rows above the apps, or beside.
 - **Columns**: 4 to 8 apps per row (default 5).
+- **Widget height** (Compact, Normal, Tall) and **space between apps** (Tight, Normal, Wide): Compact lets the second row of apps show under the widgets.
 - Home pressed in an app: back on TV Home, on that app.
 - **TV Home screensaver**: a big clock and the background while the TV is idle.
 - A locked app shows a padlock, a limited one ⏳ and minutes left.

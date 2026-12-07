@@ -707,6 +707,8 @@ class HomeActivity : Activity() {
      */
     /** Where the widgets sit ([HomeConfig] "wplace"): top (the row under the top bar), left / right (a column beside the grid). */
     private fun place() = conf.optString("wplace").takeIf { it in HomeConfig.WPLACES } ?: HomeConfig.WPLACES[0]
+    /** The gap between app tiles, across and down ("tgap": tight / normal / wide; [GRID_GAP] is the normal one). */
+    private fun gridGap() = dp(HomeConfig.tgapDp(conf.optString("tgap")))
     /** The widgets stand in a column beside the grid now (and there are some). */
     private fun sideNow() = HomeConfig.side(place()) && !noWidgets
 
@@ -747,7 +749,7 @@ class HomeActivity : Activity() {
     private fun gridCols(): Int {
         val c = conf.optInt("cols", HomeConfig.COLS_DEFAULT)
         if (!sideNow()) return c
-        val gap = dp(GRID_GAP); val base = (resources.displayMetrics.widthPixels - dp(96) - (c - 1) * gap) / c
+        val gap = gridGap(); val base = (resources.displayMetrics.widthPixels - dp(96) - (c - 1) * gap) / c
         return ((gridRoom() + gap) / (base * 0.88f + gap)).toInt().coerceIn(minOf(3, c), c)
     }
     private fun gridRoom() = resources.displayMetrics.widthPixels - dp(96) - (if (sideNow()) Widgets.sideW(resources.displayMetrics) + dp(SIDE_GAP) else 0)
@@ -758,8 +760,8 @@ class HomeActivity : Activity() {
         val rowH = if (rows > 0) grid.getChildAt(0).height else 0
         val want = conf.optDouble("rows", 0.0).let { if (it >= 1) it else if (noWidgets) 1.2 else 0.0 }
         if (want > 0 && rows > 0 && rowH == 0) return                   // new rows, not laid out yet: the next layout asks again
-        val above = if (noWidgets || sideNow()) head.bottom else (widgets.parent as View).top + widgets.bottom
-        val least = dp(if (noWidgets) 48 else 36); val gap = dp(GRID_GAP)
+        val above = if (noWidgets || sideNow()) head.bottom else (widgets.parent as View).top + widgets.seenBottom()
+        val least = dp(if (noWidgets) 48 else 36); val gap = gridGap()
         if (rowH > 0 && scroll.height > 0) {
             val room = scroll.height - above - least
             val n = maxOf(0, (room + gap) / (rowH + gap)); val f = (room - n * (rowH + gap)).toDouble() / rowH
@@ -817,6 +819,7 @@ class HomeActivity : Activity() {
         val none = want.isEmpty() && note.isEmpty()
         if (none) noWidgets = true                                    // else kept until the read says: reset to false here, chosen widgets with nothing to show rebuilt the grid without end
         widgets.roomPx = (if (scroll.height > 0) scroll.height else resources.displayMetrics.heightPixels) - (if (head.bottom > 0) head.bottom else dp(118)) - dp(SIDE_TOP) - dp(16)   // two full blocks (2 x 180 + 12) under a head with the time (126 dp): 20 dp less above them than the row has, they fit
+        widgets.scale = HomeConfig.wheightScale(conf.optString("wheight"))   // before hold / show: they lay the row out for it
         peek()                                                        // the grid's margin is peek()'s alone: set here too, every minute's read made it jump
         if (none) { widgets.visibility = View.GONE; placedSet(emptyList()); return }
         val sig = want.joinToString(",") + "|" + note.isNotEmpty()
@@ -1170,7 +1173,7 @@ class HomeActivity : Activity() {
         val rest = Tiles.grid(conf, apps.map { it.pkg }, pins.map { it.pkg }) { k -> byKey[k].let { it != null && it.pin != null && !it.grid } }   // the one order (Tiles.kt, TilesTest walks it)
             .drop(dockPkgs.size).map { byKey.getValue(it) }
         val cols = gridCols()
-        val gap = dp(GRID_GAP)
+        val gap = gridGap()
         val w = tileW()                                               // one size for every tile: the favourites are only the first ones
         val cells: MutableList<View> = (favs + rest).distinct().map { tile(it, w, made) }.toMutableList()   // one App, one tile: a second addView of it is a crash, not a twin
         if (suggestSetup()) cells.add(favs.indexOfFirst { it.pkg !in Store.OWN }.let { if (it < 0) favs.size else it }, moves(Tile(this, null, w, getString(R.string.suggest_setup), ::dp,
@@ -1201,7 +1204,7 @@ class HomeActivity : Activity() {
         bg.execute { now.forEach { it.load(this) }; runOnUiThread { if (!isDestroyed) { shownKey = ""; show() } } }
     }
 
-    private fun tileW(): Int { val cols = gridCols(); return (gridRoom() - (cols - 1) * dp(GRID_GAP)) / cols }
+    private fun tileW(): Int { val cols = gridCols(); return (gridRoom() - (cols - 1) * gridGap()) / cols }
 
     /** [breaks]: where a row starts early (the Play Next row stands alone); [strip]: the cells that are one sideways-scrolling [Strip] whatever their number. */
     private fun fill(cells: List<View>, cols: Int, gap: Int, breaks: Set<Int> = emptySet(), strip: IntRange = IntRange.EMPTY) {
@@ -1318,7 +1321,7 @@ class HomeActivity : Activity() {
         val rows = (0 until grid.childCount).map { r -> (grid.getChildAt(r) as ViewGroup).let { row -> (0 until row.childCount).map { row.getChildAt(it) } } }
         val next = m.iterator()                                       // apps take the apps' places in order; every other tile (Play Next, + Add, Get TV Setup) keeps its own,
         val laid = rows.map { row -> row.map { v -> if ((v as? Tile)?.app != null) next.next() else v } }   // so the Play Next row stays a row (laid out i / cols, it broke the grid: the user, 2026-10-26)
-        val gap = dp(GRID_GAP)
+        val gap = gridGap()
         for (r in 0 until grid.childCount) (grid.getChildAt(r) as ViewGroup).removeAllViews()
         laid.forEachIndexed { r, row ->                               // the same rows (a step moves no row): their fade and the page stay, nothing is re-made or veiled
             row.forEachIndexed { i, v -> (grid.getChildAt(r) as ViewGroup).addView(v, LinearLayout.LayoutParams(-2, -2).apply { if (i > 0) leftMargin = gap }) }
