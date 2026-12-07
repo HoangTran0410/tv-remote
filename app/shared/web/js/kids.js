@@ -113,7 +113,6 @@ function renderTotal(r) {
   const card = $('#totalcard'); if (!card) return;
   const t = r.total || {}, min = t.min || 0, extra = t.extra || 0, used = t.used || 0;
   const days = t.days && t.days.length ? t.days : TOTAL_DAYS_ALL;
-  foldSum('totalcard', min ? T('fold.per_day', { time: minsShort(min) }) : T('fold.off'), min > 0);
   const body = [UI.note(T('auto.kids_total_note'))];
   if (min) {
     const all = min + extra, left = Math.max(0, all - used), pct = Math.min(100, Math.round(used * 100 / Math.max(1, all)));
@@ -127,7 +126,35 @@ function renderTotal(r) {
     dc.setAttribute('role', 'group'); dc.setAttribute('aria-label', T('scheddlg.days'));
     body.push(dc);
   } else body.push(UI.actions(act(T('auto.kids_total_set'), () => totalAsk(days), 'primary')));
+  // windows: a cap inside some hours only (06:00–12:00 at most 1 h); outside every window only the day's total counts
+  const wins = t.windows || [], cur = t.window;
+  const wrows = wins.map((w, i) => {
+    const now = cur && cur.from === w.from && cur.to === w.to, left = now ? Math.max(0, w.max + extra - cur.used) : 0;
+    return UI.item({ name: w.from + ' – ' + w.to, sub: now ? T('auto.kids_win_now', { max: mins(w.max), used: minsShort(cur.used), left: minsShort(left) }) : T('auto.kids_win_max', { max: mins(w.max) }),
+      acts: [act('🗑', async () => { if (await ask_(T('auto.kids_win_drop_ask', { from: w.from, to: w.to }), T('auto.drop_limit'))) await totalWins(wins.filter((x, j) => j !== i)); }, 'danger', T('auto.drop_limit'))] });
+  });
+  body.push(UI.group(T('auto.kids_win_title'), UI.note(T('auto.kids_win_note')), ...(wrows.length ? [el('div', { className: 'list' }, ...wrows)] : []),
+    wins.length < 8 ? UI.actions(act(T('auto.kids_win_add'), () => totalWinAsk())) : null));
+  foldSum('totalcard', [min ? T('fold.per_day', { time: minsShort(min) }) : '', wins.length ? T('fold.windows', { n: wins.length }) : ''].filter(Boolean).join(' · ') || T('fold.off'), min > 0 || wins.length > 0);
   card.replaceChildren(UI.head(T('auto.kids_total_title')), ...body);
+}
+// the whole list is sent: the TV keeps what it is given; a TV Setup older than windows answers none and is offered the update first
+async function totalWins(list) {
+  const t = (RULES && RULES.total) || {};
+  if (t.windows === undefined && !await setupFor('totalwin')) return null;
+  return kidsSend({ do: 'total', min: t.min || 0, days: t.days && t.days.length ? t.days : TOTAL_DAYS_ALL, windows: list });
+}
+function totalWinAsk() {
+  const sel = $('#twmax');
+  if (!sel.options.length) sel.append(...[15, 30, 45, 60, 90, 120, 180, 240].map((m) => el('option', { value: m, textContent: T('auto.kids_win_max', { max: mins(m) }), selected: m === 60 })));
+  $('#totalwinf').onsubmit = totalWinAdd;
+  $('#totalwindlg').showModal();
+}
+async function totalWinAdd(e) {
+  e.preventDefault();
+  const w = { from: $('#twfrom').value || '06:00', to: $('#twto').value || '12:00', max: +$('#twmax').value || 60 };
+  if (w.from === w.to) return toast(T('auto.times_differ'));
+  if (await totalWins([...(((RULES && RULES.total) || {}).windows || []), w])) $('#totalwindlg').close(), toast(T('auto.kids_win_added', { from: w.from, to: w.to, max: mins(w.max) }));
 }
 async function totalAsk(days) {
   const v = await askTime(T('auto.kids_total_how_long'), (RULES && RULES.total && RULES.total.min) || 120, 1440);

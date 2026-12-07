@@ -1097,6 +1097,8 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 
 > 💡 Màn hình chính (TV Home, của TV) không đặt giới hạn được: đóng nó chỉ khiến nó mở lại.
 
+> 💡 Chỉ vài khung giờ: **＋ Thêm khung giờ** ở thẻ **📺 Tổng giờ xem TV** (Chế độ trẻ em) (vd 6:00–12:00 tối đa 1 giờ). Ngoài khung không giới hạn.
+
 ## Chế độ trẻ em: thiết lập nhanh
 
 1. Tab **⏰ Tự động → 🛡️ Chế độ trẻ em → ⚡ Thiết lập nhanh**, bấm **Bắt đầu**: chọn app cho trẻ, giờ xem TV mỗi ngày và giờ ngủ.

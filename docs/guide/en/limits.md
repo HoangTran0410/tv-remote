@@ -16,3 +16,5 @@
 > 💡 The app could not be closed (ADB is off, or TV Setup can’t connect)? It says so once and tries again; the “app closed” alert is not sent by mistake.
 
 > 💡 A home screen (TV Home, the TV's own) cannot get a limit: closing it only opens it again.
+
+> 💡 Some hours only: **＋ Add a time window** on the **📺 Total TV time** card (Kids mode) (e.g. 6:00–12:00, at most 1 hour). Outside windows, no limit.

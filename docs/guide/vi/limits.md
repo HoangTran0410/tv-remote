@@ -16,3 +16,5 @@
 > 💡 Chưa đóng được app (ADB tắt hoặc TV Setup chưa nối được)? App báo một lần và thử lại, thông báo “đã đóng app” không gửi sai.
 
 > 💡 Màn hình chính (TV Home, của TV) không đặt giới hạn được: đóng nó chỉ khiến nó mở lại.
+
+> 💡 Chỉ vài khung giờ: **＋ Thêm khung giờ** ở thẻ **📺 Tổng giờ xem TV** (Chế độ trẻ em) (vd 6:00–12:00 tối đa 1 giờ). Ngoài khung không giới hạn.

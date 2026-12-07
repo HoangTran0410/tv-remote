@@ -13,6 +13,7 @@ import org.junit.Test
 
 /** Kids mode: the Authenticator's codes, the wait after wrong codes, what asks for a code, the day's total, the TV clock. */
 class KidsTest {
+    private val none: (Long) -> JSONObject = { JSONObject() }
     private val now = Calendar.getInstance().apply { set(2026, Calendar.OCTOBER, 24, 15, 0, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
     private fun d(s: String) = JSONObject(s)
     private val free = Kids.assemble(listOf("com.vendor.launcher"), listOf("com.vendor.keyboard"), "com.vendor.ime/.Service")
@@ -229,12 +230,12 @@ class KidsTest {
         val o = JSONObject(); Rules.apply(o, d("""{"do":"total","min":60}"""), now)
         val used = d("""{"com.netflix.ninja":1800,"com.vendor.launcher":5000,"dev.tvremote.setup":900,"com.hulu":600}""")
         assertEquals(2400L, Rules.totalUsedSec(used, free))
-        assertEquals(60 * 60L - 2400L, Rules.totalLeftSec(o, used, free, now))
+        assertEquals(60 * 60L - 2400L, Rules.totalLeftSec(o, used, free, now, none))
         Rules.apply(o, d("""{"do":"total_extra","minutes":30}"""), now); Rules.apply(o, d("""{"do":"total_extra","minutes":15}"""), now)
-        assertEquals(45, Rules.totalExtra(o, now)); assertEquals(105 * 60L - 2400L, Rules.totalLeftSec(o, used, free, now))
+        assertEquals(45, Rules.totalExtra(o, now)); assertEquals(105 * 60L - 2400L, Rules.totalLeftSec(o, used, free, now, none))
         Rules.apply(o, d("""{"do":"total_extra","minutes":10,"set":true}"""), now); assertEquals(10, Rules.totalExtra(o, now))
         assertEquals(0, Rules.totalExtra(o, now + 86_400_000L))                                              // only today's grant
-        assertTrue(Rules.totalLeftSec(o, d("""{"com.netflix.ninja":9000}"""), free, now)!! < 0)              // used up
+        assertTrue(Rules.totalLeftSec(o, d("""{"com.netflix.ninja":9000}"""), free, now, none)!! < 0)              // used up
     }
 
     @Test fun totalFollowsItsDaysAndTurnsOff() {
@@ -242,7 +243,26 @@ class KidsTest {
         Rules.apply(o, d("""{"do":"total","min":90,"days":[1,2,3,4,5]}"""), now)
         assertNull(Rules.totalMin(o, now)); assertEquals(90, Rules.totalMin(o, now + 2 * 86_400_000L))      // Monday
         Rules.apply(o, d("""{"do":"total","min":90}"""), now); assertEquals(90, Rules.totalMin(o, now))
-        Rules.apply(o, d("""{"do":"total","min":0}"""), now); assertNull(Rules.totalMin(o, now)); assertNull(Rules.totalLeftSec(o, JSONObject(), free, now))
+        Rules.apply(o, d("""{"do":"total","min":0}"""), now); assertNull(Rules.totalMin(o, now)); assertNull(Rules.totalLeftSec(o, JSONObject(), free, now, none))
+    }
+
+    @Test fun totalWindowsCapSomeHoursOnly() {
+        val o = JSONObject(); val at = { h: Int, m: Int -> Calendar.getInstance().apply { timeInMillis = now; set(Calendar.HOUR_OF_DAY, h); set(Calendar.MINUTE, m) }.timeInMillis }
+        Rules.apply(o, d("""{"do":"total","min":0,"windows":[{"from":"6:00","to":"12:00","max":60},{"from":"17:00","to":"21:00","max":120}]}"""), now)
+        assertTrue(Rules.totalOn(o, at(7, 0))); assertFalse(Rules.totalOn(o, now))                       // 15:00: outside both, nothing counts
+        assertNull(Rules.totalLeftSec(o, JSONObject(), free, now, none))
+        val since = mutableListOf<Long>()
+        val left = Rules.totalLeftSec(o, d("""{"com.netflix.ninja":9000}"""), free, at(18, 0)) { from -> since.add(from); d("""{"com.netflix.ninja":1800,"com.vendor.launcher":900}""") }
+        assertEquals(120 * 60L - 1800L, left); assertEquals(listOf(at(17, 0) / 60_000 * 60_000), since.map { it / 60_000 * 60_000 })   // counted from 17:00, not the day
+        Rules.apply(o, d("""{"do":"total_extra","minutes":30}"""), now)
+        assertEquals(150 * 60L - 1800L, Rules.totalLeftSec(o, JSONObject(), free, at(18, 0)) { d("""{"com.hulu":1800}""") })
+        Rules.apply(o, d("""{"do":"total","min":90}"""), now)                                                     // an old client's day limit keeps the windows
+        assertEquals(2, o.getJSONObject("total").getJSONArray("windows").length()); assertEquals("06:00", o.getJSONObject("total").getJSONArray("windows").getJSONObject(0).getString("from"))
+        Rules.apply(o, d("""{"do":"total","min":0}"""), now); assertTrue(o.has("total"))                         // the day limit off, the windows stay
+        Rules.apply(o, d("""{"do":"total","min":0,"windows":[]}"""), now); assertFalse(o.has("total"))
+        try { Rules.apply(o, d("""{"do":"total","windows":[{"from":"7:00","to":"07:00","max":30}]}"""), now); fail() } catch (e: IllegalArgumentException) {}
+        Rules.apply(o, d("""{"do":"total","windows":[{"from":"22:00","to":"02:00","max":30}]}"""), now)            // across midnight: began the evening before
+        assertEquals(at(22, 0) - 86_400_000L, Rules.totalWindow(o, at(1, 0))!!.second / 60_000 * 60_000)
     }
 
     // ---- the TV clock

@@ -1097,6 +1097,8 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 > 💡 A home screen (TV Home, the TV's own) cannot get a limit: closing it only opens it again.
 
+> 💡 Some hours only: **＋ Add a time window** on the **📺 Total TV time** card (Kids mode) (e.g. 6:00–12:00, at most 1 hour). Outside windows, no limit.
+
 ## Kids mode: quick setup
 
 1. Tab **⏰ Automation → 🛡️ Kids mode → ⚡ Quick setup**, tap **Start**: pick the kids' apps, TV time a day and a bedtime.

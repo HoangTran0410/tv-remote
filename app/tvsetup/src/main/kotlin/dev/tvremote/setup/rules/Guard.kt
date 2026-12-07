@@ -282,8 +282,10 @@ internal class Guard private constructor(private val c: Context, private val adb
         }
 
         // ---- the day's total on the TV (kids mode): a notice near the end, then like bedtime: a minute's grace with a place for a code, then standby
-        if (on && !clockWrong && Rules.totalMin(o, now) != null && Rules.unlockUntil(o, now) == 0L) {   // "today" means nothing in 2000
-            val left = Rules.totalLeftSec(o, usedToday().first, Kids.free(c, now), now) ?: 1L
+        if (on && !clockWrong && Rules.totalOn(o, now) && Rules.unlockUntil(o, now) == 0L) {   // "today" means nothing in 2000
+            val (dayLeft, win) = Rules.totalLeft(o, usedToday().first, Kids.free(c, now), now) { from -> stats.since(from, now, true).first }
+            val byWin = win != null && (dayLeft == null || win.second < dayLeft)   // the window ends the watching first: say so, not "today"
+            val left = listOfNotNull(dayLeft, win?.second).minOrNull() ?: 1L
             val warnMin = o.optJSONObject("total")?.optInt("warn", 5) ?: 5
             if (left <= 0) {
                 if (totalWarnedAt == 0L) { totalWarnedAt = now; warn("total", now + 60_000, ""); RemoteService.alert("limit", "app" to T("kids.total_name"), "why" to "limit", "pkg" to "") }
@@ -291,7 +293,8 @@ internal class Guard private constructor(private val c: Context, private val adb
                 next = minOf(next, 5_000)
             } else {
                 totalWarnedAt = 0
-                if (warnMin > 0 && left <= warnMin * 60L && nearlyWarned.add("total " + Rules.day(now))) say(T("kids.total_left", "n" to (left + 59) / 60))
+                if (warnMin > 0 && left <= warnMin * 60L && nearlyWarned.add("total " + Rules.day(now) + (if (byWin) " " + win!!.first.optString("from") else "")))
+                    say(if (byWin) T("kids.window_left", "n" to (left + 59) / 60, "from" to win!!.first.optString("from"), "to" to win.first.optString("to")) else T("kids.total_left", "n" to (left + 59) / 60))
                 next = minOf(next, 20_000)                            // another app may come to the front at any time
             }
         } else totalWarnedAt = 0
@@ -464,7 +467,7 @@ internal class Guard private constructor(private val c: Context, private val adb
             "idle" -> T("guard.idle_the_tv_turns")
             "ram" -> T("guard.the_tv_s_memory")
             "sched" -> T("guard.sched_closed", "name" to label(pkg))
-            "total" -> T("kids.total_up")
+            "total" -> Rules.totalWindow(Rules.load(c), System.currentTimeMillis())?.first?.let { T("kids.window_up", "from" to it.optString("from"), "to" to it.optString("to")) } ?: T("kids.total_up")
             else -> T("guard.time_up", "name" to label(pkg))
         })
     }

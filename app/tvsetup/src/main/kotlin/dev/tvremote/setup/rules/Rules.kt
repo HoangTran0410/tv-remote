@@ -37,7 +37,8 @@ import org.json.JSONObject
  * volume: [{from, to, max (percent)}], ram: {on, pct (used, percent), auto (close background apps itself, at most once per 10 min)}, lock: {apps: [pkg], salt, hash (of the PIN), len (its digits)},
  * sched: {pkg: {days: [1..7, Monday = 1], from, to, max (minutes inside the window, 0 = no cap), block (never: days and window ignored)}},
  * lock also: mode ("list" | "kids"), allow: [pkg], methods: {pin, ask}, totp (the Authenticator secret, base32: never in the state), and
- * unlock_until (ms: everything open until then), unlock_apps: {pkg: ms}, total: {min, days, warn}, total_extra: {day: minutes} }.
+ * unlock_until (ms: everything open until then), unlock_apps: {pkg: ms}, total: {min, days, warn, windows: [{from, to, max (minutes inside it)}]}, total_extra: {day: minutes} }.
+ * The total's windows cap the TV inside some hours only (06:00–12:00 at most 60 min); outside every window only the day's min counts, if any.
  * The remotes reach it through [RulesReceiver] (phone, computer: over ADB) or RemoteService (the TV's own page).
  */
 internal object Rules {
@@ -78,7 +79,7 @@ internal object Rules {
     internal fun enforces(o: JSONObject): Boolean =
         o.optLong("sleep_at") > 0 || bedtime(o).optBoolean("on") || IdleOff.hours(o) > 0 || (o.optJSONObject("limits")?.length() ?: 0) > 0
             || (o.optJSONArray("volume")?.length() ?: 0) > 0 || ram(o).let { it.optBoolean("on") || it.optBoolean("auto") }
-            || watchesApps(o) || (o.optJSONObject("total")?.optInt("min") ?: 0) > 0
+            || watchesApps(o) || (o.optJSONObject("total")?.optInt("min") ?: 0) > 0 || (o.optJSONObject("total")?.optJSONArray("windows")?.length() ?: 0) > 0
 
     /**
      * Something [Guard] enforces is set: with none it does not look at all (no check, no lock thread, no volume receiver). Every kind
@@ -251,8 +252,11 @@ internal object Rules {
             }
             "total" -> {
                 val min = d.optInt("min").coerceIn(0, 24 * 60)
-                if (min == 0) o.remove("total") else {
+                val wins = if (d.has("windows")) totalWindows(d.optJSONArray("windows") ?: JSONArray())   // a client older than windows sends none: they are kept
+                    else o.optJSONObject("total")?.optJSONArray("windows") ?: JSONArray()
+                if (min == 0 && wins.length() == 0) o.remove("total") else {
                     val t = JSONObject().put("min", min).put("warn", d.optInt("warn", 5).coerceIn(0, 60))
+                    if (wins.length() > 0) t.put("windows", wins)
                     d.optJSONArray("days")?.takeIf { it.length() in 1..6 }?.let { a ->
                         val days = java.util.TreeSet<Int>()
                         for (j in 0 until a.length()) days.add(a.optInt(j).also { if (it !in 1..7) throw IllegalArgumentException("bad day") })
@@ -377,6 +381,18 @@ internal object Rules {
         ?: if (s.has("days")) JSONArray().put(JSONObject().put("days", s.optJSONArray("days")).put("from", s.optString("from")).put("to", s.optString("to"))) else JSONArray()
 
     /** At most 8 {from, to} ranges ("H:MM" padded to "HH:MM"), each with a "max" percent when [withMax]; a bad time throws. */
+    /** At most 8 {from, to, max} windows of the total, max in minutes (1 to 24 h); a bad time throws. */
+    private fun totalWindows(given: JSONArray): JSONArray {
+        val list = JSONArray()
+        for (i in 0 until minOf(given.length(), 8)) {
+            val r = given.getJSONObject(i)
+            val from = r.optString("from"); val to = r.optString("to")
+            if (!HHMM.matches(from) || !HHMM.matches(to) || pad(from) == pad(to)) throw IllegalArgumentException("bad time")
+            list.put(JSONObject().put("from", pad(from)).put("to", pad(to)).put("max", r.optInt("max", 60).coerceIn(1, 24 * 60)))
+        }
+        return list
+    }
+
     private fun ranges(given: JSONArray, withMax: Boolean): JSONArray {
         val list = JSONArray()
         for (i in 0 until minOf(given.length(), 8)) {
@@ -458,12 +474,29 @@ internal object Rules {
 
     // ---- total minutes a day on the TV
     /** The day's minutes of the total limit (without extra), null when it is off or today is not one of its days. */
-    fun totalMin(o: JSONObject, now: Long): Int? {
-        val t = o.optJSONObject("total")?.takeIf { it.optInt("min") > 0 } ?: return null
+    fun totalMin(o: JSONObject, now: Long): Int? = totalToday(o, now)?.optInt("min")?.takeIf { it > 0 }
+
+    /** The total when today is one of its days, else null. */
+    private fun totalToday(o: JSONObject, now: Long): JSONObject? {
+        val t = o.optJSONObject("total") ?: return null
         val days = t.optJSONArray("days")
         if (days != null && days.length() > 0 && (0 until days.length()).none { days.optInt(it) == isoDay(now) }) return null
-        return t.optInt("min")
+        return t
     }
+
+    /** The total's window [now] is in, with when it began (ms; one across midnight began the evening before), or null. */
+    fun totalWindow(o: JSONObject, now: Long): Pair<JSONObject, Long>? {
+        val list = totalToday(o, now)?.optJSONArray("windows") ?: return null
+        return (0 until list.length()).mapNotNull { i ->
+            val w = list.optJSONObject(i)?.takeIf { within(it.optString("from"), it.optString("to"), now) } ?: return@mapNotNull null
+            val (h, m) = w.optString("from").split(":").map { it.toInt() }
+            w to Calendar.getInstance().apply { timeInMillis = now; set(Calendar.HOUR_OF_DAY, h); set(Calendar.MINUTE, m); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+                if (timeInMillis > now) add(Calendar.DAY_OF_YEAR, -1) }.timeInMillis
+        }.minByOrNull { (w, start) -> w.optInt("max") * 60_000L + start }  // two that overlap: the one that ends the watching first
+    }
+
+    /** The total counts at [now]: a day's minutes, or a window it is in. */
+    fun totalOn(o: JSONObject, now: Long): Boolean = totalMin(o, now) != null || totalWindow(o, now) != null
 
     /** Minutes granted today on top of the total. */
     fun totalExtra(o: JSONObject, now: Long): Int = o.optJSONObject("total_extra")?.optInt(day(now)) ?: 0
@@ -472,8 +505,19 @@ internal object Rules {
     fun totalUsedSec(used: JSONObject, skip: Set<String>): Long = used.keys().asSequence().filter { it !in skip }.sumOf { used.optLong(it) }
 
     /** Seconds left of today's total with its extra; null when there is none. Zero or less: used up. */
-    fun totalLeftSec(o: JSONObject, used: JSONObject, skip: Set<String>, now: Long): Long? =
-        totalMin(o, now)?.let { (it + totalExtra(o, now)) * 60L - totalUsedSec(used, skip) }
+    fun totalLeftSec(o: JSONObject, used: JSONObject, skip: Set<String>, now: Long, since: (Long) -> JSONObject): Long? =
+        totalLeft(o, used, skip, now, since).let { (day, win) -> listOfNotNull(day, win?.second).minOrNull() }
+
+    /**
+     * Seconds left of the day's total and of the window [now] is in (that window with them), each null when it does not apply; today's
+     * extra adds to both. [since] gives the usage from a time on (the window's start), asked only inside a window.
+     */
+    fun totalLeft(o: JSONObject, used: JSONObject, skip: Set<String>, now: Long, since: (Long) -> JSONObject): Pair<Long?, Pair<JSONObject, Long>?> {
+        val extra = totalExtra(o, now) * 60L
+        val day = totalMin(o, now)?.let { it * 60L + extra - totalUsedSec(used, skip) }
+        val win = totalWindow(o, now)?.let { (w, start) -> w to w.optInt("max") * 60L + extra - totalUsedSec(since(start), skip) }
+        return day to win
+    }
 
     private fun hash(salt: String, pin: String): String =
         java.security.MessageDigest.getInstance("SHA-256").digest((salt + pin).toByteArray()).joinToString("") { "%02x".format(it) }
@@ -628,6 +672,7 @@ internal object Rules {
         val o = load(c)
         val now = System.currentTimeMillis()
         val used = try { Stats(c).today(now, true).first } catch (e: Exception) { JSONObject() }
+        val winUsed = { start: Long -> try { Kids.usedToday(c, Stats(c).since(start, now, true).first) } catch (e: Exception) { 0L } }
         val limits = JSONArray()
         o.optJSONObject("limits")?.let { l ->
             for (pkg in l.keys()) limits.put(JSONObject().put("pkg", pkg).put("label", label(c, pkg)).put("minutes", l.optInt(pkg))
@@ -660,7 +705,9 @@ internal object Rules {
                 .put("wait_until", Lockout.until(c, now)).put("recovery_left", recoveryLeft(o)))
             .put("unlock_until", unlockUntil(o, now))
             .put("total", JSONObject().put("min", o.optJSONObject("total")?.optInt("min") ?: 0).put("used", Kids.usedToday(c, used) / 60).put("extra", totalExtra(o, now))
-                .put("warn", o.optJSONObject("total")?.optInt("warn", 5) ?: 5).put("days", o.optJSONObject("total")?.optJSONArray("days") ?: JSONArray()))
+                .put("warn", o.optJSONObject("total")?.optInt("warn", 5) ?: 5).put("days", o.optJSONObject("total")?.optJSONArray("days") ?: JSONArray())
+                .put("windows", o.optJSONObject("total")?.optJSONArray("windows") ?: JSONArray())       // its presence tells clients this TV Setup knows windows
+                .also { t -> totalWindow(o, now)?.let { (w, start) -> t.put("window", JSONObject(w.toString()).put("used", winUsed(start) / 60)) } })
             .put("clock", Clock.info(c))
             .also { st -> if (o.optBoolean("mic")) MicVoice.block(c).let { b -> st.put("mic_block", b.reason).put("mic_block_app", b.label) } }   // why the mic key cannot reach us; nothing is read while the rule is off
     }

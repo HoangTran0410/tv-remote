@@ -57,7 +57,7 @@ class WarnActivity : Activity() {
             "bed" -> T("warn.it_is_bedtime")
             "ram" -> T("warn.the_tv_s_memory")
             "sched" -> T("warn.sched_title", "name" to name)
-            "total" -> T("kids.total_title")
+            "total" -> Rules.totalWindow(Rules.load(this), System.currentTimeMillis())?.first?.let { T("kids.window_title", "from" to it.optString("from"), "to" to it.optString("to")) } ?: T("kids.total_title")
             "idle" -> T("warn.idle_title")
             else -> T("warn.time_is_up_for", "name" to name)
         }, 28, true), LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8) })
@@ -148,7 +148,7 @@ class WarnActivity : Activity() {
     private var left = 0L
     private fun totalLeft(o: JSONObject): Long {
         val now = System.currentTimeMillis()
-        if (now - leftAt > 3000) { leftAt = now; left = try { Rules.totalLeftSec(o, stats.today(now, true).first, Kids.free(this, now), now) ?: 1L } catch (e: Exception) { 0L } }
+        if (now - leftAt > 3000) { leftAt = now; left = try { Rules.totalLeftSec(o, stats.today(now, true).first, Kids.free(this, now), now) { from -> stats.since(from, now, true).first } ?: 1L } catch (e: Exception) { 0L } }
         return left
     }
 
