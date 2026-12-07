@@ -1141,6 +1141,7 @@
  "health.onoff_title": "📊 سجل التشغيل والإطفاء",
  "health.legend_screen_on": "الشاشة شغّالة",
  "health.legend_ts_lost": "Tailscale غير متصل",
+ "health.day_none": "لم يُشغَّل التلفاز في ذلك اليوم",
  "health.asking_tv": "جارٍ سؤال التلفزيون، ثوانٍ قليلة في المرة الأولى...",
  "health.caps_old_app": "TV Remote على هذا الكمبيوتر لا يقدر يقرأ قدرات التلفزيون بعد. حدّثه لآخر إصدار وافتحه من جديد.",
  "health.caps_no_answer": "التلفزيون لم يرد على هذا. أعد المحاولة لاحقًا.",

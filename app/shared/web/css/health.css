@@ -118,3 +118,6 @@ i.sl-ts { background:var(--bad); }
 .tag.p-lo, .tag.p-gone { --c:var(--muted); }
 .tag.p-gone { text-decoration:line-through; }
 #hhist:not([hidden]) + #herr:not([hidden]) { margin-top:var(--gap); }   /* the crash card under History's cards keeps the cards' gap */
+.sl-day > summary { padding-right:24px; }
+.sl-day > summary::after { top:3px; }
+.sl-list { margin-top:8px; font-size:13px; }

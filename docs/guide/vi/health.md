@@ -9,7 +9,7 @@ Tab **🩺 Sức khỏe** cho biết TV đang khỏe hay mệt.
 | Hiện tại → RAM | Đang dùng / bộ đệm / trống, app giữ bộ nhớ (nút Dừng), Dọn RAM. |
 | Hiện tại → Mạng | Tốc độ lúc này, tổng từ lúc bật, số kết nối, app dùng mạng, Đo tốc độ. |
 | Lịch sử | Biểu đồ theo thời gian, và app nào hay bị đóng đột ngột. |
-| Giấc ngủ | TV bật hay tắt lúc nào. |
+| Giấc ngủ | TV bật hay tắt lúc nào. Bấm vào một ngày để xem giờ bật, giờ tắt và bật bao lâu. |
 | Khả năng | TV hỗ trợ gì. |
 
 > 💡 Lịch sử trống (“Chưa có dữ liệu”) trên TV không cho ADB đọc thư mục của TV Setup, như TCL Android 11? Cập nhật TV Setup bản mới nhất: app sẽ hiện nút **Cập nhật**.

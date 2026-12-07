@@ -60,8 +60,8 @@ const ms2say = (ms) => ms == null ? '' : ms <= 0 || ms >= 2147483647 ? T('health
 const slClock = (t) => new Date(t * 1000).toLocaleTimeString(window.LOCALE, { hour: '2-digit', minute: '2-digit' });
 const slWhen = (t) => { const d = new Date(t * 1000), today = new Date().toDateString() === d.toDateString();
   return slClock(t) + (today ? '' : ' ' + d.getDate() + '/' + (d.getMonth() + 1)); };
-let sleepAt = 0, sleepBusy = false, sleepGen = 0, sleepSeen = '', sleepShown = 7;
-function sleepReset() { sleepGen++; sleepBusy = false; sleepAt = 0; sleepSeen = ''; sleepShown = 7; $('#hsleep').replaceChildren(); }
+let sleepAt = 0, sleepBusy = false, sleepGen = 0, sleepSeen = '', sleepShown = 7, sleepOpen = new Set();   // sleepOpen: the days unfolded (their start, s)
+function sleepReset() { sleepGen++; sleepBusy = false; sleepAt = 0; sleepSeen = ''; sleepShown = 7; sleepOpen = new Set(); $('#hsleep').replaceChildren(); }
 onTvChange(sleepReset);
 async function loadSleep(now) {
   if (hmode !== 'sleep' || sleepBusy || (!now && Date.now() - sleepAt < 60000)) return;
@@ -139,7 +139,8 @@ function sleepDays(p) {
         else if (w === 'off' && on) { bars.push([since, t]); secs += t - since; on = false; }
       } else if (w === 'vpn_down' && t >= from && t < to) ticks.push(t);
     }
-    if (on && end > since) { bars.push([Math.max(since, from), end]); secs += end - Math.max(since, from); }
+    let live = -1;                                                     // the bar still going (today, screen on now)
+    if (on && end > since) { bars.push([Math.max(since, from), end]); secs += end - Math.max(since, from); if (end === nowS) live = bars.length - 1; }
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'sl-strip'); svg.setAttribute('viewBox', '0 0 1440 10'); svg.setAttribute('preserveAspectRatio', 'none');
     const rect = (x, w, cls) => { const r = document.createElementNS(svg.namespaceURI, 'rect');
@@ -149,8 +150,15 @@ function sleepDays(p) {
     for (const t of ticks) rect((t - from) / 60, 6, 'sl-ts');
     const d = new Date(from * 1000);
     const name = i === 0 ? T('health.today') : i === 1 ? T('health.yesterday') : d.toLocaleDateString(window.LOCALE, { weekday: 'short', day: 'numeric', month: 'numeric' });
-    rows.push(el('div', { className: 'sl-day' }, el('div', { className: 'sl-top' }, el('b', { textContent: name }),
-      el('small', { textContent: [T('health.day_on', { n: wakes, t: fmtUptime(secs) }), ticks.length ? T('health.day_ts_lost', { n: ticks.length }) : ''].filter(Boolean).join(' · ') })), svg));
+    // unfolded: each time the screen was on (from - to, how long) and each Tailscale drop, in the order they happened
+    const hm = (t) => new Date(t * 1000).toLocaleTimeString(window.LOCALE, { hour: '2-digit', minute: '2-digit' });
+    const lines = [...bars.map(([a, z], j) => [a, hm(a) + ' – ' + (j === live ? T('health.state_on') : z >= to ? '24:00' : hm(z)), fmtUptime(z - a)]),
+      ...ticks.map((t) => [t, hm(t), T('health.legend_ts_lost')])].sort((x, y) => x[0] - y[0]);
+    const day = el('details', { className: 'sect sl-day', open: sleepOpen.has(from), ontoggle: (e) => { if (e.target.open) sleepOpen.add(from); else sleepOpen.delete(from); } },
+      el('summary', {}, el('div', { className: 'sl-top' }, el('b', { textContent: name }),
+        el('small', { textContent: [T('health.day_on', { n: wakes, t: fmtUptime(secs) }), ticks.length ? T('health.day_ts_lost', { n: ticks.length }) : ''].filter(Boolean).join(' · ') })), svg),
+      lines.length ? el('div', { className: 'kv sl-list' }, ...kv(lines.map(([, k, v]) => [k, v]))) : el('p', { className: 'empty', textContent: T('health.day_none') }));
+    rows.push(day);
   }
   const first = ev.find(([, w]) => w === 'on' || w === 'off'), oldest = day0.getTime() / 1000 - (sleepShown - 1) * 86400;
   const more = first && first[0] < oldest ? el('div', { className: 'actions' }, el('button', { textContent: T('health.show_older'),

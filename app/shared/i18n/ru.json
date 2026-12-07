@@ -1101,6 +1101,7 @@
  "health.onoff_title": "📊 История вкл. / выкл.",
  "health.legend_screen_on": "Экран включён",
  "health.legend_ts_lost": "Tailscale отключён",
+ "health.day_none": "В этот день телевизор не включали",
  "health.asking_tv": "Запрос к ТВ, в первый раз несколько секунд…",
  "health.caps_old_app": "Эта версия TV Remote на компьютере ещё не читает возможности ТВ. Обновите до последней и откройте снова.",
  "health.caps_no_answer": "ТВ на это не ответил. Попробуйте позже.",

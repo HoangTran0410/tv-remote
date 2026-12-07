@@ -1079,6 +1079,7 @@
  "health.onoff_title": "📊 On / off history",
  "health.legend_screen_on": "Screen on",
  "health.legend_ts_lost": "Tailscale disconnected",
+ "health.day_none": "The TV was not turned on that day",
  "health.asking_tv": "Asking the TV, a few seconds the first time...",
  "health.caps_old_app": "This computer's TV Remote cannot read the TV's capabilities yet. Update to the latest version and open it again.",
  "health.caps_no_answer": "The TV did not answer this. Try again later.",

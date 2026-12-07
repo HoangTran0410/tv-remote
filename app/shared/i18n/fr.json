@@ -1079,6 +1079,7 @@
   "health.onoff_title": "📊 Historique marche / arrêt",
   "health.legend_screen_on": "Écran allumé",
   "health.legend_ts_lost": "Tailscale déconnecté",
+  "health.day_none": "La TV n’a pas été allumée ce jour-là",
   "health.asking_tv": "Interrogation de la TV, quelques secondes la première fois...",
   "health.caps_old_app": "TV Remote sur cet ordinateur ne peut pas encore lire les capacités de la TV. Mettez l’application à jour, puis rouvrez-la.",
   "health.caps_no_answer": "La TV n’a pas répondu. Réessayez plus tard.",

@@ -1025,6 +1025,7 @@
  "health.onoff_title": "📊 Lịch sử bật / tắt",
  "health.legend_screen_on": "Màn hình bật",
  "health.legend_ts_lost": "Tailscale mất kết nối",
+ "health.day_none": "TV không bật lần nào hôm đó",
  "health.asking_tv": "Đang hỏi TV, lần đầu mất vài giây...",
  "health.caps_old_app": "Bản TV Remote trên máy tính này chưa đọc được khả năng TV. Cập nhật lên bản mới nhất rồi mở lại.",
  "health.caps_no_answer": "TV không trả lời câu hỏi này. Thử lại sau.",

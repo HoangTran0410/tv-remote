@@ -1079,6 +1079,7 @@
  "health.onoff_title": "📊 Açık / kapalı geçmişi",
  "health.legend_screen_on": "Ekran açık",
  "health.legend_ts_lost": "Tailscale bağlantısı koptu",
+ "health.day_none": "TV o gün hiç açılmadı",
  "health.asking_tv": "TV’ye soruluyor, ilk sefer birkaç saniye...",
  "health.caps_old_app": "Bu bilgisayardaki TV Remote henüz TV’nin yapabileceklerini okuyamıyor. En son sürüme güncelle ve yeniden aç.",
  "health.caps_no_answer": "TV buna cevap vermedi. Sonra yeniden dene.",
