@@ -128,6 +128,9 @@ html[data-simple] :is(main > .tabs, .remote-grid, #switchtv, #suptv, #aboutbtn),
 .screenbox .blackhint.enc { pointer-events:auto; display:flex; flex-direction:column; align-items:center; gap:8px; }   /* its button is pressed */
 .screenbox .blackhint.enc[hidden] { display:none; }
 .screenbox:fullscreen { border-radius:0; aspect-ratio:auto; }
+.screenbox.pagefull { position:fixed; inset:0; z-index:40; margin:0; border-radius:0; max-height:none; aspect-ratio:auto !important; }   /* full screen refused: fill the page (important: screen.js sets the TV's ratio inline) */
+#screenunfull { position:absolute; top:10px; right:10px; z-index:5; }
+#screenunfull[hidden] { display:none; }
 /* mini player: the TV picture floats in the corner while another tab is open */
 #pipslot { position:fixed; right:16px; bottom:16px; width:min(440px, calc(100vw - 32px)); z-index:15; }
 body.pip main { padding-bottom:320px; }   /* room to scroll the last rows out from under it */

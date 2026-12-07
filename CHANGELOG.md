@@ -5,6 +5,7 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
 ## Unreleased
+- TV picture: Full screen where the browser refuses it (a WebView, a page in a frame) now fills the page instead of doing nothing; ✕ or Esc leaves.
 - TV Home: Look → Widget height (Compact / Normal / Tall) and Space between apps (Tight / Normal / Wide), so the second row of apps fits under the widgets, issue #45.
 - TV Home: profiles, a home screen of its own for each person (adults, kids): a button in the top bar switches, a kids profile asks the PIN to leave it or change it, issue #46.
 - TV Home: the weather widget can show °F (its ⚙ → Temperature unit), issue #44.

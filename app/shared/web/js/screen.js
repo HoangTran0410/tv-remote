@@ -383,7 +383,22 @@ $('#screenmodebtn').addEventListener('click', picDialog);
 $('#screenmode').addEventListener('change', () => {
   picLevelSay(); picChosen = $('#screenmode').value; picWait = PIC_UP_MS;   // the person's own pick is the ceiling
   try { localStorage.setItem('quality', $('#screenmode').value); } catch {} if (screenOn) startScreen(); });
-$('#screenfull').addEventListener('click', () => { const b = $('#screenbox'); if (document.fullscreenElement) document.exitFullscreen(); else if (b.requestFullscreen) b.requestFullscreen(); });
+// Full screen; where the browser refuses it (a WebView or a frame without the permission: census 18b94837, an unhandled
+// rejection) the box fills the page instead, with its own ✕ and Esc to leave, since the toolbar's button is under it.
+const pageFull = (on) => {
+  const b = $('#screenbox'); b.classList.toggle('pagefull', on);
+  let x = $('#screenunfull');
+  if (on && !x) b.append(x = el('button', { type: 'button', id: 'screenunfull', className: 'small iconbtn', textContent: '✕', title: T('common.close'), onclick: () => pageFull(false) }));
+  if (x) x.hidden = !on;
+};
+$('#screenfull').addEventListener('click', () => {
+  const b = $('#screenbox');
+  if (document.fullscreenElement) return document.exitFullscreen().catch(() => {});
+  if (b.classList.contains('pagefull')) return pageFull(false);
+  if (!b.requestFullscreen) return pageFull(true);
+  try { b.requestFullscreen().catch(() => pageFull(true)); } catch (e) { pageFull(true); }   // old WebViews throw instead of rejecting
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#screenbox')?.classList.contains('pagefull')) pageFull(false); });
 // Away (another app in front, a window over this one): the picture goes on for a while, so a glance elsewhere does not cut
 // it; away longer it stops, sparing the TV its encoder, and comes back by itself on return.
 let picAwayT = 0, picBack = false;
