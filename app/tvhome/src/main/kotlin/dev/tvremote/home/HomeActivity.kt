@@ -1005,6 +1005,10 @@ class HomeActivity : Activity() {
         val bx = b[0] - dp(16) - tipView.measuredWidth
         val leftEnd = if (headLeft.isShown && headLeft.width > 0) l[0] + headLeft.width else 0
         if (bx >= leftEnd + dp(24)) { x = bx; at = b[1] + (bar.height - tipView.measuredHeight) / 2; tipBelow = false }   // above the row now: Up from row 1 reaches its ✕
+        if (!tipBelow && at == y - h - dp(24) && widgets.isShown && !sideNow()) {   // neither beside the gear nor under the row: above the row is ON the widgets; the band between the top bar and the widgets, under the gear, is free
+            val gapY = at(widgets)[1] - tipView.measuredHeight - dp(8)       // hard under the widgets' top, clear of the buttons (the bar's box is taller than they are)
+            if (gapY >= b[1] + bar.height * 6 / 10) { at = gapY; x = maxOf(leftEnd + dp(8), b[0] + bar.width - tipView.measuredWidth) }
+        }
         val lp = tipView.layoutParams as FrameLayout.LayoutParams
         if (lp.topMargin != at || lp.leftMargin != x) { lp.topMargin = at; lp.leftMargin = x; tipView.requestLayout() }
     }
