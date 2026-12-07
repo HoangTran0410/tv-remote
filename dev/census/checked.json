@@ -919,6 +919,11 @@
   "n": 1,
   "note": "Viettel ZTE B866V6M a14, 0.54.0: bedtime rule fired before the TV's Allow USB debugging? was answered; same model reached ADB allow later (3 installs); message already says Reconnect"
  },
+ "2b68932aa96033b3d3b66124|0.60.0": {
+  "at": "2026-12-08T05:27:03+07:00",
+  "n": 1,
+  "note": "Thomson 150 (SEI Robotics operator box SEI700DTHSG, sdk 34): add-on stopped + another a11y service, rs allow: operator/stopped kind like SEI STR-D2, nothing to fix; clients say keys work only on TV Home"
+ },
  "2c1ad75d9d4e80f1f1768d8c|0.25.0": {
   "at": "2026-10-27T09:37:04+07:00",
   "n": 1,
