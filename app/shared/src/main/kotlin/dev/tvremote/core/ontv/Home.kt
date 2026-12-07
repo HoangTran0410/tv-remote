@@ -243,7 +243,10 @@ object Home {
         d.optString("pkg").let { if (PKG.matches(it)) o.put("pkg", it) }     // the app the person picked to open this kind of link
         d.optString("name").trim().take(120).let { if (it.isNotEmpty()) o.put("name", it) }
         d.optString("img").let { if (it.startsWith("https://") && it.length < 400) o.put("img", it) }
-        val r = call(sh, null, "--es pin " + B64.encode(o.toString().toByteArray(Charsets.UTF_8)))
+        // the system takes a pin only from an app in front: with another app playing, TV Home shows a see-through screen to ask (PinFrontActivity),
+        // which Android 10+ allows a broadcast receiver only when the sender (the shell) says so; Android 9 and older have no such option (unknown = error)
+        val bal = "\$([ \"\$(getprop ro.build.version.sdk)\" -ge 29 ] 2>/dev/null && echo --allow-background-activity-starts)"
+        val r = call(sh, null, "$bal --es pin " + B64.encode(o.toString().toByteArray(Charsets.UTF_8)))
         if (!r.optBoolean("installed")) throw IOException("home:missing")
         if (!r.optBoolean("pinOk") && r.optJSONObject("config")?.optBoolean("pinOk") != true) throw IOException("home:pin_old")
         if (youtubeUrl(u) == null && !r.optBoolean("linkOk") && r.optJSONObject("config")?.optBoolean("linkOk") != true) throw IOException("home:pin_old")   // a TV Home from before any link: YouTube only

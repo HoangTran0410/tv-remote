@@ -5,6 +5,8 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
 ## Unreleased
+- TV Home: pinning a link from the phone or computer works while another app is playing (it failed with "could not pin this link").
+- TV Home: "Opens with" lists every app that takes the link (SmartTube, TizenTube…), also on TVs where YouTube is set to always open them.
 
 - Kids mode → Total TV time: time windows, each with its own most minutes (06:00–12:00 at most 1 h, 17:00–21:00 at most 2 h); outside them no limit (needs TV Setup 0.60.1)
 - Health → Sleep: tap a day to see when the TV was turned on and off, and for how long

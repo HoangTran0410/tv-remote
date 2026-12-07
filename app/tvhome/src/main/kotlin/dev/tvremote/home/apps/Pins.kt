@@ -163,7 +163,9 @@ object Pins {
             .also { b -> icon?.let { b.setIcon(android.graphics.drawable.Icon.createWithBitmap(it)) } }.build()
         c.getSharedPreferences(SRC, Context.MODE_PRIVATE).edit().putString(id, source).putBoolean("$id.m", marked).apply()   // [marked]: [art] has the app's icon already (Watch.art): not a second one   // whose it is: the shortcut itself is this home's
         art?.let { dev.tvremote.tvui.PinArt.save(c, id, it) }       // the system keeps ~127 px of it: the tile reads this one
-        return try { if (sm.requestPinShortcut(info, null)) Made.OK else Made.FAIL } catch (e: Exception) { Made.FAIL }
+        return try { if (sm.requestPinShortcut(info, null)) Made.OK else Made.FAIL }
+        catch (e: IllegalStateException) { if (dev.tvremote.home.PinFrontActivity.ask(c, info)) Made.OK else Made.FAIL }   // only an app in front may ask: a phone pins while YouTube plays
+        catch (e: Exception) { Made.FAIL }
     }
 
     /** The id [pinIntent] gives [intent]: the same intent is the same pin, so the picker knows it is pinned before it asks. */

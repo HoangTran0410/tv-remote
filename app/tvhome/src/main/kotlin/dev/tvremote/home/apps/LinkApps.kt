@@ -24,10 +24,22 @@ object LinkApps {
 
     private fun view(url: String) = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
 
-    // MATCH_ALL, not MATCH_DEFAULT_ONLY: from Android 12 that returns only apps with a verified domain for the link, never YouTube
-    private fun taking(c: Context, url: String): List<String> = try {
-        c.packageManager.queryIntentActivities(view(url), PackageManager.MATCH_ALL).mapNotNull { it.activityInfo?.packageName }.distinct()
-    } catch (e: Exception) { emptyList() }
+    // MATCH_ALL, not MATCH_DEFAULT_ONLY: from Android 12 that returns only apps with a verified domain for the link, never YouTube.
+    // Before 12 a verified app set to "always" (stock YouTube on a BRAVIA, Android 9) still hides every other handler, MATCH_ALL or not:
+    // a query held to one package skips that filter, so each TV app is asked too (one call per app, only when a link is shown or pressed).
+    private fun taking(c: Context, url: String): List<String> {
+        val pm = c.packageManager
+        val got = try { pm.queryIntentActivities(view(url), PackageManager.MATCH_ALL).mapNotNull { it.activityInfo?.packageName } } catch (e: Exception) { emptyList() }
+        val s = LinkUrl.scheme(url)
+        if (s != "http" && s != "https" || url == PROBE) return got.distinct()
+        val tvApps = try {
+            pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER), 0).mapNotNull { it.activityInfo?.packageName }
+        } catch (e: Exception) { emptyList() }
+        val more = tvApps.distinct().filter { it !in got && it != c.packageName }.filter { p ->
+            try { pm.queryIntentActivities(view(url).setPackage(p), PackageManager.MATCH_ALL).isNotEmpty() } catch (e: Exception) { false }
+        }
+        return (got + more).distinct()
+    }
 
     /** The apps that can open [url], in the order they are tried: the choice first, the stock YouTube next. Empty when none is installed and on. */
     fun handlers(c: Context, url: String, group: String = "youtube"): List<Handler> {

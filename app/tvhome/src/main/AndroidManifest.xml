@@ -90,6 +90,9 @@
         </activity>
         <!-- TV Setup hands a key's or the power-on app's shortcut / live widget here (only the home screen may start one): Targets.kt, which opens only what the settings name -->
         <!-- a pinned link (YouTube...): the shortcut's own target, not exported; it finds the app that takes the link now (apps/LinkApps.kt) -->
+        <!-- asks for a link's pin from in front when another app is (Pins.pinIntent): the system takes no pin request from the background -->
+        <activity android:name=".PinFrontActivity" android:exported="false" android:theme="@style/Ghost" android:excludeFromRecents="true"
+            android:noHistory="true" android:taskAffinity="" />
         <activity android:name=".LinkActivity" android:exported="false" android:theme="@style/Ghost" android:excludeFromRecents="true"
             android:noHistory="true" android:taskAffinity="" />
         <!-- the Control Center over whatever app is in front (a remote key set to it in TV Setup's key filter); Back closes it, the app beneath keeps running -->
