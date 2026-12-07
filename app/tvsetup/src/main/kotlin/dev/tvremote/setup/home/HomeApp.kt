@@ -148,12 +148,12 @@ object HomeApp {
         val o = Rules.load(c)
         if (op == "pin") {                                               // only while none is set: after that the code changes from a phone or computer
             if (Rules.hasCode(o)) return answer("bad")
-            return try { Rules.change(c, action); answer("ok") } catch (e: IllegalArgumentException) { answer("bad") }
+            return try { Rules.changeActive(c, action); answer("ok") } catch (e: IllegalArgumentException) { answer("bad") }
         }
         if (!Rules.hasCode(o)) return answer("nopin")
         val gate = check(c, o, d.optString("code"), now, pkg)
         if (gate != null) return answer(gate.first, JSONObject().put("wait", gate.second).put("left", maxOf(0, Lockout.TRIES - Lockout.streak(c))))
-        return try { Rules.change(c, action); answer("ok") } catch (e: IllegalArgumentException) { answer("bad") }
+        return try { Rules.changeActive(c, action); answer("ok") } catch (e: IllegalArgumentException) { answer("bad") }
     }
 
     /** null when [code] opens the rules; else (result, seconds to wait). The same lockout as the PIN screen: 5 wrong in a row = a wait. */

@@ -43,11 +43,15 @@ internal object Rules {
     const val MAX_GRANT_MS = RulesLock.MAX_GRANT_MS
 
     // ---- storage and changes (the synchronized ones share this object's monitor with RulesStore)
-    fun load(c: Context): JSONObject = RulesStore.load(c)
+    /** The rules in force now: the active profile's ([RulesProfile.effective]); a copy. Shared keys are the same for every profile. */
+    fun load(c: Context): JSONObject = RulesProfile.effective(RulesStore.load(c), RulesProfile.active(c))
     fun view(c: Context): JSONObject = RulesStore.view(c)
     @Synchronized fun change(c: Context, d: JSONObject): JSONObject = RulesChange.run(c, d)
     internal fun apply(o: JSONObject, d: JSONObject, now: Long, driftMs: Long = 0L, homes: Set<String> = emptySet()): Boolean = RulesChange.apply(o, d, now, driftMs, homes)
-    fun state(c: Context): JSONObject = RulesState.state(c)
+    fun state(c: Context, profile: String? = null): JSONObject = RulesState.state(c, profile)
+
+    /** [change] for the profile in front: TV-side screens (PIN, notices, TV Home's app menu) act for whoever is watching. */
+    fun changeActive(c: Context, d: JSONObject): JSONObject = change(c, d.put("profile", RulesProfile.active(c)))
 
     /** The sleep timer has gone off (unless it was set again meanwhile). */
     @Synchronized

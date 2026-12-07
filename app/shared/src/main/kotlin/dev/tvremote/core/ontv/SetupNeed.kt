@@ -62,6 +62,7 @@ object SetupNeed {
         "appgrant" to "0.51.1",                                        // ⏱ a parent's "more time" for one app also lifts its limit and its schedule (Rules.appGrant; the release after 0.51.0)
         "keymulti" to "0.51.1",                                        // 🔘 a double press and a hold per remote key (MultiKey, HomeConfig keydbl / keyhold; the release after 0.51.0)
         "idleauto" to "0.56.1",                                        // 🧊 Nightly stops apps that turned idle on a low-RAM TV (Setup.autoIdle; the release after 0.56.0)
+        "profiles" to "0.60.1",                                        // 👪 each TV Home profile with its own limits (Rules "profile", HomeInfo "profile"; the release after 0.60.0)
         "home_usage" to "0.14.1",                                      // 📊 TV Home's card of app use and limits (HomeInfo)
         "home_playing" to "0.50.1",                                    // 🎵 TV Home's "Now playing" widget (HomeInfo "playing"; the release after 0.50.0)
     )
@@ -76,6 +77,7 @@ object SetupNeed {
         fun t(id: String) = Words.get(lang, id)
         return when (feature) {
             "rules" -> t("core.need_rules")
+            "profiles" -> t("core.need_profiles")
             "draw" -> t("setup_need.drawing_tv")
             "pic" -> t("core.need_pic")
             "drawkeep" -> t("core.need_drawkeep")

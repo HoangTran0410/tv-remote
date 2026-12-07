@@ -756,7 +756,7 @@ class RemoteService : Service(), Tv.Listener, HttpServer.Handler {
             "/api/audio" -> return sound(r.query["share"] == "1", r.query["hq"] == "1")
             "/api/watchers" -> return HttpServer.Response.json(feeds.count(try { link?.takeIf { adbState == "ready" }?.get()?.shell(Watchers.CMD) ?: "" } catch (e: Exception) { "" }))
             "/api/rules" -> return try {
-                val st = Rules.change(this, if (r.method == "POST") r.json() else JSONObject())
+                val st = Rules.change(this, if (r.method == "POST") r.json() else JSONObject().also { d -> r.q("profile").takeIf { it.isNotEmpty() }?.let { d.put("profile", it) } })
                 HttpServer.Response.json(st)
             } catch (e: CodeWrong) { HttpServer.Response.json(400, JSONObject().put("error", "code_wrong").put("clock", e.clock))
             } catch (e: IllegalArgumentException) { HttpServer.Response.error(400, e.message.toString()) }

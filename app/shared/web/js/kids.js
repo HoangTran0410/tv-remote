@@ -193,7 +193,7 @@ function kidsTotp() {
 // not api(): a wrong code comes back as an error and the dialog explains it in its own place
 async function kidsRaw(body) {
   try {
-    const r = await fetch('/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await fetch('/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(withProfile(body)) });
     let j = {}; try { j = await r.json(); } catch {}
     return { ok: r.ok && !j.error, error: adbWords(r.status, j.error || (r.ok ? '' : r.statusText)), clock: j.clock, recovery: j.recovery };
   } catch { return { ok: false, error: T('core.server_unreachable') }; }

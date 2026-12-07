@@ -1,7 +1,7 @@
 // Auto tab: TV Setup's sleep timer, bedtime and daily app limits (they run on the TV itself, see app/tvsetup .../Rules.kt),
 // and scenes, one button that does several things (each remote keeps its own list, see Scenes.kt).
 const SETUP_APK = 'https://github.com/HoangTran0410/tv-remote/releases/latest/download/tv-setup.apk';
-let RULES = null, rulesSkew = 0, rulesBusy = false, rulesGen = 0;                                      // rulesGen: an answer from the old TV is dropped
+let RULES = null, rulesSkew = 0, rulesBusy = false, rulesGen = 0, rulesFor = '';                                      // rulesGen: an answer from the old TV is dropped
 const pad2 = (n) => String(n).padStart(2, '0');
 // the TV's time zone minus this device's at the moment t (ms), 0 when unknown: bedtime, schedules and "23:30" go by the TV's clock
 function zoneShift(zone, t) {
@@ -19,16 +19,32 @@ const clock = (t) => { const d = new Date(t - rulesSkew + tvShift(t - rulesSkew)
 const minsShort = (m) => m < 60 ? T('auto.min_s', { n: m }) : m % 60 ? T('auto.hours_min_s', { h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0') }) : T('auto.hours_s', { h: Math.floor(m / 60) });
 const mins = (m) => m < 60 ? T('auto.min_n', { n: m }) : m % 60 ? T('auto.hours_min_n', { h: Math.floor(m / 60), m: m % 60 }) : T('auto.hours_n', { h: Math.floor(m / 60) });
 
+// TV Home's profiles (TV Setup's rules are per profile, SetupNeed "profiles"): rulesFor is the one the tab shows ('' = none chosen yet, or the
+// TV has one profile: nothing is sent and an old TV Setup answers as before). Every rules request names it; the first answer chooses the one in front.
+const withProfile = (change) => change && rulesFor ? { ...change, profile: rulesFor } : change;
 async function loadRules(change, quiet) {
   if (rulesBusy && !change) return;
   rulesBusy = true;
   const gen = rulesGen;
-  const r = await api('/api/rules', change || null, quiet || (!change && !!RULES), change ? 30000 : 20000)   // a write too ends (a TV gone silent held rulesBusy for ever); a read that times out with a list on screen keeps the list, no toast
+  const r = await api('/api/rules' + (!change && rulesFor ? '?profile=' + encodeURIComponent(rulesFor) : ''), withProfile(change) || null, quiet || (!change && !!RULES), change ? 30000 : 20000)   // a write too ends (a TV gone silent held rulesBusy for ever); a read that times out with a list on screen keeps the list, no toast
     .finally(() => { if (gen === rulesGen) rulesBusy = false; });     // a new TV already reset it
   if (gen !== rulesGen) return null;
   if (!r) return null;
   RULES = r; if (r.now) rulesSkew = r.now - Date.now();
+  if (!rulesFor && (r.profiles || []).length >= 2 && r.active && r.profile !== r.active) { rulesFor = r.active; return loadRules(null, true); }   // opens on the profile in front
+  if (!rulesFor && (r.profiles || []).length >= 2) rulesFor = r.profile || r.active || '';
   renderRules(); return r;
+}
+// "For: Main | Kids": only when the TV has two profiles or more
+function renderProfiles(r) {
+  const list = r.profiles || [], box = $('#profbar');
+  box.hidden = list.length < 2;
+  if (box.hidden) return box.replaceChildren();
+  const cur = list.find((p) => p.id === (r.profile || rulesFor)) || list[0];
+  box.replaceChildren(el('section', { className: 'card' }, UI.group(T('auto.for_profile'),
+    UI.chips(list.map((p) => ({ label: p.name || p.id, on: p.id === cur.id, title: p.id === r.active ? T('auto.profile_front') : '',
+      fn: () => { rulesFor = p.id; loadRules(null, true); } }))),
+    UI.note(T('auto.profile_note', { name: cur.name || cur.id })))));
 }
 
 const SETTINGS_PKGS = ['com.android.tv.settings', 'com.google.android.tv.settings', 'com.android.settings'];   // Kids.kt SETTINGS
@@ -37,7 +53,7 @@ function renderRules() {
   const r = RULES || {};
   const box = $('#autosetup');
   if (r.setup === 'busy') {                                            // being updated or starting: no button, asked again soon
-    put('#rulecards', 'hidden', true);
+    put('#rulecards', 'hidden', true); put('#profbar', 'hidden', true);
     box.replaceChildren(UI.say(T('auto.restarting')));
     clearTimeout(renderRules.again); renderRules.busy = (renderRules.busy || 0) + 1;   // an am broadcast each time: 4 s, slower as it goes on, and only while this tab is looked at
     renderRules.again = setTimeout(() => { if (currentTab === 'auto' && !document.hidden) loadRules(null, true); }, Math.min(30000, 4000 * renderRules.busy));
@@ -45,7 +61,7 @@ function renderRules() {
   }
   renderRules.busy = 0;
   if (r.setup || r.error) {                                            // no TV Setup on the TV (or one too old): say what it brings and offer it
-    put('#rulecards', 'hidden', true);
+    put('#rulecards', 'hidden', true); put('#profbar', 'hidden', true);
     box.replaceChildren(UI.card(T('auto.card_title'), {},
       el('p', { textContent: r.error ? T('auto.setup_error', { why: friendly(r.error) })
         : r.setup === 'old' ? T('auto.setup_old', { min: r.min || '0.1.0' })
@@ -56,6 +72,7 @@ function renderRules() {
   const shift = r.clock && r.clock.zone ? tvShift(Date.now()) : 0;     // another zone on the TV (set wrong, or this device away): its times are shown
   box.replaceChildren(...(shift ? [UI.warn(T('auto.tv_zone', { zone: r.clock.zone, tv: clock(r.now), here: pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes()) }))] : []));
   put('#rulecards', 'hidden', false);
+  renderProfiles(r);
   // sleep timer
   const left = r.sleep_at ? Math.max(0, Math.round((r.sleep_at - r.now) / 60000)) : 0;
   put('#sleepstate', 'textContent', r.sleep_at ? T('auto.sleep_at', { at: clock(r.sleep_at), left: mins(left) }) : T('auto.no_timer_set'));
@@ -769,7 +786,7 @@ const voiceApps = () => [...META.entries()].filter(([, m]) => m && m.label).map(
 
 setInterval(() => { if (currentTab === 'auto' && !document.hidden && !stopped && ADB.state === 'ready') loadRules(null, true); }, 20000);
 let autoLoaded = false;
-onTvChange(() => { PINS = []; pinsAt = 0; autoLoaded = sceneNamesAsked = false; RULES = null; SCENES = []; renderScenes(); });
+onTvChange(() => { PINS = []; pinsAt = 0; autoLoaded = sceneNamesAsked = false; RULES = null; rulesFor = ''; SCENES = []; renderScenes(); });
 function autoTab() {
   if (NATIVE()) { loadScenes(); return; }                             // LG / Samsung: scenes only, by their remote link
   if (ADB.state !== 'ready') return; autoLoaded = true; loadRules(null, true); loadScenes(); loadPickApps(); welcomeLoad(); }

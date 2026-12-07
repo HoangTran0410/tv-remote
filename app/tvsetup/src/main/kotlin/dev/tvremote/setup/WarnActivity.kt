@@ -136,7 +136,7 @@ class WarnActivity : Activity() {
         val o = Rules.load(this)
         val now = System.currentTimeMillis()
         val minutes = if (!Rules.hasLock(o)) NO_LOCK_MIN else if (kind == "bed") Rules.bedLeftMin(o, now) else APP_MIN
-        if (!Rules.hasLock(o)) { Rules.change(this, JSONObject().put("do", "unlock").put("minutes", minutes)); finish(); return }
+        if (!Rules.hasLock(o)) { Rules.changeActive(this, JSONObject().put("do", "unlock").put("minutes", minutes)); finish(); return }
         startActivity(android.content.Intent(this, PinActivity::class.java).putExtra("grant", minutes).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()
     }

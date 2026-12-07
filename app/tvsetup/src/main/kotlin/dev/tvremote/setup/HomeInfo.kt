@@ -21,6 +21,7 @@ import dev.tvremote.setup.keys.KeyFix
 import dev.tvremote.setup.rules.Guard
 import dev.tvremote.setup.rules.Kids
 import dev.tvremote.setup.rules.Rules
+import dev.tvremote.setup.rules.RulesProfile
 import dev.tvremote.setup.rules.Usage
 import java.io.File
 import java.security.MessageDigest
@@ -73,7 +74,7 @@ class HomeInfo : ContentProvider() {
             val token = Binder.clearCallingIdentity()
             try { return Bundle().apply { putString("result", WebViewFix.run(c)) } } finally { Binder.restoreCallingIdentity(token) }
         }
-        if (method !in setOf("usage", "timer", "cpu", "badges", "power", "keys", "tiles", "tile", "tile_do", "telegram", "app", "capture", "control", "recent", "playing")) return null
+        if (method !in setOf("usage", "timer", "cpu", "badges", "power", "keys", "tiles", "tile", "tile_do", "telegram", "app", "profile", "capture", "control", "recent", "playing")) return null
         // TV Home's package name signed by another key (built elsewhere, a fork): said as such, nothing else given, so the
         // button tells the person to install both from one place instead of "update TV Setup", which would not help
         if (!trusted(c, Binder.getCallingUid())) return if (fromHome(c, Binder.getCallingUid())) Bundle().apply { putString("result", "untrusted") } else null
@@ -95,6 +96,18 @@ class HomeInfo : ContentProvider() {
             val op = arg?.let { try { JSONObject(it) } catch (e: Exception) { null } }
             val token = Binder.clearCallingIdentity()
             try { return Bundle().apply { putString("json", RemoteService.playingForHome(op).toString()) } } finally { Binder.restoreCallingIdentity(token) }
+        }
+        if (method == "profile") {                                     // TV Home's profiles: `arg` {active: pid, list: [{id, name}]}; the answer {limited: {pid: bool}, only: {pid: [pkg] | null}} (rules/RulesProfile)
+            val a = try { JSONObject(arg.orEmpty()) } catch (e: Exception) { return null }
+            val list = a.optJSONArray("list") ?: JSONArray()
+            val named = (0 until list.length()).mapNotNull { list.optJSONObject(it) }.map { RulesProfile.Named(it.optString("id"), it.optString("name")) }.filter { it.id.isNotEmpty() }
+            val token = Binder.clearCallingIdentity()
+            try {
+                val out = RulesProfile.set(c, a.optString("active"), named)
+                Guard.poke()                                           // the limits in force are another profile's now
+                if (Rules.active(c) && !RemoteService.isRunning()) try { RemoteService.start(c, true) } catch (e: Exception) { }
+                return Bundle().apply { putString("json", out.toString()) }
+            } finally { Binder.restoreCallingIdentity(token) }
         }
         if (method == "keys") return keys(c, arg)
         if (method == "capture") { KeysBridge.capture(arg == "1"); return Bundle().apply { putString("json", "{}") } }   // TV Home's "assign a key" page is open: the keys reach it instead of opening their apps

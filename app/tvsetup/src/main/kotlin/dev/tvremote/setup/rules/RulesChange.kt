@@ -29,21 +29,24 @@ internal class RuleAction(val o: JSONObject, val d: JSONObject, val now: Long, v
  * unlock {minutes, pkg?, today?} (everything, or one app, open for that long; today: until midnight; minutes 0 locks again, every app's unlock too),
  * total {min, days: [1..7], warn} (minutes a day on the TV; min 0 removes), total_extra {minutes, set?} (more for today only),
  * totp {secret (base32), code, client_now (ms)} (turns the Authenticator on once the code is right; throws [CodeWrong] with the clock's facts) or {off: true}.
+ * Any request may carry "profile": pid (TV Home's profile, [RulesProfile]); the action then changes that profile's own rules, shared ones stay top level.
  * An empty "do" only reads.
  */
 internal object RulesChange {
     fun run(c: Context, d: JSONObject): JSONObject {
-        val o = RulesStore.load(c)
+        val pid = RulesProfile.resolve(c, d.optString("profile"))   // none / unknown: the main profile, as every old client edits
+        val raw = RulesStore.load(c)
+        val o = RulesProfile.effective(raw, pid)
         val now = System.currentTimeMillis()
         try {
-            if (!apply(o, d, now, Clock.driftMs(c), Kids.homes(c))) return RulesState.state(c)
+            if (!apply(o, d, now, Clock.driftMs(c), Kids.homes(c))) return RulesState.state(c, pid)
         } catch (e: CodeWrong) {
             e.clock = Clock.info(c).also { i -> e.clientDriftS?.let { i.put("client_drift_s", it) } }   // the page tells which clock is out
             throw e
         }
-        RulesStore.save(c, o)
+        RulesStore.save(c, RulesProfile.merge(raw, pid, o))
         afterChange(c, d)
-        return RulesState.state(c).also { st -> d.optJSONArray("recovery_out")?.let { st.put("recovery", it) } }   // the codes: this once
+        return RulesState.state(c, pid).also { st -> d.optJSONArray("recovery_out")?.let { st.put("recovery", it) } }   // the codes: this once
     }
 
     /**

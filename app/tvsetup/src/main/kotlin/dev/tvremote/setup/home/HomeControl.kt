@@ -90,7 +90,7 @@ object HomeControl {
             when (route(word)) {
                 "ask" -> {}
                 "rules" ->
-                    if (word == "kids:on") Rules.change(c, JSONObject().put("do", "kids").put("mode", "kids"))
+                    if (word == "kids:on") Rules.changeActive(c, JSONObject().put("do", "kids").put("mode", "kids"))
                     else if (word == "mic:google") { Rules.change(c, JSONObject().put("do", "mic_engine").put("engine", "auto")); Rules.change(c, JSONObject().put("do", "mic").put("on", false)) }
                     else if (word.startsWith("mic:")) Rules.change(c, JSONObject().put("do", "mic").put("on", word == "mic:on"))
                     else Rules.change(c, JSONObject().put("do", "sleep").put("minutes", word.substringAfter(':').toInt()))

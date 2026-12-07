@@ -25,7 +25,7 @@ import org.json.JSONObject
 internal class SetupApi(core: ManageCore, private val copy: TvCopy) : ManagePart(core) {
     override fun route(what: String, post: Boolean, r: HttpServer.Request): HttpServer.Response? {
         when (what) {
-            "rules" -> if (!post) return HttpServer.Response.json(rules(null))
+            "rules" -> if (!post) return HttpServer.Response.json(rules(r.q("profile").takeIf { it.isNotEmpty() }?.let { JSONObject().put("do", "get").put("profile", it) }))   // ?profile=: that TV Home profile's rules (an empty "do" only reads)
             "telegram" -> return HttpServer.Response.json(telegram(r))
             "support/tv" -> if (!post) return HttpServer.Response.json(supportTv("state"))
             "welcome" -> if (!post) return HttpServer.Response.json(Welcome.call({ sh(it) }, null))

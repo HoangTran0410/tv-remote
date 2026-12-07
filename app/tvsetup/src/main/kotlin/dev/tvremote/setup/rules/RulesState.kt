@@ -12,8 +12,10 @@ import org.json.JSONObject
 /** What the pages show. */
 internal object RulesState {
     /** `now` is the TV's clock, so a remote with a wrong clock still counts down right. */
-    fun state(c: Context): JSONObject {
-        val o = RulesStore.load(c)
+    fun state(c: Context, profile: String? = null): JSONObject {
+        val raw = RulesStore.load(c)
+        val pid = RulesProfile.resolve(c, profile)   // the profile asked for; none (an old client) = main
+        val o = RulesProfile.effective(raw, pid)
         val now = System.currentTimeMillis()
         val used = try { Stats(c).today(now, true).first } catch (e: Exception) { JSONObject() }
         val winUsed = { start: Long -> try { Kids.usedToday(c, Stats(c).since(start, now, true).first) } catch (e: Exception) { 0L } }
@@ -52,6 +54,7 @@ internal object RulesState {
                 .put("warn", o.optJSONObject("total")?.optInt("warn", 5) ?: 5).put("days", o.optJSONObject("total")?.optJSONArray("days") ?: JSONArray())
                 .put("windows", o.optJSONObject("total")?.optJSONArray("windows") ?: JSONArray())       // its presence tells clients this TV Setup knows windows
                 .also { t -> RulesTotal.totalWindow(o, now)?.let { (w, start) -> t.put("window", JSONObject(w.toString()).put("used", winUsed(start) / 60)) } })
+            .put("profiles", RulesProfile.list(c, raw)).put("profile", pid).put("active", RulesProfile.active(c))   // [] without TV Home: the page shows no chips
             .put("clock", Clock.info(c))
             .also { st -> if (o.optBoolean("mic")) MicVoice.block(c).let { b -> st.put("mic_block", b.reason).put("mic_block_app", b.label) } }   // why the mic key cannot reach us; nothing is read while the rule is off
     }

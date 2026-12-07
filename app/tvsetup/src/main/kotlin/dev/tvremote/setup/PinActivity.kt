@@ -183,8 +183,8 @@ class PinActivity : Activity() {
             Lockout.right(this)
             RemoteService.unlocked(how, pkg)
             if (homeUnlock) { HomeControl.homeOpenUntil = System.currentTimeMillis() + HomeControl.HOME_OPEN_MIN * 60_000L; showing = null; finish(); return }
-            if (kidsOff) { Rules.change(this, JSONObject().put("do", "kids").put("mode", "list")); showing = null; finish(); return }
-            if (total || grant > 0) Rules.change(this, JSONObject().put("do", "unlock").put("minutes", if (grant > 0) grant else TOTAL_UNLOCK_MIN)) else Guard.unlock(pkg)
+            if (kidsOff) { Rules.changeActive(this, JSONObject().put("do", "kids").put("mode", "list")); showing = null; finish(); return }
+            if (total || grant > 0) Rules.changeActive(this, JSONObject().put("do", "unlock").put("minutes", if (grant > 0) grant else TOTAL_UNLOCK_MIN)) else Guard.unlock(pkg)
             showing = null
             finish()
             return
