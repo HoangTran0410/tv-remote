@@ -88,6 +88,8 @@ object Store {
             .put("qrOk", true)                                    // QR widgets (an older one would clean them away)
             .put("foldersOk", true)                               // folders on the grid (HomeConfig "folders", "folder:<id>" in tiles and order)
             .put("infoOk", true)                                  // the market and news widgets, own RSS links ("feeds"), the weather map
+            .put("profilesOk", true)                              // profiles: saved homes (HomeConfig "profiles", "profile"); the clients read names and kids, not each home's settings
+            .also { o -> o.optJSONArray("profiles")?.let { a -> o.put("profiles", org.json.JSONArray((0 until a.length()).map { i -> a.getJSONObject(i).let { p -> JSONObject().put("id", p.getString("id")).put("name", p.getString("name")).put("kids", p.optBoolean("kids")) } })) } }
             .put("themesOk", true)                                // themes (HomeConfig "theme"): the ready-made ones ([get] has which look is on now)
             .put("themesBuiltin", org.json.JSONArray(HomeConfig.ready.map { r -> JSONObject().put("id", r.id).put("names", JSONObject(r.names)).put("conf", r.conf).put("look", r.look).put("tiles", org.json.JSONArray(r.live)).also { o -> if (r.community) o.put("community", true).put("by", r.by) } }))
             .let { Keys.report(c, it) }                           // keys that open apps: "keysOk", and whether TV Setup took them
@@ -154,13 +156,15 @@ object Store {
     private const val TUCK_MIN = 4                                // the grid keeps at least this many apps for a first run to tuck the rest
 
     /** @throws SecurityException "dream" without WRITE_SECURE_SETTINGS (a client grants it over ADB first; the TV's own switch falls back to the system's screen) */
-    fun change(c: Context, change: JSONObject): JSONObject {
+    fun change(c: Context, change0: JSONObject): JSONObject {
+        val change = tuckForProfile(c, change0)
         if (change.has("dream")) Dream.set(c, change.optBoolean("dream"))
         val n = HomeConfig.merge(get(c), change, { k -> LiveWidgets.status(c) == LiveWidgets.OK && LiveWidgets.available(c).any { it.key == k } },
             { it == HomeConfig.BING || Walls.usable(c, it) })           // Bing is fetched once it shows, so a theme with it is not turned into Night on a TV that has none yet
         if (change.has("wall")) Videos.forgetPerf(c, change.optString("wall"))   // a video that was too slow gets another try when it is chosen again
         val e = prefs(c).edit().putString("conf", n.toString())
-        val applied = change.optJSONObject("theme")?.has("apply") == true      // a theme sets the motion and the background too
+        val switched = change.optJSONObject("profile")?.let { it.has("switch") || it.has("del") } == true   // another home: its own background
+        val applied = switched || change.optJSONObject("theme")?.has("apply") == true      // a theme sets the motion and the background too
         if (change.has("anim") || applied) e.putBoolean("anim_chosen", true)  // from now on the choice is theirs
         if (change.has("wall") || change.has("walls") || change.has("wevery") || applied) e.putLong("wlast", System.currentTimeMillis())   // a new choice gets its whole turn
         e.apply()
@@ -170,6 +174,17 @@ object Store {
         change.optJSONObject("theme")?.let { ThemeShots.after(c, it, n) }   // the previews' pictures: taken when a theme is saved, dropped when it goes
         onChange?.invoke()
         return out
+    }
+
+    /**
+     * A new empty profile starts with every installed app off the grid (still in + Add, as on a first run): the op carries the list, the
+     * clients do not know which apps this TV has. A change with no such op is returned as it is.
+     */
+    private fun tuckForProfile(c: Context, change: JSONObject): JSONObject {
+        val add = change.optJSONObject("profile")?.optJSONObject("add") ?: return change
+        if (!add.optBoolean("empty")) return change
+        val all = Apps.list(c).map { it.pkg }.sorted().take(300)               // 300 = HomeConfig HIDDEN_MAX
+        return JSONObject(change.toString()).also { it.getJSONObject("profile").getJSONObject("add").put("hidden", org.json.JSONArray(all)) }
     }
 
     /** The "hold OK for more" tip: its own flag, outside the settings, so a theme or an import never brings it back. */

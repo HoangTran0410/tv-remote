@@ -43,6 +43,7 @@
   "home-add": {"since": "0.22.0"},
   "home-folders": {"since": "0.38.0"},
   "home-pin": {"since": "0.31.0"},
+  "home-profiles": {"since": "next"},
   "quick-talk": {"since": "0.22.0", "phone": "0.22.0"},
   "census": {"since": "0.22.0"},
   "keymap": {"since": "0.21.0"},
