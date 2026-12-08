@@ -4519,6 +4519,11 @@
   "n": 1,
   "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
  },
+ "c2a4b034b6a7cf8bb031dadc|0.60.2": {
+  "at": "2026-12-08T20:53:44+07:00",
+  "n": 1,
+  "note": "SmartTV 4K FFM mt5896 sdk 31: add-on 'stopped' (force-stopped by the firmware/cleaner), 2 other a11y services; same kind as JmGO/TCL, nothing to fix"
+ },
  "c2ce1b1434df896de8fd1d70|0.23.0": {
   "at": "2026-11-06T12:32:24+07:00",
   "n": 1,
