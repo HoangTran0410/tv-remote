@@ -161,9 +161,11 @@ const HOME_OPT_WORDS = ['home.o_size', 'home.o_face', 'home.o_theme', 'home.o_lo
   'home.o_method', 'home.o_asr', 'home.o_hijri', 'home.ov_mwl', 'home.ov_isna', 'home.ov_egypt', 'home.ov_ummalqura', 'home.ov_karachi', 'home.ov_jakim', 'home.ov_kemenag', 'home.ov_singapore',
   'home.ov_turkey', 'home.ov_tehran', 'home.ov_morocco', 'home.ov_standard', 'home.ov_hanafi', 'home.ov_hijri_m1', 'home.ov_hijri_0', 'home.ov_hijri_p1',
   'home.o_unit', 'home.ov_celsius', 'home.ov_fahrenheit', 'home.o_zone', 'home.zone_tv', 'home.o_every', 'home.ov_s10', 'home.ov_s30', 'home.ov_m1', 'home.ov_m5', 'home.ov_m15', 'home.o_open', 'home.ov_default', 'home.w_open_hint'];
+// "wschema_full" has the "app" options too ("OK opens"); "wschema" leaves them out for pages before them
+const homeSchema = (c) => c.wschema_full || c.wschema || {};
 // A widget's options, from the schema its TV Home reports ("wschema": HomeConfig.options): what was chosen, else the default
 const homeOpt = (c, k, id) => {
-  const o = ((c.wschema || {})[k] || []).find((x) => x.id === id);
+  const o = (homeSchema(c)[k] || []).find((x) => x.id === id);
   const v = id === 'size' ? homeSize(c, k) : (((c.wopt || {})[k] || {})[id]);
   if (o && o.type === 'app') return typeof v === 'string' && /^[A-Za-z]\w*(\.\w+)+$/.test(v) ? v : o.default;   // "OK opens": a package (Target's APP shape), '' the default
   return o && o.values.some((x) => x.id === v) ? v : o ? o.default : '';
@@ -217,7 +219,7 @@ function homeCardPrev(k, c) {
 // One dialog for every widget, drawn from the schema: the layout strip of the widgets that are on with this one framed, the widget at the
 // chosen options, a row of chips per option. Each press goes to the TV at once ([send]) and repaints the strip and the widget here.
 function homeWidgetDlg(k, c0, title, send, apps) {                  // [apps]: the TV's apps ({pkg, label}), for "OK opens"
-  const w = c0.widgets || [], opts = (c0.wschema || {})[k] || [];
+  const w = c0.widgets || [], opts = homeSchema(c0)[k] || [];
   const c = { ...c0, wsize: { ...(c0.wsize || {}) }, wopt: JSON.parse(JSON.stringify(c0.wopt || {})) };
   const strip = el('div', { className: 'wstrip' }), stage = el('div', { className: 'wstage' }), rows = el('div', { className: 'wopts' });
   const d = el('dialog', { className: 'ask wset' }, el('div', { className: 'card' },

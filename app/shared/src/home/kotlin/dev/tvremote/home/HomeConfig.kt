@@ -387,8 +387,9 @@ object HomeConfig {
     /** Whether [v] is a value of [o]: one of its values, or for an "app" any package name ("" is the default). */
     private fun fits(o: Opt, v: String) = v in optValues(o) || (o.type == "app" && Target.kind(v) == Target.Kind.APP)
     /** The schema as the clients get it ("wschema" in what TV Home reports): {widget: [{id, type, store, default, label, values: [{id, w}]}]}. */
-    fun schema(sdk: Int = ADBLOCK_MIN_SDK): JSONObject = JSONObject().also { out ->
-        for (k in WIDGETS) if (k != "adblock" || sdk >= ADBLOCK_MIN_SDK) out.put(k, JSONArray(options(k).map { o ->
+    /** [full]: with the "app" options too ("wschema_full"); without, for pages before them ("wschema"), which would show their raw word ids. */
+    fun schema(sdk: Int = ADBLOCK_MIN_SDK, full: Boolean = true): JSONObject = JSONObject().also { out ->
+        for (k in WIDGETS) if (k != "adblock" || sdk >= ADBLOCK_MIN_SDK) out.put(k, JSONArray(options(k).filter { full || it.type != "app" }.map { o ->
             JSONObject().put("id", o.id).put("type", o.type).put("store", o.store).put("default", o.default).put("label", "home.o_${o.id}")
                 .put("values", JSONArray(optValues(o).map { JSONObject().put("id", it).put("w", "home.ov_" + it.ifEmpty { "default" }) }))
         }))

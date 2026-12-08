@@ -77,7 +77,8 @@ object Store {
      */
     fun forClients(c: Context, conf: JSONObject): JSONObject {
         return conf.put("wsizes", true).put("colsOk", true).put("rowsOk", true).put("wrows2", true).put("keysOther", true).put("rowsMax", rowsFit).put("wheightOk", true).put("tgapOk", true)   // an older TV Home has none: the page offers it the old layout chips
-            .put("wschema", HomeConfig.schema(android.os.Build.VERSION.SDK_INT))                  // what each widget offers in its settings (an older one has none: its looks were "wstyles")
+            .put("wschema", HomeConfig.schema(android.os.Build.VERSION.SDK_INT, full = false))                  // what each widget offers in its settings (an older one has none: its looks were "wstyles")
+            .put("wschema_full", HomeConfig.schema(android.os.Build.VERSION.SDK_INT))   // + "OK opens" ("wschema" without: older pages drew its raw word ids)
             .put("wweb", true)                                    // the background can be a web page (an older one would clean it away)
             .put("wrotate", true)                                 // the background can turn through a set (an older one has one choice)
             .put("wsug", true)                                    // the site's suggestions are walls of their own ("sug:<id>"), in a set with the rest

@@ -259,6 +259,10 @@ class HomeConfigTest {
     }
 
     /** "OK opens" (issue #44): a chosen app while it is installed, else the widget's own OK; kept out of themes. */
+    @Test fun olderPagesGetNoAppOptions() {                          // a page before "OK opens" drew "home.o_open" as it is
+        fun ids(full: Boolean) = HomeConfig.schema(full = full).getJSONArray("weather").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("id") } }
+        assertTrue("open" in ids(true)); assertFalse("open" in ids(false)); assertTrue("unit" in ids(false))
+    }
     @Test fun widgetOkOpensTheChosenApp() {
         val there = setOf("com.weather.app")
         fun conf(v: Any) = HomeConfig.clean(JSONObject().put("wopt", JSONObject().put("weather", JSONObject().put("open", v))))
