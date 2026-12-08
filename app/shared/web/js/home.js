@@ -160,11 +160,12 @@ const HOME_OPT_WORDS = ['home.o_size', 'home.o_face', 'home.o_theme', 'home.o_lo
   'home.o_layout', 'home.o_show', 'home.o_btc', 'home.o_fuel', 'home.o_src', 'home.ov_card', 'home.ov_ticker', 'home.ov_all', 'home.ov_gold', 'home.ov_rates', 'home.ov_auto', 'home.ov_mine', 'home.ov_both',
   'home.o_method', 'home.o_asr', 'home.o_hijri', 'home.ov_mwl', 'home.ov_isna', 'home.ov_egypt', 'home.ov_ummalqura', 'home.ov_karachi', 'home.ov_jakim', 'home.ov_kemenag', 'home.ov_singapore',
   'home.ov_turkey', 'home.ov_tehran', 'home.ov_morocco', 'home.ov_standard', 'home.ov_hanafi', 'home.ov_hijri_m1', 'home.ov_hijri_0', 'home.ov_hijri_p1',
-  'home.o_unit', 'home.ov_celsius', 'home.ov_fahrenheit', 'home.o_zone', 'home.zone_tv', 'home.o_every', 'home.ov_s10', 'home.ov_s30', 'home.ov_m1', 'home.ov_m5', 'home.ov_m15'];
+  'home.o_unit', 'home.ov_celsius', 'home.ov_fahrenheit', 'home.o_zone', 'home.zone_tv', 'home.o_every', 'home.ov_s10', 'home.ov_s30', 'home.ov_m1', 'home.ov_m5', 'home.ov_m15', 'home.o_open', 'home.ov_default', 'home.w_open_hint'];
 // A widget's options, from the schema its TV Home reports ("wschema": HomeConfig.options): what was chosen, else the default
 const homeOpt = (c, k, id) => {
   const o = ((c.wschema || {})[k] || []).find((x) => x.id === id);
   const v = id === 'size' ? homeSize(c, k) : (((c.wopt || {})[k] || {})[id]);
+  if (o && o.type === 'app') return typeof v === 'string' && /^[A-Za-z]\w*(\.\w+)+$/.test(v) ? v : o.default;   // "OK opens": a package (Target's APP shape), '' the default
   return o && o.values.some((x) => x.id === v) ? v : o ? o.default : '';
 };
 // A time-zone value as the TV words it: "Paris · UTC +1" (the offset now, so it follows daylight time), "local" = the TV's own zone. Twin: WidgetSettings.zoneLabel
@@ -215,7 +216,7 @@ function homeCardPrev(k, c) {
 
 // One dialog for every widget, drawn from the schema: the layout strip of the widgets that are on with this one framed, the widget at the
 // chosen options, a row of chips per option. Each press goes to the TV at once ([send]) and repaints the strip and the widget here.
-function homeWidgetDlg(k, c0, title, send) {
+function homeWidgetDlg(k, c0, title, send, apps) {                  // [apps]: the TV's apps ({pkg, label}), for "OK opens"
   const w = c0.widgets || [], opts = (c0.wschema || {})[k] || [];
   const c = { ...c0, wsize: { ...(c0.wsize || {}) }, wopt: JSON.parse(JSON.stringify(c0.wopt || {})) };
   const strip = el('div', { className: 'wstrip' }), stage = el('div', { className: 'wstage' }), rows = el('div', { className: 'wopts' });
@@ -239,12 +240,23 @@ function homeWidgetDlg(k, c0, title, send) {
     return el('button', { type: 'button', className: 'appchoice', 'aria-label': T(o.label), onclick: () => menuDlg(T(o.label), -1, o.values.map((v) => [homeZoneWord(v.id), '', () => set(o, v.id)]), o.values.findIndex((v) => v.id === now), true) },
       el('span', { textContent: homeZoneWord(now) }));
   };
+  // "OK opens": a button with the app (or "Default"); the picker lists the apps alone. An app gone from the TV reads "Default", as TV Home then acts
+  const appBtn = (o) => {
+    const now = homeOpt(c, k, o.id), a = now && (apps || []).find((x) => x.pkg === now);
+    const b = el('button', { type: 'button', className: 'appchoice', 'aria-label': T(o.label), onclick: async () => {
+      const p = await pickTarget(title + ' · ' + T(o.label), now, {}, apps || [], { none: true, noneWord: T('home.ov_default'), hint: 'home.w_open_hint' });
+      if (p !== null) set(o, p);
+    } });
+    if (a) { const icon = appIcon(now); onMeta(now, (m) => icon.fill(m)); b.append(icon, el('span', { textContent: a.label || appName(now) })); }
+    else b.append(el('span', { textContent: T('home.ov_default') }));
+    return b;
+  };
   const paint = () => {
     const bigs = w.filter((x) => homeSize(c, x) === 'big');
     strip.replaceChildren(packGlyphRows(homeRowsOf(c, w, bigs), bigs, { mark: k, conf: c }));
     stage.replaceChildren(homeCardPrev(k, c));
     rows.replaceChildren(...opts.map((o) => el('div', { className: 'wopt' }, el('span', { className: 'lbl', textContent: T(o.label) }),
-      o.id === 'zone' ? zoneBtn(o) : el('div', { className: 'fchips', role: 'group', 'aria-label': T(o.label) }, ...o.values.map((v) => {
+      o.type === 'app' ? appBtn(o) : o.id === 'zone' ? zoneBtn(o) : el('div', { className: 'fchips', role: 'group', 'aria-label': T(o.label) }, ...o.values.map((v) => {
         const on = homeOpt(c, k, o.id) === v.id;
         return el('button', { type: 'button', className: on ? 'on' : '', 'aria-pressed': String(on), textContent: T(v.w), onclick: () => set(o, v.id) });
       })))));
@@ -891,7 +903,7 @@ async function homeOpen() {
     const wstyle = (k, v) => send({ wstyle: { ...(c.wstyle || {}), [k]: v } });
     const styleChips = (k) => el('div', { className: 'fchips wstyle', role: 'group', 'aria-label': T('home.style') },
       ...c.wstyles[k].map((v) => el('button', { type: 'button', className: styleOf(k) === v ? 'on' : '', 'aria-pressed': String(styleOf(k) === v), textContent: HOME_STYLE_WORDS[v] ? T(HOME_STYLE_WORDS[v]) : v, onclick: () => wstyle(k, v) })));
-    const gear = (k) => tool('🛠️', T('home.wset'), () => homeWidgetDlg(k, c, HOME_WIDGET_WORDS[k] ? T(HOME_WIDGET_WORDS[k]) : qrs[k] ? homeQrName(qrs[k]) : k, send));
+    const gear = (k) => tool('🛠️', T('home.wset'), () => homeWidgetDlg(k, c, HOME_WIDGET_WORDS[k] ? T(HOME_WIDGET_WORDS[k]) : qrs[k] ? homeQrName(qrs[k]) : k, send, r.apps));
     wList.replaceChildren(...(w || []).map((k, i) => el('div', { className: 'item' },
       el('div', { className: 'name' }, el('span', { textContent: HOME_WIDGET_WORDS[k] ? T(HOME_WIDGET_WORDS[k]) : qrs[k] ? homeQrName(qrs[k]) : T('home.w_newer', { k }) }), ...(waits(k, i) ? [el('small', { textContent: waits(k, i) })] : [])),
       el('div', { className: 'acts' },

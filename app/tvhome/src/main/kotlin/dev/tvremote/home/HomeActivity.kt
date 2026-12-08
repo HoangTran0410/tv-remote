@@ -296,6 +296,7 @@ class HomeActivity : Activity() {
         col.addView(head); col.head = head
         widgets = Widgets(this, ::dp).apply { visibility = View.GONE; onWeather = { runOnUiThread { if (!isDestroyed) widgetsRead() } } }
         widgets.onMenu = ::widgetMenu
+        widgets.onApp = ::widgetApp
         // the widgets are in the first screen (a side column, or the rows over the grid: back up from the grid in two rows the page stayed down, row 1 cut)
         widgets.onFocus = { v, f -> if (f) { glassTo(v); scrollToY(0) } else glassOff() }
         widgets.onMark = { glassTo(it, r = dp(12).toFloat()) }
@@ -558,6 +559,15 @@ class HomeActivity : Activity() {
 
     private fun lookName(v: String) = resources.getIdentifier("home_ov_$v", "string", packageName).let { if (it != 0) getString(it) else v }
     private fun widgetName(k: String) = getString(resources.getIdentifier("w_$k", "string", packageName).takeIf { it != 0 } ?: R.string.w_qr)
+
+    /** "OK opens" (issue #44): the chosen app, through the PIN pad when TV Home locks it; false (the widget's own OK) when none is chosen or it is gone. */
+    private fun widgetApp(k: String): Boolean {
+        val pkg = HomeConfig.openApp(conf, k) { Apps.one(this, it) != null }
+        if (pkg.isEmpty()) return false
+        fun start() { lastOpened = pkg; if (!Apps.launch(this, pkg)) toast(R.string.no_open) }
+        if (HomeLock.isLocked(this, pkg)) askPin(Apps.one(this, pkg)?.label ?: pkg) { start() } else start()
+        return true
+    }
 
     private fun widgetMenu(k: String, v: View) {
         val opts = HomeConfig.options(k).map { it.id }

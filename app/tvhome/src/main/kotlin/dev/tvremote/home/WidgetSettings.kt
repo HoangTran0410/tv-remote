@@ -48,13 +48,18 @@ object WidgetSettings {
         if (id.startsWith("home.ov_") && (id.removePrefix("home.ov_") == "local" || id.removePrefix("home.ov_") in HomeConfig.CITIES)) zoneWord(a, id.removePrefix("home.ov_"))
         else a.resources.getIdentifier(id.replace('.', '_'), "string", a.packageName).let { if (it != 0) a.getString(it) else id.substringAfterLast('_') }
 
-    /** The words of every option's value for widget [k] in [conf], in the schema's order, e.g. "Big", "Minimal", "Light" (the state line of the widget's row). */
+    /** An "app" option's value in words: the app's name, "Default" for none or for an app no longer installed (OK then does the widget's own). */
+    private fun appWord(a: Context, v: String): String =
+        (if (v.isEmpty()) null else dev.tvremote.home.apps.Apps.one(a, v)?.label) ?: a.getString(R.string.home_ov_default)
+
+    /** The words of every option's value for widget [k] in [conf], in the schema's order, e.g. "Big", "Minimal", "Light" (the state line of the widget's row); "OK opens" only when an app is chosen. */
     fun summary(a: Context, conf: JSONObject, k: String): String =
-        HomeConfig.options(k).joinToString(" · ") { o -> word(a, "home.ov_" + HomeConfig.optValue(conf, k, o.id)) }
+        HomeConfig.options(k).mapNotNull { o -> val v = HomeConfig.optValue(conf, k, o.id)
+            if (o.type == "app") (if (v.isEmpty()) null else appWord(a, v)) else word(a, "home.ov_" + v) }.joinToString(" · ")
 
     /** The words of the options a cleaned theme [conf] sets besides the size (a theme keeps only what is not the default). */
     fun looks(a: Context, conf: JSONObject, k: String): List<String> =
-        HomeConfig.options(k).filter { it.store == "wopt" }.mapNotNull { o -> HomeConfig.optValue(conf, k, o.id).takeIf { it != o.default }?.let { word(a, "home.ov_$it") } }
+        HomeConfig.options(k).filter { it.store == "wopt" && it.type != "app" }.mapNotNull { o -> HomeConfig.optValue(conf, k, o.id).takeIf { it != o.default }?.let { word(a, "home.ov_$it") } }
 
     fun show(a: Activity, k: String, title: String, done: () -> Unit) {
         val d = a.resources.displayMetrics.density
@@ -130,8 +135,36 @@ object WidgetSettings {
             mark()
             return box to ::mark
         }
+        // "OK opens": one chip with the app's name (or "Default"); OK opens the app picker, the apps alone, "Default" first
+        fun appRow(o: HomeConfig.Opt): View {
+            val chip = text(appWord(a, cur[o.id].orEmpty()), 14f, Color.WHITE).apply {
+                gravity = Gravity.CENTER; setPadding(dp(12), dp(5), dp(12), dp(5)); background = glass(14, CHIP_ON, ACCENT)
+            }
+            return LinearLayout(a).apply {
+                gravity = Gravity.CENTER_VERTICAL; isFocusable = true; isClickable = true
+                setPadding(dp(14), dp(9), dp(14), dp(9))
+                background = StateListDrawable().apply {
+                    addState(intArrayOf(android.R.attr.state_focused), glass(16, ROW_FOCUS, Color.WHITE))
+                    addState(intArrayOf(), glass(16, ROW_REST, ROW_EDGE))
+                }
+                addView(text(word(a, "home.o_${o.id}"), 15f, Color.WHITE), LinearLayout.LayoutParams(0, -2, 1f))
+                addView(chip, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(8) })
+                chip.maxWidth = dp(170); chip.ellipsize = android.text.TextUtils.TruncateAt.END
+                setOnClickListener {
+                    dev.tvremote.home.keys.Picker.show(a, dev.tvremote.home.keys.Picker.Mode.TARGET, "$title · ${word(a, "home.o_${o.id}")}", cur[o.id].orEmpty(),
+                        noneWord = a.getString(R.string.home_ov_default)) { v -> save(o, v); chip.text = appWord(a, v); changed[o.id]?.requestFocus() }
+                }
+            }
+        }
         var first: View? = null
         for (o in opts) {
+            if (o.type == "app") {
+                val row = appRow(o)
+                changed[o.id] = row
+                if (first == null) first = row
+                rows.addView(row, LinearLayout.LayoutParams(-1, -2).apply { if (rows.childCount > 0) topMargin = dp(8) })
+                continue
+            }
             val values = if (o.type == "toggle") listOf("off", "on") else o.values
             val under = values.size >= 3 && o.id != "zone"                            // three or more chips go under the label so neither is cut
             val (box, mark) = chips(o, dp(330 - 28) - if (under) 0 else dp(120))   // the row's width less its padding (and the label beside them)

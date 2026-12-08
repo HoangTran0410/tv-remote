@@ -53,3 +53,11 @@ test('a time zone is worded "City · UTC +1" (offset now, no DST / STD); "local"
   assert.equal(sb.zw('Asia/Kolkata', jan), 'Kolkata · UTC +5:30');
   assert.equal(sb.zw('Atlantic/Reykjavik', jan), 'Reykjavik · UTC');
 });
+
+test('"OK opens" (an app option) reads a package, anything else is the default', () => {
+  const s = { weather: [{ id: 'open', type: 'app', default: '', values: [{ id: '', w: 'home.ov_default' }] }] };
+  assert.equal(sb.homeOpt({ wschema: s }, 'weather', 'open'), '');
+  assert.equal(sb.homeOpt({ wschema: s, wopt: { weather: { open: 'com.my.weather' } } }, 'weather', 'open'), 'com.my.weather');
+  assert.equal(sb.homeOpt({ wschema: s, wopt: { weather: { open: 'pin:com.a.b/x' } } }, 'weather', 'open'), '');
+  assert.equal(sb.homeOpt({ wschema: s, wopt: { weather: { open: 5 } } }, 'weather', 'open'), '');
+});

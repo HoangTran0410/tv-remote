@@ -138,8 +138,9 @@ object Picker {
     private fun fold(t: String) = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").replace('đ', 'd').replace('Đ', 'D').lowercase()
 
     /** [pick]: CHOOSE for a folder: [picked] ticked at first (what an existing folder holds), at most [max], Done hands them over instead of changing the grid. */
+    /** [noneWord]: TARGET for one app alone (a widget's "OK opens"): the apps only, "" worded so (its default), not "None". */
     /** [only]: an app's ([Links.Item.group]) channels alone, from "+ Add"'s "Pin a VTVgo channel". [paste]: a card on top with a QR to TV Home's own page, where a link is pasted from a phone ([ManageServer.PASTE_HASH]). */
-    fun show(a: Activity, mode: Mode, title: String, now: String = "", only: String? = null, paste: Boolean = false, actions: Boolean = false, last: Boolean = false, pick: ((List<String>) -> Unit)? = null, picked: List<String> = emptyList(), max: Int = Int.MAX_VALUE, onPick: (String) -> Unit = {}): Dialog {
+    fun show(a: Activity, mode: Mode, title: String, now: String = "", only: String? = null, paste: Boolean = false, actions: Boolean = false, last: Boolean = false, pick: ((List<String>) -> Unit)? = null, picked: List<String> = emptyList(), max: Int = Int.MAX_VALUE, noneWord: String? = null, onPick: (String) -> Unit = {}): Dialog {
         val d = a.resources.displayMetrics.density
         fun dp(v: Number) = (v.toFloat() * d).toInt()
         val dm = a.resources.displayMetrics
@@ -160,7 +161,7 @@ object Picker {
             addView(Font.on(TextView(a)).apply { text = title; textSize = 26f; setTextColor(Color.WHITE); typeface = Font.bold; maxLines = 1 }, LinearLayout.LayoutParams(0, -2, 1f))
             addView(search, LinearLayout.LayoutParams(dp(300), dp(46)))
         }
-        val note = Font.on(TextView(a)).apply { textSize = 13f; setTextColor(PK_DIM); setPadding(dp(34), 0, dp(34), dp(4)); text = a.getString(when (mode) { Mode.GRID -> R.string.pk_grid_hint; Mode.CHOOSE -> if (pick != null) R.string.folder_choose_hint else R.string.pk_choose_hint; else -> R.string.pk_target_hint }) }
+        val note = Font.on(TextView(a)).apply { textSize = 13f; setTextColor(PK_DIM); setPadding(dp(34), 0, dp(34), dp(4)); text = if (noneWord != null) a.getString(R.string.w_open_hint) else a.getString(when (mode) { Mode.GRID -> R.string.pk_grid_hint; Mode.CHOOSE -> if (pick != null) R.string.folder_choose_hint else R.string.pk_choose_hint; else -> R.string.pk_target_hint }) }
         val linkOnly = only == "link"                                    // "+ Add > Add a link": the QR is the page; a search box and the grid's hint said nothing there
         if (linkOnly) { search.visibility = View.GONE; note.visibility = View.INVISIBLE }   // the note keeps its room for the link's answer: the page jumped when it came
         // a link typed here, or pasted: the TV's keyboard, or a phone's (the TV Remote app types into the field in focus); same pin as the phone's page
@@ -273,7 +274,7 @@ object Picker {
             var left = limit
             for (s in sections.indices) {
                 if (left <= 0) break
-                if (mode == Mode.CHOOSE && pick == null && s != 0) continue
+                if ((mode == Mode.CHOOSE && pick == null || noneWord != null) && s != 0) continue
                 val here = items.filter { it.section == s && (q.isEmpty() || fold(it.label).contains(q) || fold(it.tag).contains(q)) }
                 if (mode == Mode.CHOOSE && s != 0 && here.isEmpty()) continue   // a folder's picker: only the kinds that are on the grid, no "none" lines
                 val empty = when {
@@ -345,7 +346,7 @@ object Picker {
             val hidden = Store.list(a, "hidden").toSet()
             val got = ArrayList<Item>()
             if (only == null) {                                         // one app's channels alone: no apps, shortcuts, widgets
-            if (mode == Mode.TARGET) got.add(Item("", a.getString(R.string.pk_none), null, "", 0))
+            if (mode == Mode.TARGET) got.add(Item("", noneWord ?: a.getString(R.string.pk_none), null, "", 0))
             if (mode == Mode.TARGET && last) got.add(Item(LAST, a.getString(R.string.qk_last), null, a.getString(R.string.qk_last_tag), 0, R.drawable.ic_power))   // the power-on slot only: no app, "the one open when the TV turned off"
             if (mode == Mode.TARGET && actions) got.add(Item(Target.CONTROL, a.getString(R.string.cc_title), null, a.getString(R.string.pk_over_apps), 0, R.drawable.ic_settings))   // a key's action: the Control Center over any app
             for (p in apps) got.add(Item(p.pkg, p.label, p, if (p.pkg in hidden && mode == Mode.GRID) a.getString(R.string.pk_hidden) else "", 0))
@@ -363,7 +364,7 @@ object Picker {
                         else got.add(Item(p.pkg, p.label, p, names[Target.pkg(p.pkg)] ?: "", 1))
                 }
             }
-            else {
+            else if (noneWord == null) {                               // an app alone (a widget's "OK opens"): no shortcuts, no live widgets
             Pins.refresh(a, apps)
             val avail = try { JSONArray(a.getSharedPreferences("pins", Context.MODE_PRIVATE).getString("avail", "[]")) } catch (e: Exception) { JSONArray() }
             val names = apps.associate { it.pkg to it.label }

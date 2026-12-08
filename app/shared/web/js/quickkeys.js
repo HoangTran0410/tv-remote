@@ -33,7 +33,8 @@ function qkLogo(c, t) {
   return icon;
 }
 
-// [opts.actions]: also TV Home's own actions (a key only).
+// [opts.actions]: also TV Home's own actions (a key only). [opts.noneWord] / [opts.hint]: the "none" button's words and the note's id
+// (a widget's "OK opens": "Default"); with a config that lists no shortcuts or live widgets, the apps alone.
 // A modal list of what can be opened: the apps, each one's shortcuts, the live widgets, with a search (no accents needed). It gives the
 // target chosen, '' for "none" (only when [opts.none]) or null when closed. With [opts.toggle] a press calls it and the list stays
 // open (the "add to home screen" use): [opts.has](target) says what is on, redrawn by the returned `refresh()` on the dialog.
@@ -76,10 +77,10 @@ function pickTarget(title, now, c, apps, opts = {}) {
     q.addEventListener('input', filter);
     q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const b = tiles.find((x) => !x.hidden); if (b) b.click(); } });   // the first one left
     const lastBtn = opts.last ? [el('button', { type: 'button', className: 'small' + (now === QK_LAST ? ' on' : ''), title: T('home.qk_last_tag'), textContent: T('home.qk_last'), onclick: () => { picked = QK_LAST; d.close(); } })] : [];
-    const clear = [...lastBtn, ...(opts.none ? [el('button', { type: 'button', className: 'small' + (!now ? ' on' : ''), textContent: T('home.qk_none'), onclick: () => { picked = ''; d.close(); } })] : [])];
+    const clear = [...lastBtn, ...(opts.none ? [el('button', { type: 'button', className: 'small' + (!now ? ' on' : ''), textContent: opts.noneWord || T('home.qk_none'), onclick: () => { picked = ''; d.close(); } })] : [])];
     const d = el('dialog', { className: 'ask appchoose qkpick' }, el('div', { className: 'card' },
       el('div', { className: 'card-head' }, el('h2', { textContent: title }), el('button', { type: 'button', className: 'small iconbtn', textContent: '✕', title: T('common.close'), 'aria-label': T('common.close'), onclick: () => d.close() })),
-      q, ...clear, el('p', { className: 'note', textContent: T(opts.toggle ? 'home.qk_grid_hint' : 'home.qk_target_hint') }),
+      q, ...clear, el('p', { className: 'note', textContent: T(opts.hint || (opts.toggle ? 'home.qk_grid_hint' : 'home.qk_target_hint')) }),
       el('div', { className: 'qklist' }, ...blocks.flatMap((x) => [x.head, x.grid]), none)));
     d.addEventListener('close', () => { d.remove(); done(picked); });
     d.refresh = paint;

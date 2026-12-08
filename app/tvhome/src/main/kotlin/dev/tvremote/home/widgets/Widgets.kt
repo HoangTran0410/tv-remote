@@ -185,6 +185,8 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
     /** The widgets the D-pad can stop on (weather: its map; news: the reader), left to right; the screen says where Up, Down and OK go. */
     val hot = ArrayList<View>()
     var onOpen: ((String) -> Unit)? = null
+    /** OK on widget [k]: true when it started the app chosen in its "OK opens" (HomeConfig "open"), false to do the widget's own OK. */
+    var onApp: ((String) -> Boolean)? = null
     /** Edit mode: every widget at rest wears an outline ("you can change this"). Set before [show]. */
     var editing = false
     /** Long OK or Menu on any widget: its small menu (size, look, hide...), live on the widget itself. */
@@ -236,7 +238,7 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
             if (editing) addState(intArrayOf(), android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(22).toFloat(); setStroke(dp(2), HOT_FILL_EDGE) })   // at rest: the outline says "you can change this"
         }
         v.setOnFocusChangeListener { _, f -> if (k == "news") newsFocused = f; onFocus?.invoke(v, f); if (k == "recent") { recentFocused = f; recentMark() } }   // after onFocus: the pane goes on to the marked icon
-        v.setOnClickListener { if (editing) onOpen?.invoke(k) else when (k) { "recent" -> recentOpen(); "adblock" -> adblockToggle(); "playing" -> playing?.ok() ?: Unit; else -> onOpen?.invoke(k) } }   // these two act on OK; the others open their screen or their menu
+        v.setOnClickListener { if (editing) onOpen?.invoke(k) else if (onApp?.invoke(k) == true) Unit else when (k) { "recent" -> recentOpen(); "adblock" -> adblockToggle(); "playing" -> playing?.ok() ?: Unit; else -> onOpen?.invoke(k) } }   // these two act on OK; the others open their screen or their menu
         v.setOnLongClickListener { onMenu?.invoke(k, v); true }
         v.setOnKeyListener { _, code, e ->
             if (code == KeyEvent.KEYCODE_MENU) { if (e.action == KeyEvent.ACTION_UP) onMenu?.invoke(k, v); return@setOnKeyListener true }

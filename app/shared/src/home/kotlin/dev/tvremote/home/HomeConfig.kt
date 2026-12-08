@@ -342,7 +342,8 @@ object HomeConfig {
     val WIDGETS = listOf("system", "usage", "calendar", "lunar", "timer", "weather", "air", "recent", "playing", "adblock", "clock", "market", "news", "prayer", "frame") + HomeQr.KEYS
     /**
      * One option of a widget, the single source of what the settings dialog offers (TV Home's Customize and the page render it, nobody
-     * hardcodes a widget's options): [type] "choice" (one of [values]) or "toggle" ("off" / "on", drawn as a switch). [default] is what a
+     * hardcodes a widget's options): [type] "choice" (one of [values]), "toggle" ("off" / "on", drawn as a switch) or "app" (a package
+     * name, picked from the apps; [values] is only "" = the default, so an older client draws one "Default" chip). [default] is what a
      * missing value means. [store] is where the value is kept: "wopt" ({"clock": {"face": "minimal"}}, only values that are not the
      * default), or "wsize" for the size, which the layout ([pack], the themes, older clients) has always read there.
      * The words go by id: the option's `home.o_<id>`, a value's `home.ov_<value>` (strings.xml / i18n: dots become underscores).
@@ -355,7 +356,16 @@ object HomeConfig {
     val LOOKS = listOf("glass", "tonal", "solid", "none")
     private val BARE = listOf("glass", "solid", "none")
     /** What a widget really implements (the drawing code in app/tvhome widgets): the options below are all it offers, every combination is drawn. */
-    fun options(k: String): List<Opt> {
+    fun options(k: String): List<Opt> = looks(k).let { if (k in WIDGETS) it + OPEN else it }
+    /**
+     * "OK opens" (issue #44): the app OK on the widget starts instead of what the widget does by itself (weather, news, market: their
+     * screen; recent, adblock, playing: their action; the others: their menu). Behaviour, not a look: themes neither keep nor replace it.
+     */
+    private val OPEN = Opt("open", "app", listOf(""), "")
+    /** The app OK on widget [k] opens in [conf]: the chosen one while [installed] says it is there, else "" (the widget's own OK). */
+    fun openApp(conf: JSONObject, k: String, installed: (String) -> Boolean): String =
+        optValue(conf, k, OPEN.id).takeIf { it.isNotEmpty() && installed(it) } ?: ""
+    private fun looks(k: String): List<Opt> {
         val size = Opt("size", "choice", SIZES, defaultSize(k), "wsize")
         return when {
             k == "clock" -> listOf(size, Opt("zone", "choice", listOf("local") + CITIES, "local"), Opt("face", "choice", listOf("classic", "minimal", "roman", "modern", "digital"), "classic"), Opt("theme", "choice", listOf("dark", "light"), "dark"), Opt("look", "choice", BARE, "glass"))
@@ -374,18 +384,20 @@ object HomeConfig {
     /** The prayer widget's calculation methods ("auto": by the TV's time zone), the same ids as `Prayer.METHODS` in app/tvhome (a test holds them equal). */
     val PRAYER_METHODS = listOf("mwl", "isna", "egypt", "ummalqura", "karachi", "jakim", "kemenag", "singapore", "turkey", "tehran", "morocco")
     private fun optValues(o: Opt) = if (o.type == "toggle") listOf("off", "on") else o.values
+    /** Whether [v] is a value of [o]: one of its values, or for an "app" any package name ("" is the default). */
+    private fun fits(o: Opt, v: String) = v in optValues(o) || (o.type == "app" && Target.kind(v) == Target.Kind.APP)
     /** The schema as the clients get it ("wschema" in what TV Home reports): {widget: [{id, type, store, default, label, values: [{id, w}]}]}. */
     fun schema(sdk: Int = ADBLOCK_MIN_SDK): JSONObject = JSONObject().also { out ->
         for (k in WIDGETS) if (k != "adblock" || sdk >= ADBLOCK_MIN_SDK) out.put(k, JSONArray(options(k).map { o ->
             JSONObject().put("id", o.id).put("type", o.type).put("store", o.store).put("default", o.default).put("label", "home.o_${o.id}")
-                .put("values", JSONArray(optValues(o).map { JSONObject().put("id", it).put("w", "home.ov_$it") }))
+                .put("values", JSONArray(optValues(o).map { JSONObject().put("id", it).put("w", "home.ov_" + it.ifEmpty { "default" }) }))
         }))
     }
     /** The value of option [id] of widget [k] in a cleaned [conf]: what was chosen, else the default ("" for a widget or option that does not exist). */
     fun optValue(conf: JSONObject, k: String, id: String): String {
         val o = options(k).firstOrNull { it.id == id } ?: return ""
         val v = if (o.store == "wsize") conf.optJSONObject("wsize")?.optString(k) else conf.optJSONObject("wopt")?.optJSONObject(k)?.optString(id)
-        return v?.takeIf { it in optValues(o) } ?: o.default
+        return v?.takeIf { fits(o, it) } ?: o.default
     }
     /** The old "wstyle" of a widget as the options that give the same picture (the clock's "light" was a light classic; "minimal" was forced dark). */
     private fun fromStyle(k: String, s: String): Map<String, String> = when (k) {
@@ -404,8 +416,21 @@ object HomeConfig {
             val e = JSONObject()
             for (op in options(k)) {
                 if (op.store != "wopt") continue
-                val v = (src?.optString(op.id) ?: migrated?.get(op.id))?.takeIf { it in optValues(op) && it != op.default } ?: continue
+                val v = (src?.optString(op.id) ?: migrated?.get(op.id))?.takeIf { fits(op, it) && it != op.default } ?: continue
                 e.put(op.id, v)
+            }
+            if (e.length() > 0) out.put(k, e)
+        }
+        return out
+    }
+    /** [w] (a cleaned "wopt") without its "app" options, with [keep]'s instead (null: none): a theme is a look, not which app OK opens. */
+    private fun withOpen(w: JSONObject, keep: JSONObject?): JSONObject {
+        val out = JSONObject()
+        for (k in WIDGETS) {
+            val e = JSONObject()
+            for (op in options(k)) {
+                val v = (if (op.type == "app") keep else w)?.optJSONObject(k)?.optString(op.id).orEmpty()
+                if (v.isNotEmpty()) e.put(op.id, v)
             }
             if (e.length() > 0) out.put(k, e)
         }
@@ -867,7 +892,7 @@ object HomeConfig {
         val out = JSONObject()
         for (k in THEME_KEYS) if (c.has(k) || (k == "wopt" && c.has("wstyle"))) out.put(k, when (k) {
             "widgets" -> JSONArray(strs(c.optJSONArray(k)).filter { it !in HomeQr.KEYS })
-            "wopt" -> cleanWopt(c)
+            "wopt" -> withOpen(cleanWopt(c), null)
             "wsize" -> JSONObject().also { m -> c.optJSONObject(k)?.let { g -> for (x in g.keys()) if (x !in HomeQr.KEYS) m.put(x, g.get(x)) } }
             else -> c.get(k)
         })
@@ -1003,7 +1028,7 @@ object HomeConfig {
             // a look saved nowhere would be lost by this switch: kept in the one slot (replaced each time), so there is a way back
             if (id != themeNow(n) && themeNow(n).isEmpty()) n.put(BEFORE, pickTheme(now))
             for (k in conf.keys()) n.put(k, conf.get(k))
-            n.put("wopt", cleanWopt(conf)).remove("wstyle")                  // a theme saved before the options has "wstyle": the same looks, as options
+            n.put("wopt", withOpen(cleanWopt(conf), now.optJSONObject("wopt"))).remove("wstyle")   // a theme saved before the options has "wstyle": the same looks, as options; "OK opens" stays this TV's
             // the QR widgets stay as they are, where they are in the order
             val qr = strs(now.optJSONArray("widgets")).filter { it in HomeQr.KEYS }
             n.put("widgets", JSONArray(strs(conf.optJSONArray("widgets")) + qr))
@@ -1143,7 +1168,7 @@ object HomeConfig {
                 for (i in e.keys()) {
                     val v = e.optString(i)
                     val op = options(k).firstOrNull { it.id == i }
-                    if (if (k in WIDGETS) op != null && op.store == "wopt" && v in optValues(op) else WIDGET_ID.matches(k) && WIDGET_ID.matches(i) && WIDGET_ID.matches(v)) x.put(i, v)
+                    if (if (k in WIDGETS) op != null && op.store == "wopt" && fits(op, v) else WIDGET_ID.matches(k) && WIDGET_ID.matches(i) && WIDGET_ID.matches(v)) x.put(i, v)
                 }
                 if (x.length() > 0) out.put(k, x)
             }
