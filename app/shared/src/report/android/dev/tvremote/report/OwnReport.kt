@@ -73,7 +73,9 @@ object OwnReport {
     }
 
     /** true when anything may be sent now. */
-    fun effective(c: Context): Boolean = Report.decide(setup(c).first, own(c)) && !url.contains("REPLACE")
+    // Robolectric's fake device (unit tests) must never count: 151 "new TV Home installs" on 2026-12-07 were one Gradle test run
+    private val testRun = Build.BRAND == "robolectric" || Build.FINGERPRINT == "robolectric"
+    fun effective(c: Context): Boolean = !testRun && Report.decide(setup(c).first, own(c)) && !url.contains("REPLACE")
 
     private fun device() = JSONObject().put("brand", Build.BRAND).put("model", Build.MODEL).put("device", Build.DEVICE).put("board", Build.BOARD)
         .put("hw", Build.HARDWARE).put("android", Build.VERSION.RELEASE).put("sdk", Build.VERSION.SDK_INT)
