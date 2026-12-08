@@ -760,7 +760,7 @@ async function manageHow() {
 async function sendFromPhone() {
   const r = await api('/api/share', { scope: 'full' }, true) || {};
   if (!r.url || r.warn === 'tailscale_only') { toast(T('files.phone_none')); return; }
-  const url = r.url.replace('/#', '/?tab=files#');
+  const url = r.url.replace('/#', '/?tab=files&dir=' + encodeURIComponent(cwd) + '#');   // the phone opens the folder the TV shows (files.js reads dir)
   const d = el('dialog', { className: 'ask how' }, el('div', { className: 'card' },
     el('h3', { textContent: T('files.send_from_phone') }),
     el('div', { className: 'qrs' }, qrBlock(T('files.phone_scan'), [T('setup.same_wifi'), T('files.phone_note')], url, true)),

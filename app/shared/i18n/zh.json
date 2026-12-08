@@ -140,7 +140,7 @@
  "files.folder": "＋ 新建文件夹",
  "files.choose_files_to_send": "＋ 选择文件发送到此文件夹",
  "files.or_drop_them_here": "（或拖到这里）",
- "files.send_from_phone": "📱 从手机发送文件",
+ "files.send_from_phone": "📲 从手机发送文件",
  "files.phone_scan": "扫码发送文件",
  "files.phone_note": "在手机上选择文件，文件会进入电视上的此文件夹",
  "files.phone_none": "电视还没有可扫描的 Wi-Fi 地址。请连接 Wi-Fi 后重试。",

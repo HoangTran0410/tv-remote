@@ -1,6 +1,6 @@
 // file explorer, uploads and jobs
 // ---------- files ----------
-let cwd = '/sdcard/Download', filesLoaded = false, fileItems = [], volumes = [];
+let cwd = new URLSearchParams(location.search).get('dir') || '/sdcard/Download', filesLoaded = false, fileItems = [], volumes = [];
 let filesGen = 0;                                                      // the newest call wins: a slow folder must not replace the one opened after it
 onTvChange(() => { filesGen++; cwd = '/sdcard/Download'; filesLoaded = false; $('#fileslist').replaceChildren(); });
 const KINDS = [
@@ -91,10 +91,11 @@ $('#filessort').addEventListener('change', renderFiles);
 $('#filesreload').addEventListener('click', () => loadFiles(cwd));
 $('#mkdir').addEventListener('click', async () => { const n = await ask(T('files.new_folder_name'), { value: '' }); if (n && n.trim()) fileAct('/api/file/mkdir', { path: join(n.trim()) }, T('files.folder_created')); });
 $('#upfile').addEventListener('change', (e) => { [...e.target.files].forEach((f) => upload(f, 'file', cwd)); e.target.value = ''; });
-if (window.ONTV) {                                                   // no file picker on the TV itself: a phone sends, through a QR (sendFromPhone, setup.js)
-  const drop = $('#upfile').closest('label'); drop.querySelector('span').textContent = T('files.send_from_phone');
-  drop.addEventListener('click', (e) => { e.preventDefault(); sendFromPhone(); });
-}
+if (window.ONTV)                                                     // no file picker on the TV itself: a phone sends, through a QR (sendFromPhone, setup.js);
+  ['#upfile', '#apkfile'].forEach((id) => {                         // an APK sent lands in the list, Install is there
+    const l = $(id).closest('label'); l.style.display = 'none';       // hidden, not removed: their listeners below still bind
+    l.after(UI.btn(T('files.send_from_phone'), () => sendFromPhone()));
+  });
 $('#preview').addEventListener('click', () => { $('#preview').close(); $('#preview img').removeAttribute('src'); });
 const fc = $('#filescard');
 ['dragenter', 'dragover'].forEach((ev) => fc.addEventListener(ev, (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); fc.classList.add('dragging'); } }));
