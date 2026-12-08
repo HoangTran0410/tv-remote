@@ -705,7 +705,7 @@ The Settings button (gear) on the top bar opens a panel in Android's look. Big t
 
 Small tiles: Network (Wi-Fi name), Inputs (or Bluetooth when the TV has no inputs), Mic button (Google / TV Setup Voice; only when the remote has a mic button), Kids mode.
 
-Kids mode: tap to turn on; when on, a tap (asks the PIN) picks the apps or turns it off. Needs TV Setup (greyed without it).
+Kids mode: tap to turn on; when on, a tap (asks the PIN) picks the apps or turns it off. Needs TV Setup. Acts on the profile in front.
 
 Round buttons: Clear RAM, TV settings, Turn off the TV (Screensaver, Screen off, Restart, Power off).
 
@@ -1318,11 +1318,11 @@ Home Assistant sends the token in the `x-tvr-hook` header, out of the logs.
 
 > 💡 **🧹 Check-out** (guesthouses): clears the chosen apps' data, sets the volume, signs out paired browsers, goes Home. Asks first.
 
-> 💡 **📦 To another TV** → **📋 Some settings**: tick groups, **Take from this TV**, switch TV, **Show what changes**, **Apply**. Save a file to carry it to another TV's web page.
+> 💡 **📦 To another TV** → **📋 Some settings**: tick groups, **Take from this TV**, switch TV, **Show what changes**, **Apply**. Save a file to carry it to another TV's web page. Profiles go too.
 
 > 💡 Apps the other TV lacks are left out; own photo walls and QR codes are not copied. App locks need a PIN: type a new one for the other TV, the old one cannot be read back.
 
-> 💡 **📦 To another TV** → **📦 The whole TV, by file**: **Save backup file** on the old TV, then on the new one **Open backup file**, tick items, **Restore**. PINs are not in the file.
+> 💡 **📦 To another TV** → **📦 The whole TV, by file**: **Save backup file** on the old TV, then on the new one **Open backup file**, tick items, **Restore**. Profiles are in, PINs not.
 
 ## See every TV at a glance
 

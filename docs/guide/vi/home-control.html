@@ -4,7 +4,7 @@ Nút Cài đặt (bánh răng) trên thanh trên mở bảng theo kiểu Android
 
 Ô nhỏ: Mạng (tên Wi-Fi), Nguồn vào (hoặc Bluetooth nếu TV không có nguồn vào), Nút mic (đổi Google / TV Setup Voice; chỉ hiện khi remote có nút mic), Khoá trẻ em.
 
-Khoá trẻ em: chạm để bật; bật rồi thì chạm (hỏi mã PIN) để chọn app hoặc tắt. Cần TV Setup.
+Khoá trẻ em: chạm để bật; bật rồi thì chạm (hỏi mã PIN) để chọn app hoặc tắt. Cần TV Setup. Áp cho hồ sơ đang mở.
 
 Nút tròn: Dọn RAM, Cài đặt TV, Tắt TV (Màn chờ, Tắt màn hình, Khởi động lại, Tắt hẳn).
 

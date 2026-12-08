@@ -705,7 +705,7 @@ Nút Cài đặt (bánh răng) trên thanh trên mở bảng theo kiểu Android
 
 Ô nhỏ: Mạng (tên Wi-Fi), Nguồn vào (hoặc Bluetooth nếu TV không có nguồn vào), Nút mic (đổi Google / TV Setup Voice; chỉ hiện khi remote có nút mic), Khoá trẻ em.
 
-Khoá trẻ em: chạm để bật; bật rồi thì chạm (hỏi mã PIN) để chọn app hoặc tắt. Cần TV Setup.
+Khoá trẻ em: chạm để bật; bật rồi thì chạm (hỏi mã PIN) để chọn app hoặc tắt. Cần TV Setup. Áp cho hồ sơ đang mở.
 
 Nút tròn: Dọn RAM, Cài đặt TV, Tắt TV (Màn chờ, Tắt màn hình, Khởi động lại, Tắt hẳn).
 
@@ -1318,11 +1318,11 @@ Home Assistant gửi mã qua header `x-tvr-hook`, không lộ trong log.
 
 > 💡 **🧹 Trả phòng** (nhà nghỉ): xoá dữ liệu app đã chọn, đặt âm lượng, đăng xuất trình duyệt đã ghép, về Home. Có hỏi trước.
 
-> 💡 **📦 Sang TV khác** → **📋 Vài cài đặt**: tích nhóm, **Lấy từ TV này**, đổi TV, **Xem sẽ đổi gì**, **Áp dụng**. Lưu thành tệp để mang sang trang web của TV khác.
+> 💡 **📦 Sang TV khác** → **📋 Vài cài đặt**: tích nhóm, **Lấy từ TV này**, đổi TV, **Xem sẽ đổi gì**, **Áp dụng**. Lưu thành tệp mang sang TV khác. Có cả hồ sơ.
 
 > 💡 App TV kia không có thì bị bỏ qua; ảnh nền riêng và mã QR không chép. Khoá app cần PIN: gõ PIN mới cho TV kia, vì PIN cũ không đọc ngược được.
 
-> 💡 **📦 Sang TV khác** → **📦 Cả TV, qua file**: **Lưu file sao lưu** trên TV cũ, rồi trên TV mới **Mở file sao lưu**, tích mục cần, **Khôi phục**. PIN không nằm trong file.
+> 💡 **📦 Sang TV khác** → **📦 Cả TV, qua file**: **Lưu file sao lưu** trên TV cũ, rồi trên TV mới **Mở file sao lưu**, tích mục cần, **Khôi phục**. Có hồ sơ, không có PIN.
 
 ## Xem tình trạng mọi TV
 
