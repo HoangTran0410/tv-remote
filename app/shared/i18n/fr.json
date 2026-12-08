@@ -144,6 +144,7 @@
   "files.phone_scan": "Scannez pour envoyer des fichiers",
   "files.phone_note": "Choisissez les fichiers sur le téléphone, ils arrivent dans ce dossier de la TV",
   "files.phone_none": "La TV n'a pas encore d'adresse Wi-Fi à scanner. Connectez-la au Wi-Fi et réessayez.",
+  "files.phone_web_off": "La télécommande web est désactivée dans TV Setup. Activez-la et réessayez.",
   "files.download_to_the_tv": "⬇️ Télécharger sur la TV",
   "files.download": "⬇️ Télécharger",
   "files.install_an_apk": "📦 Installer un APK",

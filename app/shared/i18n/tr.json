@@ -144,6 +144,7 @@
  "files.phone_scan": "Dosya göndermek için tarayın",
  "files.phone_note": "Dosyaları telefonda seçin, TV'deki bu klasöre gelir",
  "files.phone_none": "TV'nin taranacak bir Wi-Fi adresi henüz yok. Wi-Fi'ye bağlanıp tekrar deneyin.",
+ "files.phone_web_off": "TV Setup içinde “Web kumanda” kapalı. Açıp tekrar deneyin.",
  "files.download_to_the_tv": "⬇️ TV’ye indir",
  "files.download": "⬇️ İndir",
  "files.install_an_apk": "📦 APK yükle",

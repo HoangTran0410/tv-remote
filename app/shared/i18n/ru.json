@@ -144,6 +144,7 @@
  "files.phone_scan": "Сканируйте, чтобы отправить файлы",
  "files.phone_note": "Выберите файлы на телефоне, они попадут в эту папку на ТВ",
  "files.phone_none": "У ТВ пока нет адреса Wi-Fi для сканирования. Подключитесь к Wi-Fi и повторите.",
+ "files.phone_web_off": "Веб-пульт в TV Setup выключен. Включите его и попробуйте снова.",
  "files.download_to_the_tv": "⬇️ Скачать на ТВ",
  "files.download": "⬇️ Скачать",
  "files.install_an_apk": "📦 Установить APK",

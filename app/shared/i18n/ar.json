@@ -144,6 +144,7 @@
  "files.phone_scan": "امسح الرمز لإرسال الملفات",
  "files.phone_note": "اختر الملفات على الهاتف وستصل إلى هذا المجلد في التلفزيون",
  "files.phone_none": "ليس للتلفزيون عنوان Wi-Fi لمسحه بعد. اتصل بشبكة Wi-Fi وحاول مرة أخرى.",
+ "files.phone_web_off": "“ريموت الويب” متوقف في TV Setup. شغّله ثم حاول مرة أخرى.",
  "files.download_to_the_tv": "⬇️ نزّل على التلفزيون",
  "files.download": "⬇️ تنزيل",
  "files.install_an_apk": "📦 ثبّت APK",

@@ -91,11 +91,9 @@ $('#filessort').addEventListener('change', renderFiles);
 $('#filesreload').addEventListener('click', () => loadFiles(cwd));
 $('#mkdir').addEventListener('click', async () => { const n = await ask(T('files.new_folder_name'), { value: '' }); if (n && n.trim()) fileAct('/api/file/mkdir', { path: join(n.trim()) }, T('files.folder_created')); });
 $('#upfile').addEventListener('change', (e) => { [...e.target.files].forEach((f) => upload(f, 'file', cwd)); e.target.value = ''; });
-if (window.ONTV)                                                     // no file picker on the TV itself: a phone sends, through a QR (sendFromPhone, setup.js);
-  ['#upfile', '#apkfile'].forEach((id) => {                         // an APK sent lands in the list, Install is there
-    const l = $(id).closest('label'); l.style.display = 'none';       // hidden, not removed: their listeners below still bind
-    l.after(UI.btn(T('files.send_from_phone'), () => sendFromPhone()));
-  });
+if (window.ONTV)                                                     // a TV has no file picker most of the time: a phone sends, through a QR
+  ['#upfile', '#apkfile'].forEach((id) =>                           // (sendFromPhone, setup.js); the picker stays for a TV with a file manager.
+    $(id).closest('label').after(UI.btn(T('files.send_from_phone'), () => sendFromPhone())));   // An APK sent lands in the list, Install is there
 $('#preview').addEventListener('click', () => { $('#preview').close(); $('#preview img').removeAttribute('src'); });
 const fc = $('#filescard');
 ['dragenter', 'dragover'].forEach((ev) => fc.addEventListener(ev, (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); fc.classList.add('dragging'); } }));

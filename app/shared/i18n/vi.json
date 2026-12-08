@@ -144,6 +144,7 @@
  "files.phone_scan": "Quét để gửi tệp",
  "files.phone_note": "Chọn tệp trên điện thoại, tệp sẽ vào thư mục này trên TV",
  "files.phone_none": "TV chưa có địa chỉ Wi-Fi để quét. Kết nối Wi-Fi rồi thử lại.",
+ "files.phone_web_off": "“Remote qua web” trong TV Setup đang tắt. Bật nó lên rồi thử lại.",
  "files.download_to_the_tv": "⬇️ Tải tệp về TV",
  "files.download": "⬇️ Tải",
  "files.install_an_apk": "📦 Cài APK",

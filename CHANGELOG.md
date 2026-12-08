@@ -6,7 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
-- The TV's own Manage page (Files tab): "Send files from a phone" replaces the file pickers a TV cannot use; one scan opens the Files upload in the folder the TV shows, through a one-time invite. An APK sent there installs from the list.
+- The TV's own Manage page (Files tab): "Send files from a phone" sits beside the file pickers most TVs cannot use; one scan opens the Files upload in the folder the TV shows, through a one-time invite. An APK sent there installs from the list.
 - Optimize TV knows China-market TVs better (Coocaa, Skyworth, TCL/FFalcon, Xiaomi, Hisense/Vidda, XGIMI, Formovie, OnePlus): 15 more safe suggestions and 12 more never-disable patterns from GenTV's device reports (MIT).
 - Guide, Turn on ADB by hand: steps for China-market TVs by brand and model (Xiaomi PatchWall, TCL/FFalcon, Coocaa, Skyworth, Hisense/Vidda).
 - Chinese (简体中文) is a new UI language for every app and the web page: `app/shared/i18n/zh.json` and `app/shared/i18n/apps/zh/`, picked in Settings > Language (or shown automatically on a Chinese-language phone, computer or TV).

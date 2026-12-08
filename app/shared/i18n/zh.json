@@ -144,6 +144,7 @@
  "files.phone_scan": "扫码发送文件",
  "files.phone_note": "在手机上选择文件，文件会进入电视上的此文件夹",
  "files.phone_none": "电视还没有可扫描的 Wi-Fi 地址。请连接 Wi-Fi 后重试。",
+ "files.phone_web_off": "TV Setup 的“网页遥控”已关闭。请打开后重试。",
  "files.download_to_the_tv": "⬇️ 下载到电视",
  "files.download": "⬇️ 下载",
  "files.install_an_apk": "📦 安装 APK",

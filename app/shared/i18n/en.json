@@ -144,6 +144,7 @@
  "files.phone_scan": "Scan to send files",
  "files.phone_note": "Pick the files on the phone; they land in this folder on the TV",
  "files.phone_none": "The TV has no Wi-Fi address to scan yet. Connect to Wi-Fi and try again.",
+ "files.phone_web_off": "The web remote is off in TV Setup. Turn it on and try again.",
  "files.download_to_the_tv": "⬇️ Download to the TV",
  "files.download": "⬇️ Download",
  "files.install_an_apk": "📦 Install an APK",
