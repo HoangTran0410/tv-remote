@@ -4,7 +4,9 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.62.2 - 2026-12-08
+
+Web 0.62.2 · Phone app 0.59.2 · TV app 0.60.2 · TV Home 0.37.2 · TV Channels 0.27.1 · TV Games 0.27.1 · TV Apps 0.11.1
 
 - The TV's own Manage page (Files tab): "Send files from a phone" sits beside the file pickers most TVs cannot use; one scan opens the Files upload in the folder the TV shows, through a one-time invite. An APK sent there installs from the list.
 - Optimize TV knows China-market TVs better (Coocaa, Skyworth, TCL/FFalcon, Xiaomi, Hisense/Vidda, XGIMI, Formovie, OnePlus): 15 more safe suggestions and 12 more never-disable patterns from GenTV's device reports (MIT).
