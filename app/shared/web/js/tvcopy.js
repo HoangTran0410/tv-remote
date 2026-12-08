@@ -66,7 +66,8 @@
   function tvCopyRead(x) {
     if (!x || x.tvcopy !== 1 || !Array.isArray(x.groups)) return null;
     return { tvcopy: 1, from: String(x.from || ''), date: String(x.date || ''), groups: x.groups.filter((g) => GROUPS.some((y) => y.id === g)),
-      home: x.home && typeof x.home === 'object' ? x.home : {}, rules: x.rules && typeof x.rules === 'object' ? x.rules : {} };
+      home: x.home && typeof x.home === 'object' ? x.home : {}, rules: x.rules && typeof x.rules === 'object' ? x.rules : {},
+      profiles: tvCopyReadProfiles(x.profiles) };
   }
 
   // The plan for TV B. [bHome] [bRules] are B's own answers (rules null: TV Setup is missing or old), [bApps] its packages (array or null),
@@ -174,6 +175,85 @@
     if (k === 'folders') { const o = {}; Object.keys(v || {}).forEach((f) => { const e = JSON.parse(JSON.stringify(v[f])); e.apps = keep(e.apps); o[f] = e; }); return o; }
     return keep(v);
   }
+
+  // ---- TV Home's profiles (saved homes on one TV): each by NAME, the way the other TV finds it ----
+  // An entry is { name, groups, home, rules }: what tvCopyTake made for ONE profile (home: its look and grid, from /api/home?pconf=1's
+  // "profilesConf"; rules: that profile's /api/rules answer). The first is the profile that was on. TV Home's TV-wide keys, the PIN,
+  // sleep timer, idle and memory are not in a profile: they stay main's.
+  const PROFILES_MAX = 5;                                                // HomeConfig.PROFILES_MAX
+  const HOME_PROF = ['look', 'grid'];
+  const lc = (s) => String(s || '').trim().toLowerCase();
+  // [profs]: [{ name, conf, rules }] (conf null: no TV Home; rules null: no TV Setup)
+  function tvCopyTakeProfiles(ids, profs, from) {
+    return (profs || []).filter((p) => p && p.name).map((p) => {
+      const b = tvCopyTake(ids.filter((g) => g !== 'keys'), p.conf, p.rules, from);
+      return { name: String(p.name), groups: b.groups, home: b.home, rules: b.rules };
+    }).filter((e) => e.groups.length);
+  }
+  function tvCopyReadProfiles(a) {
+    return (Array.isArray(a) ? a : []).filter((e) => e && typeof e === 'object' && e.name).map((e) => ({ name: String(e.name),
+      groups: (Array.isArray(e.groups) ? e.groups : []).filter((g) => g !== 'keys' && GROUPS.some((y) => y.id === g)),
+      home: e.home && typeof e.home === 'object' ? e.home : {}, rules: e.rules && typeof e.rules === 'object' ? e.rules : {} })).filter((e) => e.groups.length);
+  }
+  // The homes to put on TV B: { put: [{ name, conf }] for /api/home's {profile: {put}}, names (added or changed), dropped, full: names with
+  // no room (5 at most), old: true when B's TV Home cannot take them }. [bHome] is B's /api/home?pconf=1 config. A B with no profile yet
+  // turns its one home into the first entry (the one that was on); the rest are added.
+  function tvCopyProfileHome(entries, bHome, bApps) {
+    const out = { put: [], names: [], dropped: [], full: [], old: false };
+    const ents = (entries || []).filter((e) => e.groups.some((g) => HOME_PROF.includes(g)));
+    if (ents.length < 2 || !bHome) return out;
+    if (!bHome.profilesPutOk) { out.old = true; return out; }
+    const here = Array.isArray(bHome.profilesConf) ? bHome.profilesConf : [];
+    let room = PROFILES_MAX - here.length;
+    ents.forEach((e, i) => {
+      const t = here.find((p) => lc(p.name) === lc(e.name));
+      const first = !t && !here.length && i === 0;                       // B's one home becomes this one
+      if (!t && !first) { if (room <= 0) { out.full.push(e.name); return; } room--; }
+      const b = t ? Object.assign({ tilesAvail: bHome.tilesAvail }, t.conf) : first ? bHome : { tilesAvail: bHome.tilesAvail };
+      const plan = tvCopyPlan({ groups: e.groups.filter((g) => HOME_PROF.includes(g)), home: e.home, rules: {} }, b, null, bApps, '');
+      plan.groups.forEach((g) => g.dropped.forEach((d) => out.dropped.push(d)));
+      if (first || !t || tvCopyAny(plan)) { out.put.push({ name: e.name, conf: plan.home }); out.names.push(e.name); }
+    });
+    out.dropped = uniq(out.dropped);
+    return out;
+  }
+  // The rules to put on B's profiles, each onto the profile of the same name (TV Setup keeps rules per profile and takes an unknown id for
+  // main, so a name B lacks is never sent). [bRules] is B's /api/rules, [profRules] { id: that profile's answer } for the others. With no
+  // profile on B nothing is planned here: `main` is the first entry, for the caller to plan against main as one TV.
+  // steps: [{ ...step, profile: id }].
+  function tvCopyProfileRules(entries, bRules, profRules, bApps) {
+    const out = { steps: [], names: [], missing: [], needsPin: false, main: null };
+    const ents = (entries || []).filter((e) => e.groups.some((g) => !HOME_PROF.includes(g)));
+    if (!ents.length || !bRules) return out;
+    const here = bRules.profiles || [];
+    if (!here.length) { out.main = ents[0]; out.missing = ents.slice(1).map((e) => e.name); return out; }
+    for (const e of ents) {
+      const t = here.find((p) => lc(p.name) === lc(e.name));
+      const cur = t && (t.id === bRules.profile ? bRules : (profRules || {})[t.id]);
+      if (!cur) { out.missing.push(e.name); continue; }
+      const plan = tvCopyPlan({ groups: e.groups.filter((g) => !HOME_PROF.includes(g)), home: {}, rules: e.rules }, null, cur, bApps, '');
+      if (plan.groups.some((g) => g.state === 'needs_pin')) out.needsPin = true;
+      const steps = plan.steps.filter((s) => s.do !== 'ram' && s.do !== 'idle' && s.do !== 'pin');
+      if (steps.length) out.names.push(e.name);
+      steps.forEach((s) => out.steps.push(Object.assign({}, s, { profile: t.id })));
+    }
+    return out;
+  }
+  // The whole plan when the bundle has profiles: [tv] = { home (with profilesConf), rules, profRules: { id: answer }, apps }. What goes by name
+  // (look and grid of every profile, the rules of every profile) leaves the plan for main; main keeps TV Home's keys and, when the rules go
+  // by name, the TV-wide steps (memory, idle, PIN). B's TV Home too old for profiles, or no profile on B's rules yet: main is as one TV.
+  function tvCopyPlanAll(bundle, entries, tv, pin) {
+    const ph = tvCopyProfileHome(entries, tv.home, tv.apps), pr = tvCopyProfileRules(entries, tv.rules, tv.profRules, tv.apps);
+    const homeByName = !!tv.home && !ph.old && (entries || []).filter((e) => e.groups.some((g) => HOME_PROF.includes(g))).length > 1;
+    const rulesByName = !!tv.rules && (tv.rules.profiles || []).length > 0 && (entries || []).filter((e) => e.groups.some((g) => !HOME_PROF.includes(g))).length > 0;
+    const isHome = (g) => HOME_PROF.includes(g);
+    const main = tvCopyPlan(Object.assign({}, bundle, { groups: bundle.groups.filter((g) => !(homeByName && isHome(g)) && !(rulesByName && !isHome(g) && g !== 'keys')) }), tv.home, tv.rules, tv.apps, pin);
+    if (rulesByName) {
+      const all = tvCopyPlan(Object.assign({}, bundle, { groups: bundle.groups.filter((g) => !isHome(g) && g !== 'keys') }), tv.home, tv.rules, tv.apps, pin);
+      main.steps.push(...all.steps.filter((s) => s.do === 'ram' || s.do === 'idle' || s.do === 'pin'));
+    }
+    return { main, ph, pr, homeByName, rulesByName, any: tvCopyAny(main) || ph.put.length > 0 || pr.steps.length > 0 || (rulesByName && main.steps.length > 0) };
+  }
   // true when applying would change something on B
   const tvCopyAny = (plan) => plan.groups.some((g) => g.state === 'change');
 
@@ -183,5 +263,10 @@
   root.tvCopyRead = tvCopyRead;
   root.tvCopyPlan = tvCopyPlan;
   root.tvCopyAny = tvCopyAny;
+  root.tvCopyTakeProfiles = tvCopyTakeProfiles;
+  root.tvCopyReadProfiles = tvCopyReadProfiles;
+  root.tvCopyProfileHome = tvCopyProfileHome;
+  root.tvCopyProfileRules = tvCopyProfileRules;
+  root.tvCopyPlanAll = tvCopyPlanAll;
   if (typeof module !== 'undefined') module.exports = root;
 })(typeof window !== 'undefined' ? window : (typeof module !== 'undefined' ? module.exports : this));

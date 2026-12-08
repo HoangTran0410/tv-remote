@@ -11,7 +11,7 @@ import org.json.JSONObject
 /**
  * The settings for a phone or computer that has ADB on this TV (core/ontv/Home.kt). Only the shell can send this broadcast
  * (see the manifest). Extra "set": the fields to change as base64 JSON ([HomeConfig.merge]); none reads. "drop": one of the
- * photos to delete (its file goes, and it leaves the set). "addvideo": the name of a file in the staging folder to take into the media library ("vname": its name, base64). "thumbs": also small pictures of the photos. The answer, base64
+ * photos to delete (its file goes, and it leaves the set). "addvideo": the name of a file in the staging folder to take into the media library ("vname": its name, base64). "thumbs": also small pictures of the photos. "pconf": also every profile's home ("profilesConf"). The answer, base64
  * "tiles" (boolean): the Home on screen checks its grid and tile menus against [Tiles] ([HomeActivity.tilesCheck], dev/test/home_tiles.sh).
  * JSON in the result data, is [HomeApi.snapshot]'s. The settings page TV Home serves itself ([ManageServer]) gives the same answer.
  */
@@ -32,7 +32,7 @@ class HomeReceiver : BroadcastReceiver() {
                 val why = HomeApi.addVideo(c, java.io.File(dev.tvremote.home.wall.Videos.staging(c), f), name)
                 if (why != "ok") throw IllegalStateException("video_$why")
             }
-            HomeApi.snapshot(c, set, i.getStringExtra("drop"), i.getBooleanExtra("thumbs", false))
+            HomeApi.snapshot(c, set, i.getStringExtra("drop"), i.getBooleanExtra("thumbs", false), i.getBooleanExtra("pconf", false))
         } catch (e: Exception) {
             JSONObject().put("error", e.message ?: e.javaClass.simpleName)
         }

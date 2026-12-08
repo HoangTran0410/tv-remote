@@ -849,6 +849,39 @@ class HomeConfigTest {
         assertFalse(HomeConfig.clean(bad).has("profiles"))
     }
 
+    private fun conf(c: JSONObject, name: String) = c.getJSONArray("profiles").let { a -> (0 until a.length()).map { a.getJSONObject(it) }.first { it.getString("name") == name }.getJSONObject("conf") }
+
+    @Test fun profilesPutSetsHomesByName() {
+        var c = HomeConfig.merge(JSONObject(), JSONObject().put("cols", 6).put("lang", "fr").put("dock", JSONArray(listOf("a.b"))))
+        // a TV with one home: the first entry becomes it (renamed), the others are added; the TV's own keys stay
+        c = HomeConfig.merge(c, pop("""{"put":[{"name":"Adults","conf":{"cols":7,"lang":"vi"}},{"name":"Kids","conf":{"cols":4,"dock":["k.k"],"qrs":{"qr1":{"wifi":"x"}}}}]}"""))
+        assertEquals(listOf("p1", "p2"), ids(c)); assertEquals("p1", c.getString("profile"))
+        assertEquals("Adults", c.getJSONArray("profiles").getJSONObject(0).getString("name"))
+        assertEquals(7, c.getInt("cols")); assertEquals("a.b", c.getJSONArray("dock").getString(0)); assertEquals("fr", c.getString("lang"))   // the live home took cols, kept its dock
+        assertEquals(4, conf(c, "Kids").getInt("cols")); assertEquals("k.k", conf(c, "Kids").getJSONArray("dock").getString(0))
+        assertEquals(0, conf(c, "Kids").getJSONObject("qrs").length())                                                                  // a code never comes in from a client
+        // the same name (any case) is replaced and keeps what was not sent; the home on is live at once; a new name is added up to the room
+        c = HomeConfig.merge(c, pop("""{"put":[{"name":"kids","conf":{"cols":6}},{"name":"Guest","conf":{"cols":5}}]}"""))
+        assertEquals(3, ids(c).size); assertEquals(6, conf(c, "Kids").getInt("cols")); assertEquals("k.k", conf(c, "Kids").getJSONArray("dock").getString(0))
+        c = HomeConfig.merge(c, pop("""{"put":[{"name":"Adults","conf":{"cols":9}}]}"""))
+        assertEquals(HomeConfig.COLS_MAX, c.getInt("cols")); assertEquals("p1", c.getString("profile"))
+        for (i in 1..6) c = HomeConfig.merge(c, pop("""{"put":[{"name":"X$i","conf":{}}]}"""))
+        assertEquals(HomeConfig.PROFILES_MAX, ids(c).size)                                                       // no room: ignored, never a sixth
+        assertEquals(c.toString(), HomeConfig.clean(c).toString())
+        assertEquals(null, HomeConfig.profileOp(JSONObject("""{"put":[{"name":" ","conf":{}},{"name":"A"},5]}""")))
+    }
+
+    @Test fun profilesConfIsWhatAClientMayRead() {
+        var c = HomeConfig.merge(JSONObject(), JSONObject().put("widgets", JSONArray(listOf("clock", "qr1"))).put("qrs", JSONObject().put("qr1", JSONObject().put("ssid", "s").put("pass", "secret"))).put("cols", 6))
+        assertEquals(0, HomeConfig.profilesConf(c).length())                                                      // one home: none
+        c = HomeConfig.merge(c, pop("""{"add":{"name":"Kids","empty":true}}"""))
+        val l = HomeConfig.profilesConf(c)
+        assertEquals(2, l.length()); assertEquals("p1", l.getJSONObject(0).getString("id"))
+        assertEquals(6, l.getJSONObject(0).getJSONObject("conf").getInt("cols"))                                  // the home on: its live keys
+        assertFalse(l.toString().contains("secret")); assertFalse(l.getJSONObject(0).getJSONObject("conf").has("qrs"))
+        assertFalse(l.getJSONObject(0).getJSONObject("conf").getJSONArray("widgets").toString().contains("qr1"))
+    }
+
     @Test fun profilesDeleteAndKeepOneHome() {
         var c = HomeConfig.merge(JSONObject(), JSONObject().put("cols", 6))
         c = HomeConfig.merge(c, pop("""{"add":{"name":"B","empty":true}}"""))

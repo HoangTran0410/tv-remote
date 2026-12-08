@@ -684,6 +684,7 @@ Mỗi người một màn hình chính riêng, như Kodi: hình nền, widget, a
 
 - Giới hạn đặt riêng cho từng hồ sơ trong app điện thoại hoặc máy tính: tab **Tự động**, chọn hồ sơ.
 - Hồ sơ có giới hạn hiện ổ khóa và hỏi mã PIN (đặt trong TV Setup) để rời đi hoặc để sửa; nó có thể chỉ hiện các app bạn chọn. Hồ sơ trống chỉ có app bạn thêm vào.
+- **Sang TV khác** (file sao lưu và **Vài cài đặt**) mang theo mọi hồ sơ: màn hình và giới hạn, theo tên. Hồ sơ TV mới chưa có sẽ được tạo (tối đa 5).
 - Chưa có hồ sơ nào thì mọi thứ giữ nguyên như cũ, không có nút nào thêm.
 
 ## Bầu trời và màn OLED

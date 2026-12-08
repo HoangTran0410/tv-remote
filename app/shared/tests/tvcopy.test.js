@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { TVCOPY_LOOK, tvCopyTake, tvCopyRead, tvCopyPlan, tvCopyAny } = require('../web/js/tvcopy.js');
+const { TVCOPY_LOOK, tvCopyTake, tvCopyRead, tvCopyPlan, tvCopyAny, tvCopyTakeProfiles, tvCopyProfileHome, tvCopyProfileRules, tvCopyPlanAll } = require('../web/js/tvcopy.js');
 
 const ALL = ['look', 'grid', 'keys', 'bedtime', 'limits', 'sched', 'total', 'locks'];
 const homeA = { wall: 'night', walls: ['night'], widgets: ['clock', 'qr1'], wsize: { clock: 'small', qr1: 'big' }, cols: 6, shade: 40,
@@ -125,4 +125,60 @@ test('turn off when idle goes with bedtime, only to a TV Setup that knows it', (
   assert.deepEqual(take({ ...emptyB, idle_h: 0 }).steps.find((s) => s.do === 'idle'), { do: 'idle', hours: 2 });
   assert.equal(take({ ...emptyB, idle_h: 2 }).steps.find((s) => s.do === 'idle'), undefined);
   assert.equal(take(emptyB).steps.find((s) => s.do === 'idle'), undefined);   // an older TV Setup: no step that would stop the copy
+});
+
+// ---- TV Home's profiles: by name, on the profile of the same name
+const profA = () => tvCopyTakeProfiles(ALL, [{ name: 'Adults', conf: { dock: ['a.one'], widgets: ['clock', 'qr1'], cols: 6 }, rules: rulesA },
+  { name: 'Kids', conf: { dock: ['b.two'], cols: 4 }, rules: { ...rulesA, limits: [{ pkg: 'b.two', minutes: 20 }] } }], 'Living room');
+const cfgB = (list) => ({ profilesPutOk: true, profilesConf: list, dock: [], tilesAvail: [] });
+
+test('profiles are taken per name: home groups from the conf, rules from the answer, the TV-wide keys left out', () => {
+  const e = profA();
+  assert.deepEqual(e.map((x) => x.name), ['Adults', 'Kids']);
+  assert.ok(e[0].groups.includes('look') && e[0].groups.includes('limits') && !e[0].groups.includes('keys'));
+  assert.deepEqual(e[0].home.dock, ['a.one']); assert.equal(e[1].rules.limits[0].pkg, 'b.two');
+  assert.equal(tvCopyRead({ ...bundle(), profiles: e }).profiles.length, 2);
+  assert.deepEqual(tvCopyRead({ ...bundle(), profiles: 'x' }).profiles, []);
+});
+
+test('profile homes: a TV with one home turns it into the first, adds the rest; the QR widgets stay out', () => {
+  const r = tvCopyProfileHome(profA(), cfgB([]), null);
+  assert.deepEqual(r.put.map((p) => p.name), ['Adults', 'Kids']);
+  assert.ok(!r.put[0].conf.widgets.includes('qr1'));
+  assert.deepEqual(r.put[1].conf.dock, ['b.two']);
+});
+
+test('profile homes: the same name is replaced, what is the same is not sent, a name B lacks is added, the room is 5', () => {
+  const same = { id: 'p1', name: 'adults', conf: { dock: ['a.one'], widgets: ['clock'], cols: 6 } };
+  const r = tvCopyProfileHome(profA(), cfgB([same, { id: 'p2', name: 'Kids', conf: { dock: [], cols: 4 } }]), null);
+  assert.deepEqual(r.put.map((p) => p.name), ['Kids']);                                       // Adults matches by name, ignoring case
+  assert.ok(r.put[0].conf.dock && r.put[0].conf.cols === undefined);                          // only what differs
+  const full = ['A', 'B', 'C', 'D', 'E'].map((n, i) => ({ id: 'p' + (i + 1), name: n, conf: {} }));
+  const f = tvCopyProfileHome(profA(), cfgB(full), null);
+  assert.deepEqual(f.full, ['Adults', 'Kids']); assert.equal(f.put.length, 0);
+  assert.equal(tvCopyProfileHome(profA(), { dock: [] }, null).old, true);                     // a TV Home without profile.put
+  assert.equal(tvCopyProfileHome([profA()[0]], cfgB([]), null).put.length, 0);                // one home is no profiles
+});
+
+test('profile rules go to the profile of the same name only; a name B lacks is said, never sent to main', () => {
+  const bRules = { profile: 'p1', profiles: [{ id: 'p1', name: 'Adults' }, { id: 'p2', name: 'Kids' }], limits: [], sched: [], total: { min: 0 }, volume: [], bedtime: {}, lock: { pin: true, apps: [] } };
+  const kids = { profile: 'p2', limits: [], sched: [], total: { min: 0 }, volume: [], bedtime: {}, lock: { pin: true, apps: [] } };
+  const r = tvCopyProfileRules(profA(), bRules, { p2: kids }, ['a.one', 'b.two']);
+  assert.ok(r.steps.some((s) => s.do === 'limit' && s.pkg === 'b.two' && s.profile === 'p2'));
+  assert.ok(r.steps.some((s) => s.do === 'limit' && s.pkg === 'a.one' && s.profile === 'p1'));
+  assert.ok(!r.steps.some((s) => s.do === 'ram' || s.do === 'idle' || s.do === 'pin'));       // the TV's own, main's
+  const lack = tvCopyProfileRules(profA(), { ...bRules, profiles: [{ id: 'p1', name: 'Adults' }, { id: 'p2', name: 'Other' }] }, { p2: kids }, null);
+  assert.deepEqual(lack.missing, ['Kids']); assert.ok(lack.steps.every((s) => s.profile === 'p1'));
+  const none = tvCopyProfileRules(profA(), { ...bRules, profiles: [] }, {}, null);              // B has no profile in TV Setup yet: main is the first
+  assert.equal(none.main.name, 'Adults'); assert.deepEqual(none.missing, ['Kids']); assert.equal(none.steps.length, 0);
+});
+
+test('the whole plan: profiles by name leave main only the keys and the TV-wide steps', () => {
+  const tv = { home: cfgB([]), rules: { ...emptyB, profile: 'p1', profiles: [{ id: 'p1', name: 'Adults' }, { id: 'p2', name: 'Kids' }] }, profRules: { p2: emptyB }, apps: null };
+  const all = tvCopyPlanAll(bundle(), profA(), tv, '1234');
+  assert.equal(all.homeByName, true); assert.equal(all.rulesByName, true);
+  assert.deepEqual(all.main.groups.map((g) => g.id), ['keys']);                               // look, grid and the rules groups went by name
+  assert.ok(all.main.steps.some((s) => s.do === 'ram') && all.ph.put.length === 2 && all.any);
+  const old = tvCopyPlanAll(bundle(), profA(), { ...tv, home: { ...tv.home, profilesPutOk: false } }, '1234');
+  assert.equal(old.homeByName, false); assert.ok(old.main.groups.some((g) => g.id === 'look'));   // an older TV Home: main as one TV
 });

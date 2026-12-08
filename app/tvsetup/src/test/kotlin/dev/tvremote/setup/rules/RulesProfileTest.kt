@@ -33,6 +33,15 @@ class RulesProfileTest {
         assertEquals(10, out.getJSONObject("profiles").getJSONObject("p2").getJSONObject("limits").getInt(app))
     }
 
+    @Test fun anotherProfilesChangeKeepsMainsOwnRules() {
+        val raw = d("""{"limits":{"$app":30},"bedtime":{"on":true,"ranges":[{"from":"22:00","to":"06:00"}]},"sleep_at":7}""")
+        val out = change(raw, "p2", """{"do":"limit","pkg":"x.y","minutes":25}""")
+        assertEquals(30, out.getJSONObject("limits").getInt(app))                              // main's limit and bedtime are still main's
+        assertTrue(RulesTime.bedtime(out).optBoolean("on"))
+        assertEquals(25, out.getJSONObject("profiles").getJSONObject("p2").getJSONObject("limits").getInt("x.y"))
+        assertEquals(7L, out.getLong("sleep_at"))
+    }
+
     @Test fun anotherProfileHasOnlyItsOwnScopedRulesAndNothingIsInherited() {
         val raw = d("""{"limits":{"$app":30},"bedtime":{"on":true,"ranges":[{"from":"22:00","to":"06:00"}]},"sleep_at":7,"mic":true,
             "profiles":{"p2":{"limits":{"x.y":5}}}}""")

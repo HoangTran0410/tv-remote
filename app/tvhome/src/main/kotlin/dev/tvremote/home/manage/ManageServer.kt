@@ -136,7 +136,7 @@ object ManageServer {
                     val b = asset(c, req.path.removePrefix("/"))
                     if (b == null) reply(out, 404, "text/plain", "not found") else reply(out, 200, type(req.path), b)
                 }
-                !post && req.path == "/h/config" -> json(out, onMain { HomeApi.snapshot(c, null, null, req.query["thumbs"] == "1") })
+                !post && req.path == "/h/config" -> json(out, onMain { HomeApi.snapshot(c, null, null, req.query["thumbs"] == "1", req.query["pconf"] == "1") })
                 !post && req.path == "/h/media" -> {                      // one of the person's own photos / videos, for a theme file to carry (js/home_media.js); streamed, a video is big
                     val id = req.query["id"] ?: ""
                     val f = if (HomeConfig.isPhoto(id)) Walls.file(c, id) else if (HomeConfig.isVideo(id)) Videos.file(c, id) else null

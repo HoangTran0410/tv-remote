@@ -1,7 +1,7 @@
 // node --test app/shared/tests/   "Move to a new TV" (js/backup.js): the file built, read back (unknown things ignored), the merge, the apps to bring.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { BACKUP_PARTS, backupBuild, backupRead, backupSummary, backupBundle, backupMergeScenes, backupAppsTodo, backupFileName } = require('../web/js/backup.js');
+const { BACKUP_PARTS, backupBuild, backupRead, backupSummary, backupBundle, backupEntries, backupMergeScenes, backupAppsTodo, backupFileName } = require('../web/js/backup.js');
 const { tvCopyPlan } = require('../web/js/tvcopy.js');
 
 const home = { wall: 'night', dock: ['a.one'], keyon: true, keyapps: { 183: 'a.one' }, qrs: { qr1: { wifi: 'secret' } } };
@@ -74,16 +74,32 @@ test('apps to bring: only those not there, TV Apps first when it knows the app',
 
 test('file name', () => assert.equal(backupFileName('BRAVIA 4K', '2026-11-07T10:00:00Z'), 'tv-backup-bravia-4k-2026-11-07.json'));
 
-test("TV Home's other profiles keep their own rules, by name, and read back", () => {
-  const kids = { limits: [{ pkg: 'a.two', minutes: 30 }], sched: [], total: { min: 90, days: [] }, volume: [], bedtime: { on: false, ranges: [] },
-    lock: { pin: true, hash: 'SECRET', apps: [{ pkg: 'a.three' }], mode: 'kids', allow: ['a.two'] } };
-  const f = backupBuild({ model: 'X', made: '2026-12-08', rules, profiles: [{ name: 'Kids', rules: kids }, { name: '', rules: kids }, { name: 'Bad' }] });
-  assert.equal(f.parts.rules.profiles.length, 1);
-  assert.ok(!JSON.stringify(f).includes('SECRET'));
+const kidsRules = { limits: [{ pkg: 'a.two', minutes: 30 }], sched: [], total: { min: 90, days: [] }, volume: [], bedtime: { on: false, ranges: [] },
+  lock: { pin: true, hash: 'SECRET', apps: [{ pkg: 'a.three' }], mode: 'kids', allow: ['a.two'] } };
+const profs = () => [{ name: 'Adults', conf: { dock: ['a.one'], wall: 'night', qrs: { qr1: { wifi: 'SECRET' } } }, rules },
+  { name: 'Kids', conf: { dock: ['a.two'], wall: 'night' }, rules: kidsRules }, { name: '', rules: kidsRules }, { name: 'Bad' }];
+
+test("TV Home's profiles are kept by name, home and rules, and read back", () => {
+  const f = backupBuild({ model: 'X', made: '2026-12-08', home, rules, profiles: profs() });
+  assert.equal(f.parts.home.profile, 'Adults'); assert.equal(f.parts.rules.profile, 'Adults');
+  assert.deepEqual(f.parts.home.profiles.map((p) => p.name), ['Kids']); assert.deepEqual(f.parts.rules.profiles.map((p) => p.name), ['Kids']);
+  assert.deepEqual(f.parts.home.profiles[0].fields, { dock: ['a.two'], wall: 'night' });
+  assert.ok(!JSON.stringify(f).includes('SECRET'), 'no PIN hash, and no QR Wi-Fi password');
   const back = backupRead(JSON.parse(JSON.stringify(f)));
-  assert.equal(back.parts.rules.profiles[0].name, 'Kids');
-  const plan = tvCopyPlan(backupBundle(back, 'rules', back.parts.rules.profiles[0]), null, { limits: [], sched: [], total: { min: 0 }, volume: [], bedtime: {}, lock: { pin: true, apps: [] } }, ['a.two', 'a.three'], '');
-  assert.deepEqual(plan.steps.find((s) => s.do === 'limit'), { do: 'limit', pkg: 'a.two', minutes: 30 });
-  assert.ok(plan.steps.some((s) => s.do === 'kids' && s.mode === 'kids'));
-  assert.equal(backupRead({ v: 1, parts: { rules: { groups: ['limits'], fields: {}, profiles: 'junk' } } }).parts.rules.profiles, undefined);
+  const e = backupEntries(back, ['home', 'rules']);
+  assert.deepEqual(e.map((x) => x.name), ['Adults', 'Kids']);                                 // the one that was on first
+  assert.deepEqual(e[1].home, { dock: ['a.two'], wall: 'night' }); assert.equal(e[1].rules.limits[0].minutes, 30);
+  assert.ok(e[0].groups.includes('look') && e[0].groups.includes('limits') && !e[0].groups.includes('keys'));
+  assert.deepEqual(backupEntries(back, ['home']).map((x) => x.groups.every((g) => g === 'look' || g === 'grid')), [true, true]);   // home alone: no rules groups
+  const plan = tvCopyPlan(backupBundle(back, 'rules'), null, { limits: [], sched: [], total: { min: 0 }, volume: [], bedtime: {}, lock: { pin: true, apps: [] } }, ['a.one'], '');
+  assert.ok(plan.steps.some((s) => s.do === 'limit' && s.pkg === 'a.one'));                   // main stays the one that was on
+});
+
+test('one home, a bad shape, or a file from before profiles: no profiles', () => {
+  const one = backupBuild({ model: 'X', made: '2026-12-08', home, rules, profiles: [profs()[0]] });
+  assert.equal(one.parts.home.profile, undefined);
+  assert.deepEqual(backupEntries(backupRead(JSON.parse(JSON.stringify(one))), ['home', 'rules']), []);
+  const old = backupRead({ v: 1, parts: { home: { groups: ['look'], fields: {}, profiles: 'junk', profile: 5 }, rules: { groups: ['limits'], fields: {}, profiles: [{ name: 'K' }] } } });
+  assert.equal(old.parts.rules.profiles, undefined); assert.equal(old.parts.home.profile, undefined);
+  assert.deepEqual(backupEntries(old, ['home', 'rules']), []);
 });

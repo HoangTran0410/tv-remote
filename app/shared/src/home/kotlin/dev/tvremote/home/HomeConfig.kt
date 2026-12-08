@@ -182,7 +182,7 @@ import org.json.JSONObject
  *           are then absent and nothing shows. Changed by ONE field, "profile": {"add": {name, empty, main}} | {"switch": id} |
  *           {"rename": {id, name}} | {"del": id} ([merge] reads it, never stored): a switch is ONE write of the whole
  *           config, so a kill in between leaves one home or the other, never a half. What a profile may do is not here: its limits are TV Setup's, asked by id (TV Home's ProfileLimits: a limited one asks the PIN
- *           ([lockLayout]'s gate) to leave it or to open Customize, and its grid shows only the apps TV Setup lists, [onlyHidden]). A TV Home that has this reports "profilesOk": true (clients get no confs)
+ *           ([lockLayout]'s gate) to leave it or to open Customize, and its grid shows only the apps TV Setup lists, [onlyHidden]). A TV Home that has this reports "profilesOk": true; a read with the receiver's "pconf" (the page's /api/home?pconf=1) also carries "profilesConf": [{id, name, conf}] (every profile's home, [profilesConf]: no QR codes, no picture ids) and the field's {"put": [{name, conf}]} sets those homes by NAME ([doProfile]; "profilesPutOk": true), for "Move to a new TV" and "Copy settings"
  *   infold  the Inputs list shows the connected HDMI ports first and folds the rest (jacks always; a port only when the TV says "disconnected" and its
  *           answers can be trusted) behind a "More inputs" row; default off (nothing new runs)
  *   fixHead the top row (clock, day, greeting, buttons) stays in place while the apps scroll under it; default off (the row scrolls away)
@@ -736,6 +736,28 @@ object HomeConfig {
         return have.filter { it !in only && it !in keep && Target.kind(it) == Target.Kind.APP }
     }
 
+    /** What a profile holds that is this TV's own and never travels: the QR widgets' codes (a Wi-Fi password) and the ids of picture files here. */
+    val PROFILE_LOCAL = setOf("qrs", "pics", "frame")
+
+    /**
+     * Every saved home as a client may read it ([c]: the cleaned stored config): {id, name, conf} each, [PROFILE_LOCAL] left out and the
+     * QR widgets off the look. The live keys ARE the home on now, so its conf is taken from them. None saved: empty.
+     */
+    fun profilesConf(c: JSONObject): JSONArray {
+        val list = customProfiles(c); val active = activeProfile(c, list); val out = JSONArray()
+        for (p in list) {
+            val conf = if (p.optString("id") == active) pickProfile(clean(c)) else p.getJSONObject("conf")
+            val m = JSONObject()
+            for (k in conf.keys()) if (k !in PROFILE_LOCAL) m.put(k, when (k) {
+                "widgets" -> JSONArray(strs(conf.optJSONArray(k)).filter { it !in HomeQr.KEYS })
+                "wsize" -> JSONObject().also { w -> conf.optJSONObject(k)?.let { g -> for (x in g.keys()) if (x !in HomeQr.KEYS) w.put(x, g.get(x)) } }
+                else -> conf.get(k)
+            })
+            out.put(JSONObject().put("id", p.optString("id")).put("name", p.optString("name")).put("conf", m))
+        }
+        return out
+    }
+
     fun profileName(s: String) = s.replace(Regex("\\s+"), " ").trim().take(PROFILE_NAME_MAX).trim()
 
     /** The saved homes: valid ids, names and a conf each, no repeat, [PROFILES_MAX] at most; fewer than two are no profiles at all. */
@@ -769,6 +791,16 @@ object HomeConfig {
             val id = r.optString("id"); val name = profileName(r.optString("name"))
             if (PROFILE_ID.matches(id) && name.isNotEmpty()) out.put("rename", JSONObject().put("id", id).put("name", name))
         }
+        o.optJSONArray("put")?.let { a ->
+            val list = JSONArray()
+            for (i in 0 until a.length()) {
+                val p = a.optJSONObject(i) ?: continue
+                val name = profileName(p.optString("name")); val conf = p.optJSONObject("conf") ?: continue
+                if (name.isEmpty() || list.length() >= PROFILES_MAX) continue
+                list.put(JSONObject().put("name", name).put("conf", JSONObject().also { m -> for (k in PROFILE_KEYS) if (k !in PROFILE_LOCAL && conf.has(k)) m.put(k, conf.get(k)) }))
+            }
+            if (list.length() > 0) out.put("put", list)
+        }
         o.optString("del").takeIf { PROFILE_ID.matches(it) }?.let { out.put("del", it) }
         o.optString("switch").takeIf { PROFILE_ID.matches(it) }?.let { out.put("switch", it) }
         return if (out.length() == 0) null else out
@@ -793,6 +825,23 @@ object HomeConfig {
             if (list.size < PROFILES_MAX) {
                 val conf = if (a.optBoolean("empty")) pickProfile(clean(JSONObject().put("hidden", a.optJSONArray("hidden") ?: JSONArray()))) else pickProfile(clean(n))
                 list += JSONObject().put("id", nextId()).put("name", a.optString("name")).put("conf", conf)
+            }
+        }
+        op.optJSONArray("put")?.let { a ->                                         // homes by NAME, all in this one write: the same name is replaced (its other keys stay), a new one is added
+            for (i in 0 until a.length()) {
+                val p = a.getJSONObject(i); val name = p.getString("name"); val given = p.getJSONObject("conf")
+                var e = list.firstOrNull { it.optString("name").equals(name, true) }
+                if (e == null && list.isEmpty()) {                                  // one home so far: it becomes the first of the file's, with that name
+                    e = JSONObject().put("id", "p1").put("name", name).put("conf", pickProfile(clean(n))); list += e; active = "p1"
+                } else if (e == null && list.size < PROFILES_MAX) {
+                    e = JSONObject().put("id", nextId()).put("name", name).put("conf", pickProfile(clean(JSONObject()))); list += e
+                }
+                if (e == null) continue
+                val id = e.optString("id")
+                val m = JSONObject((if (id == active) pickProfile(clean(n)) else e.getJSONObject("conf")).toString())   // the live keys are the home on now
+                for (k in given.keys()) m.put(k, given.get(k))
+                e.put("conf", pickProfile(clean(m)))
+                if (id == active) load(id)
             }
         }
         op.optJSONObject("rename")?.let { r -> entry(r.optString("id"))?.put("name", r.optString("name")) }

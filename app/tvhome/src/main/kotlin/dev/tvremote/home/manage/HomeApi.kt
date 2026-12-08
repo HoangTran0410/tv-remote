@@ -39,13 +39,14 @@ object HomeApi {
     /** "What opens this link" (HomeReceiver extra "link", POST /h/link): [req] {"url"}; see [dev.tvremote.home.apps.WebLink.preview]. Quick, any thread. */
     fun link(c: Context, req: JSONObject): JSONObject = dev.tvremote.home.apps.WebLink.preview(c, req.optString("url"))
 
-    /** [set] changed first (HomeConfig.merge cleans it), [drop] one photo deleted first, [thumbs] the photos' small pictures too. */
-    fun snapshot(c: Context, set: JSONObject?, drop: String?, thumbs: Boolean): JSONObject {
+    /** [set] changed first (HomeConfig.merge cleans it), [drop] one photo deleted first, [thumbs] the photos' small pictures too, [pconf] "profilesConf" in the config. */
+    fun snapshot(c: Context, set: JSONObject?, drop: String?, thumbs: Boolean, pconf: Boolean = false): JSONObject {
         if (drop != null && HomeConfig.isPhoto(drop) && Videos.kept(drop)) throw IllegalStateException("inuse")   // a saved theme keeps this photo
         if (drop != null && HomeConfig.isPhoto(drop)) drop(c, drop)
         else if (drop != null && HomeConfig.isVideo(drop) && !Videos.delete(c, drop, Store.get(c))) throw IllegalStateException("inuse")   // the setting (or a theme) still shows it
         if (set == null) { LiveWidgets.refresh(c); Pins.refresh(c) }         // a client reading: what the providers and the apps offer is as true as this moment
         val config = Store.forClients(c, if (set == null) Store.get(c) else Store.change(c, set))
+        if (pconf) config.put("profilesConf", Store.profilesConf(c))   // each profile's home, for Move to a new TV / Copy settings (not sent on every read)
         val apps = JSONArray()
         for (a in Apps.list(c)) apps.put(JSONObject().put("pkg", a.pkg).put("label", a.label))
         val photos = JSONArray()

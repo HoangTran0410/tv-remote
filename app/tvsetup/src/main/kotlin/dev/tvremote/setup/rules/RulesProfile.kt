@@ -105,6 +105,7 @@ internal object RulesProfile {
         val mine = JSONObject()
         for (k in o.keys()) if (k in SCOPED) mine.put(k, o.get(k)) else if (k != "lock" && k != "profiles") out.put(k, o.get(k))
         for (k in SCOPED) if (!o.has(k)) mine.remove(k)
+        for (k in SCOPED) raw.opt(k)?.let { out.put(k, it) }      // main's own scoped rules sit at the top level: a change in another profile leaves them be
         val topLock = raw.optJSONObject("lock")                   // main's apps / mode / allow stay; the shared fields come from [o]
         val lockOut = JSONObject()
         val lockMine = JSONObject()

@@ -91,6 +91,7 @@ object Store {
             .put("infoOk", true)                                  // the market and news widgets, own RSS links ("feeds"), the weather map
             .put("profilesOk", true)                              // profiles: saved homes (HomeConfig "profiles", "profile"); the clients read names and which are limited, not each home's settings
             .also { o -> o.optJSONArray("profiles")?.let { a -> o.put("profiles", org.json.JSONArray((0 until a.length()).map { i -> a.getJSONObject(i).let { p -> JSONObject().put("id", p.getString("id")).put("name", p.getString("name")).put("limited", ProfileLimits.limited(c, p.getString("id"))) } })) } }
+            .put("profilesPutOk", true)                           // every profile's home can be read ("pconf" -> [profilesConf]) and set by name (profile.put): Move to a new TV, Copy settings
             .put("themesOk", true)                                // themes (HomeConfig "theme"): the ready-made ones ([get] has which look is on now)
             .put("themesBuiltin", org.json.JSONArray(HomeConfig.ready.map { r -> JSONObject().put("id", r.id).put("names", JSONObject(r.names)).put("conf", r.conf).put("look", r.look).put("tiles", org.json.JSONArray(r.live)).also { o -> if (r.community) o.put("community", true).put("by", r.by) } }))
             .let { Keys.report(c, it) }                           // keys that open apps: "keysOk", and whether TV Setup took them
@@ -98,6 +99,9 @@ object Store {
             .let { Pins.report(c, it) }                           // shortcuts: "pinsOk", what the apps offer ([Target] "pin:...")
             .put("keysHave", Keys.have(c))                        // the keys this remote has (the quick keys screen greys out the others)
     }
+
+    /** Every profile's home for a client that asked ("pconf"): [HomeConfig.profilesConf] of the saved settings. */
+    fun profilesConf(c: Context): org.json.JSONArray = HomeConfig.profilesConf(saved(c) ?: JSONObject())
 
     /** The first start: a dock of the well-known apps this TV has, so the screen is not empty before anyone sets it up. */
     private fun first(c: Context): JSONObject {

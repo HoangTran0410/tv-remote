@@ -10,7 +10,7 @@ internal class HomeApi(core: ManageCore) : ManagePart(core) {
     override fun route(what: String, post: Boolean, r: HttpServer.Request): HttpServer.Response? {
         when (what) {
             "home" -> return HttpServer.Response.json(dev.tvremote.core.ontv.Home.call({ sh(it) }, if (post) r.json() else null,
-                if (!post && r.q("thumbs") == "1") "--ez thumbs true" else "").also { h ->   // TV Home's settings (thumbs: the photos' small pictures too)
+                (if (!post && r.q("thumbs") == "1") "--ez thumbs true " else "") + (if (!post && r.q("pconf") == "1") "--ez pconf true" else "")).also { h ->   // TV Home's settings (thumbs: the photos' small pictures too)
                     labels?.own(dev.tvremote.core.ontv.Home.names(h.optJSONObject("config"))) })   // the names given there reach every app list
             "home/theme" -> if (!post) {                          // one theme as a file to keep (<name>.tvtheme.json): a download, like the scenes backup
                 val cfg = dev.tvremote.core.ontv.Home.call({ sh(it) }, null).optJSONObject("config") ?: throw IOException("home:missing")

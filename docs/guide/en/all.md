@@ -684,6 +684,7 @@ A home screen of its own for each person, as in Kodi: background, widgets, apps,
 
 - Limits are set for each profile in the phone or computer app: **Auto** tab, choose the profile.
 - A profile with limits shows a lock and asks the PIN (set in TV Setup) to leave it or change it; it can show only the apps you pick. An empty profile only has the apps you add.
+- **To another TV** (the backup file and **Some settings**) carries every profile: home screen and limits, by name. A profile the new TV lacks is made (5 at most).
 - With no profiles nothing changes and there is no extra button.
 
 ## Sun sky and OLED care

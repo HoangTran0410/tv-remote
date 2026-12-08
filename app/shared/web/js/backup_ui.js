@@ -7,12 +7,9 @@ const bkPick = new Set();
 const BK_WORDS = { home: 'backup.p_home', rules: 'backup.p_rules', scenes: 'backup.p_scenes', channels: 'backup.p_channels', optimize: 'backup.p_optimize' };
 
 async function bkTake() {
-  const [h, r, s, c, tv] = await Promise.all([api('/api/home', null, true), api('/api/rules', null, true), api('/api/scenes', null, true),
-    api('/api/channels/export', null, true), api('/api/backup', null, true)]);
-  const rules = r && !r.setup && !r.error ? r : null;
-  const others = rules ? (rules.profiles || []).filter((p) => p.id !== rules.profile) : [];   // TV Home's other profiles: their own rules
-  const profiles = (await Promise.all(others.map((p) => api('/api/rules?profile=' + encodeURIComponent(p.id), null, true))))
-    .map((x, i) => (x && !x.error && x.profile === others[i].id ? { name: others[i].name || others[i].id, rules: x } : null)).filter(Boolean);
+  const [t, s, c, tv] = await Promise.all([tcReadTv(true), api('/api/scenes', null, true), api('/api/channels/export', null, true), api('/api/backup', null, true)]);
+  const h = t.home && { installed: true, config: t.home }, rules = t.rules;
+  const profiles = tcProfiles(t);                                     // TV Home's profiles, the one on first: each one's home and rules, taken by name
   const o = { model: tv && tv.model || '', name: tcName(), made: new Date().toISOString(), tv, profiles,
     home: h && h.installed && h.config ? h.config : null, rules,
     scenes: s && Array.isArray(s.scenes) ? s.scenes : null, channels: c && !c.error ? c : null };
@@ -46,46 +43,32 @@ const bkOk = (text) => ({ ok: true, text });
 const bkNo = (text) => ({ ok: false, text });
 const bkJoin = (...a) => a.filter(Boolean).join(' · ');
 
-// The file's other profiles, each onto the profile of the same name on this TV (TV Home's profiles are made there; one this TV lacks
-// is named, never poured into main: TV Setup takes an unknown profile for main). The PIN, sleep timer, idle and memory are the TV's: main's.
-async function bkProfiles(tv, done) {
-  const out = { changed: 0, missing: [], fail: null };
-  const here = ((tv.rules && tv.rules.profiles) || []).filter((p) => p.id !== tv.rules.profile);
-  for (const fp of bkFile.parts.rules.profiles || []) {
-    const to = here.find((p) => (p.name || '').trim().toLowerCase() === fp.name.trim().toLowerCase());
-    if (!to) { out.missing.push(fp.name); continue; }
-    const cur = await api('/api/rules?profile=' + encodeURIComponent(to.id), null, true);
-    if (!cur || cur.profile !== to.id) { out.missing.push(fp.name); continue; }
-    const plan = tvCopyPlan(backupBundle(bkFile, 'rules', fp), tv.home, cur, tv.apps, '');
-    for (const s of plan.steps) {
-      if (s.do === 'ram' || s.do === 'idle' || s.do === 'pin') continue;
-      if (!await api('/api/rules', { ...s, profile: to.id })) { out.fail = bkNo(T('backup.f_stopped', { n: done })); return out; }
-      done++; out.changed++;
-    }
-  }
-  return out;
-}
-
+// Home and rules: TV Home's profiles go by NAME (the home part makes a profile the new TV lacks, then the rules part finds it: parts are
+// restored in this order). The TV's own keys, the PIN, sleep timer, idle and memory stay main's. One this TV cannot take is said in words.
 async function bkDo(id) {
   const p = bkFile.parts[id];
   if (id === 'home' || id === 'rules') {
-    const tv = await tcReadTv();
+    const tv = await tcReadTv(true);
     if (id === 'rules' && !await setupFor('rules')) return bkNo(T('backup.f_setup'));
-    const plan = tvCopyPlan(backupBundle(bkFile, id), tv.home, tv.rules, tv.apps, '');
+    const ents = backupEntries(bkFile, [id]);
+    const all = tvCopyPlanAll(backupBundle(bkFile, id), ents, tv, '');
+    const plan = all.main;
     if (plan.groups.some((g) => g.state === 'needs_home')) return bkNo(T('backup.f_home'));
     if (plan.groups.some((g) => g.state === 'needs_setup')) return bkNo(T('backup.f_setup'));
-    const pin = plan.groups.some((g) => g.state === 'needs_pin') ? T('backup.r_pin') : '';
-    const left = plan.groups.reduce((n, g) => n + g.dropped.length, 0);
+    const pin = plan.groups.some((g) => g.state === 'needs_pin') || all.pr.needsPin ? T('backup.r_pin') : '';
+    const left = plan.groups.reduce((n, g) => n + g.dropped.length, 0) + all.ph.dropped.length;
     const leftWords = left ? T('backup.r_left', { n: left }) : '';
-    if (!tvCopyAny(plan) && !(id === 'rules' && p.profiles)) return bkOk(bkJoin(T('backup.r_same'), leftWords, pin));
+    const profWords = id === 'home' ? [all.ph.old ? T('backup.r_prof_oldhome') : '', all.ph.full.length ? T('backup.r_prof_full', { names: all.ph.full.join(', '), n: 5 }) : ''].filter(Boolean).join(' · ')
+      : all.pr.missing.length ? T('backup.r_prof_missing', { names: all.pr.missing.join(', ') }) : '';
+    const steps = plan.steps.concat(all.pr.steps);
+    if (!all.any) return bkOk(bkJoin(T('backup.r_same'), leftWords, pin, profWords));
     let done = 0;
-    if (Object.keys(plan.home).length) { if (!await api('/api/home', plan.home)) return bkNo(T('backup.f_failed')); done++; }
-    for (const s of plan.steps) { if (!await api('/api/rules', s)) return bkNo(T('backup.f_stopped', { n: done })); done++; }
-    let changed = plan.groups.reduce((n, g) => n + g.changes, 0);
-    const prof = id === 'rules' ? await bkProfiles(tv, done) : null;
-    if (prof && prof.fail) return prof.fail;
-    if (prof) changed += prof.changed;
-    return bkOk(bkJoin(T('backup.r_changed', { n: changed }), leftWords, pin, prof && prof.missing.length ? T('backup.r_prof_missing', { names: prof.missing.join(', ') }) : ''));
+    const body = Object.assign({}, plan.home);
+    if (all.ph.put.length) body.profile = { put: all.ph.put };
+    if (Object.keys(body).length) { if (!await api('/api/home', body)) return bkNo(T('backup.f_failed')); done++; }
+    for (const s of steps) { if (!await api('/api/rules', s)) return bkNo(T('backup.f_stopped', { n: done })); done++; }
+    const changed = plan.groups.reduce((n, g) => n + g.changes, 0) + all.ph.names.length + all.pr.steps.length + (all.rulesByName ? plan.steps.length : 0);
+    return bkOk(bkJoin(T('backup.r_changed', { n: changed }), leftWords, pin, profWords));
   }
   if (id === 'scenes') {
     const cur = await api('/api/scenes', null, true);

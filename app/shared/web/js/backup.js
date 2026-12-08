@@ -8,21 +8,30 @@
   const tc = typeof window !== 'undefined' ? window : require('./tvcopy.js');
   const VERSION = 1;
   const PARTS = ['home', 'rules', 'scenes', 'channels', 'optimize', 'apps'];       // the order the page lists them
-  const HOME_GROUPS = ['look', 'grid', 'keys'], RULES_GROUPS = ['bedtime', 'limits', 'sched', 'total', 'locks'];
+  const HOME_GROUPS = ['look', 'grid', 'keys'], HOME_PROF = ['look', 'grid'], RULES_GROUPS = ['bedtime', 'limits', 'sched', 'total', 'locks'];
   const PKG = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$/;
   const list = (a) => (Array.isArray(a) ? a : []);
   const obj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : null);
 
   // [o]: model, made (ISO date), name (the TV's name), home (TV Home's config), rules (/api/rules' answer), scenes (array), channels
-  // (the TV Channels export), tv (/api/backup's answer: optimize, apps). A part that could not be read is missing from the file.
+  // (the TV Channels export), tv (/api/backup's answer: optimize, apps), profiles ([{ name, conf, rules }] when TV Home has several homes:
+  // the one on first, conf = its /api/home?pconf=1 profilesConf entry, rules = its /api/rules). A part that could not be read is missing.
   function backupBuild(o) {
     const parts = {}, from = o.name || o.model || '';
     if (o.home) { const b = tc.tvCopyTake(HOME_GROUPS, o.home, null, from); if (b.groups.length) parts.home = { groups: b.groups, fields: b.home }; }
     if (o.rules) { const b = tc.tvCopyTake(RULES_GROUPS, null, o.rules, from); if (b.groups.length) parts.rules = { groups: b.groups, fields: b.rules }; }
-    // TV Home's other profiles (TV Setup keeps rules per profile, main = the top level above): each by its name, the way the new TV finds it
-    const profs = list(o.profiles).filter((x) => obj(x) && obj(x.rules) && x.name)
-      .map((x) => { const b = tc.tvCopyTake(RULES_GROUPS, null, x.rules, from); return { name: String(x.name), groups: b.groups, fields: b.rules }; });
-    if (parts.rules && profs.length) parts.rules.profiles = profs;
+    // TV Home's profiles, each by its NAME (the way the new TV finds it): the one on is the top level above and is named in "profile", the
+    // others are "profiles" ({ name, groups, fields }): their home (look, grid) in the home part, their rules in the rules part
+    const ents = tc.tvCopyTakeProfiles([...HOME_GROUPS, ...RULES_GROUPS], list(o.profiles), from);
+    if (ents.length > 1) {
+      const side = (key, part, ok) => {
+        if (!parts[part]) return;
+        const others = ents.slice(1).map((e) => ({ name: e.name, groups: e.groups.filter(ok), fields: e[key] })).filter((e) => e.groups.length);
+        parts[part].profile = ents[0].name;
+        if (others.length) parts[part].profiles = others;
+      };
+      side('home', 'home', (g) => HOME_PROF.includes(g)); side('rules', 'rules', (g) => RULES_GROUPS.includes(g));
+    }
     if (Array.isArray(o.scenes)) parts.scenes = o.scenes;
     if (obj(o.channels)) parts.channels = o.channels;
     if (o.tv && Array.isArray(o.tv.optimize)) parts.optimize = o.tv.optimize.filter((p) => PKG.test(p));
@@ -39,9 +48,11 @@
     const h = grouped(p.home, HOME_GROUPS), r = grouped(p.rules, RULES_GROUPS);
     if (h && h.groups.length) parts.home = h;
     if (r && r.groups.length) parts.rules = r;
-    if (r && r.groups.length && Array.isArray(obj(p.rules).profiles)) {
-      const profs = p.rules.profiles.map((x) => (obj(x) && x.name ? grouped(x, RULES_GROUPS) && Object.assign(grouped(x, RULES_GROUPS), { name: String(x.name) }) : null)).filter(Boolean);
-      if (profs.length) r.profiles = profs;
+    for (const [id, g, allowed] of [['home', h, HOME_PROF], ['rules', r, RULES_GROUPS]]) {            // the profiles' side of each part
+      if (!g || !g.groups.length || !obj(p[id])) continue;
+      if (typeof p[id].profile === 'string' && p[id].profile) g.profile = p[id].profile;
+      const profs = list(p[id].profiles).map((x) => { const y = obj(x) && x.name ? grouped(x, allowed) : null; return y && y.groups.length ? Object.assign(y, { name: String(x.name) }) : null; }).filter(Boolean);
+      if (profs.length) g.profiles = profs;
     }
     if (Array.isArray(p.scenes) && p.scenes.some(obj)) parts.scenes = p.scenes.filter(obj);
     if (obj(p.channels) && (list(p.channels.favourites).length || list(p.channels.groups).length)) parts.channels = p.channels;
@@ -61,10 +72,26 @@
     });
   }
 
+  // The profiles of the file as tvcopy's entries ({ name, groups, home, rules }), the one that was on first; [] when the file has one home.
+  // Home alone, rules alone or both (the parts the person ticked are [ids]); each profile joins its home and its rules by name.
+  function backupEntries(file, ids) {
+    const h = ids.includes('home') && file.parts.home, r = ids.includes('rules') && file.parts.rules;
+    const active = (h && h.profile) || (r && r.profile) || '';
+    if (!active) return [];
+    const by = new Map();
+    const at = (name) => { const k = name.trim().toLowerCase(); if (!by.has(k)) by.set(k, { name, groups: [], home: {}, rules: {} }); return by.get(k); };
+    at(active);
+    if (h) { const e = at(h.profile || active); e.groups.push(...h.groups.filter((g) => HOME_PROF.includes(g))); e.home = h.fields;
+      for (const x of h.profiles || []) { const y = at(x.name); y.groups.push(...x.groups); y.home = x.fields; } }
+    if (r) { const e = at(r.profile || active); e.groups.push(...r.groups); e.rules = r.fields;
+      for (const x of r.profiles || []) { const y = at(x.name); y.groups.push(...x.groups); y.rules = x.fields; } }
+    const all = [...by.values()].filter((e) => e.groups.length);
+    return all.length > 1 ? all : [];
+  }
+
   // The bundle js/tvcopy.js plans from, for 'home' or 'rules'.
-  // [prof]: one of parts.rules.profiles instead of main's rules.
-  function backupBundle(file, id, prof) {
-    const p = prof || file.parts[id];
+  function backupBundle(file, id) {
+    const p = file.parts[id];
     if (!p) return null;
     return tc.tvCopyRead({ tvcopy: 1, from: file.from.name || file.from.model, date: file.made, groups: p.groups, home: id === 'home' ? p.fields : {}, rules: id === 'rules' ? p.fields : {} });
   }
@@ -97,6 +124,7 @@
   root.backupRead = backupRead;
   root.backupSummary = backupSummary;
   root.backupBundle = backupBundle;
+  root.backupEntries = backupEntries;
   root.backupMergeScenes = backupMergeScenes;
   root.backupAppsTodo = backupAppsTodo;
   root.backupFileName = fileName;
