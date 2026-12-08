@@ -4,6 +4,10 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
+## Unreleased
+
+- Chinese (简体中文) is a new UI language for every app and the web page: `app/shared/i18n/zh.json` and `app/shared/i18n/apps/zh/`, picked in Settings > Language (or shown automatically on a Chinese-language phone, computer or TV).
+
 ## 0.62.1 - 2026-12-08
 
 Web 0.62.1 · Phone app 0.59.1 · TV app 0.60.1 · TV Home 0.37.1 · TV Channels 0.27.0 · TV Games 0.27.0 · TV Apps 0.11.0
