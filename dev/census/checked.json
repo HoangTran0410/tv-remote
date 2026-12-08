@@ -2949,6 +2949,11 @@
   "n": 1,
   "note": "guide cache folder emptied under the write (Android low storage / a cleaner); Guide.keep makes it again and never throws; GuideTest"
  },
+ "717c8b2fdeeb92fe86900ea8|0.60.2": {
+  "at": "2026-12-09T03:05:28+07:00",
+  "n": 1,
+  "note": "TX3 Mini Amlogic 7.1.2 userdebug: adbd running, 5555 open, secure=0 but no CNXN reply (Read timed out). Census: sdk 25 amlogic 13 adb ok / 4 fail, rk30board 17/6: box-specific wedged adbd, not our handshake (same as a86309ad, d13c1017, f7603636)"
+ },
  "720ba44c1259a6219de5792d|0.49.0": {
   "at": "2026-11-10T20:01:02+07:00",
   "n": 1,
