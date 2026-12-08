@@ -73,3 +73,17 @@ test('apps to bring: only those not there, TV Apps first when it knows the app',
 });
 
 test('file name', () => assert.equal(backupFileName('BRAVIA 4K', '2026-11-07T10:00:00Z'), 'tv-backup-bravia-4k-2026-11-07.json'));
+
+test("TV Home's other profiles keep their own rules, by name, and read back", () => {
+  const kids = { limits: [{ pkg: 'a.two', minutes: 30 }], sched: [], total: { min: 90, days: [] }, volume: [], bedtime: { on: false, ranges: [] },
+    lock: { pin: true, hash: 'SECRET', apps: [{ pkg: 'a.three' }], mode: 'kids', allow: ['a.two'] } };
+  const f = backupBuild({ model: 'X', made: '2026-12-08', rules, profiles: [{ name: 'Kids', rules: kids }, { name: '', rules: kids }, { name: 'Bad' }] });
+  assert.equal(f.parts.rules.profiles.length, 1);
+  assert.ok(!JSON.stringify(f).includes('SECRET'));
+  const back = backupRead(JSON.parse(JSON.stringify(f)));
+  assert.equal(back.parts.rules.profiles[0].name, 'Kids');
+  const plan = tvCopyPlan(backupBundle(back, 'rules', back.parts.rules.profiles[0]), null, { limits: [], sched: [], total: { min: 0 }, volume: [], bedtime: {}, lock: { pin: true, apps: [] } }, ['a.two', 'a.three'], '');
+  assert.deepEqual(plan.steps.find((s) => s.do === 'limit'), { do: 'limit', pkg: 'a.two', minutes: 30 });
+  assert.ok(plan.steps.some((s) => s.do === 'kids' && s.mode === 'kids'));
+  assert.equal(backupRead({ v: 1, parts: { rules: { groups: ['limits'], fields: {}, profiles: 'junk' } } }).parts.rules.profiles, undefined);
+});

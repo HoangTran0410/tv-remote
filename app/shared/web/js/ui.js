@@ -46,9 +46,10 @@ const UI = {
     el('div', { className: 'name' }, el('span', { textContent: o.name }), o.sub ? el('small', { textContent: o.sub }) : null, ...(o.extra || [])),
     o.acts && o.acts.length ? el('div', { className: 'acts' }, ...o.acts) : null),
   line: (...kids) => el('div', { className: 'line' }, ...kids),
-  /** [{label, on, fn, title, disabled}] */
+  /** [{label, on, fn, title, disabled, icon}]: icon = a line icon's name before the label */
   chips: (choices) => el('div', { className: 'places' }, ...choices.map((c) =>
-    el('button', { className: c.on ? 'on' : '', textContent: c.label, onclick: c.fn, title: c.title || '', disabled: !!c.disabled }))),
+    el('button', { className: c.on ? 'on' : '', onclick: c.fn, title: c.title || '', disabled: !!c.disabled },
+      ...(c.icon ? [UI.icon(c.icon)] : []), c.label))),
   actions: (...btns) => el('div', { className: 'actions' }, ...btns.filter(Boolean)),
   /** A button that is greyed while its work runs. kind: 'primary', 'danger', 'small', or several */
   btn: (label, fn, kind = '') => el('button', { className: kind, textContent: label, onclick: async (e) => {

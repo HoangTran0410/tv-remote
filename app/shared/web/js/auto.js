@@ -42,7 +42,8 @@ function renderProfiles(r) {
   if (box.hidden) return box.replaceChildren();
   const cur = list.find((p) => p.id === (r.profile || rulesFor)) || list[0];
   box.replaceChildren(UI.card(T('auto.for_profile'), {},
-    UI.chips(list.map((p) => ({ label: p.name || p.id, on: p.id === cur.id, title: p.id === r.active ? T('auto.profile_front') : '',
+    UI.chips(list.map((p) => ({ label: p.name || p.id, on: p.id === cur.id, icon: p.limited ? 'lock' : '',
+      title: [p.id === r.active ? T('auto.profile_front') : '', p.limited ? T('auto.profile_limited') : ''].filter(Boolean).join(' · '),
       fn: () => { rulesFor = p.id; loadRules(null, true); } }))),
     UI.note(T('auto.profile_note', { name: cur.name || cur.id }))));
 }

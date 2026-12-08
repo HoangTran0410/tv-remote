@@ -5,6 +5,7 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
 ## Unreleased
+- Move to a new TV: the backup file keeps each TV Home profile's own limits and locks; restoring puts them on the profile of the same name (one the new TV lacks is named, main is never touched). The Auto tab's For row marks a limited profile with a lock.
 - TV Home profiles each get their own limits (app limits, schedules, locks, kids mode, total time, bedtime, volume): the Auto tab shows a For chip row when the TV has two profiles or more, and a profile with no limit is not limited; the PIN and the sleep timer stay shared.
 - TV picture: Full screen where the browser refuses it (a WebView, a page in a frame) now fills the page instead of doing nothing; ✕ or Esc leaves.
 - TV Home: Look → Widget height (Compact / Normal / Tall) and Space between apps (Tight / Normal / Wide), so the second row of apps fits under the widgets, issue #45.

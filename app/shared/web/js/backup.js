@@ -19,6 +19,10 @@
     const parts = {}, from = o.name || o.model || '';
     if (o.home) { const b = tc.tvCopyTake(HOME_GROUPS, o.home, null, from); if (b.groups.length) parts.home = { groups: b.groups, fields: b.home }; }
     if (o.rules) { const b = tc.tvCopyTake(RULES_GROUPS, null, o.rules, from); if (b.groups.length) parts.rules = { groups: b.groups, fields: b.rules }; }
+    // TV Home's other profiles (TV Setup keeps rules per profile, main = the top level above): each by its name, the way the new TV finds it
+    const profs = list(o.profiles).filter((x) => obj(x) && obj(x.rules) && x.name)
+      .map((x) => { const b = tc.tvCopyTake(RULES_GROUPS, null, x.rules, from); return { name: String(x.name), groups: b.groups, fields: b.rules }; });
+    if (parts.rules && profs.length) parts.rules.profiles = profs;
     if (Array.isArray(o.scenes)) parts.scenes = o.scenes;
     if (obj(o.channels)) parts.channels = o.channels;
     if (o.tv && Array.isArray(o.tv.optimize)) parts.optimize = o.tv.optimize.filter((p) => PKG.test(p));
@@ -35,6 +39,10 @@
     const h = grouped(p.home, HOME_GROUPS), r = grouped(p.rules, RULES_GROUPS);
     if (h && h.groups.length) parts.home = h;
     if (r && r.groups.length) parts.rules = r;
+    if (r && r.groups.length && Array.isArray(obj(p.rules).profiles)) {
+      const profs = p.rules.profiles.map((x) => (obj(x) && x.name ? grouped(x, RULES_GROUPS) && Object.assign(grouped(x, RULES_GROUPS), { name: String(x.name) }) : null)).filter(Boolean);
+      if (profs.length) r.profiles = profs;
+    }
     if (Array.isArray(p.scenes) && p.scenes.some(obj)) parts.scenes = p.scenes.filter(obj);
     if (obj(p.channels) && (list(p.channels.favourites).length || list(p.channels.groups).length)) parts.channels = p.channels;
     if (Array.isArray(p.optimize) && p.optimize.some((q) => PKG.test(q))) parts.optimize = p.optimize.filter((q) => PKG.test(q));
@@ -54,8 +62,9 @@
   }
 
   // The bundle js/tvcopy.js plans from, for 'home' or 'rules'.
-  function backupBundle(file, id) {
-    const p = file.parts[id];
+  // [prof]: one of parts.rules.profiles instead of main's rules.
+  function backupBundle(file, id, prof) {
+    const p = prof || file.parts[id];
     if (!p) return null;
     return tc.tvCopyRead({ tvcopy: 1, from: file.from.name || file.from.model, date: file.made, groups: p.groups, home: id === 'home' ? p.fields : {}, rules: id === 'rules' ? p.fields : {} });
   }
