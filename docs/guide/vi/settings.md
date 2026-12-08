@@ -1,7 +1,7 @@
 # Cài đặt của app
 
 1. Bấm **🛠️** ở góc trên để mở **Cài đặt**.
-2. **Giao diện**: theo máy, sáng hoặc tối. **Ngôn ngữ**: Tiếng Việt, English, Русский, Français hoặc العربية (trang đọc từ phải sang trái).
+2. **Giao diện**: theo máy, sáng hoặc tối. **Ngôn ngữ**: Tiếng Việt, English, Русский, Français, العربية, Türkçe hoặc 简体中文 (trang đọc từ phải sang trái).
 3. **Khi bấm nút** (điện thoại): rung hoặc không rung. **Bàn phím của TV**: có [tự mở ô gõ](typing.md) khi TV chọn ô chữ hay không.
 4. **Chỉ sửa đúng chữ vừa đổi** (TV đời mới, mặc định tắt): sửa giữa câu không phải gõ lại phần sau.
 5. **App trên máy tính**: **🔄 Kiểm tra bản mới** và **Tắt** (dừng chương trình, TV không bị ảnh hưởng).
