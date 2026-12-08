@@ -101,7 +101,7 @@ class PickTile(c: Context, w: Int, private val dpx: (Number) -> Int, val key: St
             val wide = flat && art?.banner != null && pic === art.banner
             inner.addView(ImageView(c).apply {
                 if (pic != null) { setImageDrawable(pic.constantState?.newDrawable(c.resources) ?: pic); scaleType = ImageView.ScaleType.FIT_CENTER }   // a copy: the grid's tile has the same picture
-                else { setImageResource(if (plus) R.drawable.ic_plus else icon.takeIf { it != 0 } ?: R.drawable.ic_apps); imageTintList = android.content.res.ColorStateList.valueOf(if (plus) PK_FAINT else Color.WHITE) }
+                else { setImageResource(if (plus) icon.takeIf { it != 0 } ?: R.drawable.ic_plus else icon.takeIf { it != 0 } ?: R.drawable.ic_apps); imageTintList = android.content.res.ColorStateList.valueOf(if (plus) PK_FAINT else Color.WHITE) }
             }, LayoutParams(if (wide) side * 16 / 9 else if (plus) side * 3 / 4 else side, if (plus) side * 3 / 4 else side))
             if (lbl != null) inner.addView(lbl, LayoutParams(-1, -2))
             fill(inner)
@@ -346,7 +346,7 @@ object Picker {
             val hidden = Store.list(a, "hidden").toSet()
             val got = ArrayList<Item>()
             if (only == null) {                                         // one app's channels alone: no apps, shortcuts, widgets
-            if (mode == Mode.TARGET) got.add(Item("", noneWord ?: a.getString(R.string.pk_none), null, "", 0))
+            if (mode == Mode.TARGET) got.add(Item("", noneWord ?: a.getString(R.string.pk_none), null, "", 0, if (noneWord != null) R.drawable.ic_undo else 0))   // "Default" is a way back, not an add
             if (mode == Mode.TARGET && last) got.add(Item(LAST, a.getString(R.string.qk_last), null, a.getString(R.string.qk_last_tag), 0, R.drawable.ic_power))   // the power-on slot only: no app, "the one open when the TV turned off"
             if (mode == Mode.TARGET && actions) got.add(Item(Target.CONTROL, a.getString(R.string.cc_title), null, a.getString(R.string.pk_over_apps), 0, R.drawable.ic_settings))   // a key's action: the Control Center over any app
             for (p in apps) got.add(Item(p.pkg, p.label, p, if (p.pkg in hidden && mode == Mode.GRID) a.getString(R.string.pk_hidden) else "", 0))

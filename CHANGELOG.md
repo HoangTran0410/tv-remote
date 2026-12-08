@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- TV Home widgets get "OK opens" (issue #44): OK on a widget can open an app you pick (say your own weather app) instead of its own screen or menu; hold OK or Menu still opens the widget's menu. Set it in the widget's ⚙ on the TV or from the phone or computer app.
 - TV Home's weather map follows the weather widget's unit: °F shows °F and mph (issue #44); it was always °C and km/h.
 
 ## 0.62.2 - 2026-12-08
