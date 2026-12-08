@@ -4,6 +4,10 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
+## Unreleased
+
+- TV Home's weather map follows the weather widget's unit: °F shows °F and mph (issue #44); it was always °C and km/h.
+
 ## 0.62.2 - 2026-12-08
 
 Web 0.62.2 · Phone app 0.59.2 · TV app 0.60.2 · TV Home 0.37.2 · TV Channels 0.27.1 · TV Games 0.27.1 · TV Apps 0.11.1

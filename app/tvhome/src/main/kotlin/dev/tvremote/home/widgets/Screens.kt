@@ -288,8 +288,11 @@ class WeatherMapActivity : Activity() {
     private var play: ImageView? = null
     private fun nameNow() { named?.text = (currentFocus as? ImageView)?.contentDescription ?: getString(layers.first { it.first == layer }.second) }
 
+    /** The weather widget's unit (issue #44): °F brings mph for the wind too, as a °F country reads it. */
+    private val fahrenheit by lazy { dev.tvremote.home.HomeConfig.optValue(dev.tvremote.home.Store.get(this), "weather", "unit") == "fahrenheit" }
     private fun url(layer: String) = "https://embed.windy.com/embed2.html?lat=$lat&lon=$lon&detailLat=$lat&detailLon=$lon&width=900&height=700&zoom=7&level=surface" +
-        "&overlay=$layer&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1"
+        "&overlay=$layer&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=" +
+        (if (fahrenheit) "&metricWind=mph&metricTemp=%C2%B0F" else "&metricWind=km%2Fh&metricTemp=%C2%B0C") + "&radarRange=-1"
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -337,7 +340,7 @@ class WeatherMapActivity : Activity() {
         box.addView(loading, FrameLayout.LayoutParams(-1, -1))
         root.addView(box, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 7f))
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = TvGlass.panelBg(this@WeatherMapActivity); setPadding(dpx(16), dpx(16), dpx(16), dpx(12)); clipChildren = false; clipToPadding = false }
-        val fc = Weather.cached(this)?.let { Weather.shown(it, dev.tvremote.home.HomeConfig.optValue(dev.tvremote.home.Store.get(this), "weather", "unit") == "fahrenheit") }
+        val fc = Weather.cached(this)?.let { Weather.shown(it, fahrenheit) }
         val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         if (fc != null) head.addView(Sky(this, fc.kind, fc.night), LinearLayout.LayoutParams(dpx(52), dpx(52)))
         val who = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
