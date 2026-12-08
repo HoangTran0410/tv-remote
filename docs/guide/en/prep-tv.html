@@ -21,7 +21,19 @@ Optional, and usually not needed: TV Setup opens the switch itself. Without ADB 
 
 &gt; 💡 The TV’s address: TV Setup shows it. By hand: **Settings → Network &amp; Internet** → the Wi-Fi name, like `192.168.1.20`. Menu names vary a little by brand.
 
-&gt; 💡 Xiaomi TV (China version): **Settings → Account &amp; Security → ADB调试**. The app's **Steps to turn on ADB** button gives steps by brand.
+| China-market TV | Turn on ADB (menus change with firmware) |
+| --- | --- |
+| Xiaomi / Redmi MFTP0, MFTR0 | **Settings → About**, press OK 7 times on **产品型号** (product model). Then **账号与安全** (Account &amp; Security) → **ADB 调试** → **允许** (allow). The TV asks **允许USB调试** on first connect. |
+| Xiaomi MFFU0, ASTP0, MTEQ0 | Network ADB **closes on every reboot** (standby is fine). Switch it on again after each power cycle. |
+| TCL / FFalcon 雷鸟 R34A0, Q10G Pro | **Settings → System → 本机信息** (device info), press **Up Down Left Right** 2–3 rounds until an ADB switch shows at the bottom. It stays on across reboots. |
+| FFalcon R34A0, 65S585C Pro, TCL Q10G Pro | The firmware **blocks installing apps over ADB** even with ADB on. |
+| TCL MT9655 TQ, Android 14 | No Developer options or Wireless debugging. The only recorded way in: a USB cable to a computer. |
+| TCL 50DP660 | Factory menu: **Picture → Advanced Settings → Brightness**, highlight **Contrast**, type **1 9 5 0**, then **Other → ADB**. Also turn on USB debugging. Change nothing else there. |
+| Coocaa 酷开 K3 Pro | Developer options are hidden: switch ADB on in Coocaa's factory menu. It **resets on every reboot**. |
+| Skyworth 创维 8R40 (K5C) | The only ADB switch: **设置 → 基本设置 → 设备信息 → 更多信息** (Settings → Basic → Device info → More). **Never disable** `com.tianci.de` or `com.skyworthdigital.stb.dataprovider`: that page crashes and only a factory reset fixes it. |
+| Hisense 65D62QH, Vidda MT9653, Skyworth 65A3F | 🔓 The TV **never asks “Allow USB debugging?”**: any device on your network can connect while ADB is on. Turn ADB off when done, or rely on TV Setup's own protection. |
+
+&gt; 💡 The app's **Steps to turn on ADB** button gives steps by brand. China-market steps are from [GenTV](https://github.com/Elaine-Lynn/GenTV) (MIT).
 
 &gt; 💡 In **🧭 Turn ADB on for me**, the **Open Settings through another home screen** list has **TV Home** first. “Not available” on a provider box: the provider locked it, ask them.
 </pre></html>
