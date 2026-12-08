@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-11-17",
+  "updated": "2026-12-08",
   "about": "Optimize TV's additions to Bloat.kt, read from the site: suggest (package -> name, ticked by default), drop (no longer suggested), keep and factory (Java regexes, only added). Edit, run dev/sign/sign_bloat.py, commit both files.",
   "suggest": {
     "android.autoinstalls.config.askey.tvbox": "Askey app installer",
@@ -130,7 +130,22 @@
     "com.rjil.podlogservice": "Jio box logs upload",
     "com.haier.apps.evoSmart": "Haier promo",
     "com.sony.dtv.kenhchonloc": "Sony shop promo",
-    "com.android.ext.adservices.api": "Ad tracking (Privacy Sandbox)"
+    "com.android.ext.adservices.api": "Ad tracking (Privacy Sandbox)",
+    "com.coocaa.guide": "Coocaa first-boot guide (push receiver)",
+    "com.baidu.oases": "Baidu security SDK service",
+    "com.coocaa.educate": "Coocaa education channel (ad SDK)",
+    "com.coocaa.activecenter": "Coocaa promotions centre",
+    "com.skyworth.aisense": "Skyworth content recognition (ACR)",
+    "com.tcl.exhibit": "TCL store demo",
+    "com.tcl.hotelmenu": "TCL hotel mode",
+    "com.tcl.overseasappshow": "TCL app promotions",
+    "com.tcl.profilemanager": "TCL audience reports",
+    "com.tcl.recognize.service": "TCL screen recognition",
+    "com.tcl.tvhealthcheck": "TCL diagnostics upload",
+    "com.xiaomi.mitv.hyper.screensaver": "Xiaomi screensaver ads",
+    "com.xiaomi.tv.gallery": "Xiaomi Pictorial (ads)",
+    "com.xiaomi.mitv.healthdiagnosis": "Xiaomi diagnostics reports",
+    "com.hisense.service.hproxy": "Hisense network poller"
   },
   "drop": [
     "com.xm.webcontent",
@@ -185,7 +200,18 @@
     "com\\.google\\.android\\.(partnersetup|sss\\.authbridge)",
     "com\\.mediatek\\.partner\\.netflix",
     "com\\.netflix\\.tokenmanager",
-    "com\\.jamdeo\\.tv\\.vod"
+    "com\\.jamdeo\\.tv\\.vod",
+    "com\\.coocaa\\.(aigc\\.home|safelauncher|os(\\.(control|softsettings|ccosservice))?)",
+    "com\\.skyworth\\.(setting|tianciime|tv\\.provider)",
+    "com\\.tcl\\.appmarket2",
+    "com\\.mitv\\.setup",
+    "com\\.hisense\\.(padinputmethod|systeminfo|aiservice)",
+    "com\\.vt\\.(mic\\.service|point\\.remoteservice)",
+    "com\\.dolby\\.android\\.audio\\.calibration",
+    "com\\.xgimi\\.(tvinput|xhplayer)",
+    "com\\.fengmi\\.projector\\.imaging",
+    "com\\.heytap\\.(tv\\.livetv|tv\\.support|tvapiservice)",
+    "com\\.oneplus\\.tv\\.remote"
   ],
   "factory": [
     "com\\.skyworth\\.testtime",
@@ -198,6 +224,8 @@
     "com\\.xgimi\\.minitvfactory",
     "com\\.skyworthdigital\\.remotedebug",
     "com\\.arcelik\\.tv\\.rctest",
-    "com\\.hx\\.(projectortest|videotest|hxdevicetest)"
+    "com\\.hx\\.(projectortest|videotest|hxdevicetest)",
+    "com\\.fengmi\\.testsuite",
+    "com\\.mstar\\.android\\.media\\.tests"
   ]
 }
