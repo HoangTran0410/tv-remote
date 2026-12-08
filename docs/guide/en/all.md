@@ -913,6 +913,7 @@ The **📁 Files** tab is the TV's file manager.
 
 ### Tips
 
+- No app on the phone: on the TV, TV Setup → **Manage on this TV** → **Files** → **📱 Send files from a phone**, then scan the QR. One-time code, same Wi-Fi.
 - An APK that clashes with a TV system app: tap **Install as a separate app**; it is renamed (.copy) and installed beside the built-in one. Not for.apks /.xapk.
 - No room to install: tap **Clear cache and try again**, or **Clear data** / **Uninstall** one of the 5 biggest apps.
 

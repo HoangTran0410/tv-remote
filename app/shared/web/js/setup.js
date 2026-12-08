@@ -755,6 +755,20 @@ async function manageHow() {
   });
 }
 
+// The Files tab on the TV has no file picker to use: its send button shows the same one-time invite (owner scope, behind TV
+// Setup's PIN already) opening on the Files tab, so one scan lands a phone on the upload (files.js).
+async function sendFromPhone() {
+  const r = await api('/api/share', { scope: 'full' }, true) || {};
+  if (!r.url || r.warn === 'tailscale_only') { toast(T('files.phone_none')); return; }
+  const url = r.url.replace('/#', '/?tab=files#');
+  const d = el('dialog', { className: 'ask how' }, el('div', { className: 'card' },
+    el('h3', { textContent: T('files.send_from_phone') }),
+    el('div', { className: 'qrs' }, qrBlock(T('files.phone_scan'), [T('setup.same_wifi'), T('files.phone_note')], url, true)),
+    UI.actions(UI.btn(T('common.close'), () => d.close(), 'primary'))));
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d); d.showModal();
+}
+
 // One check at a time, and none while the page is hidden: a TV that is slow to answer must not pile them up.
 let polling = false;
 applyAdb(); refresh(); setInterval(async () => { if (polling || document.hidden) return; polling = true; try { await refresh(); } finally { polling = false; } }, 4000);

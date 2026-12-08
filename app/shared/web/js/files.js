@@ -91,6 +91,10 @@ $('#filessort').addEventListener('change', renderFiles);
 $('#filesreload').addEventListener('click', () => loadFiles(cwd));
 $('#mkdir').addEventListener('click', async () => { const n = await ask(T('files.new_folder_name'), { value: '' }); if (n && n.trim()) fileAct('/api/file/mkdir', { path: join(n.trim()) }, T('files.folder_created')); });
 $('#upfile').addEventListener('change', (e) => { [...e.target.files].forEach((f) => upload(f, 'file', cwd)); e.target.value = ''; });
+if (window.ONTV) {                                                   // no file picker on the TV itself: a phone sends, through a QR (sendFromPhone, setup.js)
+  const drop = $('#upfile').closest('label'); drop.querySelector('span').textContent = T('files.send_from_phone');
+  drop.addEventListener('click', (e) => { e.preventDefault(); sendFromPhone(); });
+}
 $('#preview').addEventListener('click', () => { $('#preview').close(); $('#preview img').removeAttribute('src'); });
 const fc = $('#filescard');
 ['dragenter', 'dragover'].forEach((ev) => fc.addEventListener(ev, (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); fc.classList.add('dragging'); } }));
