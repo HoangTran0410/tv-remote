@@ -43,6 +43,8 @@ const HOME_KEY_WORDS = { 183: 'home.key_red', 184: 'home.key_green', 185: 'home.
 const homeKeyName = (code) => HOME_KEY_WORDS[code] ? T(HOME_KEY_WORDS[code]) : code >= 7 && code <= 16 ? String(code - 7) : T('home.key_code', { n: code });   // KEYCODE_0 is 7
 const homeThemeName = (t) => (t.names || {})[window.LANG] || (t.names || {}).en || t.id;   // a ready-made theme's name in the page's language (the signed list's)
 const HOME_THEME_KEYS = ['wall', 'walls', 'wurl', 'wcol', 'wdir', 'wmode', 'wsnap', 'wkeep', 'wevery', 'shade', 'wfit', 'wfade', 'widgets', 'wsize', 'wopt', 'wplace', 'cols', 'center', 'rows', 'focus', 'tstyle', 'accent', 'motion', 'anim', 'clock24', 'greet'];   // HomeConfig.THEME_KEYS (tvcopy.test.js keeps them equal)
+// "wopt" without "OK opens" (the "app" options), for what carries a look to this TV or another: a theme file, Copy settings
+const homeNoOpen = (w) => { const o = {}; for (const k of Object.keys(w || {})) { const e = { ...w[k] }; delete e.open; if (Object.keys(e).length) o[k] = e; } return o; };
 const HOME_THEME_FILE_MAX = 32768;                                 // a theme file is a few KB; more is not one
 const HOME_PROFILES_MAX = 5, HOME_PROFILE_NAME_MAX = 16;              // HomeConfig.PROFILES_MAX, PROFILE_NAME_MAX
 const HOME_THEMES_MAX = 12;                                          // HomeConfig.THEMES_MAX
@@ -245,12 +247,13 @@ function homeWidgetDlg(k, c0, title, send, apps) {                  // [apps]: t
   // "OK opens": a button with the app (or "Default"); the picker lists the apps alone. An app gone from the TV reads "Default", as TV Home then acts
   const appBtn = (o) => {
     const now = homeOpt(c, k, o.id), a = now && (apps || []).find((x) => x.pkg === now);
-    const b = el('button', { type: 'button', className: 'appchoice', 'aria-label': T(o.label), onclick: async () => {
-      const p = await pickTarget(title + ' · ' + T(o.label), now, {}, apps || [], { none: true, noneWord: T('home.ov_default'), hint: 'home.w_open_hint' });
+    const word = now ? (a && a.label) || appName(now) : T('home.ov_default');   // a chosen app the list lacks (hidden, still loading) is still named: the TV opens it
+    const b = el('button', { type: 'button', className: 'appchoice', 'aria-label': T(o.label) + ': ' + word, onclick: async () => {
+      const p = await pickTarget(title + ' · ' + T(o.label), now, {}, (apps || []).filter((x) => x.pkg !== HOME_PKG), { none: true, noneWord: T('home.ov_default'), hint: 'home.w_open_hint' });
       if (p !== null) set(o, p);
     } });
-    if (a) { const icon = appIcon(now); onMeta(now, (m) => icon.fill(m)); b.append(icon, el('span', { textContent: a.label || appName(now) })); }
-    else b.append(el('span', { textContent: T('home.ov_default') }));
+    if (now) { const icon = appIcon(now); onMeta(now, (m) => icon.fill(m)); b.append(icon); }
+    b.append(el('span', { textContent: word }));
     return b;
   };
   const paint = () => {
@@ -1074,6 +1077,7 @@ async function homeOpen() {
     if (mine.length >= HOME_THEMES_MAX && !mine.some((t) => t.name.toLowerCase() === name.toLowerCase())) { toast(T('home.theme_full')); return; }
     const conf = {};
     for (const k of HOME_THEME_KEYS) if (k in d.conf) conf[k] = d.conf[k];
+    if (conf.wopt && typeof conf.wopt === 'object') conf.wopt = homeNoOpen(conf.wopt);   // a theme is a look: which app OK opens stays this TV's (HomeConfig.withOpen)
     // its own photos and videos (media): checked against the room TV Home has, then uploaded one by one, and the keys in the settings follow
     const vid = r.video;
     const room = { photos: r.config.wrotate ? HOME_PHOTO_MAX - (r.photos || []).length : 1, videos: vid ? (vid.libmax || 12) - (vid.items || []).length : 0, videoMax: vid ? vid.max : 0 };

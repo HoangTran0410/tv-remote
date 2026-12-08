@@ -356,10 +356,12 @@ object HomeConfig {
     val LOOKS = listOf("glass", "tonal", "solid", "none")
     private val BARE = listOf("glass", "solid", "none")
     /** What a widget really implements (the drawing code in app/tvhome widgets): the options below are all it offers, every combination is drawn. */
-    fun options(k: String): List<Opt> = looks(k).let { if (k in WIDGETS) it + OPEN else it }
+    fun options(k: String): List<Opt> = looks(k).let { if (k in WIDGETS && k !in OWN_OK) it + OPEN else it }
+    /** OK acts on what is inside them (the marked app, play / pause): another app there would leave that out of reach. */
+    private val OWN_OK = setOf("recent", "playing")
     /**
      * "OK opens" (issue #44): the app OK on the widget starts instead of what the widget does by itself (weather, news, market: their
-     * screen; recent, adblock, playing: their action; the others: their menu). Behaviour, not a look: themes neither keep nor replace it.
+     * screen; adblock: its switch, also in its menu; the others: their menu; not [OWN_OK]). Behaviour, not a look: themes neither keep nor replace it.
      */
     private val OPEN = Opt("open", "app", listOf(""), "")
     /** The app OK on widget [k] opens in [conf]: the chosen one while [installed] says it is there, else "" (the widget's own OK). */

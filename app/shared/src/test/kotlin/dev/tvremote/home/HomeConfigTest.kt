@@ -941,4 +941,10 @@ class HomeConfigTest {
         c = HomeConfig.merge(c, pop("""{"switch":"p2"}"""), usable = { it != vid })
         assertEquals("night", c.getString("wall"))
     }
+
+    @Test fun okOpensLeavesOutWidgetsWhoseOkActsInside() {
+        assertFalse("open" in HomeConfig.options("recent").map { it.id })    // the marked app
+        assertFalse("open" in HomeConfig.options("playing").map { it.id })   // play / pause
+        assertTrue("open" in HomeConfig.options("weather").map { it.id })
+    }
 }

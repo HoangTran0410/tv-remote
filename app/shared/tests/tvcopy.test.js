@@ -182,3 +182,9 @@ test('the whole plan: profiles by name leave main only the keys and the TV-wide 
   const old = tvCopyPlanAll(bundle(), profA(), { ...tv, home: { ...tv.home, profilesPutOk: false } }, '1234');
   assert.equal(old.homeByName, false); assert.ok(old.main.groups.some((g) => g.id === 'look'));   // an older TV Home: main as one TV
 });
+
+test('the look leaves out which app OK on a widget opens: that stays B\'s', () => {
+  const b = tvCopyTake(['look'], { wopt: { weather: { unit: 'fahrenheit', open: 'a.one' }, news: { open: 'a.two' } } }, null);
+  const p = tvCopyPlan(b, { cols: 4 }, null, []);
+  assert.deepEqual(p.home.wopt, { weather: { unit: 'fahrenheit' } });
+});

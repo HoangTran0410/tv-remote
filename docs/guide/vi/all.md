@@ -571,7 +571,7 @@ TV Home có thêm hai widget lấy số liệu thẳng từ nguồn, không qua 
 
 > 💡 Trong ⚙ của widget có kiểu **Tonal** (widget ấm, cùng kiểu thời tiết, hệ thống), cho mọi widget trừ đồng hồ.
 
-> 💡 **Bấm OK sẽ mở** trong ⚙: chọn một app (vd. app thời tiết của bạn) để OK trên widget mở app đó. **Mặc định**: như cũ. Giữ OK hoặc Menu vẫn mở menu widget.
+> 💡 **Bấm OK sẽ mở** trong ⚙: chọn app (vd. app thời tiết) mà OK trên widget sẽ mở. **Mặc định**: như cũ. Giữ OK hoặc Menu: menu widget. Trừ Mở gần đây, Đang phát.
 
 > 💡 Đồng hồ có thêm **Múi giờ**: chọn một trong ~75 thành phố, giờ, ngày và mặt đồng hồ theo thành phố đó (mặc định: giờ của TV).
 

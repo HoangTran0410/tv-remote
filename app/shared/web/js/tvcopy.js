@@ -94,6 +94,7 @@
             if (ws.some(isFile)) { if (k === 'wall') row.dropped.push('wall'); continue; }   // B keeps its own picture
           }
           if (id === 'look' && k === 'widgets') v = (v || []).filter((w) => !isQr(w));
+          if (id === 'look' && k === 'wopt') { const o = {}; Object.keys(v || {}).forEach((w) => { const e = { ...v[w] }; delete e.open; if (Object.keys(e).length) o[w] = e; }); v = o; }   // which app OK opens is B's (home.js homeNoOpen)
           if (id === 'look' && k === 'wsize') { const o = {}; Object.keys(v || {}).forEach((w) => { if (!isQr(w)) o[w] = v[w]; }); v = o; }
           if (k === 'dock' || k === 'hidden' || k === 'order' || k === 'tiles') { const kept = keep(v); kept.length !== v.length && v.filter((t) => !kept.includes(t)).forEach((t) => row.dropped.push(targetPkg(t) || t)); v = kept; }
           if (k === 'names' || k === 'keyapps' || k === 'keydbl' || k === 'keyhold') {
