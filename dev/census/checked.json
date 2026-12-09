@@ -820,14 +820,19 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
  "24516ed4c9c94a793f74b26d|0.47.0": {
-  "at": "2026-11-20T19:05:10+07:00",
+  "at": "2026-12-09T21:32:35+07:00",
   "n": 1,
-  "note": "rules_no_adb on 0.53.1 (BRAVIA VU3, same install as 0.47.0): the new words shipped; one connect timeout to 127.0.0.1:5555 while the report's own probe a moment later found 5555 open, adbd not ready yet (TV waking), 1 time; nothing to fix unless it repeats"
+  "note": "BRAVIA VU3 sdk 34: one connect timeout to 127.0.0.1:5555 while adbd was coming up (snapshot later: adbd running, 5555 open, keep_adb); transient, the limit acts on the next check"
  },
  "24516ed4c9c94a793f74b26d|0.53.1": {
-  "at": "2026-11-20T19:05:10+07:00",
+  "at": "2026-12-09T21:32:35+07:00",
   "n": 1,
-  "note": "rules_no_adb on 0.53.1 (BRAVIA VU3, same install as 0.47.0): the new words shipped; one connect timeout to 127.0.0.1:5555 while the report's own probe a moment later found 5555 open, adbd not ready yet (TV waking), 1 time; nothing to fix unless it repeats"
+  "note": "BRAVIA VU3 sdk 34: one connect timeout to 127.0.0.1:5555 while adbd was coming up (snapshot later: adbd running, 5555 open, keep_adb); transient, the limit acts on the next check"
+ },
+ "24516ed4c9c94a793f74b26d|0.60.0": {
+  "at": "2026-12-09T21:32:35+07:00",
+  "n": 1,
+  "note": "BRAVIA VU3 sdk 34: one connect timeout to 127.0.0.1:5555 while adbd was coming up (snapshot later: adbd running, 5555 open, keep_adb); transient, the limit acts on the next check"
  },
  "25473d8d21bbc354ae617435|0.45.0": {
   "at": "2026-11-06T17:03:02+07:00",
@@ -5223,6 +5228,11 @@
   "at": "2026-11-02T22:17:48+07:00",
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+ },
+ "e7b94610ea40e6030f147480|0.27.1": {
+  "at": "2026-12-09T21:32:34+07:00",
+  "n": 1,
+  "note": "HiDPT Android 9 firmware KeyEvent.ConvertKey NPE on an injected key (no InputDevice): no frame of ours, Guard kept the app alive; now GuardLogic.systemFault (oemKey), logged not reported"
  },
  "e854671036bc5c993fe48c57|0.35.0": {
   "at": "2026-11-05T18:53:04+07:00",

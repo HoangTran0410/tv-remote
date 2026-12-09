@@ -67,7 +67,10 @@ object GuardLogic {
         val lifecycle = f.take(8).any { it.className == "android.os.Parcel" && it.methodName == "readException" } &&   // thrown on the system's side
             f.any { it.className.startsWith("android.app.servertransaction.") && it.methodName == "postExecute" }   // the app reporting pause / stop back
         val oemShot = t is IllegalArgumentException && f.take(8).any { it.className == "android.view.ViewRootImpl" && it.methodName == "dumpScreenshot" }   // realme's own, not AOSP
-        return assist || clock || lifecycle || oemShot
+        // HiDPT firmware (Android 9) adds KeyEvent.ConvertKey, which reads the key's InputDevice and throws when it has none
+        // (an injected key): no code of ours runs, the key is lost, the app goes on (census e7b94610)
+        val oemKey = t is NullPointerException && f.take(3).any { it.className == "android.view.KeyEvent" && it.methodName == "ConvertKey" }
+        return assist || clock || lifecycle || oemShot || oemKey
     }
 
     /** The whole text saved to the file and put on the clipboard: when, which app and phone, which thread, then the stack. */

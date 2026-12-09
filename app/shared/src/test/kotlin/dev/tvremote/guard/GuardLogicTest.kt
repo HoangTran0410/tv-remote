@@ -61,6 +61,10 @@ class GuardLogicTest {
                 StackTraceElement("android.view.ViewRootImpl", "dumpViewAndClick", "X.java", 1)) }))   // realme RMX3300, 6cf50e3d
         assertFalse(GuardLogic.systemFault(IllegalArgumentException("width and height must be > 0").apply {
             stackTrace = arrayOf(StackTraceElement("android.graphics.Bitmap", "createBitmap", "X.java", 1), StackTraceElement("a.B", "draw", "X.java", 1)) }))   // our own bitmap: still reported
+        assertTrue(GuardLogic.systemFault(NullPointerException("InputDevice.getName() on a null object reference").apply {
+            stackTrace = arrayOf(StackTraceElement("android.view.KeyEvent", "ConvertKey", "KeyEvent.java", 3481), StackTraceElement("android.view.KeyEvent", "dispatch", "KeyEvent.java", 2913)) }))   // HiDPT, e7b94610
+        assertFalse(GuardLogic.systemFault(NullPointerException("x").apply {
+            stackTrace = arrayOf(StackTraceElement("a.B", "onKeyDown", "X.java", 1), StackTraceElement("android.view.KeyEvent", "dispatch", "X.java", 1)) }))   // our own key code: still reported
     }
 
     @Test fun `the report has when, app, android, device, thread and the stack`() {
