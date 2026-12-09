@@ -760,39 +760,44 @@
   "note": "fixed in 314c0f33 (Adb ArrayList(streams.values))"
  },
  "1eb7f68a7d1e7939564c3332|0.47.0": {
-  "at": "2026-12-06T22:24:13+07:00",
+  "at": "2026-12-10T00:42:27+07:00",
   "n": 1,
-  "note": "Allwinner sun50iw9p1 IP STATION fake Android 15 sdk 31, TV Setup 0.60.0: running, bound 0, crashed 0, taken out 3x: firmware drops the a11y entry, nothing to fix (clients say keys work only on TV Home)"
+  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.60.2: taken out 3x, rs -, bound 0: firmware drops the a11y entry, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.52.0": {
-  "at": "2026-12-06T22:24:13+07:00",
+  "at": "2026-12-10T00:42:27+07:00",
   "n": 1,
-  "note": "Allwinner sun50iw9p1 IP STATION fake Android 15 sdk 31, TV Setup 0.60.0: running, bound 0, crashed 0, taken out 3x: firmware drops the a11y entry, nothing to fix (clients say keys work only on TV Home)"
+  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.60.2: taken out 3x, rs -, bound 0: firmware drops the a11y entry, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.53.1": {
-  "at": "2026-12-06T22:24:13+07:00",
+  "at": "2026-12-10T00:42:27+07:00",
   "n": 1,
-  "note": "Allwinner sun50iw9p1 IP STATION fake Android 15 sdk 31, TV Setup 0.60.0: running, bound 0, crashed 0, taken out 3x: firmware drops the a11y entry, nothing to fix (clients say keys work only on TV Home)"
+  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.60.2: taken out 3x, rs -, bound 0: firmware drops the a11y entry, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.56.0": {
-  "at": "2026-12-06T22:24:13+07:00",
+  "at": "2026-12-10T00:42:27+07:00",
   "n": 1,
-  "note": "Allwinner sun50iw9p1 IP STATION fake Android 15 sdk 31, TV Setup 0.60.0: running, bound 0, crashed 0, taken out 3x: firmware drops the a11y entry, nothing to fix (clients say keys work only on TV Home)"
+  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.60.2: taken out 3x, rs -, bound 0: firmware drops the a11y entry, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.58.0": {
-  "at": "2026-12-06T22:24:13+07:00",
+  "at": "2026-12-10T00:42:27+07:00",
   "n": 1,
-  "note": "Allwinner sun50iw9p1 IP STATION fake Android 15 sdk 31, TV Setup 0.60.0: running, bound 0, crashed 0, taken out 3x: firmware drops the a11y entry, nothing to fix (clients say keys work only on TV Home)"
+  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.60.2: taken out 3x, rs -, bound 0: firmware drops the a11y entry, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.59.0": {
-  "at": "2026-12-06T22:24:13+07:00",
+  "at": "2026-12-10T00:42:27+07:00",
   "n": 1,
-  "note": "Allwinner sun50iw9p1 IP STATION fake Android 15 sdk 31, TV Setup 0.60.0: running, bound 0, crashed 0, taken out 3x: firmware drops the a11y entry, nothing to fix (clients say keys work only on TV Home)"
+  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.60.2: taken out 3x, rs -, bound 0: firmware drops the a11y entry, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.60.0": {
-  "at": "2026-12-06T22:24:13+07:00",
+  "at": "2026-12-10T00:42:27+07:00",
   "n": 1,
-  "note": "Allwinner sun50iw9p1 IP STATION fake Android 15 sdk 31, TV Setup 0.60.0: running, bound 0, crashed 0, taken out 3x: firmware drops the a11y entry, nothing to fix (clients say keys work only on TV Home)"
+  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.60.2: taken out 3x, rs -, bound 0: firmware drops the a11y entry, nothing to fix"
+ },
+ "1eb7f68a7d1e7939564c3332|0.60.2": {
+  "at": "2026-12-10T00:42:27+07:00",
+  "n": 1,
+  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.60.2: taken out 3x, rs -, bound 0: firmware drops the a11y entry, nothing to fix"
  },
  "1f8c0db4990440774c96c908|0.57.0": {
   "at": "2026-12-04T18:27:56+07:00",
