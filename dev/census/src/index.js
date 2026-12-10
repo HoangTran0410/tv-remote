@@ -1,7 +1,7 @@
 // tvr-census: an anonymous count of which TVs the apps ran on. Stores no IP, no headers, no user agent;
 // the install id is kept only as the first 8 bytes of its sha256. See ../README.md.
 import { support, prune } from "./support.js";
-import { MAX_BODY, validate, hashId, today, aggregate, series, downloads, MAX_CRASH, CRASH_PER_DAY, CRASH_ROWS, CRASH_IDS, validateCrash, crashSig, sameSecret, ourCerts, forkOf } from "./logic.js";
+import { MAX_BODY, validate, hashId, today, aggregate, series, downloads, MAX_CRASH, CRASH_PER_DAY, CRASH_ROWS, CRASH_IDS, validateCrash, crashSig, sameSecret, ourCerts, forkOf, MAX_SWAP, SWAP_PER_DAY, SWAP_KEEP_DAYS, validateSwap, silentSwaps } from "./logic.js";
 
 const CORS = { "access-control-allow-origin": "*" };
 const json = (o, status = 200, extra = {}) =>
@@ -101,11 +101,48 @@ async function crashes(req, env, url) {
   return json({ crashes: results });
 }
 
+// Home swap reports (TV Setup, before / after it makes a launcher the home screen). At most 20 a day per hashed id: counted in the
+// table itself, by its primary key (h, at).
+const SWAP_PUT = `INSERT OR IGNORE INTO swaps (h, at, step, why, way, users, brand, model, device, sdk, v, pkg, off)
+SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13 WHERE (SELECT COUNT(*) FROM swaps WHERE h = ?1 AND at > ?2 - 86400000) < ${SWAP_PER_DAY}`;
+
+async function swap(req, env) {
+  if (Number(req.headers.get("content-length") || 0) > MAX_SWAP) return json({ error: "too big" }, 413);
+  const body = await req.text();
+  if (body.length > MAX_SWAP) return json({ error: "too big" }, 413);
+  const r = validateSwap(body);
+  if (!r) return json({ error: "bad body" }, 400);
+  const h = await hashId(r.id);
+  const put = await env.DB.prepare(SWAP_PUT).bind(h, Date.now(), r.step, r.why, r.way, r.users, r.brand, r.model, r.device, r.sdk, r.v, r.pkg, r.off).run();
+  if (put.meta && put.meta.changes === 0) return json({ error: "enough for today" }, 429);
+  return new Response(null, { status: 204 });
+}
+
+// The owner's list of swaps that may have bricked a TV: one read of the last 90 days by the `at` index (a few rows), then the last
+// ping day of only the TVs with an open "began" (primary key prefix). Behind CRASH_TOKEN.
+async function swaps(req, env) {
+  const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!(await sameSecret(auth, env.CRASH_TOKEN))) return json({ error: "forbidden" }, 403);
+  const now = Date.now();
+  const { results } = await env.DB.prepare("SELECT h, at, step, why, way, users, brand, model, device, sdk, v, pkg, off FROM swaps WHERE at > ?1 ORDER BY at DESC LIMIT 2000")
+    .bind(now - SWAP_KEEP_DAYS * 864e5).all();
+  const open = new Map();                                             // newest row per h
+  for (const r of results) if (!open.has(r.h)) open.set(r.h, r);
+  const hs = [...open.values()].filter((r) => r.step === "began").map((r) => r.h).slice(0, 100);
+  const lastByH = {};
+  if (hs.length) {
+    const q = await env.DB.prepare(`SELECT h, MAX(last) AS last FROM tvs WHERE h IN (${hs.map((_, i) => "?" + (i + 1)).join(",")}) GROUP BY h`).bind(...hs).all();
+    for (const t of q.results) lastByH[t.h] = t.last;
+  }
+  return json({ ...silentSwaps(results, lastByH, now), total: results.length });
+}
+
 export default {
   async scheduled(_event, env, ctx) {
     ctx.waitUntil(refresh(env));
     ctx.waitUntil(env.DB.prepare("DELETE FROM crash_day WHERE day < ?1").bind(today()).run());
     ctx.waitUntil(prune(env));
+    ctx.waitUntil(env.DB.prepare("DELETE FROM swaps WHERE at < ?1").bind(Date.now() - SWAP_KEEP_DAYS * 864e5).run());
   },
 
   // an error thrown below (a D1 hiccup) would be Cloudflare's own page, without CORS: the site read it as a CORS block, not a 503
@@ -139,6 +176,8 @@ async function handle(req, env) {
     }
 
     if (url.pathname === "/v1/crash" && req.method === "POST") return crash(req, env);
+    if (url.pathname === "/v1/swap" && req.method === "POST") return swap(req, env);
+    if (url.pathname === "/v1/swaps" && req.method === "GET") return swaps(req, env);
     if (url.pathname === "/v1/crashes" && (req.method === "GET" || req.method === "DELETE")) return crashes(req, env, url);
 
     if (url.pathname === "/v1/support" || url.pathname.startsWith("/v1/support/")) return support(req, env, url, json);

@@ -85,3 +85,13 @@ CREATE TABLE IF NOT EXISTS support_q (
   status INTEGER, body TEXT, answered INTEGER,
   PRIMARY KEY (code, id)
 ) WITHOUT ROWID;
+
+-- Home swap reports from TV Setup (POST /v1/swap): began / ok / rolledback. h = same hash as tvs.h. A "began" with no later ping
+-- from that h (tvs.last) for 36 h = a TV that may be bricked (GET /v1/swaps). Rows older than 90 days are deleted by the cron.
+CREATE TABLE IF NOT EXISTS swaps (
+  h TEXT NOT NULL, at INTEGER NOT NULL,        -- at = ms since epoch (server clock)
+  step TEXT NOT NULL, why TEXT, way TEXT, users INTEGER,
+  brand TEXT, model TEXT, device TEXT, sdk INTEGER, v TEXT, pkg TEXT, off TEXT,
+  PRIMARY KEY (h, at)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS swaps_at ON swaps (at);

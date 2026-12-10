@@ -202,3 +202,46 @@ export async function sameSecret(given, secret) {
   for (let i = 0; i < a.length; i++) x |= a[i] ^ b[i];
   return x === 0;
 }
+
+// ---------------------------------------------------------------------------------------------------- home swap reports
+// TV Setup tells the census when it starts making a launcher the home screen ("began"), and how it ended ("ok" / "rolledback").
+// A TV that said "began" and never pinged again may be bricked (a TCL G10 boot-looped and was factory reset, sending nothing).
+export const MAX_SWAP = 4096;
+export const SWAP_PER_DAY = 20;                                       // per hashed id
+export const SWAP_KEEP_DAYS = 90;
+export const SWAP_SILENT_HOURS = 36;
+const STEPS = ["began", "ok", "rolledback"], WAYS = ["swap", "key"];
+
+// body text -> the swap to store, or null (malformed, an emulator, not TV Setup).
+export function validateSwap(body) {
+  if (typeof body !== "string" || body.length > MAX_SWAP) return null;
+  let b;
+  try { b = JSON.parse(body); } catch { return null; }
+  if (!b || typeof b !== "object" || Array.isArray(b)) return null;
+  if (typeof b.id !== "string" || !UUID4.test(b.id)) return null;
+  if (b.app !== "setup" || !STEPS.includes(b.step)) return null;
+  if (emulator({ hw: b.hw, soc: b.soc, board: b.board, model: b.model, device: b.device })) return null;
+  const sdk = Number.isInteger(b.sdk) && b.sdk > 0 && b.sdk < 100 ? b.sdk : null;
+  const users = Number.isInteger(b.users) && b.users >= 0 && b.users < 100 ? b.users : null;
+  const off = (Array.isArray(b.off) ? b.off : []).slice(0, 20).map((x) => str(x, 64)).filter(Boolean).join(",").slice(0, 600);
+  return {
+    id: b.id.toLowerCase(), step: b.step, why: str(b.why, 120), way: WAYS.includes(b.way) ? b.way : "", users,
+    brand: str(b.brand), model: str(b.model), device: str(b.device), sdk, v: str(b.v, 32), pkg: str(b.pkg, 128), off,
+  };
+}
+
+const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+// rows: swaps in any order {h, at, step, why, way, users, brand, model, sdk, v, pkg, off}; lastByH: {h: last ping day}.
+// silent = latest step is "began" older than 36 h and the TV pinged no day after it (the same day does not count: it may have
+// pinged before the swap); rolledback = a "system_crash" rollback in the last 30 days (the TV survived, but nearly bricked).
+export function silentSwaps(rows, lastByH, now = Date.now()) {
+  const latest = new Map();
+  for (const r of rows) { const p = latest.get(r.h); if (!p || r.at > p.at) latest.set(r.h, r); }
+  const silent = [];
+  for (const r of latest.values())
+    if (r.step === "began" && now - r.at > SWAP_SILENT_HOURS * 3600e3 && !((lastByH || {})[r.h] > dayOf(r.at))) silent.push({ ...r, last: (lastByH || {})[r.h] || null });
+  const rolledback = rows.filter((r) => r.step === "rolledback" && r.why === "system_crash" && now - r.at < 30 * 864e5).sort((a, b) => b.at - a.at);
+  silent.sort((a, b) => b.at - a.at);
+  return { silent, rolledback };
+}

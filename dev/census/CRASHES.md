@@ -24,6 +24,13 @@ python3 dev/census/crashes.py --delete SIG            # after the fix is release
 6b. `--mark SIG --note "<cause / fix commit / why left>"` for each one looked at, also the ones left alone; commit `dev/census/checked.json`. A marked crash comes back in `--new` only when it happens again.
 7. After the fix is released (a tag), `--delete SIG`. The same sig on a newer `v` means the fix failed.
 
+## Home swaps (silent TVs)
+`python3 dev/census/swaps.py [--json]` (crashwatch tells `census swap silent ...` / `swap system_crash rollback ...` in news.txt, checked every 6 h).
+- **silent** = TV Setup reported `began` (making a launcher the home screen), then nothing for 36 h: no `ok`, no `rolledback`, no ping on a later day. Possible brick or boot loop (TCL G10, 2026-12). Normal causes: TV unplugged for days, a user who switched stats off, a reinstall (new id). One report is a lead, not proof.
+- Triage: group by brand/model/sdk/`users`/`pkg`/`way`; several silent on one model = a bug in that swap path (see `dev/flows/` for the home swap, fix the row of that case). Check the TV's `support` code if it sent one (`support.py`) and reply there; answer GitHub issues about it.
+- **rolledback + system_crash** = the swap detected Android failing and undid itself: the TV lived, but the path is dangerous on that model.
+- A `began` row is kept 90 days; clear a false one with `npx wrangler d1 execute tvr-census --remote --command "DELETE FROM swaps WHERE h = '<h>'"`.
+
 ## Never
 - Delete a crash that is not fixed and released (it is the only record).
 - Print or copy the token.
