@@ -5114,6 +5114,11 @@
   "n": 1,
   "note": "TD SYSTEMS (Expressluck m5621) sdk 30: add-on stopped (force-stopped by the firmware/cleaner), Android drops the a11y entry; same kind as ff386e26, nothing to fix"
  },
+ "dee32caa9a12b70028690412|0.60.2": {
+  "at": "2026-12-11T04:23:41+07:00",
+  "n": 1,
+  "note": "HiSilicon Hi3751V553 'Smart' sdk 34 on 0.60.2: add-on stopped, others 4, rs allow: stopped/operator kind (memory keyfix-refused-firmware), nothing to fix"
+ },
  "defef3515cb89aabff4263f5|0.26.2": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 2,
