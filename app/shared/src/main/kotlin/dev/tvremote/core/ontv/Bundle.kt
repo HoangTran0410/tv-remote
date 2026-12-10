@@ -25,7 +25,7 @@ object Bundle {
     /** The ones not on the TV, in one shell call. */
     @Throws(IOException::class)
     fun missing(sh: (String) -> String): List<App> {
-        val have = sh("pm list packages dev.tvremote 2>/dev/null")
+        val have = sh(TvUser.list() + " dev.tvremote 2>/dev/null")   // without --user it lists every user's apps (support 65513868)
         return apps.filter { !have.contains("package:${it.pkg}\n") && !have.trimEnd().endsWith("package:${it.pkg}") }
     }
 }

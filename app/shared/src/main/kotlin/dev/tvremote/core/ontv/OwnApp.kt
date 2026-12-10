@@ -1,5 +1,6 @@
 package dev.tvremote.core.ontv
 import dev.tvremote.core.adb.Adb
+import dev.tvremote.core.adb.Pkg
 import dev.tvremote.update.Release
 import org.json.JSONObject
 import java.io.File
@@ -65,10 +66,14 @@ class OwnApp(val pkg: String, val apk: String, private val versionKey: String, p
     fun install(adb: Adb, dir: File?, lang: String, go: () -> Boolean = { true }, progress: ((Int) -> Unit)? = null): JSONObject {
         val sh: (String) -> String = { adb.shell(it) }
         seen = null
+        // dumpsys finds the version of a copy another user has (support 65513868: after a TCL update TV Home was left only for
+        // user 10, and Install said done without installing): such a copy is brought back for this user, else installed afresh
+        val here = Pkg.installed(sh, pkg) || run { sh(AppRestore.command(pkg)); Pkg.installed(sh, pkg) }
         val now = state(sh)
+        if (!here) { now.put("installed", false); now.remove("version") }
         // GitHub out of reach is not "in the next release" (support 33220301: a TCL with broken DNS was told TV Apps comes later)
         if (now.optBoolean("offline") && !now.optBoolean("installed")) throw seen?.err?.let { it as? IOException ?: IOException(it) } ?: IOException("net: offline")
-        val r = (if (now.has("latest")) seen?.release else null) ?: return now.also { if (!it.optBoolean("installed")) throw IOException(none) }
+        val r = (if (!here) look("0").release else if (now.has("latest")) seen?.release else null) ?: return now.also { if (!it.optBoolean("installed")) throw IOException(none) }
         val file = File(dir ?: File(System.getProperty("java.io.tmpdir")), apk.removeSuffix(".apk") + "-${r.version}.apk")
         PlayProtect.check(dir, r.sha256)                              // refused before: no new "Harmful app blocked" on the TV
         try {
