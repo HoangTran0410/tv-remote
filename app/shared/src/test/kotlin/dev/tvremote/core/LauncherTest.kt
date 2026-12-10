@@ -219,14 +219,16 @@ class LauncherTest {
         keyWay(tv, s, "zte")
     }
 
-    @Test fun aSkyworthRemoteServiceWithASecondUserKeepsLauncherxOn() {   // its hotkeys ask launcherx with 2+ users: off = NPE loop, RescueParty
+    @Test fun aSecondUserKeepsLauncherxOn() {   // 2+ users and launcherx off: a crash loop, RescueParty, a factory reset (Skyworth; a TCL G10, support 65513868)
         val one = Tv().apply { installed += LauncherSwap.SKW_KEYS }
         assertTrue(LauncherSwap({ one.sh(it) }).take("com.new.home"))
         assertTrue(Setup.LAUNCHERX in one.disabled)                    // one user: nothing asks launcherx, the swap is fine
-        val two = Tv().apply { installed += LauncherSwap.SKW_KEYS; users += "\n\tUserInfo{10:new_user:410}" }; val s = LauncherSwap({ two.sh(it) })
-        assertTrue(s.take("com.new.home", 30))
-        assertTrue(two.said.none { it.startsWith("pm disable") })
-        keyWay(two, s, "users")
+        for (skw in listOf(true, false)) {                             // Skyworth's remote service or not: any brand
+            val two = Tv().apply { if (skw) installed += LauncherSwap.SKW_KEYS; users += "\n\tUserInfo{10:new_user:1000}" }; val s = LauncherSwap({ two.sh(it) })
+            assertTrue(s.take("com.new.home", 30))
+            assertTrue(two.said.none { it.startsWith("pm disable") })
+            keyWay(two, s, "users")
+        }
         assertEquals(2, LauncherSwap.users("Users:\n\tUserInfo{0:Owner:c13} running\n\tUserInfo{10:new_user:410}"))
     }
 

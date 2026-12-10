@@ -229,16 +229,16 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
      * Why the swap must not be tried on this TV (flow rows 2-5), or null. The [all] home screens, the launcher [pkg].
      * cast: a Chromecast's casting needs the wizard. zte: a ZTE box factory-resets with no system launcher on. board: a MOKA board's
      * wizard comes back each boot (a boot loop with launcherx off). boot: no FallbackHome and a launcher that cannot start before
-     * the unlock (a Vision, CVTE, Android 13: black screen at every boot, cleanyourtv). users: Skyworth's persistent remote service
-     * asks launcherx's provider on every hotkey once the TV has a second user (a Google TV profile); with launcherx off that is an
-     * NPE, and its crashes walk RescueParty to a settings reset, then a reboot and a factory-reset prompt (Coocaa Y74 Pro, Google TV 14,
-     * cleanyourtv issue 2973). mitv: on Xiaomi's Android 14 firmware (OS 4) MiTvSystemUI reads PatchWall on every volume press; with
+     * the unlock (a Vision, CVTE, Android 13: black screen at every boot, cleanyourtv). users: a second Android user (a Google TV
+     * profile) and launcherx off is a crash loop: Skyworth's persistent remote service asks launcherx's provider on every hotkey (an
+     * NPE; Coocaa Y74 Pro, Google TV 14, cleanyourtv issue 2973), and a TCL G10 (Google TV 14) went the same way without it (support
+     * 65513868): RescueParty, then "Can't load Android system" and a factory reset. Any brand, as the system parts that ask are many. mitv: on Xiaomi's Android 14 firmware (OS 4) MiTvSystemUI reads PatchWall on every volume press; with
      * it off that is an NPE, SystemUI restarts and the screen goes blank, as if the TV turned off (MiTV-ASTR0, cleanyourtv PR 3848).
      */
     private fun keyWhy(all: List<String>, pkg: String): String? = when {
         cast() -> "cast"
         Pkg.installed(sh, ZTE_WATCHDOG) -> "zte"
-        Pkg.installed(sh, SKW_KEYS) && users(sh("pm list users")) > 1 -> "users"
+        users(sh("pm list users")) > 1 -> "users"                    // any brand: a TCL G10 (Google TV 14, a profile) went the same way (support 65513868)
         Pkg.installed(sh, MI_HOME) && (sh("getprop ro.build.version.sdk").trim().toIntOrNull() ?: 0) >= 34 -> "mitv"
         sh("getprop ro.product.manufacturer; getprop ro.product.brand").lowercase().split("\n").any { it.trim() in NO_SWAP } -> "board"
         all.none { "FallbackHome" in it } && sh("dumpsys package $pkg 2>/dev/null | grep -c DIRECT_BOOT_AWARE").trim().toIntOrNull() == 0 -> "boot"
