@@ -4,7 +4,9 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.63.0 - 2026-12-10
+
+Web 0.63.0 · Phone app 0.60.0 · TV app 0.61.0 · TV Home 0.38.0 · TV Channels 0.28.0 · TV Games 0.28.0 · TV Apps 0.12.0
 
 - Making TV Home (or any launcher) the home screen no longer turns off Google TV's own home screen on a TV with more than one profile; Home is sent there through TV Setup instead. With it off, a TCL Google TV crashed at every start until a factory reset
 - TV Setup: Install TV Home (and the other TV apps) works again when a TV update left the app only for another user profile; it said installed but nothing changed
