@@ -20,11 +20,16 @@ internal class LauncherGuard(private val c: Context, private val adb: () -> Adb?
         @Volatile private var running: LauncherGuard? = null
         /** The question on the TV's screen was answered there. False when there is no ADB to ask. */
         fun answer(keep: Boolean): Boolean = running?.answerNow(keep) ?: false
+
+        private const val SYSTEM_EVERY_MS = 30_000L
+        /** A kept swap whose first boot is not yet seen fine: BootReceiver starts TV Setup for it even where nothing else wants it (flow row S2). */
+        fun watching(c: Context): Boolean = c.getSharedPreferences("remote", Context.MODE_PRIVATE).getBoolean("swap.watch", false)
     }
 
     private val ui = Handler(Looper.getMainLooper())
     @Volatile private var stopped = false
     @Volatile private var active = false
+    private var lastSystem = 0L
 
     private val tick = object : Runnable {
         override fun run() {
@@ -44,11 +49,24 @@ internal class LauncherGuard(private val c: Context, private val adb: () -> Adb?
     private fun step() {
         val w = LauncherWatch({ sh(it) })
         active = w.active()
-        if (!active) return
+        if (!active) { setWatch(false); return }
         HomeKey.landed(c)                                             // the key way: the TV's own home came up by itself (no ADB: Usage)
-        val why = w.check() ?: return
-        active = false
-        notice(why)
+        val why = w.check()
+        if (why != null) { active = false; setWatch(false); notice(why); return }
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastSystem < SYSTEM_EVERY_MS) return
+        lastSystem = now
+        val watching = w.systemWatching()
+        setWatch(watching)
+        if (!watching) return
+        val sys = w.system()                                          // flow rows S1-S3: crashes of system parts since the swap
+        if (!w.systemWatching()) setWatch(false)
+        if (sys != null) { active = false; notice(sys) }
+    }
+
+    private fun setWatch(on: Boolean) {
+        val p = c.getSharedPreferences("remote", Context.MODE_PRIVATE)
+        if (p.getBoolean("swap.watch", false) != on) p.edit().putBoolean("swap.watch", on).apply()
     }
 
     private fun answerNow(keep: Boolean): Boolean = try {

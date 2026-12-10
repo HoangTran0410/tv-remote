@@ -2942,6 +2942,7 @@
  "launcher.why_cast": "在 Chromecast 或 Google TV Streamer 上，新主屏幕需要停用开机设置向导，而这会导致手机投屏时提示“不受信任的设备”。电视保留了自己的主屏幕。",
  "launcher.why_zte": "这台中兴盒子在自带主屏幕被关闭后会自行恢复出厂设置。电视保留了自己的主屏幕。",
  "launcher.why_users": "这台电视有多个用户：关闭自带主屏幕后，它会崩溃并自行重置。电视保留了自己的主屏幕。",
+ "launcher.why_system_crash": "更改后电视的系统组件反复崩溃，已自动还原主屏幕。",
  "launcher.why_mitv": "在这台小米电视上，关闭自带主屏幕后，按音量键会黑屏。电视保留了自己的主屏幕。",
  "launcher.key_wifi": "主页键通过 TV Setup 打开 TV Home。要完整更换：请忘记这个 Wi-Fi（设置 → 网络），重新连接，再运行一次“优化电视”。",
  "launcher.why_board": "MOKA 主板（Kalley、PRISM+）每次开机都会重新启用设置向导：新主屏幕会卡在开机画面。",

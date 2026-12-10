@@ -195,6 +195,41 @@ object Census {
         later { done?.invoke(crashNow(where, kind, msg, stack)) }
     }
 
+    // ------------------------------------------------------------------ the home-screen swap (a TV that never comes back sends nothing)
+
+    /** The swap's POST: a shorter timeout than [post], as "began" goes out just before the TV's own home screens are turned off. */
+    @Volatile var postFast: (String, String) -> Boolean = { u, b -> Report.httpPost(u, b, 3000) }
+
+    /** One shell call on the TV: brand, model, device, sdk, then `pm list users`. */
+    const val SWAP_CMD = "getprop ro.product.brand; getprop ro.product.model; getprop ro.product.device; getprop ro.build.version.sdk; pm list users"
+
+    /** The body of `/v1/swap`: these fields and no others. [facts] is [SWAP_CMD]'s answer. */
+    fun swapBody(id: String, app: String, v: String, step: String, why: String, way: String, pkg: String, off: List<String>, facts: String): JSONObject {
+        val l = facts.lines()
+        fun at(i: Int) = clean(l.getOrNull(i))
+        val users = l.drop(4).count { it.contains("UserInfo{") }
+        return JSONObject().put("id", id).put("app", app).put("v", clean(v)).put("step", step).put("why", clean(why)).put("way", way)
+            .put("users", users).put("brand", at(0)).put("model", at(1)).put("device", at(2)).put("sdk", at(3).toIntOrNull() ?: 0)
+            .put("pkg", clean(pkg)).put("off", org.json.JSONArray(off.map { clean(it) }))
+    }
+
+    /**
+     * Tell the census how a launcher swap went: [step] began / ok / rolledback, [way] swap / key. Same switch and id as the ping (off: no
+     * thread, no shell call, nothing sent). [sh] is the TV's shell, asked here for the TV's model and number of users. [sync]: wait up
+     * to 3.5 s for the send (the "began" must leave before anything is turned off); else off the caller's thread. Never throws.
+     */
+    fun swap(step: String, why: String, way: String, pkg: String, off: List<String>, sh: (String) -> String, sync: Boolean) {
+        if (!live()) return
+        try {
+            val body = swapBody(id(), app, version, step, why, way, pkg, off, sh(SWAP_CMD)).toString()
+            val to = url.trimEnd('/') + "/v1/swap"
+            if (!sync || !background) { if (sync) postFast(to, body) else later { postFast(to, body) }; return }
+            val t = Thread({ try { postFast(to, body) } catch (e: Throwable) { } }, "census-swap").apply { isDaemon = true }
+            t.start()
+            t.join(3500)
+        } catch (e: Throwable) { }
+    }
+
     /** For tests: forget what is kept in memory. */
     fun reset() { synchronized(tvs) { tvs.clear() }; synchronized(sendLock) { retryAt.clear() }; once.reset() }
 }

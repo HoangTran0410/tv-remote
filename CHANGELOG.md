@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- TV Setup watches the first boots after TV Home is made the home screen by turning Google TV's own home screen off: if system apps keep crashing (3 in 10 minutes, a rescue level, or repeated reboots) it puts the TV's home screen back and sends Home to TV Home through TV Setup instead. With "Send anonymous stats" on, it also tells the census that a swap began, came up fine, or was rolled back (model, Android version, launcher; no address or name), so a TV that never comes back is noticed.
 - Manage on the TV: a time or date field (Bedtime, limits) can now be set with the remote: OK starts editing, arrows change the hour, minute and AM/PM, OK or Back ends it (before, the arrows left the field) (#46).
 
 ## 0.63.0 - 2026-12-10

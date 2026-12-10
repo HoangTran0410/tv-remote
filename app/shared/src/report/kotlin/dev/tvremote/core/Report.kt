@@ -14,11 +14,11 @@ object Report {
     const val URL = "https://tvr-census.99-hoangtran.workers.dev"
 
     /** One POST of a JSON body: true when the server took it. Short timeouts, whatever goes wrong is a plain false. */
-    fun httpPost(to: String, body: String): Boolean = try {
+    fun httpPost(to: String, body: String, timeoutMs: Int = 4000): Boolean = try {
         val c = URL(to).openConnection() as HttpURLConnection
         try {
-            c.connectTimeout = 4000
-            c.readTimeout = 4000
+            c.connectTimeout = timeoutMs
+            c.readTimeout = timeoutMs
             c.requestMethod = "POST"
             c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json")

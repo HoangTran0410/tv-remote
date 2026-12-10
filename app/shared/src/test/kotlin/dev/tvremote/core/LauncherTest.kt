@@ -36,6 +36,7 @@ class LauncherTest {
         var bootAware: String? = null                                  // dumpsys's count of DIRECT_BOOT_AWARE; null: the TV says nothing
         var rec = ""
         var crash = ""                                                 // logcat -b crash -v epoch
+        var look = ""                                                  // LauncherWatch.LOOK's answer (dropbox, rescue props, uptime)
         var clock = 1000L
         val said = mutableListOf<String>()
         fun home(): String {
@@ -61,6 +62,8 @@ class LauncherTest {
                 cmd.startsWith("input keyevent 3") -> "  mFocusedApp=ActivityRecord{4f1 u0 ${focus ?: home()} t7}"
                 cmd == "date +%s" -> (clock).toString()
                 cmd.startsWith("logcat -b crash") -> crash
+                cmd == LauncherWatch.LOOK -> look
+                cmd == Census.SWAP_CMD -> "TCL\nG10\ng10\n34\nUsers:\n\tUserInfo{0:Owner:c13} running"
                 cmd == LauncherSwap.WIFI_OWNERS -> wifi
                 cmd == "getprop ro.product.device" -> device
                 cmd == "getprop ro.build.version.sdk" -> sdk
@@ -436,5 +439,123 @@ class LauncherTest {
         assertTrue(Setup.inUse({ "1" }, "com.oem.tvservice"))
         assertFalse(Setup.inUse({ "0\n0" }, "com.oem.ads"))
         assertFalse(Setup.inUse({ "" }, "com.oem.ads"))
+    }
+
+    // ---- the system parts after a swap (flow rows S1-S3) and the census's swap reports
+
+    private fun fmt(epoch: Long) = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(epoch * 1000))
+
+    /** What LOOK prints, the TV's time zone being UTC unless [zone] seconds east: [crashes] are dropbox entries (epoch, tag). */
+    private fun look(now: Long, up: Long, crashes: List<Pair<Long, String>> = emptyList(), props: String = "", zone: Long = 0) =
+        fmt(now + zone) + "\n$now\n$up\n" + props + "\n@@\n" + crashes.joinToString("\n") { fmt(it.first + zone) + " ${it.second} (text, 1371 bytes)" }
+
+    @Test fun dropboxCrashesOfSystemPartsSinceTheSwapAreALoop() {
+        val c = { t: Long -> t to "system_app_crash" }
+        val l = { cr: List<Pair<Long, String>>, p: String -> LauncherWatch.parseLook(look(5000, 400, cr, p))!! }
+        assertNull(LauncherWatch.systemLoop(l(emptyList(), ""), 1000))
+        assertNull(LauncherWatch.systemLoop(l(listOf(c(1100), c(1200)), ""), 1000))                  // two: not yet
+        assertEquals("crashes", LauncherWatch.systemLoop(l(listOf(c(1100), c(1200), 1300L to "system_server_crash"), ""), 1000))
+        assertNull(LauncherWatch.systemLoop(l(listOf(c(100), c(200), c(300)), ""), 1000))            // before the swap: not its doing
+        assertNull(LauncherWatch.systemLoop(l(listOf(c(1100), c(2000), c(3000)), ""), 1000))         // spread over more than 10 minutes
+        assertEquals("rescue", LauncherWatch.systemLoop(l(emptyList(), "[sys.rescue_level]: [2]"), 1000))
+        assertNull(LauncherWatch.systemLoop(l(emptyList(), "[sys.rescue_boot_count]: [1]\n[persist.sys.disable_rescue]: [true]"), 1000))
+        assertEquals("rescue", LauncherWatch.systemLoop(l(emptyList(), "[sys.attempting_factory_reset]: [true]"), 1000))
+        val hist = "[persist.sys.boot.reason.history]: [reboot,rescueparty,1796900100\nreboot,1796900200\nreboot,1796900300\nreboot,1796900400]"
+        assertEquals("reboots", LauncherWatch.systemLoop(l(emptyList(), hist), 1796900000))
+        assertNull(LauncherWatch.systemLoop(l(emptyList(), "[persist.sys.boot.reason.history]: [reboot,1796927430\nreboot,1796917261\nreboot,shell,1796913899\nreboot,1796913820]"), 1000))
+    }
+
+    @Test fun dropboxLocalTimeIsReadInTheTvsOwnZone() {
+        val l = LauncherWatch.parseLook(look(5000, 400, listOf(4000L to "system_app_crash", 4100L to "SYSTEM_TOMBSTONE"), zone = 7 * 3600))!!
+        assertEquals(listOf(4000L, 4100L), l.crashes)
+        assertEquals(5000L, l.now)
+        assertNull(LauncherWatch.parseLook("garbage"))
+        // the shape the API 34 emulator answered
+        val real = "2026-12-11 09:00:00\n1796979600\n123\n[persist.sys.disable_rescue]: [true]\n[sys.rescue_boot_count]: [1]\n@@\n2026-12-10 22:41:04 system_server_crash (text, 1371 bytes)\n2026-12-10 22:41:07 SYSTEM_TOMBSTONE (compressed text, 11814 bytes)"
+        assertEquals(2, LauncherWatch.parseLook(real)!!.crashes.size)
+    }
+
+    private fun swapped(tv: Tv): LauncherSwap { val s = LauncherSwap({ tv.sh(it) }); assertTrue(s.take("com.new.home")); return s }
+
+    @Test fun aCrashLoopAfterTheSwapPutsTheTvsOwnHomeBackAndKeepsHomeOnTheLauncherPicked() {
+        val tv = Tv(); swapped(tv)
+        val w = LauncherWatch({ tv.sh(it) })
+        assertTrue(w.systemWatching())
+        tv.look = look(1500, 120, listOf(1100L to "system_app_crash"))
+        assertNull(w.system()); assertTrue(Setup.LAUNCHERX in tv.disabled)                           // one crash: left alone
+        tv.look = look(1500, 120, listOf(1100L to "system_app_crash", 1200L to "system_server_crash", 1300L to "system_app_native_crash"))
+        assertNull(w.system())                                         // rolled back, and the key way took Home: nothing to tell
+        assertFalse(Setup.LAUNCHERX in tv.disabled); assertFalse(WIZ in tv.disabled)
+        val s = LauncherSwap({ tv.sh(it) })
+        keyWay(tv, s, "system_crash", saidBy = LauncherSwap({ tv.sh(it) }))
+        assertFalse(w.systemWatching())
+        assertTrue("system_crash" in LauncherSwap.WHYS)
+    }
+
+    @Test fun aFirstBootThatRanFineEndsTheLookingOnce() {
+        val tv = Tv(); swapped(tv)
+        val w = LauncherWatch({ tv.sh(it) })
+        tv.look = look(1100, 90)                                       // no boot since the swap (up since 1010)
+        assertNull(w.system()); assertTrue(w.systemWatching())
+        tv.look = look(3000, 100)                                      // booted at 2900, after the swap, but only just
+        assertNull(w.system()); assertTrue(w.systemWatching())
+        tv.look = look(3300, 400)
+        assertNull(w.system()); assertFalse(w.systemWatching())
+        assertTrue(LauncherSwap({ tv.sh(it) }).state()!!.ok)
+        assertEquals("kept", LauncherSwap({ tv.sh(it) }).state()!!.state)
+    }
+
+    @Test fun theKeyWayAndARolledBackSwapAreNeverLookedAt() {
+        val key = Tv().apply { users += "\n\tUserInfo{10:new_user:1000}" }; LauncherSwap({ key.sh(it) }).take("com.new.home")
+        assertFalse(LauncherWatch({ key.sh(it) }).systemWatching())
+        val tv = Tv(); swapped(tv)
+        LauncherSwap({ tv.sh(it) }).rollback("user")
+        assertFalse(LauncherWatch({ tv.sh(it) }).systemWatching())
+    }
+
+    private val sent = mutableListOf<Pair<String, org.json.JSONObject>>()
+    private fun censusOn(hook: () -> Unit = { }) {
+        val mem = HashMap<String, String>()
+        Census.reset(); sent.clear(); Census.background = false
+        Census.url = "http://catcher.test"
+        Census.postFast = { u, b -> hook(); sent.add(u to org.json.JSONObject(b)); true }
+        Census.init("setup", "0.62.0", object : Census.Store { override fun get(key: String) = mem[key]; override fun put(key: String, value: String) { mem[key] = value } })
+    }
+    private fun censusDone() { Census.reset(); Census.background = true; Census.store = null; Census.app = "" }
+
+    @Test fun theCensusHearsBeganBeforeAnythingIsTurnedOffThenRolledBack() {
+        val tv = Tv(); var offAtSend = -1
+        censusOn { if (offAtSend < 0) offAtSend = tv.said.count { it.startsWith("pm disable") } }
+        try {
+            val s = LauncherSwap({ tv.sh(it) })
+            assertTrue(s.take("com.new.home"))
+            assertEquals(0, offAtSend)                                 // out before the first pm disable
+            assertEquals("began", sent[0].second.getString("step")); assertEquals("http://catcher.test/v1/swap", sent[0].first)
+            val b = sent[0].second
+            assertEquals("swap", b.getString("way")); assertEquals("setup", b.getString("app")); assertEquals("com.new.home", b.getString("pkg"))
+            assertEquals("TCL", b.getString("brand")); assertEquals("G10", b.getString("model")); assertEquals(34, b.getInt("sdk")); assertEquals(1, b.getInt("users"))
+            assertEquals(36, b.getString("id").length); assertEquals(Census.id(), b.getString("id")); assertEquals("", b.getString("why"))
+            assertTrue(b.getJSONArray("off").length() >= 2)
+            tv.look = look(1500, 120, listOf(1100L to "system_app_crash", 1200L to "system_app_crash", 1300L to "system_app_crash"))
+            LauncherWatch({ tv.sh(it) }).system()
+            val last = sent.last().second
+            assertEquals("rolledback", last.getString("step")); assertEquals("system_crash", last.getString("why")); assertEquals("swap", last.getString("way"))
+            assertEquals(2, sent.size)                                 // the key way after it reports nothing
+        } finally { censusDone() }
+    }
+
+    @Test fun theCensusHearsOkOnceAndNothingWithTheSwitchOff() {
+        censusOn()
+        try {
+            Census.enabled = false
+            val off = Tv(); swapped(off)
+            assertTrue(sent.isEmpty())
+            assertTrue(off.said.none { it == Census.SWAP_CMD })        // off: not even a question to the TV
+            Census.enabled = true
+            val tv = Tv(); swapped(tv); sent.clear()
+            tv.look = look(3300, 400)
+            val w = LauncherWatch({ tv.sh(it) }); w.system(); w.system()
+            assertEquals(listOf("ok"), sent.map { it.second.getString("step") })
+        } finally { censusDone() }
     }
 }

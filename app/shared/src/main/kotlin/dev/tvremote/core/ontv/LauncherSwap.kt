@@ -51,7 +51,7 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
         val NO_SWAP = setOf("moka", "kalley", "prismplus", "prism+")
 
         /** Every [Rec.why] and [via]: the flow's "Cases" list (dev/flows/check.js keeps them equal). */
-        val WHYS = listOf("crash", "home", "timeout", "interrupted", "user", "wifi", "wifi_unknown", "cast", "zte", "users", "mitv", "board", "boot", "keys", "key")
+        val WHYS = listOf("crash", "home", "timeout", "interrupted", "user", "wifi", "wifi_unknown", "cast", "zte", "users", "mitv", "board", "boot", "keys", "key", "system_crash")
         /** [Rec.why] of a launcher Home reaches through TV Setup's key filter, nothing turned off ([byKey]). */
         const val KEY = "key"
         /**
@@ -114,11 +114,15 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
     }
 
     /** What is kept on the TV: [state] swapping / pending (waiting for Keep) / kept / rolledback; times are the TV's own clock (seconds). */
-    class Rec(val pkg: String, val comp: String, val prev: String, val off: List<String>, val at: Long, val state: String, val until: Long, val why: String) {
+    class Rec(val pkg: String, val comp: String, val prev: String, val off: List<String>, val at: Long, val state: String, val until: Long, val why: String,
+              /** The first boot after the swap came up fine (flow row S2): [LauncherWatch.system] stops looking and the census got "ok". */
+              val ok: Boolean = false) {
         fun json(): JSONObject = JSONObject().put("pkg", pkg).put("comp", comp).put("prev", prev).put("off", JSONArray(off))
-            .put("at", at).put("state", state).put("until", until).put("why", why)
-        fun with(state: String, until: Long = this.until, why: String = this.why) = Rec(pkg, comp, prev, off, at, state, until, why)
+            .put("at", at).put("state", state).put("until", until).put("why", why).apply { if (ok) put("ok", true) }
+        fun with(state: String, until: Long = this.until, why: String = this.why, ok: Boolean = this.ok) = Rec(pkg, comp, prev, off, at, state, until, why, ok)
         val active get() = state == "swapping" || state == "pending" || state == "kept"
+        /** The swap way with something a boot loop can hang on turned off: Google TV's launcherx or the setup wizard (flow row S1). */
+        val swapWay get() = why != KEY && off.any { it.substringBefore('/') == Setup.LAUNCHERX || it.substringBefore('/') in Setup.WIZARD }
     }
 
     /** Why the last [take] never started ("board": the maker's wizard returns every boot; "boot": no launcher can start before the unlock). No record is saved then. */
@@ -139,7 +143,7 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
         return try {
             val o = JSONObject(raw)
             Rec(o.getString("pkg"), o.optString("comp"), o.optString("prev"), o.optJSONArray("off")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
-                o.optLong("at"), o.optString("state"), o.optLong("until"), o.optString("why"))
+                o.optLong("at"), o.optString("state"), o.optLong("until"), o.optString("why"), o.optBoolean("ok"))
         } catch (e: org.json.JSONException) { null }
     }
 
@@ -188,6 +192,7 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
         val gone = wizard + Setup.LAUNCHER.filter { it in on && it != pkg }   // only what is on: Google TV's tvlauncher is off from the factory
         val now = tvNow()
         save(Rec(pkg, ours, prev, gone, now, "swapping", 0, ""))      // before the first thing goes off
+        report("began", "", pkg, gone, true)                          // census only: leaves the TV (3 s at most) before anything is turned off
         for (c in wizard) {
             sh("pm disable ${TvUser.USER} $c 2>&1")
             if (!homes().contains(c)) sh("grep -qx '$c' ${Setup.OFF_LIST} 2>/dev/null || echo '$c' >> ${Setup.OFF_LIST}")   // for Optimize TV's Undo
@@ -300,6 +305,21 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
         } catch (e: Exception) { }
     }
 
+    /**
+     * The census's swap report (anonymous, opt-in: Census.swap does nothing with the switch off). Sent by whichever client runs the code,
+     * so the phone and computer apps report a "began" too; the result is never looked at: a failure must not stop the swap.
+     * [sync]: wait for the send (3 s at most), for "began", which has to be out before the first thing is turned off.
+     */
+    private fun report(step: String, why: String, pkg: String, off: List<String>, sync: Boolean) {
+        try { dev.tvremote.core.Census.swap(step, why, "swap", pkg, off, sh, sync) } catch (e: Throwable) { }
+    }
+
+    /** The first boot after a kept swap came up fine: not looked at again, and the census hears "ok" once. */
+    fun bootedFine(r: Rec) {
+        save(r.with(r.state, ok = true))
+        report("ok", "", r.pkg, r.off, false)
+    }
+
     /** The person's Keep: the swap stays, and only the watch is left. */
     fun keep() { state()?.takeIf { it.state == "pending" }?.let { save(it.with("kept")) } }
 
@@ -321,6 +341,7 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
         if (back != null) sh("cmd package set-home-activity $back 2>/dev/null")
         sh("am start -a android.intent.action.MAIN -c android.intent.category.HOME")
         if (r != null) save(r.with("rolledback", 0, why))
+        if (r != null && r.why != KEY && r.state != "rolledback") report("rolledback", why, r.pkg, r.off, false)
         log("rolled back: $why")
     }
 
@@ -381,6 +402,57 @@ class LauncherWatch(private val sh: (String) -> String) {
             return comp in homes && now - at in 0..FRESH_MS && (longAt == 0L || at - longAt !in 0..LONG_MS)
         }
 
+        // ---- the system parts after a swap (flow rows S1-S3): a TV that boot-loops cannot be asked, so the next boot looks back at what happened
+        const val SYS_CRASHES = 3                                     // system app / server crashes ...
+        const val SYS_WINDOW = 600L                                   // ... within 10 minutes of each other, none before the swap
+        const val SYS_BOOTS = 4                                       // or this many reboots within [SYS_BOOTS_WINDOW] of the swap
+        const val SYS_BOOTS_WINDOW = 1800L
+        const val SYS_WATCH = 6 * 3600L                               // looked at for this long after the swap, then left alone
+        const val OK_UPTIME = 300L                                    // a boot after the swap that has run this long without a loop was fine
+        /**
+         * One shell call (about 25 ms, under 1 KB, measured on the API 34 TV emulator): the TV's local time and epoch, uptime, the rescue and
+         * boot-reason properties, `@@`, then dropbox's lines for crashes of system parts ("2026-12-10 22:41:04 system_server_crash (text, ...").
+         */
+        const val LOOK = "date '+%Y-%m-%d %H:%M:%S'; date +%s; cut -d. -f1 /proc/uptime; " +
+            "getprop | grep -iE 'rescue|attempting_'; echo boot.reason.history; getprop persist.sys.boot.reason.history; echo @@; " +   // the history is several lines: grep would keep the first
+            "dumpsys dropbox 2>/dev/null | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9:]{8} (system_server_crash|system_app_crash|system_app_native_crash|system_server_native_crash|SYSTEM_TOMBSTONE) '"
+
+        /** What [LOOK] saw; every time in the TV's epoch seconds. */
+        class SysLook(val now: Long, val uptime: Long, val rescue: Boolean, val boots: List<Long>, val crashes: List<Long>)
+
+        /** [LOOK]'s answer, or null when it is not one (no ADB reply, a shell that said something else). */
+        fun parseLook(out: String): SysLook? {
+            val lines = out.lines()
+            if (lines.size < 3) return null
+            val local = lines[0].trim()
+            val now = lines[1].trim().toLongOrNull() ?: return null
+            val up = lines[2].trim().toLongOrNull() ?: return null
+            val fmt = { s: String -> try { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.parse(s)!!.time / 1000 } catch (e: Exception) { null } }
+            val offset = (fmt(local) ?: return null) - now            // the TV's time zone: dropbox writes local time
+            val rest = lines.drop(3)
+            val cut = rest.indexOf("@@").let { if (it < 0) rest.size else it }
+            val props = rest.take(cut).joinToString("\n")
+            val rescue = Regex("\\[[\\w.]*rescue_level\\]: \\[(\\d+)\\]").findAll(props).any { (it.groupValues[1].toIntOrNull() ?: 0) > 0 } ||
+                Regex("\\[[\\w.]*attempting_(reboot|factory_reset)\\]: \\[(1|true)\\]").containsMatchIn(props) ||
+                Regex("\\[sys\\.boot\\.reason\\]: \\[[^\\]]*(rescue|factory_reset)").containsMatchIn(props)
+            val boots = Regex(",(\\d{10})\\b").findAll(props.substringAfter("boot.reason.history", "")).map { it.groupValues[1].toLong() }.toList()
+            val crashes = rest.drop(cut + 1).mapNotNull { l -> fmt(l.trim().take(19))?.let { it - offset } }
+            return SysLook(now, up, rescue, boots, crashes)
+        }
+
+        /** Why the system looks like it is in a loop since [since] (the swap), or null: "rescue", "crashes" or "reboots". Pure: tested on dropbox text. */
+        fun systemLoop(l: SysLook, since: Long): String? {
+            if (l.rescue) return "rescue"
+            val c = l.crashes.filter { it >= since }.sorted()
+            if (c.size >= SYS_CRASHES && (0..c.size - SYS_CRASHES).any { c[it + SYS_CRASHES - 1] - c[it] <= SYS_WINDOW }) return "crashes"
+            val b = l.boots.filter { it >= since }.sorted()
+            if (b.size >= SYS_BOOTS && b.last() - b.first() <= SYS_BOOTS_WINDOW) return "reboots"
+            return null
+        }
+
+        /** Whether [l] shows a boot after [since] that has now run [OK_UPTIME] s: the swap survived its first boot. */
+        fun bootedFine(l: SysLook, since: Long): Boolean = l.now - l.uptime > since && l.uptime >= OK_UPTIME
+
         /** Whether [times] holds [CRASHES] crashes within [WINDOW_SEC] of each other, none before [since]. */
         fun looping(times: List<Long>, since: Long): Boolean {
             val t = times.filter { it >= since }.sorted()
@@ -392,6 +464,30 @@ class LauncherWatch(private val sh: (String) -> String) {
 
     /** Whether there is a record to watch (a swap that is not over). */
     fun active(): Boolean = swap.state()?.active == true
+
+    /** Whether [system] still has a swap to look at (the swap way kept, its first boot not yet fine): TV Setup keeps itself started at boot for it. */
+    fun systemWatching(): Boolean = swap.state()?.let { it.state == "kept" && it.swapWay && !it.ok } == true
+
+    /**
+     * The system parts after a swap (flow rows S1-S3). While the swap way is kept and its first boot not yet seen fine: a crash loop of
+     * system parts since the swap (or a rescue level) puts everything back ([LauncherSwap.rollback] "system_crash") and Home goes to
+     * the launcher picked through the key filter, as a TV with several users gets it from the start; the first boot that ran
+     * [OK_UPTIME] s with none ends the looking ([LauncherSwap.bootedFine], the census hears "ok"). Returns "system_crash" only when the key
+     * way could not take Home either (the person is told), else null. One shell call per look.
+     */
+    @Throws(IOException::class)
+    fun system(): String? {
+        val r = swap.state()?.takeIf { it.state == "kept" && it.swapWay && !it.ok } ?: return null
+        val l = parseLook(sh(LOOK)) ?: return null
+        if (l.now - r.at > SYS_WATCH) return null
+        if (systemLoop(l, r.at) != null) {
+            swap.rollback("system_crash")
+            val key = try { swap.byKey(r.pkg, "system_crash") } catch (e: IOException) { false }
+            return if (key) null else "system_crash"
+        }
+        if (bootedFine(l, r.at)) swap.bootedFine(r)
+        return null
+    }
 
     /** One look. The reason it rolled back (crash / home / timeout / interrupted), or null: nothing to do or all well. */
     @Throws(IOException::class)

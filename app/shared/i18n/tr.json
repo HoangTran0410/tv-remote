@@ -3068,6 +3068,7 @@
  "launcher.why_cast": "Chromecast ya da Google TV Streamer’da yeni ana ekran için ilk kurulum uygulamasının kapatılması gerekir, sonra telefondan yayın “Untrusted device” der. TV kendi ana ekranını korur.",
  "launcher.why_zte": "Bu ZTE kutusu kendi ana ekranı kapalıyken kendini fabrika ayarlarına sıfırlar. TV kendi ana ekranını korur.",
  "launcher.why_users": "Bu TV’de birçok profil var: ana ekranı kapalıyken çöker ve kendini sıfırlar. TV kendi ana ekranını korur.",
+ "launcher.why_system_crash": "Değişiklikten sonra TV’nin kendi parçaları sürekli çöktü, bu yüzden ana ekran eski haline getirildi.",
  "launcher.why_mitv": "Bu Xiaomi TV’de kendi ana ekranını kapatmak ses tuşlarının ekranı silmesine yol açar. TV kendi ana ekranını korur.",
  "launcher.key_wifi": "Ana Ekran TV Setup üzerinden TV Home’u açar. Tam değişiklik için: bu Wi-Fi’ı unut (Ayarlar → Ağ), yeniden katıl, Optimize TV’yi yeniden çalıştır.",
  "launcher.why_board": "MOKA kartları (Kalley, PRISM+) kurulum uygulamasını her açılışta yeniden etkinleştirir: yeni ana ekran logoda takılır.",
