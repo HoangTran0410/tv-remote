@@ -4369,6 +4369,11 @@
   "n": 1,
   "note": "photo hold-delete: list redrawn while held, box null; fixed home.js"
  },
+ "b5c1effcc04e2e463941cbab|0.61.0": {
+  "at": "2026-12-11T01:02:19+07:00",
+  "n": 1,
+  "note": "Nokia Streaming Box 8010 amlogic sdk 31 on 0.61.0: add-on stopped, others 1, bound 1: stopped kind (memory keyfix-refused-firmware), nothing to fix"
+ },
  "b6a3b10f364db6b1b1f97649|0.23.0": {
   "at": "2026-10-26T21:47:35+07:00",
   "n": 1,
