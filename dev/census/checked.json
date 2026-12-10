@@ -5864,6 +5864,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "ff7dc6f65189d44c7fe62869|0.55.0": {
+  "at": "2026-12-10T12:38:18+07:00",
+  "n": 1,
+  "note": "no-name box board eros-p1, fake 'Android 13' on sdk 29, TV Setup 0.55.0: taken out 3x, others 1, bound 1: firmware kind, nothing to fix"
+ },
  "ffa18ba1fcda7fec4ccfe4bc|0.33.1": {
   "at": "2026-10-29T17:19:54+07:00",
   "n": 1,
