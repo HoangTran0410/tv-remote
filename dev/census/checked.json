@@ -830,19 +830,24 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
  "24516ed4c9c94a793f74b26d|0.47.0": {
-  "at": "2026-12-09T21:32:35+07:00",
+  "at": "2026-12-10T21:29:56+07:00",
   "n": 1,
-  "note": "BRAVIA VU3 sdk 34: one connect timeout to 127.0.0.1:5555 while adbd was coming up (snapshot later: adbd running, 5555 open, keep_adb); transient, the limit acts on the next check"
+  "note": "BRAVIA VU3 again on 0.60.2 (once per version): rule fired while TV Setup's ADB was still reconnecting (connect timeout to 127.0.0.1:5555, port open at report). Rule retries; on-screen text already says no ADB link"
  },
  "24516ed4c9c94a793f74b26d|0.53.1": {
-  "at": "2026-12-09T21:32:35+07:00",
+  "at": "2026-12-10T21:29:56+07:00",
   "n": 1,
-  "note": "BRAVIA VU3 sdk 34: one connect timeout to 127.0.0.1:5555 while adbd was coming up (snapshot later: adbd running, 5555 open, keep_adb); transient, the limit acts on the next check"
+  "note": "BRAVIA VU3 again on 0.60.2 (once per version): rule fired while TV Setup's ADB was still reconnecting (connect timeout to 127.0.0.1:5555, port open at report). Rule retries; on-screen text already says no ADB link"
  },
  "24516ed4c9c94a793f74b26d|0.60.0": {
-  "at": "2026-12-09T21:32:35+07:00",
+  "at": "2026-12-10T21:29:56+07:00",
   "n": 1,
-  "note": "BRAVIA VU3 sdk 34: one connect timeout to 127.0.0.1:5555 while adbd was coming up (snapshot later: adbd running, 5555 open, keep_adb); transient, the limit acts on the next check"
+  "note": "BRAVIA VU3 again on 0.60.2 (once per version): rule fired while TV Setup's ADB was still reconnecting (connect timeout to 127.0.0.1:5555, port open at report). Rule retries; on-screen text already says no ADB link"
+ },
+ "24516ed4c9c94a793f74b26d|0.60.2": {
+  "at": "2026-12-10T21:29:56+07:00",
+  "n": 1,
+  "note": "BRAVIA VU3 again on 0.60.2 (once per version): rule fired while TV Setup's ADB was still reconnecting (connect timeout to 127.0.0.1:5555, port open at report). Rule retries; on-screen text already says no ADB link"
  },
  "25473d8d21bbc354ae617435|0.45.0": {
   "at": "2026-11-06T17:03:02+07:00",
