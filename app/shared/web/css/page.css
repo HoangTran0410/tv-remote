@@ -25,6 +25,9 @@ html[data-core=pc] [data-for]:not([data-for~=pc]), html[data-core=tv] [data-for]
    is to see what OK will press, so it is drawn plainly on everything */
 html[data-ontv] :is([data-tab=remote], [data-panel=remote]) { display:none !important; }   /* from the first paint: the TV itself has no Remote tab */
 html[data-ontv] :focus { outline:3px solid var(--accent); outline-offset:2px; }
+html[data-ontv] input[data-editing] { background:var(--sel); outline-style:dashed; outline-width:4px; }   /* a time field taking the arrows (js/ontv.js): not the plain focus ring */
+html[data-ontv] .timehint { position:fixed; z-index:9999; padding:6px 12px; border-radius:var(--radius); background:var(--card); border:2px solid var(--accent); font-size:20px; font-weight:600; display:flex; gap:1px; pointer-events:none; }   /* the time being set (js/ontv.js) */
+html[data-ontv] .timehint .on { background:var(--sel); box-shadow:inset 0 0 0 2px var(--accent); border-radius:6px; padding:0 4px; }
 html[data-ontv] summary:focus { border-radius:var(--radius); }   /* a square ring inside a rounded card looked cut */
 html[data-ontv] { scroll-padding-top:90px; }   /* moving up, the focus lands below the sticky tabs, not under them */
 html[data-ontv] :is(dialog, .assistbox) { scroll-padding:70px 0 14px; }   /* a dialog's card scrolls itself (.assistbox): its last row (Optimize, Cancel) kept its ring cut by the edge, and the row above slid under the sticky head */

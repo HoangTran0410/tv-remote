@@ -4,6 +4,10 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
+## Unreleased
+
+- Manage on the TV: a time or date field (Bedtime, limits) can now be set with the remote: OK starts editing, arrows change the hour, minute and AM/PM, OK or Back ends it (before, the arrows left the field) (#46).
+
 ## 0.63.0 - 2026-12-10
 
 Web 0.63.0 · Phone app 0.60.0 · TV app 0.61.0 · TV Home 0.38.0 · TV Channels 0.28.0 · TV Games 0.28.0 · TV Apps 0.12.0

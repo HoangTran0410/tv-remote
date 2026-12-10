@@ -976,6 +976,8 @@ Không có điện thoại hay máy tính ở gần? Làm ngay trên TV bằng �
 
 Trong TV Setup còn có: **Tối ưu TV** / **Hoàn tác**, **Tailscale**, **Cập nhật** (ô TV Setup đầu hàng app), bật tắt remote qua web, và **Hủy ghép** mọi thiết bị.
 
+Ô giờ hay ngày (Giờ đi ngủ, giới hạn): bấm **OK** để sửa. Mũi tên lên xuống đổi số, trái phải chuyển giờ, phút, SA/CH. Bấm **OK** hoặc **Quay lại** để xong.
+
 > 💡 Dùng được cả khi bạn đã tắt remote qua web.
 
 ## TV Setup tự sửa DNS và ADB

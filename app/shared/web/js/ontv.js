@@ -105,8 +105,48 @@ if (window.ONTV) (() => {
     return (tabs && tabs.querySelector('[aria-selected="true"]')) || best;
   }
 
+  // a time field has no caret (selectionStart is null) and on the TV's WebView its picker is a touch clock the D-pad cannot
+  // use, so the arrows used to leave the field and a time could never be set. OK on it starts editing instead (data-editing,
+  // a dashed ring and a small readout above it, page.css): up / down change the part (hour by 1, minute by 5), left / right
+  // pick the part; OK or Back ends it, so does the focus leaving. A mouse click still opens the native picker.
+  const STEPPED = 'input[type=time]';
+  let hint = null, part = 0;
+  const hhmm = (e) => { const m = /^(\d\d):(\d\d)/.exec(e.value || ''); return m ? [+m[1], +m[2]] : [0, 0]; };
+  const drawHint = (e) => {
+    const [h, m] = hhmm(e);
+    const host = e.closest('dialog') || document.body;
+    if (!hint || hint.parentNode !== host) { if (hint) hint.remove(); hint = document.createElement('div'); hint.className = 'timehint'; host.appendChild(hint); }
+    hint.textContent = '';
+    for (const p of new Intl.DateTimeFormat(document.documentElement.lang || undefined, { hour: 'numeric', minute: '2-digit' }).formatToParts(new Date(2000, 0, 1, h, m))) {
+      const sp = document.createElement('span'); sp.textContent = p.value;
+      if ((p.type === 'hour' && part === 0) || (p.type === 'minute' && part === 1)) sp.className = 'on';
+      hint.appendChild(sp);
+    }
+    const r = e.getBoundingClientRect();
+    hint.style.left = Math.max(8, r.left) + 'px'; hint.style.top = Math.max(8, r.top - hint.offsetHeight - 6) + 'px';
+  };
+  const stopEdit = (e) => { if (e && e.hasAttribute && e.hasAttribute('data-editing')) { e.removeAttribute('data-editing'); if (hint) { hint.remove(); hint = null; } return true; } return false; };
+  const bump = (e, dir) => {
+    let [h, m] = hhmm(e);
+    if (part === 0) h = (h + dir + 24) % 24; else m = dir > 0 ? (Math.floor(m / 5) * 5 + 5) % 60 : (Math.ceil(m / 5) * 5 - 5 + 60) % 60;
+    e.value = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+    e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));
+    drawHint(e);
+  };
+  document.addEventListener('focusout', (ev) => stopEdit(ev.target), true);
+  // the native picker opens on the key's release / the click a remote's OK makes: not for the remote (detail 0), only a mouse
+  const noPicker = (ev) => { const t = ev.target; if (t && t.matches && t.matches(STEPPED) && (ev.type === 'keyup' ? ev.key === 'Enter' : ev.detail === 0)) { ev.preventDefault(); ev.stopImmediatePropagation(); } };
+  document.addEventListener('keyup', noPicker, true); document.addEventListener('click', noPicker, true);
   document.addEventListener('keydown', (ev) => {
     const d = DIR[ev.key]; let cur = document.activeElement;
+    if (cur && cur.matches && cur.matches(STEPPED)) {
+      if (ev.key === 'Enter') { ev.preventDefault(); ev.stopImmediatePropagation(); if (!stopEdit(cur)) { part = 0; cur.setAttribute('data-editing', ''); drawHint(cur); } return; }
+      if (d && cur.hasAttribute('data-editing')) {
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        if (d[0]) { part = d[0] < 0 ? 0 : 1; drawHint(cur); } else bump(cur, -d[1]);
+        return;
+      }
+    }
     if (!d) {
       // OK on what Enter does not press by itself (a checkbox, a radio, a label)
       if (ev.key === 'Enter' && cur && cur.matches('input[type=checkbox], input[type=radio], label')) { ev.preventDefault(); cur.click(); }
@@ -131,6 +171,7 @@ if (window.ONTV) (() => {
 
   // Back: a dialog closes (as Esc would), then the focus goes back to the tabs; at the tabs the app leaves the page
   window.tvBack = () => {
+    if (stopEdit(document.activeElement)) return true;                   // a time field being edited: Back only ends that
     if (typeof popEl !== 'undefined' && popEl && popEl.isConnected) { const a = popEl.anchor; closePop(); go(a); return true; }   // the "..." menu: closed, the focus back on its button
     const d = [...document.querySelectorAll('dialog[open]')].pop();
     if (d) { if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); setTimeout(() => go(home()), 50); return true; }
