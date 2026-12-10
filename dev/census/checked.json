@@ -5465,29 +5465,34 @@
   "note": "TV Setup ADB health report (box refused / no Allow / not paired), not a code fault"
  },
  "ef46e92b5921045e1e901a58|0.49.0": {
-  "at": "2026-12-03T23:03:47+07:00",
+  "at": "2026-12-11T04:13:11+07:00",
   "n": 1,
-  "note": "X99Q PRO sdk 29, rs -, taken out 3x, bound 0: firmware kind, nothing to fix"
+  "note": "X99Q PRO Allwinner sdk 29 again on 0.60.2: taken out 3x, rs -, bound 0: firmware kind (memory keyfix-refused-firmware), nothing to fix"
  },
  "ef46e92b5921045e1e901a58|0.51.0": {
-  "at": "2026-12-03T23:03:47+07:00",
+  "at": "2026-12-11T04:13:11+07:00",
   "n": 1,
-  "note": "X99Q PRO sdk 29, rs -, taken out 3x, bound 0: firmware kind, nothing to fix"
+  "note": "X99Q PRO Allwinner sdk 29 again on 0.60.2: taken out 3x, rs -, bound 0: firmware kind (memory keyfix-refused-firmware), nothing to fix"
  },
  "ef46e92b5921045e1e901a58|0.53.1": {
-  "at": "2026-12-03T23:03:47+07:00",
+  "at": "2026-12-11T04:13:11+07:00",
   "n": 1,
-  "note": "X99Q PRO sdk 29, rs -, taken out 3x, bound 0: firmware kind, nothing to fix"
+  "note": "X99Q PRO Allwinner sdk 29 again on 0.60.2: taken out 3x, rs -, bound 0: firmware kind (memory keyfix-refused-firmware), nothing to fix"
  },
  "ef46e92b5921045e1e901a58|0.55.0": {
-  "at": "2026-12-03T23:03:47+07:00",
+  "at": "2026-12-11T04:13:11+07:00",
   "n": 1,
-  "note": "X99Q PRO sdk 29, rs -, taken out 3x, bound 0: firmware kind, nothing to fix"
+  "note": "X99Q PRO Allwinner sdk 29 again on 0.60.2: taken out 3x, rs -, bound 0: firmware kind (memory keyfix-refused-firmware), nothing to fix"
  },
  "ef46e92b5921045e1e901a58|0.58.0": {
-  "at": "2026-12-03T23:03:47+07:00",
+  "at": "2026-12-11T04:13:11+07:00",
   "n": 1,
-  "note": "X99Q PRO sdk 29, rs -, taken out 3x, bound 0: firmware kind, nothing to fix"
+  "note": "X99Q PRO Allwinner sdk 29 again on 0.60.2: taken out 3x, rs -, bound 0: firmware kind (memory keyfix-refused-firmware), nothing to fix"
+ },
+ "ef46e92b5921045e1e901a58|0.60.2": {
+  "at": "2026-12-11T04:13:11+07:00",
+  "n": 1,
+  "note": "X99Q PRO Allwinner sdk 29 again on 0.60.2: taken out 3x, rs -, bound 0: firmware kind (memory keyfix-refused-firmware), nothing to fix"
  },
  "efa52b83207b258b74e55757|0.34.1": {
   "at": "2026-10-30T09:08:30+07:00",
