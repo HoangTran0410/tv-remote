@@ -8,4 +8,6 @@ Mỗi ngày một lần, mỗi app gửi một ghi chú nhỏ để biết TV n�
 
 1. Tắt: **Cài đặt → Gửi thống kê ẩn danh** (trang web, app máy tính, TV) hoặc **Cài đặt → Quyền riêng tư** (app điện thoại).
 
-> 💡 Tắt thì không gửi gì cả. Bật sẵn. Lỗi app, ADB hỏng, bản cập nhật bị gỡ cũng gửi theo, đã xóa IP và đường dẫn. TV Home, Kênh TV, Game TV theo công tắc của TV Setup.
+> 💡 Tắt thì không gửi gì cả. Bật sẵn. TV Home, Kênh TV, Game TV theo công tắc của TV Setup.
+
+> 💡 Cũng gửi: lỗi app, ADB hỏng, bản cập nhật bị gỡ, lần đổi màn hình chính (bắt đầu, chạy ổn hay phải trả lại). Đã xóa IP và đường dẫn.

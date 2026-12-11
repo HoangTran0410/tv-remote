@@ -8,4 +8,6 @@ Once a day each app sends a small note to learn which TVs work well. It feeds th
 
 1. Turn off: **Settings → Send anonymous stats** (the page, the Computer app, the TV) or **Settings → Privacy** (phone app).
 
-> 💡 Off sends nothing at all. On by default. App errors, ADB that cannot connect and rolled-back updates are sent too, with IPs and paths removed. TV Home, Channels and Games follow TV Setup's switch.
+> 💡 Off sends nothing at all. On by default. TV Home, Channels and Games follow TV Setup's switch.
+
+> 💡 Also sent: app errors, ADB that cannot connect, rolled-back updates, home screen swaps (started, fine or put back). IPs and paths removed.
