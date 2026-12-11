@@ -1189,6 +1189,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "3619a0a62ea0f37f32f8f284|0.60.2": {
+  "at": "2026-12-11T13:46:16+07:00",
+  "n": 1,
+  "note": "A18S rules_no_adb on 0.60.2: adbd restarting box (memory adbd-restarting-a18s), adb_crash diagnosis already shipped, nothing new"
+ },
  "36ed6f00323d0cadd9f817c7|0.32.1": {
   "at": "2026-11-05T10:40:15+07:00",
   "n": 1,
