@@ -998,5 +998,8 @@
   "pf_limits": "限制…",
   "pf_limits_note": "请在手机或电脑应用里设置限制：“自动”页，然后选择这个个人资料。",
   "pf_manage": "管理个人资料…",
-  "pf_chip": "个人资料：%s"
+  "pf_chip": "个人资料：%s",
+  "allapps_title": "所有应用",
+  "allapps_hint": "所有应用，集中在一个列表",
+  "allapps_note": "按 OK 打开应用。长按 OK 可将其添加到主屏幕。"
 }

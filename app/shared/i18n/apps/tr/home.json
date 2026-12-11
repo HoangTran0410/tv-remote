@@ -1002,5 +1002,8 @@
   "pf_limits": "Sınırlar…",
   "pf_limits_note": "Sınırları telefon veya bilgisayar uygulamasında ayarlayın: Otomatik sekmesi, sonra bu profili seçin.",
   "pf_manage": "Profilleri yönet…",
-  "pf_chip": "Profil: %s"
+  "pf_chip": "Profil: %s",
+  "allapps_title": "Tüm uygulamalar",
+  "allapps_hint": "Tüm uygulamalar tek listede",
+  "allapps_note": "OK uygulamayı açar. Ana ekrana eklemek için OK'ye basılı tut."
 }

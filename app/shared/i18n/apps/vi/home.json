@@ -904,5 +904,8 @@
   "pf_limits": "Giới hạn…",
   "pf_limits_note": "Đặt giới hạn trong app điện thoại hoặc máy tính: tab Tự động, rồi chọn hồ sơ này.",
   "pf_manage": "Quản lý hồ sơ…",
-  "pf_chip": "Hồ sơ: %s"
+  "pf_chip": "Hồ sơ: %s",
+  "allapps_title": "Tất cả app",
+  "allapps_hint": "Mọi app trong một danh sách",
+  "allapps_note": "OK mở app. Giữ OK để thêm app lên màn hình chính."
 }

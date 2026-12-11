@@ -20,6 +20,7 @@ import dev.tvremote.home.Font
 import dev.tvremote.home.HomeActivity
 import dev.tvremote.home.manage.ManageServer
 import dev.tvremote.home.HomeConfig
+import dev.tvremote.home.ProfileLimits
 import dev.tvremote.home.R
 import dev.tvremote.home.Store
 import dev.tvremote.home.Target
@@ -127,7 +128,8 @@ class PickTile(c: Context, w: Int, private val dpx: (Number) -> Int, val key: St
  * [Mode.GRID] a press switches the tile on the app grid or off; in [Mode.TARGET] it returns the chosen [Target] (or "" for none).
  */
 object Picker {
-    enum class Mode { GRID, TARGET, CHOOSE }   // CHOOSE: the apps alone, many ticked at once, applied by Done (the first run's "which apps on Home", reopened from + Add)
+    enum class Mode { GRID, TARGET, CHOOSE, ALL }   // ALL: the "All apps" tile: every app (the hidden ones too), OK opens it ([onOpen]), hold OK adds it to the grid ([onAdd]); no ticks, no shortcuts, no live widgets
+    //   // CHOOSE: the apps alone, many ticked at once, applied by Done (the first run's "which apps on Home", reopened from + Add)
 
     private val bg = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "home-picker").apply { isDaemon = true } }
 
@@ -140,7 +142,7 @@ object Picker {
     /** [pick]: CHOOSE for a folder: [picked] ticked at first (what an existing folder holds), at most [max], Done hands them over instead of changing the grid. */
     /** [noneWord]: TARGET for one app alone (a widget's "OK opens"): the apps only, "" worded so (its default), not "None". */
     /** [only]: an app's ([Links.Item.group]) channels alone, from "+ Add"'s "Pin a VTVgo channel". [paste]: a card on top with a QR to TV Home's own page, where a link is pasted from a phone ([ManageServer.PASTE_HASH]). */
-    fun show(a: Activity, mode: Mode, title: String, now: String = "", only: String? = null, paste: Boolean = false, actions: Boolean = false, last: Boolean = false, pick: ((List<String>) -> Unit)? = null, picked: List<String> = emptyList(), max: Int = Int.MAX_VALUE, noneWord: String? = null, onPick: (String) -> Unit = {}): Dialog {
+    fun show(a: Activity, mode: Mode, title: String, now: String = "", only: String? = null, paste: Boolean = false, actions: Boolean = false, last: Boolean = false, pick: ((List<String>) -> Unit)? = null, picked: List<String> = emptyList(), max: Int = Int.MAX_VALUE, noneWord: String? = null, onOpen: (App) -> Unit = {}, onAdd: ((App) -> Unit)? = null, onPick: (String) -> Unit = {}): Dialog {
         val d = a.resources.displayMetrics.density
         fun dp(v: Number) = (v.toFloat() * d).toInt()
         val dm = a.resources.displayMetrics
@@ -161,7 +163,7 @@ object Picker {
             addView(Font.on(TextView(a)).apply { text = title; textSize = 26f; setTextColor(Color.WHITE); typeface = Font.bold; maxLines = 1 }, LinearLayout.LayoutParams(0, -2, 1f))
             addView(search, LinearLayout.LayoutParams(dp(300), dp(46)))
         }
-        val note = Font.on(TextView(a)).apply { textSize = 13f; setTextColor(PK_DIM); setPadding(dp(34), 0, dp(34), dp(4)); text = if (noneWord != null) a.getString(R.string.w_open_hint) else a.getString(when (mode) { Mode.GRID -> R.string.pk_grid_hint; Mode.CHOOSE -> if (pick != null) R.string.folder_choose_hint else R.string.pk_choose_hint; else -> R.string.pk_target_hint }) }
+        val note = Font.on(TextView(a)).apply { textSize = 13f; setTextColor(PK_DIM); setPadding(dp(34), 0, dp(34), dp(4)); text = if (noneWord != null) a.getString(R.string.w_open_hint) else a.getString(when (mode) { Mode.GRID -> R.string.pk_grid_hint; Mode.CHOOSE -> if (pick != null) R.string.folder_choose_hint else R.string.pk_choose_hint; Mode.ALL -> R.string.allapps_note; else -> R.string.pk_target_hint }) }
         val linkOnly = only == "link"                                    // "+ Add > Add a link": the QR is the page; a search box and the grid's hint said nothing there
         if (linkOnly) { search.visibility = View.GONE; note.visibility = View.INVISIBLE }   // the note keeps its room for the link's answer: the page jumped when it came
         // a link typed here, or pasted: the TV's keyboard, or a phone's (the TV Remote app types into the field in focus); same pin as the phone's page
@@ -219,6 +221,7 @@ object Picker {
         fun on(k: String): Boolean {
             return when {
                 mode == Mode.CHOOSE -> k in chosen
+                mode == Mode.ALL -> false
                 mode == Mode.TARGET -> k == now
                 Target.kind(k) == Target.Kind.APP -> k !in hiddenNow
                 else -> k in tilesNow || k in pinnedNow
@@ -226,6 +229,7 @@ object Picker {
         }
         fun press(it: Item) {
             if (mode == Mode.TARGET) { dialog.dismiss(); onPick(it.key); return }
+            if (mode == Mode.ALL) { it.app?.let { p -> dialog.dismiss(); onOpen(p) }; return }   // Back closes the list; an app opens through Home's own path (the PIN of a locked one)
             if (mode == Mode.CHOOSE) { if (!chosen.remove(it.key)) { if (chosen.size >= max) return; chosen.add(it.key) }; tiles[it.key]?.mark(it.key in chosen); labels(); return }
             val link = it.link
             if (link != null && it.key !in pinnedNow) {                // another app's channel: TV Home's own pin of its link, the logo as its picture
@@ -261,6 +265,15 @@ object Picker {
         fun tileFor(it: Item): PickTile = tiles.getOrPut(it.key) {
             PickTile(a, tileW, ::dp, it.key, it.label, it.app, it.key, it.tag, it.icon, plus = it.key.isEmpty()).also { t ->
                 t.setOnClickListener { _ -> press(it) }
+                if (mode == Mode.ALL && onAdd != null) {              // hold OK (or Menu): put it on the home screen when it is not there
+                    fun menu() { val p = it.app ?: return
+                        val off = p.pkg in Store.list(a, "hidden")
+                        TvUi.menu(a, R.style.TvSheet, it.label, listOf(TvUi.Item(if (off) R.drawable.ic_plus else R.drawable.ic_check, a.getString(if (off) R.string.c_add_home else R.string.add_have)) {
+                            if (off) { onAdd(p); t.postDelayed({ t.tag(if (p.pkg in Store.list(a, "hidden")) a.getString(R.string.pk_hidden) else "") }, 500) }
+                        }), R.drawable.ic_check) }
+                    t.setOnLongClickListener { menu(); true }
+                    t.setOnKeyListener { _, code, e -> if (code == android.view.KeyEvent.KEYCODE_MENU) { if (e.action == android.view.KeyEvent.ACTION_UP) menu(); true } else false }
+                }
                 t.mark(it.key.isNotEmpty() && on(it.key))
             }
         }
@@ -274,7 +287,7 @@ object Picker {
             var left = limit
             for (s in sections.indices) {
                 if (left <= 0) break
-                if ((mode == Mode.CHOOSE && pick == null || noneWord != null) && s != 0) continue
+                if ((mode == Mode.CHOOSE && pick == null || noneWord != null || mode == Mode.ALL) && s != 0) continue
                 val here = items.filter { it.section == s && (q.isEmpty() || fold(it.label).contains(q) || fold(it.tag).contains(q)) }
                 if (mode == Mode.CHOOSE && s != 0 && here.isEmpty()) continue   // a folder's picker: only the kinds that are on the grid, no "none" lines
                 val empty = when {
@@ -345,11 +358,13 @@ object Picker {
                 ?: Apps.list(a).onEach { it.load(a) }
             val hidden = Store.list(a, "hidden").toSet()
             val got = ArrayList<Item>()
+            // a profile with limits shows only what it allows (the grid's own rule: TV Setup's list); no list = every app
+            val allowed = if (mode == Mode.ALL) ProfileLimits.only(a, HomeConfig.activeId(Store.get(a))) else null
             if (only == null) {                                         // one app's channels alone: no apps, shortcuts, widgets
             if (mode == Mode.TARGET) got.add(Item("", noneWord ?: a.getString(R.string.pk_none), null, "", 0, if (noneWord != null) R.drawable.ic_undo else 0))   // "Default" is a way back, not an add
             if (mode == Mode.TARGET && last) got.add(Item(LAST, a.getString(R.string.qk_last), null, a.getString(R.string.qk_last_tag), 0, R.drawable.ic_power))   // the power-on slot only: no app, "the one open when the TV turned off"
             if (mode == Mode.TARGET && actions) got.add(Item(Target.CONTROL, a.getString(R.string.cc_title), null, a.getString(R.string.pk_over_apps), 0, R.drawable.ic_settings))   // a key's action: the Control Center over any app
-            for (p in apps) if (noneWord == null || p.pkg != a.packageName) got.add(Item(p.pkg, p.label, p, if (p.pkg in hidden && mode == Mode.GRID) a.getString(R.string.pk_hidden) else "", 0))
+            for (p in apps) if ((noneWord == null || p.pkg != a.packageName) && (mode != Mode.ALL || p.pkg != a.packageName && (allowed == null || p.pkg in allowed))) got.add(Item(p.pkg, p.label, p, if (p.pkg in hidden && (mode == Mode.GRID || mode == Mode.ALL)) a.getString(R.string.pk_hidden) else "", 0))
             if (mode == Mode.CHOOSE) { allKeys = apps.map { it.pkg }; chosen.clear(); if (pick == null) chosen.addAll(apps.map { it.pkg }.filter { it !in hidden }) else chosen.addAll(picked); val first = chosen.toSet(); a.runOnUiThread { start = first; labels() }
                 if (pick != null) {                                    // a folder can hold what is on the grid besides apps: shortcuts and live widgets
                     // all of them, also a shortcut pinned through Android that is not in "tiles" yet (YouTube, channels): Folders.keep puts it there
@@ -364,7 +379,7 @@ object Picker {
                         else got.add(Item(p.pkg, p.label, p, names[Target.pkg(p.pkg)] ?: "", 1))
                 }
             }
-            else if (noneWord == null) {                               // an app alone (a widget's "OK opens"): no shortcuts, no live widgets
+            else if (noneWord == null && mode != Mode.ALL) {           // an app alone (a widget's "OK opens"): no shortcuts, no live widgets
             Pins.refresh(a, apps)
             val avail = try { JSONArray(a.getSharedPreferences("pins", Context.MODE_PRIVATE).getString("avail", "[]")) } catch (e: Exception) { JSONArray() }
             val names = apps.associate { it.pkg to it.label }

@@ -689,6 +689,8 @@ object HomeConfig {
     const val TILES_MAX = 24                                          // live widgets and shortcuts together: the picker adds both; "tiles" and "tile:" are stored on TVs and sent between apps: kept
     /** [k] is a live widget's key ("tile:dev.tvremote.setup/ram"), not an app's package name. */
     fun isLive(k: String) = k.length <= 100 && LIVE.matches(k)
+    /** TV Home's own "All apps" tile: a "tile:" key like the live widgets (so every client lists, stores and removes it the same way), but no provider is asked: a press opens the list of every app. */
+    const val ALL_APPS = "tile:dev.tvremote.home/allapps"
     private val FOLDER = Regex("folder:[a-z0-9]{1,8}")
     const val FOLDERS_MAX = 12
     const val FOLDER_APPS_MAX = 40

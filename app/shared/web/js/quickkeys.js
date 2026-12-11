@@ -50,7 +50,7 @@ function pickTarget(title, now, c, apps, opts = {}) {
     if (opts.actions) add('do:controlcenter', T('home.qk_cc'), T('home.qk_over'), 'apps');   // a key's action (TV Home's Quick settings over any app), not for the power-on slot
     if (opts.actions) add('do:voice', T('home.qk_voice'), T('home.qk_voice_sub'), 'apps');   // TV Setup's voice command (needs TV Setup 0.46.1: choosing it asks, see quickKeysDraw)
     for (const p of c.pinsAvail || []) add(p.key, p.title, p.app ? appName(p.app) : '', 'pins');
-    for (const x of c.tilesAvail || []) add(x.key, x.title, T('home.qk_live'), 'tiles');
+    for (const x of c.tilesAvail || []) if (opts.toggle || x.key !== 'tile:dev.tvremote.home/allapps') add(x.key, x.title, T('home.qk_live'), 'tiles');   // "All apps" is no key's target: only for the grid
     items.sort((a, b) => a.label.localeCompare(b.label));
     const sections = [['apps', 'home.qk_apps'], ['pins', 'home.qk_pins'], ['tiles', 'home.qk_tiles']];
     const btn = (it) => {

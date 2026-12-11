@@ -127,8 +127,11 @@ object LiveWidgets {
         List(l.length()) { l.getJSONObject(it).let { o -> Info(o.getString("key"), o.optString("title"), o.optString("kind"), o.optString("layout", "gauge"), o.optString("icon")) } }
     } catch (e: Exception) { emptyList() }
 
+    /** TV Home's own "All apps" tile, offered whatever the providers say (no TV Setup needed); not in [available]: nothing asks a provider for it. */
+    fun own(c: Context) = Info(HomeConfig.ALL_APPS, c.getString(R.string.allapps_title), "", "gauge", "apps")
+
     /** The name to show for [key]: the provider's, else (a live widget set from a phone before the provider was seen) its id. */
-    fun title(c: Context, key: String): String = available(c).firstOrNull { it.key == key }?.title?.takeIf { it.isNotEmpty() } ?: HomeConfig.liveId(key)
+    fun title(c: Context, key: String): String = if (key == HomeConfig.ALL_APPS) c.getString(R.string.allapps_title) else available(c).firstOrNull { it.key == key }?.title?.takeIf { it.isNotEmpty() } ?: HomeConfig.liveId(key)
 
     /** The live widgets that are on the grid (config "tiles"), as live widgets' apps; they show even while their provider is away, saying so. */
     fun apps(c: Context, conf: JSONObject): List<App> {
@@ -143,7 +146,7 @@ object LiveWidgets {
     /** The config the clients read gains: "tilesOk", "tilesAvail" [{key, title, kind, layout}] and "tilesState" ([OK] / [MISSING] / [UNTRUSTED]). */
     fun report(c: Context, conf: JSONObject): JSONObject {
         val l = JSONArray()
-        for (t in available(c)) l.put(JSONObject().put("key", t.key).put("title", t.title).put("kind", t.kind).put("layout", t.layout))
+        for (t in listOf(own(c)) + available(c)) l.put(JSONObject().put("key", t.key).put("title", t.title).put("kind", t.kind).put("layout", t.layout))
         return conf.put("tilesOk", true).put("tilesAvail", l).put("tilesState", status(c))
     }
 

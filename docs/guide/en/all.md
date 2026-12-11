@@ -621,6 +621,7 @@ One panel for all you can pin to the grid, the Play Next row and apps left out a
 | Row in ＋ Add | What it pins |
 | --- | --- |
 | Choose apps… | Apps not on the grid yet |
+| All apps | A tile that opens a list of every app, the ones hidden from the grid too: OK opens one, hold OK adds it to the grid. No TV Setup needed |
 | New folder | One tile holding several apps ([Folders](#home-folders)) |
 | Add a link | A web or YouTube link, or an app's deep link (`app://…`), pasted from your phone ([Pin a link](#home-pin)) |
 | Pin channels, videos | YouTube channels, videos, playlists |

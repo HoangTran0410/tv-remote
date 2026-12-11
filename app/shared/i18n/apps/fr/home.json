@@ -1002,5 +1002,8 @@
   "pf_limits": "Limites…",
   "pf_limits_note": "Réglez les limites dans l’app du téléphone ou de l’ordinateur : onglet Auto, puis choisissez ce profil.",
   "pf_manage": "Gérer les profils…",
-  "pf_chip": "Profil : %s"
+  "pf_chip": "Profil : %s",
+  "allapps_title": "Toutes les applis",
+  "allapps_hint": "Toutes les applis dans une liste",
+  "allapps_note": "OK ouvre une appli. Maintenez OK pour l'ajouter à l'écran d'accueil."
 }

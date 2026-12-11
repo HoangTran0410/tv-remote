@@ -5,6 +5,7 @@ Một bảng cho mọi thứ ghim được lên lưới, kể cả hàng Xem ti�
 | Dòng trong ＋ Thêm | Ghim gì |
 | --- | --- |
 | Chọn app… | App chưa có trên lưới |
+| Tất cả app | Một ô mở danh sách mọi app, kể cả app ẩn khỏi lưới: OK mở app, giữ OK để thêm lên lưới. Không cần TV Setup |
 | Thư mục mới | Một ô gom nhiều app ([Thư mục](home-folders.md)) |
 | Thêm link | Link web, YouTube hoặc deeplink của app (`app://…`), dán từ điện thoại ([Ghim link](home-pin.md)) |
 | Ghim kênh, video | Kênh, video, playlist YouTube |

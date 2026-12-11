@@ -904,5 +904,8 @@
   "pf_limits": "Limits…",
   "pf_limits_note": "Set the limits in the phone or computer app: Auto tab, then choose this profile.",
   "pf_manage": "Manage profiles…",
-  "pf_chip": "Profile: %s"
+  "pf_chip": "Profile: %s",
+  "allapps_title": "All apps",
+  "allapps_hint": "Every app in one list",
+  "allapps_note": "OK opens an app. Hold OK to add it to the home screen."
 }

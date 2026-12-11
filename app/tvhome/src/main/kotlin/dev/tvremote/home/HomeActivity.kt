@@ -1703,10 +1703,11 @@ class HomeActivity : Activity() {
         }
     }
 
-    private fun makeTile(a: App, w: Int) = Tile(this, a, w, a.label, ::dp, ::liveSays, art = if (a.folder) FolderArt.of(this, a.members) else null).apply {
+    private fun makeTile(a: App, w: Int) = Tile(this, a, w, a.label, ::dp, ::liveSays, mark = if (a.allApps) R.drawable.ic_apps else R.drawable.ic_eye_off, art = if (a.folder) FolderArt.of(this, a.members) else null).apply {
         setOnClickListener {
             if (editing) { menu(a); return@setOnClickListener }
             if (a.folder) { openFolder(a); return@setOnClickListener }   // a folder opens its panel: no app, no zoom
+            if (a.allApps) { allApps(); return@setOnClickListener }   // its own list, no app: no zoom
             if (a.live) { pressLive(a); return@setOnClickListener }   // a live widget does its job in place: no app opens, no zoom
             fun go(o: Bundle?) { if (!(if (a.pin != null) Pins.open(this@HomeActivity, a, o) else Apps.launch(this@HomeActivity, a.pkg, o))) { zoom.end(); toast(R.string.no_open) } }
             fun start() { lastOpened = a.pkg; if (!zoom.open(this, ::go)) go(null) }
@@ -2285,6 +2286,7 @@ class HomeActivity : Activity() {
 
     /** What opening the app by its tile does, without the zoom. */
     private fun launch(a: App) {
+        if (a.allApps) { allApps(); return }
         if (a.live) { pressLive(a); return }
         if (a.folder) { openFolder(a); return }
         fun start() { lastOpened = a.pkg; if (!(if (a.pin != null) Pins.open(this, a, null) else Apps.launch(this, a.pkg, null))) toast(R.string.no_open) }
@@ -2883,6 +2885,9 @@ class HomeActivity : Activity() {
         fun top(at: Int) {
             val rows = ArrayList<TvGlass.Item>()
             rows.add(TvGlass.Item(R.drawable.ic_apps, getString(R.string.add_choose), getString(R.string.add_choose_hint, Tiles.hiddenShown(conf, apps.filter { !it.grid }.map { it.pkg }).size), false, false) { open?.dismiss(); open = Picker.show(this, Picker.Mode.CHOOSE, getString(R.string.pk_choose_title)) })
+            (LiveWidgets.own(this)).let { t -> val on = t.key in onGrid   // TV Home's own, no TV Setup needed: a row of its own, "Added" and a press goes to it
+                rows.add(TvGlass.Item(R.drawable.ic_apps, t.title, getString(if (on) R.string.add_have else R.string.allapps_hint), false, false) {
+                    if (on) grid.postDelayed({ tiles().firstOrNull { it.app?.pkg == t.key }?.let { go(it) } }, 200) else addToGrid(t.key, true) }) }
             if (Folders.canCreate(conf)) rows.add(TvGlass.Item(R.drawable.ic_folder_plus, getString(R.string.folder_new), getString(R.string.folder_new_hint), false, false) { open?.dismiss(); newFolder() })
             if (Pins.can(this)) rows.add(TvGlass.Item(R.drawable.ic_link, getString(R.string.add_link), getString(R.string.add_link_hint), false, false) {   // any link: the QR to the paste page (a page, an app's deep link, YouTube)
                 open?.dismiss(); open = Picker.show(this, Picker.Mode.GRID, getString(R.string.add_link), only = "link", paste = true)
@@ -2906,6 +2911,18 @@ class HomeActivity : Activity() {
         open = p.dialog
         if (back != null) p.dialog.setOnCancelListener { back() }       // cancel is Back or a tap outside; a row's dismiss is not
         p.show()
+    }
+
+    /**
+     * The "All apps" tile's list ([Picker.Mode.ALL]): every app TV Home can open, the ones off the grid too. OK opens one through [launch] (the
+     * PIN of a locked app, the zoom's way out), hold OK adds a hidden one to the grid ([addToGrid], behind the layout lock). Nothing here
+     * runs until the tile is pressed, and nothing stays after Back.
+     */
+    private fun allApps() {
+        open?.dismiss()
+        open = Picker.show(this, Picker.Mode.ALL, getString(R.string.allapps_title),
+            onOpen = { p -> ui.post { if (!isDestroyed) launch(p) } },
+            onAdd = { p -> layoutGate { addToGrid(p.pkg, false); toast(R.string.link_added) } })
     }
 
     /** The inputs' menu under the top bar (the list is [Inputs.rows], the Control Center counts the same): the TV's own settings when it lists none. */

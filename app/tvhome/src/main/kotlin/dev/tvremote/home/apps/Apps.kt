@@ -16,11 +16,13 @@ class App(val pkg: String, val orig: String, val info: ActivityInfo?, val pin: A
     val label: String get() = Apps.names[pkg] ?: orig
     val renamed: Boolean get() = Apps.names.containsKey(pkg)
     /** A live widget ([LiveWidgets]) rather than an app: its pkg is "tile:<provider>/<id>", it has no pictures, a press runs its action. */
-    val live: Boolean get() = HomeConfig.isLive(pkg)
+    val live: Boolean get() = HomeConfig.isLive(pkg) && !allApps
+    /** TV Home's own "All apps" tile ([HomeConfig.ALL_APPS]): drawn as an app tile with the apps mark, a press opens the list of every app; nothing polls it. */
+    val allApps: Boolean get() = pkg == HomeConfig.ALL_APPS
     /** A folder ([Folders]): a tile that holds [members] (installed apps' packages); a press opens a panel of them. Its pkg is "folder:<id>". */
     val folder: Boolean get() = HomeConfig.isFolder(pkg)
     /** On the grid by the settings' "tiles" (a live widget, a folder or a shortcut the picker added), not an installed app. */
-    val grid: Boolean get() = live || folder || (pin != null && Target.isPin(pkg))
+    val grid: Boolean get() = live || allApps || folder || (pin != null && Target.isPin(pkg))
     var banner: Drawable? = null
     var icon: Drawable? = null
 
