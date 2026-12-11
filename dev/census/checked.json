@@ -5734,6 +5734,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "f933e5ca12291b653fb04d7d|0.60.1": {
+  "at": "2026-12-11T18:49:08+07:00",
+  "n": 1,
+  "note": "Scene 'Switch input' step: a.selectedOptions on the stepPick button (0c6284bc1); label from textContent now"
+ },
  "fa5d02d9f13f6121886b7727|0.37.0": {
   "at": "2026-11-05T17:16:57+07:00",
   "n": 2,
