@@ -3750,44 +3750,49 @@
   "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
  },
  "a0ef02bfc8edf9bdb3f78d1d|0.51.0": {
-  "at": "2026-12-05T10:20:16+07:00",
+  "at": "2026-12-12T02:08:34+07:00",
   "n": 1,
-  "note": "firmware takes the key filter out (Amlogic t950s generic box, rs allow): not a code fault, clients already say so (keyfix-refused-firmware)"
+  "note": "Amlogic t950s fake-Pixel, rs allow, bound 0, taken out 3x: firmware kind again on 0.61.1, nothing to fix"
  },
  "a0ef02bfc8edf9bdb3f78d1d|0.52.0": {
-  "at": "2026-12-05T10:20:16+07:00",
+  "at": "2026-12-12T02:08:34+07:00",
   "n": 1,
-  "note": "firmware takes the key filter out (Amlogic t950s generic box, rs allow): not a code fault, clients already say so (keyfix-refused-firmware)"
+  "note": "Amlogic t950s fake-Pixel, rs allow, bound 0, taken out 3x: firmware kind again on 0.61.1, nothing to fix"
  },
  "a0ef02bfc8edf9bdb3f78d1d|0.53.0": {
-  "at": "2026-12-05T10:20:16+07:00",
+  "at": "2026-12-12T02:08:34+07:00",
   "n": 1,
-  "note": "firmware takes the key filter out (Amlogic t950s generic box, rs allow): not a code fault, clients already say so (keyfix-refused-firmware)"
+  "note": "Amlogic t950s fake-Pixel, rs allow, bound 0, taken out 3x: firmware kind again on 0.61.1, nothing to fix"
  },
  "a0ef02bfc8edf9bdb3f78d1d|0.53.1": {
-  "at": "2026-12-05T10:20:16+07:00",
+  "at": "2026-12-12T02:08:34+07:00",
   "n": 1,
-  "note": "firmware takes the key filter out (Amlogic t950s generic box, rs allow): not a code fault, clients already say so (keyfix-refused-firmware)"
+  "note": "Amlogic t950s fake-Pixel, rs allow, bound 0, taken out 3x: firmware kind again on 0.61.1, nothing to fix"
  },
  "a0ef02bfc8edf9bdb3f78d1d|0.55.0": {
-  "at": "2026-12-05T10:20:16+07:00",
+  "at": "2026-12-12T02:08:34+07:00",
   "n": 1,
-  "note": "firmware takes the key filter out (Amlogic t950s generic box, rs allow): not a code fault, clients already say so (keyfix-refused-firmware)"
+  "note": "Amlogic t950s fake-Pixel, rs allow, bound 0, taken out 3x: firmware kind again on 0.61.1, nothing to fix"
  },
  "a0ef02bfc8edf9bdb3f78d1d|0.56.0": {
-  "at": "2026-12-05T10:20:16+07:00",
+  "at": "2026-12-12T02:08:34+07:00",
   "n": 1,
-  "note": "firmware takes the key filter out (Amlogic t950s generic box, rs allow): not a code fault, clients already say so (keyfix-refused-firmware)"
+  "note": "Amlogic t950s fake-Pixel, rs allow, bound 0, taken out 3x: firmware kind again on 0.61.1, nothing to fix"
  },
  "a0ef02bfc8edf9bdb3f78d1d|0.57.0": {
-  "at": "2026-12-05T10:20:16+07:00",
+  "at": "2026-12-12T02:08:34+07:00",
   "n": 1,
-  "note": "firmware takes the key filter out (Amlogic t950s generic box, rs allow): not a code fault, clients already say so (keyfix-refused-firmware)"
+  "note": "Amlogic t950s fake-Pixel, rs allow, bound 0, taken out 3x: firmware kind again on 0.61.1, nothing to fix"
  },
  "a0ef02bfc8edf9bdb3f78d1d|0.59.0": {
-  "at": "2026-12-05T10:20:16+07:00",
+  "at": "2026-12-12T02:08:34+07:00",
   "n": 1,
-  "note": "firmware takes the key filter out (Amlogic t950s generic box, rs allow): not a code fault, clients already say so (keyfix-refused-firmware)"
+  "note": "Amlogic t950s fake-Pixel, rs allow, bound 0, taken out 3x: firmware kind again on 0.61.1, nothing to fix"
+ },
+ "a0ef02bfc8edf9bdb3f78d1d|0.61.1": {
+  "at": "2026-12-12T02:08:34+07:00",
+  "n": 1,
+  "note": "Amlogic t950s fake-Pixel, rs allow, bound 0, taken out 3x: firmware kind again on 0.61.1, nothing to fix"
  },
  "a11df287c4b27a276b8f644e|0.27.0": {
   "at": "2026-11-02T22:17:48+07:00",
