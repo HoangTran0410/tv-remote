@@ -1463,6 +1463,7 @@ Cannot connect? The app checks by itself in under 4 seconds and gives **one conc
 | ADB is on, but it does not let this app in | Tap **🔄 Try again**. Still no: restart the TV (unplug it for 10 seconds); if it asks, tick “Always allow”, choose OK. |
 | The TV's ADB keeps stopping by itself | Restart the TV (unplug it for 10 seconds). Still the same: turn “USB debugging” off and on in Developer options. Keys still work. |
 | This device is on another network than the TV | Join the TV's own Wi-Fi, not a guest network or mobile data. |
+| That is your Wi-Fi router's address, not the TV's | Find the TV's own address on the TV: Settings → Network → your Wi-Fi (it looks like 192.168.1.xx), or let the app find the TV on the first screen. |
 | This device is not on Wi-Fi | Turn Wi-Fi on. |
 | Tailscale is off on this device | Turn Tailscale on, then try again. |
 | A VPN is in the way | In the VPN app allow the local network (LAN), or turn the VPN off. |

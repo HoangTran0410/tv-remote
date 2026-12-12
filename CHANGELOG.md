@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- The self-check says plainly when the address typed is the Wi-Fi router (it answers DNS on port 53, a TV never does), with where to find the TV's own address, instead of "off" or "no Wi-Fi".
 - Scenes: adding a "Switch input" step no longer fails with an error (the input list became a button and was still read as a list).
 - TV Home: an **All apps** tile, added from ＋ Add (no TV Setup needed). OK opens a list of every app, the ones hidden from the grid too (a limited profile sees only what it allows); OK opens one, hold OK adds a hidden one to the grid. Nothing runs while the tile is not on the grid.
 

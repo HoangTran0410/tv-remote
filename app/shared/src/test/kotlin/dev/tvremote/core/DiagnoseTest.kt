@@ -14,12 +14,23 @@ class DiagnoseTest {
     private val A = Remote.Kind.ANDROID
 
     private fun facts(kind: String = A, open: List<Int> = emptyList(), refused: List<Int> = emptyList(), net: Net = Net.OK, vpn: Boolean = false,
-                      adb: String? = null, tls: Boolean = false, moved: Diagnose.Found? = null, ip: String = "192.168.1.20", adbd: String = ""): Diagnose.Facts {
+                      adb: String? = null, tls: Boolean = false, moved: Diagnose.Found? = null, ip: String = "192.168.1.20", adbd: String = "", dns: Boolean = false): Diagnose.Facts {
         val ports = Diagnose.ports(kind).associateWith { if (it in open) Port.OPEN else if (it in refused) Port.REFUSED else Port.SILENT }
-        return Diagnose.Facts(kind, ip, ports, net, vpn, adb, tls, moved, adbd = adbd)
+        return Diagnose.Facts(kind, ip, ports, net, vpn, adb, tls, moved, adbd = adbd, dns = dns)
     }
 
     private fun check(want: String, f: Diagnose.Facts) = assertEquals(want, Diagnose.decide(f))
+
+    @Test fun routerAddress() {
+        // support 40638991: 192.168.1.254 is the Wi-Fi router; it refuses every TV port and answers DNS
+        check(Diagnose.ROUTER, facts(refused = listOf(5555, 6466), dns = true, ip = "192.168.1.254"))
+        check(Diagnose.ROUTER, facts(dns = true, net = Net.NONE))
+        check(Diagnose.ROUTER, facts(kind = Remote.Kind.LG, dns = true))
+        check(Diagnose.OFF, facts(dns = false))                               // a TV has no DNS server: unchanged
+        check(Diagnose.CLOSED, facts(refused = listOf(5555)))
+        check(Diagnose.UP, facts(open = listOf(5555, 6466, 6467), dns = true)) // a TV answering wins over a stray 53
+        assertTrue(Diagnose.CODES.contains(Diagnose.ROUTER))
+    }
 
     @Test fun androidTvTable() {
         check(Diagnose.UP, facts(open = listOf(5555, 6466, 6467)))

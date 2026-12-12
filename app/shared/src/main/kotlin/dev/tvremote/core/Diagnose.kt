@@ -48,7 +48,8 @@ object Diagnose {
 
     /** What was seen; [moved] only once the search for a new address was made. */
     class Facts(val kind: String, val ip: String, val ports: Map<Int, Port>, val net: Net, val vpn: Boolean, val adb: String?,
-                val tls: Boolean = false, val moved: Found? = null, val wireless: Boolean = false, val brand: String = "", val adbd: String = "") {
+                val tls: Boolean = false, val moved: Found? = null, val wireless: Boolean = false, val brand: String = "", val adbd: String = "",
+                val dns: Boolean = false) {
         val open get() = ports.filterValues { it == Port.OPEN }.keys
         val alive get() = ports.values.any { it != Port.SILENT }
         val home get() = Lan.home(ip) != null
@@ -58,6 +59,7 @@ object Diagnose {
     class Result(val code: String, val ip: String, val kind: String, val found: Found?, val checks: List<Check>, val ms: Long, val brand: String = "")
 
     const val CLOCK = "clock"                  // the TV answers but its date is wrong: TLS refuses
+    const val ROUTER = "router"                // nothing of a TV answers, but TCP 53 (DNS) does: the Wi-Fi router, which a TV never is (support 40638991)
     const val NO_WIFI = "no_wifi"              // this device is on no local network
     const val OTHER_NET = "other_net"          // ... or on another one than the TV's
     const val TAILSCALE = "tailscale"          // a 100.x address and this device's Tailscale is off
@@ -73,10 +75,11 @@ object Diagnose {
     const val VPN = "vpn"                      // nothing answers and a VPN is carrying the traffic
     const val OFF = "off"                      // nothing answers: off, asleep, or another address
     const val SETUP_OFF = "setup_off"          // a Fire TV whose setup never finished: Home and Alexa keys do nothing (checked while ADB is up)
-    val CODES = listOf(SETUP_OFF, CLOCK, NO_WIFI, OTHER_NET, TAILSCALE, ALLOW, WIRELESS, ADB_CRASH, ADB_OFF, ADB_STUCK, REMOTE_OFF, UP, CLOSED, MOVED, VPN, OFF)
+    val CODES = listOf(SETUP_OFF, CLOCK, ROUTER, NO_WIFI, OTHER_NET, TAILSCALE, ALLOW, WIRELESS, ADB_CRASH, ADB_OFF, ADB_STUCK, REMOTE_OFF, UP, CLOSED, MOVED, VPN, OFF)
 
     const val ADB = dev.tvremote.core.adb.AdbPort.CLASSIC
     private const val SETUP = 8765
+    private const val DNS = 53
 
     /** The ports worth asking, by kind: the remote service(s), then what only an Android TV has (ADB and TV Setup). */
     fun ports(kind: String): List<Int> = when (kind) {
@@ -97,6 +100,7 @@ object Diagnose {
         val android = f.kind == Remote.Kind.ANDROID
         if (f.tls && open.isNotEmpty()) return CLOCK
         if (open.isEmpty()) {
+            if (f.dns) return ROUTER                              // first: it answers, so the net cannot be "none" or "other"; a router refuses TV ports, which is not a dozing TV
             when (f.net) { Net.NONE -> return NO_WIFI; Net.OTHER -> return OTHER_NET; Net.TAILSCALE_OFF -> return TAILSCALE; else -> {} }
             if (f.wireless && android) return WIRELESS            // 5555 is closed, so "alive" would call it a dozing TV
             if (f.alive) return CLOSED
@@ -138,7 +142,7 @@ object Diagnose {
         WIRELESS -> listOf("wireless", "retry")
         ADB_OFF -> listOf("adbhelp", "retry")
         MOVED -> listOf("use", "retry")
-        OFF, CLOSED, VPN -> listOf("retry", "scan")
+        OFF, CLOSED, VPN, ROUTER -> listOf("retry", "scan")
         CLOCK -> listOf("retry")
         else -> listOf("retry")
     }
@@ -152,6 +156,8 @@ object Diagnose {
                 t("diagnose_kt.setup_off_fix")
             CLOCK -> t("diagnose_kt.tv_s_date_time") to
                 t("diagnose_kt.tv_answers_but_secure")
+            ROUTER -> t("diagnose_kt.router_title") to
+                t("diagnose_kt.router_fix")
             NO_WIFI -> t("diagnose_kt.device_not_wi_fi") to
                 t("diagnose_kt.turn_wi_fi_join")
             OTHER_NET -> t("diagnose_kt.device_another_network_than") to
@@ -212,6 +218,7 @@ object Diagnose {
             f.alive -> t("diagnose_kt.tv_network_but_its")
             else -> t("diagnose_kt.nothing_answers_at", "ip" to f.ip)
         }))
+        if (f.dns) out.add(Check("router", false, t("diagnose_kt.router_note", "ip" to f.ip)))
         if (f.wireless) out.add(Check("wireless", true, t("diagnose_kt.wireless_found")))
         if (f.vpn) out.add(Check("vpn", !(f.home && open.isEmpty()), t("diagnose_kt.vpn")))
         if (f.adb in listOf("ready", "unauthorized", "waiting", "offline", "closed")) out.add(Check("adb", f.adb == "ready", t("diagnose_kt.app_s_adb", "adb" to f.adb)))
@@ -227,7 +234,7 @@ object Diagnose {
     fun run(probe: Probe, ip: String, kind: String, name: String, err: String, lang: String): Result {
         val start = System.currentTimeMillis()
         val ports = ports(kind)
-        val pool = Executors.newFixedThreadPool(ports.size + 4) { Thread(it, "diagnose").apply { isDaemon = true } }
+        val pool = Executors.newFixedThreadPool(ports.size + 5) { Thread(it, "diagnose").apply { isDaemon = true } }
         try {
             val open = ports.associateWith { p -> pool.submit(Callable { probe.port(ip, p, Real.PORT_MS) }) }
             val net = pool.submit(Callable { probe.net(ip) })
@@ -237,14 +244,15 @@ object Diagnose {
             val wl = pool.submit(Callable { android && probe.wireless(ip) })
             val mk = pool.submit(Callable { if (android) probe.maker(ip) else "" })
             val dd = pool.submit(Callable { if (android) probe.adbd(ip) else "" })
+            val dns = pool.submit(Callable { probe.port(ip, DNS, Real.PORT_MS) == Port.OPEN })   // a TV runs no DNS server; every home router does
             fun <T> get(f: java.util.concurrent.Future<T>, or: T): T = try { f.get(Real.PORT_MS + 700L, TimeUnit.MILLISECONDS) } catch (e: Exception) { or }
             var f = Facts(kind, ip, open.mapValues { get(it.value, Port.SILENT) }, get(net, Net.NA), get(vpn, false), get(adb, null), clockError(err),
-                wireless = get(wl, false), brand = (name + " " + get(mk, "")).trim(), adbd = get(dd, ""))
+                wireless = get(wl, false), brand = (name + " " + get(mk, "")).trim(), adbd = get(dd, ""), dns = get(dns, false))
             var code = decide(f)
             var moved: Found? = null
             if ((code == OFF || code == VPN) && name.isNotBlank()) {
                 moved = try { probe.find(kind, name, ip) } catch (e: Exception) { null }
-                if (moved != null) { f = Facts(kind, ip, f.ports, f.net, f.vpn, f.adb, f.tls, moved, f.wireless, f.brand, f.adbd); code = decide(f) }
+                if (moved != null) { f = Facts(kind, ip, f.ports, f.net, f.vpn, f.adb, f.tls, moved, f.wireless, f.brand, f.adbd, f.dns); code = decide(f) }
             }
             val cs = checks(f, code, lang)
             return Result(code, ip, kind, moved, cs, System.currentTimeMillis() - start, f.brand).also { WireLog.all.add("·", "diagnose $ip $kind -> $code (${it.ms} ms)") }

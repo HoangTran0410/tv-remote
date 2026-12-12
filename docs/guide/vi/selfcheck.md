@@ -12,6 +12,7 @@ Không kết nối được? App tự kiểm tra trong chưa đầy 4 giây rồ
 | ADB đang bật nhưng không cho app vào | Bấm **🔄 Thử lại**. Vẫn không được thì khởi động lại TV (rút điện 10 giây); TV hỏi thì tích “Luôn cho phép”, chọn OK. |
 | ADB của TV cứ tự dừng | Khởi động lại TV (rút điện 10 giây). Vẫn vậy: tắt rồi bật lại “Gỡ lỗi USB” trong Tùy chọn nhà phát triển. Phím vẫn bấm được. |
 | Máy này đang ở mạng khác với TV | Nối vào đúng Wi-Fi của TV, không phải mạng khách hay 4G. |
+| Đây là địa chỉ của bộ phát Wi-Fi, không phải TV | Xem địa chỉ của chính TV: trên TV vào Cài đặt → Mạng → Wi-Fi đang dùng (dạng 192.168.1.xx), hoặc để app tự tìm TV ở màn hình đầu. |
 | Máy này chưa vào Wi-Fi | Bật Wi-Fi. |
 | Tailscale đang tắt trên máy này | Bật Tailscale rồi thử lại. |
 | VPN đang chặn đường tới TV | Trong app VPN bật cho phép mạng LAN (Local network), hoặc tắt VPN. |
