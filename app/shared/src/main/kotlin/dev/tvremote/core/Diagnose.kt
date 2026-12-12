@@ -100,7 +100,7 @@ object Diagnose {
         val android = f.kind == Remote.Kind.ANDROID
         if (f.tls && open.isNotEmpty()) return CLOCK
         if (open.isEmpty()) {
-            if (f.dns) return ROUTER                              // first: it answers, so the net cannot be "none" or "other"; a router refuses TV ports, which is not a dozing TV
+            if (f.dns && f.home) return ROUTER                    // a LAN address only (8.8.8.8 answers on 53 too); first: it answers, so the net cannot be "none" or "other"; a router refuses TV ports, which is not a dozing TV
             when (f.net) { Net.NONE -> return NO_WIFI; Net.OTHER -> return OTHER_NET; Net.TAILSCALE_OFF -> return TAILSCALE; else -> {} }
             if (f.wireless && android) return WIRELESS            // 5555 is closed, so "alive" would call it a dozing TV
             if (f.alive) return CLOSED
@@ -218,7 +218,7 @@ object Diagnose {
             f.alive -> t("diagnose_kt.tv_network_but_its")
             else -> t("diagnose_kt.nothing_answers_at", "ip" to f.ip)
         }))
-        if (f.dns) out.add(Check("router", false, t("diagnose_kt.router_note", "ip" to f.ip)))
+        if (f.dns && f.home) out.add(Check("router", false, t("diagnose_kt.router_note", "ip" to f.ip)))
         if (f.wireless) out.add(Check("wireless", true, t("diagnose_kt.wireless_found")))
         if (f.vpn) out.add(Check("vpn", !(f.home && open.isEmpty()), t("diagnose_kt.vpn")))
         if (f.adb in listOf("ready", "unauthorized", "waiting", "offline", "closed")) out.add(Check("adb", f.adb == "ready", t("diagnose_kt.app_s_adb", "adb" to f.adb)))
