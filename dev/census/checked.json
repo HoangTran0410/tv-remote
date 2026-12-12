@@ -519,6 +519,11 @@
   "n": 2,
   "note": "TCL Smart TV (C06/G06/G10/G13, a11-14), 6 installs: 5555 open, the 'Allow USB debugging?' question was not answered on the TV; health report, nothing to fix"
  },
+ "14af966bdd502700e939ffb2|0.55.0": {
+  "at": "2026-12-12T10:23:40+07:00",
+  "n": 1,
+  "note": "DeadSystemException: system_server died on the FPT box (KeyFix.can checkPermission); the whole app dies with the system, nothing to fix"
+ },
  "1503103843d16ccc2d0cdb5b|0.47.0": {
   "at": "2026-11-11T06:02:16+07:00",
   "n": 1,
