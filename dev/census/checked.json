@@ -3545,19 +3545,24 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout), not a code fault"
  },
  "9101c2e863afb4d0d2887a50|0.57.0": {
-  "at": "2026-12-08T20:07:37+07:00",
+  "at": "2026-12-12T18:34:15+07:00",
   "n": 1,
-  "note": "HY320 fake ADT-3 sdk 34 again on 0.60.2: firmware takes the add-on's a11y service out (rs allow); clients already say so, nothing to fix"
+  "note": "HY320 projector fake ADT-3 sdk 34: known kind again on 0.61.1, nothing to fix"
  },
  "9101c2e863afb4d0d2887a50|0.58.0": {
-  "at": "2026-12-08T20:07:37+07:00",
+  "at": "2026-12-12T18:34:15+07:00",
   "n": 1,
-  "note": "HY320 fake ADT-3 sdk 34 again on 0.60.2: firmware takes the add-on's a11y service out (rs allow); clients already say so, nothing to fix"
+  "note": "HY320 projector fake ADT-3 sdk 34: known kind again on 0.61.1, nothing to fix"
  },
  "9101c2e863afb4d0d2887a50|0.60.2": {
-  "at": "2026-12-08T20:07:37+07:00",
+  "at": "2026-12-12T18:34:15+07:00",
   "n": 1,
-  "note": "HY320 fake ADT-3 sdk 34 again on 0.60.2: firmware takes the add-on's a11y service out (rs allow); clients already say so, nothing to fix"
+  "note": "HY320 projector fake ADT-3 sdk 34: known kind again on 0.61.1, nothing to fix"
+ },
+ "9101c2e863afb4d0d2887a50|0.61.1": {
+  "at": "2026-12-12T18:34:15+07:00",
+  "n": 1,
+  "note": "HY320 projector fake ADT-3 sdk 34: known kind again on 0.61.1, nothing to fix"
  },
  "91a5ee662f21120ec67e968e|0.30.0": {
   "at": "2026-11-16T01:02:34+07:00",
