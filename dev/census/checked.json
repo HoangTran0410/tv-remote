@@ -4839,6 +4839,11 @@
   "n": 1,
   "note": "AdbReport: ADB not linked on the user's TV (debugging off / refused / not paired), not a code fault"
  },
+ "ced1e3d1881839a032fe7b4c|0.61.1": {
+  "at": "2026-12-12T18:05:06+07:00",
+  "n": 1,
+  "note": "Sony BRAVIA BF1 sdk 31: add-on stopped: stopped kind (like BRAVIA VH2), nothing to fix"
+ },
  "cedafe90cec01d6382f4d473|0.26.2": {
   "at": "2026-11-05T21:24:10+07:00",
   "n": 1,
