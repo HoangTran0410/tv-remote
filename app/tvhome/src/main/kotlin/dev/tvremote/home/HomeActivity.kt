@@ -1752,6 +1752,7 @@ class HomeActivity : Activity() {
             if (head.translationY != y && !(on && y == 0f && head.alpha < 1f)) {   // at the top during enter()'s slide in: the slide owns it
                 col.on = on && y > 0
                 head.translationY = y; col.invalidate()              // the cut follows the scroll: the column's drawing is made again
+                scroll.invalidate()                                   // and the scroll's own, this frame: its offset is drawn a frame late otherwise (scrollTo only posts it), the row jumped 5 px at each step's start (the user, 2026-12-12)
                 glassAt?.let { if (it === headLeft || it is BarBtn) glassTo(it, false) }   // the pane was placed mid-glide (Up pressed twice): follow the row
             }
         }
