@@ -987,10 +987,11 @@ class MainActivity : Activity() {
 
     /** On this TV: opened. Not yet: install it (and for TV Home with ADB, make it the home screen too). */
     /** OK on a banner: its menu, as TV Setup's own (the user, 2026-11-03: not straight into the app). Open, update, its own automatic
-     *  updates and remove; TV Home adds "make it the home screen". TV Setup Voice has its own screen ([VoiceActivity]). */
+     *  updates and remove; TV Home adds "make it the home screen". TV Setup Voice not yet installed: its own screen ([VoiceActivity]). */
     private fun ecoPress(e: Eco) {
         if (e.app === SELF) return updateMenu()                    // this very app: its own update path (ADB script, or Android's installer)
-        if (e.app.pkg == VOICE.pkg) { ecoOpen(e); return }            // TV Setup Voice: installed from its screen, which also makes it the mic's
+        if (e.app.pkg == VOICE.pkg && !e.on) { ecoOpen(e); return }   // TV Setup Voice, not yet here: installed from its screen, which also makes it the mic's
+        // here: the same menu as the others (an old copy had no way to be updated, the user 2026-12-12); Open = its screen, no Remove (its screen removes a language and puts the mic back)
         if (busy) return
         val items = mutableListOf<TvUi.Item>()
         if (!e.on) items += TvUi.Item(R.drawable.ic_download, T("eco.get", "name" to e.app.name), { e.sub }) { ecoInstall(e) }
@@ -1008,7 +1009,7 @@ class MainActivity : Activity() {
             items += TvUi.Item(R.drawable.ic_home, T("eco.home_set"), { T("eco.home_set_sub") }) { chooseLauncher(dev.tvremote.home.HomeConfig.PKG) }
         if (e.app.pkg == dev.tvremote.home.HomeConfig.PKG && e.on && adb != null && !isHome(e.app.pkg))
             items += TvUi.Item(R.drawable.ic_home, T("eco.home_make"), { T("eco.home_set_sub") }) { chooseLauncher(dev.tvremote.home.HomeConfig.PKG) }
-        if (e.on) items += TvUi.Item(R.drawable.ic_trash, T("eco.remove", "name" to e.app.name)) { ecoRemove(e) }
+        if (e.on && e.app.pkg != VOICE.pkg) items += TvUi.Item(R.drawable.ic_trash, T("eco.remove", "name" to e.app.name)) { ecoRemove(e) }
         menu(e.app.name + if (e.on) " " + e.version else "", items)
     }
 

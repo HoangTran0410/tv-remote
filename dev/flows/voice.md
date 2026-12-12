@@ -110,6 +110,13 @@ is still poor in real use, the next step is Google's recognizer for searches onl
 | hold the tile → "voice" | opens `VoiceActivity`: rows Language (+ Remove, asks first) and Listen for (commands only / + free speech); buttons: switch back, Close |
 | an older TV Setup (no `mic_engine` in its answer) | the tile stays the old on/off of `mic` |
 
+## TV Setup's main screen: the TV Setup Voice banner (`MainActivity.ecoPress`)
+
+| Case | OK on the banner |
+|---|---|
+| the add-on (the language in use) not on the TV | opens `VoiceActivity` (Install and use / Later), as the mic tile does |
+| on the TV | the menu every banner has: Open (= `VoiceActivity`), Update to vX / Update now (`ecoInstall`: `VoiceAddon.install` of `MicVoice.lang`, over ADB, else Android's installer), Automatic updates; no Remove (`VoiceActivity` removes a language and puts the mic back). Before 2026-12-12 it always opened `VoiceActivity`: an old copy could not be updated from here |
+
 TV Setup's More TV apps row also shows TV Setup Voice (not in `Bundle.apps`, which installs by itself): OK opens `VoiceActivity`.
 
 ## Which app "search" and "YouTube" mean, and a scene's own phrases (`Voice.Prefs`, `Scenes.sayings`)
