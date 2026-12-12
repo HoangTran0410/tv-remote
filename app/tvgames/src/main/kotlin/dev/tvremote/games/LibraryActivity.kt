@@ -35,6 +35,7 @@ import dev.tvremote.tvui.menuButton
 import dev.tvremote.tvui.panel
 import dev.tvremote.tvui.pill
 import dev.tvremote.tvui.pillText
+import dev.tvremote.tvui.rows
 import dev.tvremote.tvui.scrim
 import dev.tvremote.tvui.withIcon
 import dev.tvremote.update.Release
@@ -663,7 +664,8 @@ class LibraryActivity : ComponentActivity() {
         var first: View? = null
         val v = scrim(panel(title).apply {
                 extra?.invoke(this)
-                entries.forEachIndexed { n, (t, f) -> addView(menuButton(t, 420, 52, 20f) { f() }.also { b -> if (n == focusIndex) first = b; b.withIcon(icons.getOrNull(n)) }) }
+                val (sv, col) = rows(); addView(sv)                      // a long list (languages) scrolls inside the panel
+                entries.forEachIndexed { n, (t, f) -> col.addView(menuButton(t, 420, 52, 20f) { f() }.also { b -> if (n == focusIndex) first = b; b.withIcon(icons.getOrNull(n)) }) }
                 if (close) addView(menuButton(getString(R.string.close), 420, 52, 20f) { closeOverlay() }.also { if (first == null) first = it; it.withIcon(R.drawable.ic_close) })
             })
         overlay = v

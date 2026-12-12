@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- TV Games: the language list (and any long menu) scrolls to the focused row, and the D-pad stays inside the menu instead of moving the library behind it.
 - TV Setup: OK on the TV Setup Voice banner, once it is installed, opens the same menu as the other apps (Open, Update, Automatic updates); before it always opened the Voice screen, so an old copy could not be updated there.
 - The self-check says plainly when the address typed is the Wi-Fi router (it answers DNS on port 53, a TV never does), with where to find the TV's own address, instead of "off" or "no Wi-Fi".
 - Scenes: adding a "Switch input" step no longer fails with an error (the input list became a button and was still read as a list).

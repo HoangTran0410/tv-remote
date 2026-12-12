@@ -372,9 +372,29 @@ fun Context.heading(text: String) = label(text, TvUi.SP_PANEL_HEAD, TvUi.TEXT).a
 }
 
 /** The screen under a panel: dimmed, the game or the library still seen behind (a dark game hid a dark card on no scrim). */
-fun Context.scrim(child: View) = FrameLayout(this).apply {
+fun Context.scrim(child: View): FrameLayout = object : FrameLayout(this) {
+    // the D-pad stays on the panel: past its last row Android found the screen behind it (the user, 2026-12-12: focus left the
+    // language list and scrolled the library instead)
+    override fun focusSearch(focused: View?, direction: Int): View? {
+        val n = super.focusSearch(focused, direction)
+        var p: View? = n
+        while (p != null && p !== this) p = p.parent as? View
+        return if (p === this) n else focused
+    }
+}.apply {
     setBackgroundColor(TvUi.SCRIM); isClickable = true
     addView(child, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+}
+
+/** A panel's rows that scroll when taller than [maxFrac] of the screen (fifteen languages on a 720p TV): TvScroll brings the
+ *  focused row into view by itself. */
+fun Context.rows(maxFrac: Float = 0.62f): Pair<TvScroll, LinearLayout> {
+    val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+    val cap = (resources.displayMetrics.heightPixels * maxFrac).toInt()
+    val sv = object : TvScroll(this) {                         // the focused row in the middle, rows beyond it seen
+        override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, View.MeasureSpec.makeMeasureSpec(cap, View.MeasureSpec.AT_MOST))
+    }.apply { isVerticalScrollBarEnabled = false; isFillViewport = false; clipToPadding = false; addView(col) }
+    return sv to col
 }
 
 /** A big focusable menu button: dark, white edge + light fill under focus. */
