@@ -1609,6 +1609,11 @@
   "n": 1,
   "note": "launcher picker: Play link opened with adb.shell on the click thread; moved to a Thread (next release)"
  },
+ "43627e21321708400d72dc38|0.61.2": {
+  "at": "2026-12-14T03:37:27+07:00",
+  "n": 1,
+  "note": "Fire TV AFTSSS: Amazon blocks local ADB (known since 2024); the shipped message says so, nothing to fix"
+ },
  "43698fd30ec8d059eadf6932|0.38.4": {
   "at": "2026-11-03T03:42:51+07:00",
   "n": 1,
