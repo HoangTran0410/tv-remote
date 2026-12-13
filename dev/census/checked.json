@@ -3674,6 +3674,16 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "97eefb38bbd69a1eff83d472|0.55.0": {
+  "at": "2026-12-13T16:39:54+07:00",
+  "n": 1,
+  "note": "WINBOX-PRO sdk 29 again on 0.58.0: taken out 3x, rs -, bound 0; firmware kind, nothing to fix"
+ },
+ "97eefb38bbd69a1eff83d472|0.58.0": {
+  "at": "2026-12-13T16:39:54+07:00",
+  "n": 1,
+  "note": "WINBOX-PRO sdk 29 again on 0.58.0: taken out 3x, rs -, bound 0; firmware kind, nothing to fix"
+ },
  "98e4a5508c52307f590d62a1|0.45.0": {
   "at": "2026-11-06T06:05:57+07:00",
   "n": 1,
