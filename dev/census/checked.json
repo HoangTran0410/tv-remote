@@ -780,49 +780,54 @@
   "note": "fixed in 314c0f33 (Adb ArrayList(streams.values))"
  },
  "1eb7f68a7d1e7939564c3332|0.47.0": {
-  "at": "2026-12-13T08:09:45+07:00",
+  "at": "2026-12-13T20:42:54+07:00",
   "n": 1,
-  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.61.1: taken out 3x, bound 0; firmware kind, nothing to fix"
+  "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.52.0": {
-  "at": "2026-12-13T08:09:45+07:00",
+  "at": "2026-12-13T20:42:54+07:00",
   "n": 1,
-  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.61.1: taken out 3x, bound 0; firmware kind, nothing to fix"
+  "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.53.1": {
-  "at": "2026-12-13T08:09:45+07:00",
+  "at": "2026-12-13T20:42:54+07:00",
   "n": 1,
-  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.61.1: taken out 3x, bound 0; firmware kind, nothing to fix"
+  "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.56.0": {
-  "at": "2026-12-13T08:09:45+07:00",
+  "at": "2026-12-13T20:42:54+07:00",
   "n": 1,
-  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.61.1: taken out 3x, bound 0; firmware kind, nothing to fix"
+  "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.58.0": {
-  "at": "2026-12-13T08:09:45+07:00",
+  "at": "2026-12-13T20:42:54+07:00",
   "n": 1,
-  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.61.1: taken out 3x, bound 0; firmware kind, nothing to fix"
+  "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.59.0": {
-  "at": "2026-12-13T08:09:45+07:00",
+  "at": "2026-12-13T20:42:54+07:00",
   "n": 1,
-  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.61.1: taken out 3x, bound 0; firmware kind, nothing to fix"
+  "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.60.0": {
-  "at": "2026-12-13T08:09:45+07:00",
+  "at": "2026-12-13T20:42:54+07:00",
   "n": 1,
-  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.61.1: taken out 3x, bound 0; firmware kind, nothing to fix"
+  "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.60.2": {
-  "at": "2026-12-13T08:09:45+07:00",
+  "at": "2026-12-13T20:42:54+07:00",
   "n": 1,
-  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.61.1: taken out 3x, bound 0; firmware kind, nothing to fix"
+  "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.61.1": {
-  "at": "2026-12-13T08:09:45+07:00",
+  "at": "2026-12-13T20:42:54+07:00",
   "n": 1,
-  "note": "IP STATION Allwinner sun50iw9p1 sdk 31 again on 0.61.1: taken out 3x, bound 0; firmware kind, nothing to fix"
+  "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
+ },
+ "1eb7f68a7d1e7939564c3332|0.61.2": {
+  "at": "2026-12-13T20:42:54+07:00",
+  "n": 1,
+  "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
  },
  "1f8c0db4990440774c96c908|0.57.0": {
   "at": "2026-12-04T18:27:56+07:00",
