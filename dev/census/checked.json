@@ -5205,14 +5205,14 @@
   "note": "HiSilicon Hi3751V553 'Smart' sdk 34 on 0.60.2: add-on stopped, others 4, rs allow: stopped/operator kind (memory keyfix-refused-firmware), nothing to fix"
  },
  "defef3515cb89aabff4263f5|0.26.2": {
-  "at": "2026-11-02T22:17:48+07:00",
+  "at": "2026-12-15T00:53:36+07:00",
   "n": 2,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+  "note": "Old TV Setup 0.26.3 on Fire TV AFTMM 7.1: ThreadLocal.withInitial (API 26), fixed since (Telegram.kt initialValue); TV not updated"
  },
  "defef3515cb89aabff4263f5|0.26.3": {
-  "at": "2026-11-02T22:17:48+07:00",
-  "n": 3,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+  "at": "2026-12-15T00:53:36+07:00",
+  "n": 4,
+  "note": "Old TV Setup 0.26.3 on Fire TV AFTMM 7.1: ThreadLocal.withInitial (API 26), fixed since (Telegram.kt initialValue); TV not updated"
  },
  "dfc28007278d921d44ba5c2f|0.32.1": {
   "at": "2026-10-29T17:19:51+07:00",
