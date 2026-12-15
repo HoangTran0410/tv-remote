@@ -213,7 +213,7 @@ class VidaaTest {
         assertEquals("Hisense TV", v.model); assertEquals("E4:3B:C9:57:F1:4F", v.mac)
         assertEquals(listOf("E4:3B:C9:57:F1:4F", "E8:51:77:EC:98:1C"), v.macs)
         val file = File(dir, "vidaa-127.0.0.1.json")
-        waitFor { file.readText().contains("E8:51:77:EC:98:1C") }
+        waitFor { file.readText().contains("E8:51:77:EC:98:1C") && file.readText().contains("\"upnp_macs\":true") }
         assertTrue(file.readText().contains("\"mac\":\"E4:3B:C9:57:F1:4F\""))   // the single value old versions read stays
         v.close()
         val port = ServerSocket(0).use { it.localPort }               // standby: a packet to each interface

@@ -670,7 +670,7 @@ class Server(private val repo: File, private val keys: File, private val pass: P
         val st = if (native(s)) "none" else settled(s)
         val o = JSONObject().put("host", s.host).put("adb", JSONObject().put("state", st)).put("remote", s.state()).put("saved", saved.find(s.host) ?: JSONObject.NULL)
         if (st == "ready") try { val i = tvInfoCached(s); for (k in i.keys()) o.put(k, i.get(k)) } catch (e: IOException) { }
-        if (native(s)) s.atv?.let { a -> o.put("model", a.model).put("mac", a.macs.joinToString(",")) }
+        if (native(s)) s.atv?.let { a -> o.put("model", a.model).put("mac", a.macs.joinToString(",")) }   // older versions read comma-separated as "bad MAC" (downgrade-only)
         return Response.json(o.put("kind", s.kind))
     }
 

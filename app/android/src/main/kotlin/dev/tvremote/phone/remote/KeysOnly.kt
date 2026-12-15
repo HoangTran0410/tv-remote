@@ -89,7 +89,7 @@ internal fun MainActivity.startBasic(ip: String, justPaired: Boolean) {
                 if (a.kind == Remote.Kind.ANDROID) prefs.edit().putBoolean("atv:$ip", true).apply()
                 else {
                     val e = prefs.edit().putString("kind:" + (entry ?: ip), a.kind)
-                    val macStr = a.macs.joinToString(",")
+                    val macStr = a.macs.joinToString(",")            // older app versions read a comma-separated value as "bad MAC" (downgrade-only)
                     if (macStr.isNotEmpty()) e.putString("mac:" + (entry ?: ip), macStr)
                     if (Regex("^(10|192\\.168|172\\.(1[6-9]|2\\d|3[01]))\\.").containsMatchIn(ip)) e.putString("lan:" + (entry ?: ip), ip)   // for Wake-on-LAN from home
                     e.apply()

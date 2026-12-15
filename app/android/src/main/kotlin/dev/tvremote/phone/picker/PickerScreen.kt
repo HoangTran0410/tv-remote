@@ -192,7 +192,7 @@ internal fun MainActivity.probeSaved() {
             val curNet = dev.tvremote.core.Lan.net()
             val lanAddr = savedLan.ifEmpty { ip.takeIf { dev.tvremote.core.Lan.home(it) != null } ?: "" }
             val onLan = if (lanAddr.isNotEmpty()) dev.tvremote.core.Lan.onLink(lanAddr, curNet) else null
-            val away = onLan == false                                  // the phone is not on the TV's own Wi-Fi
+            val away = onLan == false                                  // onLan == null (Android 5/6 where Lan.onLink cannot tell) never shows "away"
             val candidates = listOfNotNull(
                 lastRoute,
                 savedLan.takeIf { it.isNotEmpty() && it != ip && dev.tvremote.core.Lan.onLink(it, curNet) == true },

@@ -119,7 +119,7 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
             if (portOpen()) return
             val now = System.currentTimeMillis()
             if (now - lastSend >= 6000L && now < until) {
-                try { for (m in macs) wol(m, host) } catch (e: Exception) { return }
+                for (m in macs) try { wol(m, host) } catch (ignored: Exception) { }
                 lastSend = now
             }
         }
@@ -143,7 +143,9 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         expect(1500, { it.endsWith("/platform_service/data/getdeviceinfo") || it.endsWith("/platform_service/data/gettvinfo") }) {
             for (a in listOf("getdeviceinfo", "gettvinfo")) m.publish(platform(a))
         }
-        if (macs.size < 2 && !closed) try { out.execute { if (!closed) tvProbe() } } catch (ignored: Exception) { }
+        if (remembered("upnp_macs") != true && !closed) Thread({
+            if (!closed) { tvProbe(); remember("upnp_macs", true) }
+        }, "vidaa-upnp").apply { isDaemon = true }.start()
     }
 
     /** A logged-in MQTT link (our own topics subscribed), over the TLS the TV takes: with the certificate, without, or plain. */
@@ -535,7 +537,7 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
 
     private fun save(o: JSONObject) {
         val old = try { if (tokenFile.isFile) JSONObject(tokenFile.readText()) else JSONObject() } catch (e: Exception) { JSONObject() }
-        for (k in listOf("tls", "static", "mac", "macs", "brand")) if (!o.has(k) && old.has(k)) o.put(k, old.get(k))
+        for (k in listOf("tls", "static", "mac", "macs", "brand", "upnp_macs")) if (!o.has(k) && old.has(k)) o.put(k, old.get(k))
         dir.mkdirs(); tokenFile.writeText(o.toString())
     }
 
