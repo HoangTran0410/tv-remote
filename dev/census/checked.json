@@ -5025,14 +5025,19 @@
   "note": "rules_no_adb (MXQ Pro Amlogic box, sdk 28): adbd runs on USB only (tcp.port 0, 5555 refused), so the sleep timer could not reach ADB; a health report of the TV's state, not a code fault"
  },
  "d5a80758b33f441738878d22|0.58.0": {
-  "at": "2026-12-12T03:02:59+07:00",
+  "at": "2026-12-15T09:32:26+07:00",
   "n": 1,
-  "note": "RockTek UHD Google TV STB (Skyworth Digital) sdk 34, rs allow, others 1: operator kind, nothing to fix"
+  "note": "RockTek/Skyworth HPR312 operator STB again on 0.61.2: rs allow, bound 0; operator kind, nothing to fix"
  },
  "d5a80758b33f441738878d22|0.61.1": {
-  "at": "2026-12-12T03:02:59+07:00",
+  "at": "2026-12-15T09:32:26+07:00",
   "n": 1,
-  "note": "RockTek UHD Google TV STB (Skyworth Digital) sdk 34, rs allow, others 1: operator kind, nothing to fix"
+  "note": "RockTek/Skyworth HPR312 operator STB again on 0.61.2: rs allow, bound 0; operator kind, nothing to fix"
+ },
+ "d5a80758b33f441738878d22|0.61.2": {
+  "at": "2026-12-15T09:32:26+07:00",
+  "n": 1,
+  "note": "RockTek/Skyworth HPR312 operator STB again on 0.61.2: rs allow, bound 0; operator kind, nothing to fix"
  },
  "d6434b998952d4ab9cc3cb26|0.37.0": {
   "at": "2026-11-02T22:17:48+07:00",
