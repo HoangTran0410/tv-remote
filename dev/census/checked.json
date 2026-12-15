@@ -4305,6 +4305,12 @@
   "n": 1,
   "note": "no-name box 'WS' board eros-p1 (same board as ff7dc6f6), fake 'Android 13' on sdk 29, TV Setup 0.60.2: taken out 3x, rs -, bound 1, others 1: firmware kind, nothing to fix"
  },
+ "aee77a3818915324ab95d974|0.61.2": {
+  "at": "2026-12-16T01:39:01+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.60.2 (bound 1, running)",
+  "auto": true
+ },
  "af07b280da306e71dfc625f7|0.34.1": {
   "at": "2026-10-30T09:08:24+07:00",
   "n": 1,
