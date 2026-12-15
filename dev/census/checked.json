@@ -825,9 +825,10 @@
   "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.61.2": {
-  "at": "2026-12-13T20:42:54+07:00",
+  "at": "2026-12-15T23:10:06+07:00",
   "n": 1,
-  "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
+  "note": "auto: firmware repeat of 0.61.1 (bound 0, running)",
+  "auto": true
  },
  "1f8c0db4990440774c96c908|0.57.0": {
   "at": "2026-12-04T18:27:56+07:00",
