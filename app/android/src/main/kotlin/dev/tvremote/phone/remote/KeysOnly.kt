@@ -69,6 +69,7 @@ internal fun MainActivity.offerBasic(ip: String, error: String) {
 }
 
 internal fun MainActivity.startBasic(ip: String, justPaired: Boolean) {
+    val wakeAfter = wakeNext; wakeNext = false
     message(T("keys_only.connecting_to", "ip" to ip), false)
     val a = Remote.of(kindOf(entry ?: ip), filesDir, ip)
     Thread {
@@ -88,7 +89,8 @@ internal fun MainActivity.startBasic(ip: String, justPaired: Boolean) {
                 if (a.kind == Remote.Kind.ANDROID) prefs.edit().putBoolean("atv:$ip", true).apply()
                 else {
                     val e = prefs.edit().putString("kind:" + (entry ?: ip), a.kind)
-                    if (a.mac.isNotEmpty()) e.putString("mac:" + (entry ?: ip), a.mac)
+                    val macStr = a.macs.joinToString(",")
+                    if (macStr.isNotEmpty()) e.putString("mac:" + (entry ?: ip), macStr)
                     if (Regex("^(10|192\\.168|172\\.(1[6-9]|2\\d|3[01]))\\.").containsMatchIn(ip)) e.putString("lan:" + (entry ?: ip), ip)   // for Wake-on-LAN from home
                     e.apply()
                 }
@@ -99,6 +101,7 @@ internal fun MainActivity.startBasic(ip: String, justPaired: Boolean) {
                 show(true)
                 layoutRemote()
                 status.text = title(ip) + " · " + keysLine(a)
+                if (wakeAfter && a.isOn == false) a.key(26, Atv.SHORT)
                 if (a is Atv) { watchAdb(a, ip); watchField(a) }
             }
         } catch (e: Remote.Refused) {

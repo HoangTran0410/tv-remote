@@ -13,7 +13,11 @@ object SameTv {
 
     fun same(a: Tv, b: Tv): Boolean {
         if (a.host.isEmpty() || b.host.isEmpty()) return false
-        if (a.mac.isNotEmpty() && b.mac.isNotEmpty()) return a.mac.equals(b.mac, true)
+        if (a.mac.isNotEmpty() && b.mac.isNotEmpty()) {
+            val ma = Wol.parseMacs(a.mac).ifEmpty { a.mac.split(',').map { it.trim().uppercase() }.filter { it.isNotEmpty() } }
+            val mb = Wol.parseMacs(b.mac).ifEmpty { b.mac.split(',').map { it.trim().uppercase() }.filter { it.isNotEmpty() } }
+            if (ma.isNotEmpty() && mb.isNotEmpty()) return ma.any { it in mb }
+        }
         // by address only through the one a row is saved under: two homes can both have a TV at 192.168.1.5
         return a.host in b.addresses || b.host in a.addresses
     }
