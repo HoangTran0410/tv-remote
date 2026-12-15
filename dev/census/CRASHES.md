@@ -11,7 +11,13 @@ python3 dev/census/crashes.py --new --json --last 2026-11-08   # only those seen
 python3 dev/census/crashes.py SIG --frames            # stack + repo path:line of each frame that maps to a file here
 python3 dev/census/crashes.py --new --no-fork --json   # without crashes that only fork builds (another signing key) sent; without the flag they carry "fork": true / `[fork]`
 python3 dev/census/crashes.py --delete SIG            # after the fix is released
+python3 dev/census/crashes.py --auto [--json]         # marks firmware repeats by itself (crashwatch runs it first, commits checked.json locally)
 ```
+
+**Firmware repeats are marked without you** (since 2026-12-15): a `keyfix_refused` from a TV (sig) whose report was marked by a person
+with a note saying "firmware", with the same rs / bound / add-on state (`key_fields()`), gets the note `auto: firmware repeat of <v>`.
+A new box, a changed field or any other crash still reaches the session; crashwatch names the week's count in one line.
+Write "firmware" in the note only when it is the firmware kind: that word is what lets its repeats through.
 `--json` fields: sig, app, v, kind, msg, count, installs, first, last, device, stack seen (the last mark `{at, n, note}` or null), unseen (times since the mark) (+ `frames` with `--frames`). Default output is the table.
 
 ## Triage loop

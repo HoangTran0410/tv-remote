@@ -10,6 +10,8 @@
   crashes.py --no-fork          hide crashes that only fork builds sent (marked "fork" in the table, "fork" in --json otherwise)
   crashes.py --new              what has not been looked at: a crash never marked, or one that happened again after its mark (every version)
   crashes.py --mark SIG|all [--note "why"]   marks it (all = what --new lists) looked at (its count now), in checked.json (committed: every session and machine sees it)
+  crashes.py --auto [--json]    marks firmware repeats by itself (firmware_repeat(): keyfix_refused from a TV already marked "firmware", same
+                                rs / bound / add-on); crashwatch runs it before it tells anyone, the rest stays for --new
   crashes.py SIG --frames       adds repo path:line for each stack frame that maps to a file here (also with --json: "frames")
   crashes.py --url http://127.0.0.1:8787   a local `wrangler dev`
   crashes.py --app kidguard ... KidGuard's crashes (same worker, another repo); left out of every other listing
@@ -66,6 +68,30 @@ def unseen(r, marks):
     """How many times it happened since its mark (all of them when never marked); 0 = nothing new."""
     m = marks.get(r["sig"] + "|" + r["v"])
     return r["n"] - (m["n"] if m else 0)
+
+
+KEY_FIELDS = re.compile(r"\b(rs [^,;]*|bound \S+|add-on by [^,]*|running|stopped|off)\b")
+
+
+def key_fields(msg):
+    """What tells one keyfix_refused from another on the same TV: who turned the service out (rs), whether ours was bound, the add-on's
+    state. sdk, counts and version are left out: a TV Setup update alone must not make it news again."""
+    return tuple(m.group(1).strip() for m in KEY_FIELDS.finditer((msg or "").split(";", 1)[-1]))
+
+
+def firmware_repeat(r, history, marks):
+    """The firmware-marked version [r] repeats (same sig, a version marked with a "firmware" note, the same key_fields), or None.
+    [history]: every version's row of r's sig (their msg is the first report of that version). Only keyfix_refused: the kind
+    seen every day from boxes whose firmware takes the key service out (memory keyfix-refused-firmware); a new box, a new
+    rs / bound / add-on state, or any other crash still goes to the user."""
+    if not (r.get("msg") or "").startswith("keyfix_refused"):
+        return None
+    want = key_fields(r["msg"])
+    for h in history:
+        m = marks.get(h["sig"] + "|" + h["v"])
+        if h["sig"] == r["sig"] and m and "firmware" in (m.get("note") or "").lower() and not m.get("auto") and key_fields(h.get("msg")) == want:
+            return h["v"]
+    return None
 
 
 def forked(r):
@@ -156,8 +182,27 @@ def main():
     a.add_argument("--frames", action="store_true")
     a.add_argument("--mark", metavar="SIG|all")
     a.add_argument("--note", default="")
+    a.add_argument("--auto", action="store_true")
     o = a.parse_args()
     marks = checked()
+    if o.auto:
+        rows = [r for r in call(o.url, "/v1/crashes", {"app": o.app, "last": o.last or (datetime.date.today() - datetime.timedelta(days=14)).isoformat()})["crashes"]
+                if unseen(r, marks) > 0 and (r.get("msg") or "").startswith("keyfix_refused")]
+        done, hist = [], {}
+        at = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+        for r in rows:
+            if r["sig"] not in hist: hist[r["sig"]] = call(o.url, "/v1/crashes", {"sig": r["sig"]})["crashes"]
+            v, new = firmware_repeat(r, hist[r["sig"]], marks), unseen(r, marks)
+            if v:
+                note = f"auto: firmware repeat of {v} ({', '.join(key_fields(r['msg']))})"
+                marks[r["sig"] + "|" + r["v"]] = {"at": at, "n": r["n"], "note": note, "auto": True}
+                done.append({"sig": r["sig"], "v": r["v"], "n": new, "device": device(r), "note": note})
+        if done:
+            with open(CHECKED, "w") as f:
+                json.dump(dict(sorted(marks.items())), f, ensure_ascii=False, indent=1)
+                f.write("\n")
+        print(json.dumps(done, ensure_ascii=False, indent=1) if o.json else "\n".join(f'{d["sig"][:8]} {d["v"]} {d["device"]}: {d["note"]}' for d in done) or "(none)")
+        return
     if o.mark:
         rows = call(o.url, "/v1/crashes", {"sig": "" if o.mark == "all" else full(o, o.mark), "v": o.v, "app": o.app})["crashes"]
         if o.mark == "all": rows = [r for r in rows if unseen(r, marks) > 0]
