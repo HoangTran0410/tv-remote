@@ -101,7 +101,7 @@ object NetVideo {
     private fun refuse(url: String, ms: Long): Boolean { synchronized(refused) { refused[url] = if (ms == FOREVER) FOREVER else clock() + ms }; return false }   // a dropped network (an exception) is not here: that one may work next time
 
     private fun trim(dir: File, keep: File) {
-        val all = dir.listFiles { x -> x.name.endsWith(".mp4") }?.sortedByDescending { it.lastModified() } ?: return
+        val all = dir.listFiles { x -> x.name.endsWith(".mp4") }?.let { dev.tvremote.guard.Age.oldestFirst(it).asReversed() } ?: return
         all.drop(KEEP).filter { it != keep }.forEach { it.delete() }
     }
 }

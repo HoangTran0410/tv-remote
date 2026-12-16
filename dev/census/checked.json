@@ -5001,6 +5001,11 @@
   "n": 1,
   "note": "AdbReport: ADB not linked on the user's TV (debugging off / refused / not paired), not a code fault"
  },
+ "d0d67ddf663c28be36ba5e4a|0.28.2": {
+  "at": "2026-12-17T05:14:33+07:00",
+  "n": 1,
+  "note": "TimSort contract: Net.trim sorted the logo cache on lastModified() while another thread wrote/deleted files; Age.oldestFirst reads each stamp once (also TV Home NetPicture/NetVideo/Pics), next release"
+ },
  "d0fb97e9ca36d5d5e23cd843|0.32.1": {
   "at": "2026-10-29T17:20:19+07:00",
   "n": 1,

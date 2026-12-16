@@ -19,4 +19,14 @@ class AgeTest {
         val f = File.createTempFile("age", ".json").apply { deleteOnExit(); setLastModified(System.currentTimeMillis() + 365 * day) }
         assertFalse(Age.fresh(f.lastModified(), day))
     }
+
+    @Test fun oldestFirstReadsEachStampOnce() {                       // census d0d67ddf: stamps that move while the sort runs
+        var reads = 0
+        val rnd = java.util.Random(7)
+        val fs = Array(500) { i -> object : File("f$i") { override fun lastModified(): Long { reads++; return rnd.nextLong() } } as File }
+        Age.oldestFirst(fs)                                           // sortedBy { it.lastModified() } throws here: TimSort sees the order change
+        assertTrue(reads == 500)
+        val fixed = arrayOf<File>(object : File("b") { override fun lastModified() = 2L }, object : File("a") { override fun lastModified() = 1L })
+        assertTrue(Age.oldestFirst(fixed).map { it.name } == listOf("a", "b"))
+    }
 }

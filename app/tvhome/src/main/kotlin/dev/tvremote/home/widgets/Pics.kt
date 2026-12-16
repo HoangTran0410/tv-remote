@@ -43,7 +43,7 @@ internal object Pics {
         if (!f.isFile || !dev.tvremote.guard.Age.fresh(f.lastModified(), DAY)) {
             val b = Net.bytes(url, Net.PIC_CAP, 10000) ?: return null
             val t = File(dir, f.name + ".tmp"); t.writeBytes(b); t.renameTo(f)
-            dir.listFiles()?.takeIf { it.size > 80 }?.sortedBy { it.lastModified() }?.take(it0(dir))?.forEach { it.delete() }   // the folder stays small
+            dir.listFiles()?.takeIf { it.size > 80 }?.let { dev.tvremote.guard.Age.oldestFirst(it) }?.take(it0(dir))?.forEach { it.delete() }   // the folder stays small
         }
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(f.path, o)

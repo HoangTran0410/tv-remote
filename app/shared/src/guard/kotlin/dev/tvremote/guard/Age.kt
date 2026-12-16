@@ -8,4 +8,11 @@ package dev.tvremote.guard
  */
 object Age {
     fun fresh(at: Long, ttl: Long, now: Long = System.currentTimeMillis()): Boolean = now - at in 0 until ttl
+
+    /**
+     * [files] oldest first, each stamp read once. Sorting on `lastModified()` itself reads it again while another thread writes or
+     * deletes the same files (a deleted one says 0), and TimSort throws "Comparison method violates its general contract!"
+     * (TV Channels' logo cache, census d0d67ddf).
+     */
+    fun oldestFirst(files: Array<java.io.File>): List<java.io.File> = files.map { it to it.lastModified() }.sortedBy { it.second }.map { it.first }
 }

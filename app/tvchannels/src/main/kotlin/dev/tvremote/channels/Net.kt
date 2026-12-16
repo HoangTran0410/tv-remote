@@ -150,7 +150,7 @@ object Logos {
         fs = dir?.listFiles() ?: return
         var sum = fs.sumOf { it.length() }
         if (sum <= DISK_MAX) return
-        for (f in fs.sortedBy { it.lastModified() }) { if (sum <= DISK_MAX * 3 / 4) break; sum -= f.length(); f.delete() }
+        for (f in dev.tvremote.guard.Age.oldestFirst(fs)) { if (sum <= DISK_MAX * 3 / 4) break; sum -= f.length(); f.delete() }
     }
 
     /**

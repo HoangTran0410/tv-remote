@@ -61,7 +61,7 @@ object NetPicture {
     }
 
     private fun trim(c: Context, keep: File) {
-        val all = dir(c).listFiles { x -> x.name.endsWith(".jpg") }?.sortedByDescending { it.lastModified() } ?: return
+        val all = dir(c).listFiles { x -> x.name.endsWith(".jpg") }?.let { dev.tvremote.guard.Age.oldestFirst(it).asReversed() } ?: return
         all.drop(KEEP).filter { it != keep }.forEach { it.delete() }
     }
 }
