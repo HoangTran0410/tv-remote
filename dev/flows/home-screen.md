@@ -59,7 +59,7 @@ Cases (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/LauncherSwap.kt:WHYS`)
 | 10 | a step hung so long the watchdog rolled back meanwhile | false, `interrupted` | `aSwapThatOutlivedTheWatchdogIsUndoneAgain` |
 | 11 | rows 2-8 with TV Setup older than 0.26.3, or none | `SetupNeed.Missing`, nothing stays off | `aTvSetupTooOldForTheKeyFilterIsAskedForAndNothingStaysOff` |
 | 12 | rows 2-8, TV Setup did not take the rule | false, `refused` = the via: the words `launcher.why_<via>` | `everyReasonHasWords` |
-| 13 | rows 2-8, the rule taken but the key filter not running after `KEYS_WAIT` s (issue #9, TCLs: Optimize said "through TV Setup", Home went to the TCL launcher) | the rule dropped, no record kept, false, `refused` = `keys`: "kept its own home screen" + turn on TV Setup Keys in Accessibility; to the census (`home:keys`) | `aKeyFilterThatNeverStartsIsNotCalledHome`, `aKeyFilterThatComesUpWhileTheAddOnGoesInKeepsHome` |
+| 13 | rows 2-8, the rule taken but the key filter not running after `KEYS_WAIT` s (issue #9, TCLs: Optimize said "through TV Setup", Home went to the TCL launcher; a TCL G10 with 2 users: TCL's `AUTO_START` op held the add-on unbound, lifted by `KeysAddon.lifts` + `KeyFix.rebind` since support 73888863) | the rule dropped, no record kept, false, `refused` = `keys`: "kept its own home screen" + turn on TV Setup Keys in Accessibility; to the census (`home:keys`) | `aKeyFilterThatNeverStartsIsNotCalledHome`, `aKeyFilterThatComesUpWhileTheAddOnGoesInKeepsHome` |
 
 ## After: the watchdog (`LauncherWatch.check` in TV Setup's `LauncherGuard`, every 3 s while a record is active)
 

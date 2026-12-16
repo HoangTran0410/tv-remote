@@ -151,7 +151,7 @@ Philips `ipcontrol` (LAN control, kept by a 65PUS9206 owner); FACTORY (never tou
 `spiderpork`, `neodelegate`, `cirruscloud`, `ivona.*` TTS, `dummy.*` stubs: roles unclear), stores (`master.tv.market`,
 `overseas.store.appstore`, `nettv.market`: maybe the only one), Philips `nettvapp*` / `fitness` / Play-Fi (choices), `tcl.esticker`
 (upstream disabled it a day only). Facts not acted on yet: Sony VU3 app keys die with launcherx off (scancodes 758 569 653 652); a
-key helper eats a held volume key's repeat (Android 12 KeyboardInterceptor); TCL needs `appops set <pkg> APP_AUTO_START allow` for a
+key helper eats a held volume key's repeat (Android 12 KeyboardInterceptor); TCL needs `appops set <pkg> AUTO_START allow` (not APP_AUTO_START, support 73888863) for a
 third-party screensaver; TCL 32S5400A keeps 500 MB free, `pm trim-caches 4G` lets installs through.
 Before that: **2026-10-25**, upstream `Gathin23/cleanyourtv` at `575d73f0f3` (2026-10-25 07:50 UTC, 409 commits after `c965ef4b11`;
 66 new or changed `debloat.txt`, 173 distinct packages in their added lines, 141 that nothing of ours held; issues / PRs up to ~#1600).

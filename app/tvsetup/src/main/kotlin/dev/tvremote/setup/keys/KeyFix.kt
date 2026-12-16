@@ -252,11 +252,11 @@ object KeyFix {
      * "disallowed by device admin policy", as on the FPT box): the shell lifts that for this app, once, while there is ADB.
      */
     fun prepare(c: Context, adb: dev.tvremote.core.adb.Adb) {
-        // APP_AUTO_START: a TCL's firmware kept the service from being bound (TclAppBoot isAllow = 'false') though the setting
-        // named it; an op the TV does not know is an error that changes nothing. SYSTEM_ALERT_WINDOW: Android 14 blocks an app in
+        // AUTO_START ([KeysAddon.lifts]): a TCL's firmware kept the service from being bound (TclAppBoot isAllow = 'false') though the
+        // setting named it; an op the TV does not know is an error that changes nothing. SYSTEM_ALERT_WINDOW: Android 14 blocks an app in
         // the background from starting an activity ("Background activity launch blocked"), and every key that opens an app or the
         // launcher starts one from here; the overlay permission is what exempts it (measured on the emulator: Home did nothing without)
-        try { adb.shell("appops set ${c.packageName} ACCESS_RESTRICTED_SETTINGS allow 2>&1; appops set ${c.packageName} APP_AUTO_START allow 2>&1; appops set ${c.packageName} SYSTEM_ALERT_WINDOW allow 2>&1")
+        try { adb.shell(KeysAddon.lifts(c.packageName) + "; appops set ${c.packageName} SYSTEM_ALERT_WINDOW allow 2>&1")
             // read back, not assumed: the other two may be unknown to this Android (an error that is fine), the overlay one is what the launches need
             prepared = overlayAllowed(adb.shell("appops get ${c.packageName} SYSTEM_ALERT_WINDOW 2>&1"))
         } catch (e: Exception) { }
@@ -308,6 +308,10 @@ object KeyFix {
     private fun addonOff(c: Context): Boolean = try { !c.packageManager.getApplicationInfo(KeysProtocol.ADDON, 0).enabled } catch (e: Exception) { false }
 
     private var wasOff = false
+
+    /** The add-on's service was held back while listed (TCL AUTO_START, [KeysAddon.prepare]): the next look writes it out and in, as after a turn-off. */
+    @Synchronized fun rebind() { wasOff = true }
+
     private var wrote = 0L
     private var refused = 0                                           // times in a row the system took the service out within the guard
     const val REARM = 3

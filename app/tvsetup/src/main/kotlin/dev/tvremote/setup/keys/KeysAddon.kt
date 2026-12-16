@@ -67,6 +67,21 @@ object KeysAddon {
 
     /** What the accessibility service of an app that came by the shell needs on a TV that is strict (see [KeyFix.prepare]). */
     fun prepare(adb: Adb) {
-        try { adb.shell("appops set ${KeysProtocol.ADDON} ACCESS_RESTRICTED_SETTINGS allow 2>&1; appops set ${KeysProtocol.ADDON} APP_AUTO_START allow 2>&1") } catch (e: Exception) { }
+        try {
+            val before = adb.shell("appops get ${KeysProtocol.ADDON} AUTO_START 2>&1")
+            adb.shell(lifts(KeysProtocol.ADDON))
+            if (held(before)) KeyFix.rebind()                         // listed while held back: not bound until the entry is written again (cleanyourtv #526)
+        } catch (e: Exception) { }
     }
+
+    /**
+     * The shell's lifts for an app whose accessibility service came by the shell. AUTO_START is a TCL's own op: TclAppBoot keeps the
+     * service listed and never bound without it (`AUTO_START: ignore` on a TCL G10, Google TV 14, support 73888863: Home to TV Home
+     * refused as `keys`). APP_AUTO_START, the name used before, is no op there; kept for a firmware that may have it. An op the TV
+     * does not know is an error that changes nothing.
+     */
+    internal fun lifts(pkg: String) = "appops set $pkg ACCESS_RESTRICTED_SETTINGS allow 2>&1; appops set $pkg AUTO_START allow 2>&1; appops set $pkg APP_AUTO_START allow 2>&1"
+
+    /** Pure: `appops get <pkg> AUTO_START` says the op holds the app back (an unknown op prints an error: not held). */
+    internal fun held(said: String) = Regex("(?m)^\\s*AUTO_START: (ignore|deny)").containsMatchIn(said)
 }
