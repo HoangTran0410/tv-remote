@@ -3895,6 +3895,12 @@
   "n": 1,
   "note": "Amlogic t950s fake-Pixel box again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
  },
+ "a0ef02bfc8edf9bdb3f78d1d|0.61.3": {
+  "at": "2026-12-17T06:23:54+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.2 (rs allow, bound 0, running)",
+  "auto": true
+ },
  "a11df287c4b27a276b8f644e|0.27.0": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 2,
