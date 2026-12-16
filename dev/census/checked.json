@@ -3326,9 +3326,14 @@
   "note": "Haier MatrixTV EE sdk 34, rs allow, taken out 3x, bound 0, crashed 0: firmware kind, nothing to fix"
  },
  "841685a7854d564f4079d897|0.55.0": {
-  "at": "2026-11-26T14:37:40+07:00",
+  "at": "2026-12-17T03:30:00+07:00",
   "n": 1,
-  "note": "MOKA STREAM R10G (Realtek rtd6748 operator box, sdk 34, rs allow): another a11y service enabled, ours dropped; operator kind like SEI STREAM b04354d6, nothing to fix"
+  "note": "again on 0.61.2: MOKA STREAM R10G operator box (Realtek, sdk 34), another a11y service on, ours dropped; operator firmware kind, nothing to fix (0.61.3+ report shows 'as' AUTO_START state)"
+ },
+ "841685a7854d564f4079d897|0.61.2": {
+  "at": "2026-12-17T03:30:00+07:00",
+  "n": 1,
+  "note": "again on 0.61.2: MOKA STREAM R10G operator box (Realtek, sdk 34), another a11y service on, ours dropped; operator firmware kind, nothing to fix (0.61.3+ report shows 'as' AUTO_START state)"
  },
  "849cab1d400f0aea1d9415e5|0.45.0": {
   "at": "2026-11-06T17:03:02+07:00",
