@@ -4551,6 +4551,11 @@
   "n": 1,
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
+ "b9cf83959a995cd743b2a145|0.61.2": {
+  "at": "2026-12-17T02:56:35+07:00",
+  "n": 1,
+  "note": "Android 9 system_server race (MIBOX4): finishActivity on Back throws removeChild 'Task not a child of Stack' from the WindowManager; our MainActivity only passed Back on. Once in all of census, no fix (a guard would be needed in every activity)"
+ },
  "bac19fdaa1aa27155075ee89|0.54.0": {
   "at": "2026-11-16T09:45:30+07:00",
   "n": 1,
