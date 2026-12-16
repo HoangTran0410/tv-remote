@@ -70,7 +70,7 @@ def unseen(r, marks):
     return r["n"] - (m["n"] if m else 0)
 
 
-KEY_FIELDS = re.compile(r"\b(rs [^,;]*|bound \S+|add-on by [^,]*|running|stopped|off)\b")
+KEY_FIELDS = re.compile(r"\b(rs [^,;]*|as [^,;]*|bound \S+|add-on by [^,]*|running|stopped|off)\b")
 
 
 def key_fields(msg):

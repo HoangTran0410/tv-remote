@@ -294,14 +294,17 @@ object KeyFix {
 
     // ADT-3 (sdk 34, census fbed4da8): known yes, add-on running and allowed, yet taken out with nothing else in the list. Whether Android
     // bound it, marked it crashed, and the appop as the TV holds it tell a crash loop from a policy. 0.13 s, ~3 KB filtered on the TV (API 34 emulator)
+    // AUTO_START: TCL's hold on starting the add-on (support 73888863); "as -" on TVs without that op
     private val SEEN_CMD = "appops get ${KeysProtocol.ADDON} ACCESS_RESTRICTED_SETTINGS 2>&1 | head -1; " +
+        "appops get ${KeysProtocol.ADDON} AUTO_START 2>&1 | head -1; " +
         "dumpsys accessibility 2>/dev/null | grep -oE '(Bound|Binding|Crashed) services:\\{.{0,60}' | head -3"
 
-    /** Pure: "rs allow, bound 1, binding 0, crashed 0" from [SEEN_CMD]'s lines (a service's entry in a dump starts "Service[" or "{"). */
+    /** Pure: "rs allow, as -, bound 1, binding 0, crashed 0" from [SEEN_CMD]'s lines (a service's entry in a dump starts "Service[" or "{"). */
     internal fun seen(out: String): String {
         val rs = Regex("ACCESS_RESTRICTED_SETTINGS:\\s*(\\w+)").find(out)?.groupValues?.get(1) ?: "-"
+        val start = Regex("(?m)^\\s*AUTO_START:\\s*(\\w+)").find(out)?.groupValues?.get(1) ?: "-"
         fun n(what: String) = Regex("$what services:\\{(.*)").find(out)?.groupValues?.get(1)?.let { if (it.isEmpty() || it.startsWith("}")) "0" else "1" } ?: "?"
-        return "rs $rs, bound ${n("Bound")}, binding ${n("Binding")}, crashed ${n("Crashed")}"
+        return "rs $rs, as $start, bound ${n("Bound")}, binding ${n("Binding")}, crashed ${n("Crashed")}"
     }
 
     /** The add-on is installed but turned off (pm disable-user, or Settings → Apps → Disable); our own code never does that (Setup.PROTECTED). */
