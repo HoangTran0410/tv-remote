@@ -4,7 +4,9 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.63.3 - 2026-12-16
+
+Web 0.63.3 · Phone app 0.60.2 · TV app 0.61.3 · TV Home 0.38.2 · TV Channels 0.28.2 · TV Games 0.28.2 · TV Apps 0.12.2
 
 - TV Setup: on TCL TVs (seen on a G10, Google TV 14) the key filter is now allowed to start, so Home can open TV Home on TVs with two profiles; it was blocked by TCL's auto-start switch and the swap gave up with "kept its own home screen".
 
