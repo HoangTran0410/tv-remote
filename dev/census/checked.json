@@ -6021,6 +6021,12 @@
   "n": 1,
   "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
  },
+ "fbed4da875a2ffa6e96f47b8|0.61.3": {
+  "at": "2026-12-16T18:32:20+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.2 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
+ },
  "fc50f4abd4e3d69b9a57334c|0.34.1": {
   "at": "2026-10-30T09:08:32+07:00",
   "n": 1,
