@@ -1445,6 +1445,16 @@
   "n": 1,
   "note": "TV Setup ADB health report: Chromecast (Google TV) not paired over Wireless debugging yet (5555 refused / tls not paired / Allow unanswered); TV Setup shows the pairing step and keeps trying; not a code fault"
  },
+ "3df75f21109cfe64c6abe060|0.60.2": {
+  "at": "2026-12-16T12:02:30+07:00",
+  "n": 2,
+  "note": "TV Setup ADB health report: Chromecast (Google TV) not paired over Wireless debugging yet (5555 refused / tls not paired / Allow unanswered); TV Setup shows the pairing step and keeps trying; not a code fault"
+ },
+ "3df75f21109cfe64c6abe060|0.61.2": {
+  "at": "2026-12-16T12:02:31+07:00",
+  "n": 2,
+  "note": "TV Setup ADB health report: Chromecast (Google TV) not paired over Wireless debugging yet (5555 refused / tls not paired / Allow unanswered); TV Setup shows the pairing step and keeps trying; not a code fault"
+ },
  "3e2e54bac9ca5b483b94307f|0.24.3": {
   "at": "2026-11-03T03:42:49+07:00",
   "n": 4,
