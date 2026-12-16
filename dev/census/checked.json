@@ -6047,6 +6047,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout), not a code fault"
  },
+ "fc7546307796d47a76a7eea4|0.61.3": {
+  "at": "2026-12-17T05:15:03+07:00",
+  "n": 1,
+  "note": "ALHAFIDH R4G (sdk 34, new box, R10G family name): rs allow, add-on running, not bound, a11y 0 others 0 = the whole accessibility list wiped; firmware kind like ADT-3 fbed4da8 / STREAM R10G 841685a7, nothing to fix"
+ },
  "fdbfa32fdaa029916c6d6cdb|0.34.0": {
   "at": "2026-10-30T09:08:32+07:00",
   "n": 1,
