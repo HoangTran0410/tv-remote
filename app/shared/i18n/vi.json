@@ -3666,6 +3666,7 @@
  "ir.same": "+{n} kiểu cùng mã",
  "ir.send": "Gửi mã đầu",
  "ir.next": "Tiếp",
+ "ir.prev": "Mã trước",
  "ir.again": "Gửi lại",
  "ir.reacted": "Có phản hồi",
  "ir.found": "Đã chọn {name}",

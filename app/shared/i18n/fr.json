@@ -3798,6 +3798,7 @@
   "ir.same": "+{n} modèles, même code",
   "ir.send": "Envoyer le premier code",
   "ir.next": "Suivant",
+  "ir.prev": "Précédent",
   "ir.again": "Renvoyer",
   "ir.reacted": "Ça a réagi",
   "ir.found": "Choisi : {name}",

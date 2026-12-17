@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Phone app: Find code has a Previous button, so one Next too many no longer loses the code that worked.
 - TV Channels and TV Home: cleaning the picture caches no longer crashes when a file changes during the cleanup (seen once in TV Channels).
 
 ## 0.63.3 - 2026-12-16

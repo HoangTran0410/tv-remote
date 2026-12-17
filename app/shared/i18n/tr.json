@@ -3810,6 +3810,7 @@
  "ir.same": "+{n} model, aynı kod",
  "ir.send": "İlk kodu gönder",
  "ir.next": "Sonraki",
+ "ir.prev": "Önceki",
  "ir.again": "Yeniden gönder",
  "ir.reacted": "Tepki verdi",
  "ir.found": "Seçildi: {name}",

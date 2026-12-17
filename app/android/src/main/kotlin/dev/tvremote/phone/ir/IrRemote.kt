@@ -552,6 +552,13 @@ private fun MainActivity.irFind(key0: String = "POWER", at0: Int = -1) {
         }
         addView(card, gap(14))
         val row = LinearLayout(this@irFind)
+        val prev = button(T("ir.prev"), BTN)                          // one Next too many skipped the code that worked: back one, sent again
+        prev.isEnabled = idx > 0; prev.alpha = if (prev.isEnabled) 1f else 0.4f
+        prev.setOnClickListener {
+            buzz()
+            irFind(key, idx - 1)
+            steps[idx - 1].let { s -> irSend(s.first.keys.getValue(key), false) }
+        }
         val again = button(T("ir.again"), BTN)
         val next = button(if (idx < 0) T("ir.send") else T("ir.next"), BTN)
         again.isEnabled = idx in steps.indices; again.alpha = if (again.isEnabled) 1f else 0.4f
@@ -562,7 +569,8 @@ private fun MainActivity.irFind(key0: String = "POWER", at0: Int = -1) {
             irFind(key, idx + 1)
             steps[idx + 1].let { s -> irSend(s.first.keys.getValue(key), false) }
         }
-        row.addView(again, cell(52, false))
+        row.addView(prev, cell(52, false))
+        row.addView(again, cell(52, true))
         row.addView(next, cell(52, true))
         addView(row, gap(14))
         val ok = button(T("ir.reacted"), ACCENT)

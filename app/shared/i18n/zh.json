@@ -3660,6 +3660,7 @@
  "ir.same": "另有 {n} 个型号，编码相同",
  "ir.send": "发送第一个编码",
  "ir.next": "下一个",
+ "ir.prev": "上一个",
  "ir.again": "再发一次",
  "ir.reacted": "有反应",
  "ir.found": "已选择：{name}",
