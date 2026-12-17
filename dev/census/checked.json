@@ -5642,6 +5642,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (refused = debugging off; EOF on Fire TV = Amazon blocks local ADB; scrcpy did-not-start), not a code fault"
  },
+ "ee9ecdf37879f913ee95a0b3|0.61.3": {
+  "at": "2026-12-17T21:27:49+07:00",
+  "n": 1,
+  "note": "new box 'google Z1X' (sdk 29): add-on running, not bound, a11y 0 others 0 = whole accessibility list wiped; firmware kind like ALHAFIDH R4G fc754630, nothing to fix"
+ },
  "ef044ee497ea12430fcd5863|0.53.6": {
   "at": "2026-11-19T21:00:50+07:00",
   "n": 1,
