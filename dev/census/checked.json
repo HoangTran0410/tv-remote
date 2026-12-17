@@ -4296,6 +4296,12 @@
   "n": 1,
   "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
  },
+ "aaa561abf78db4410f816c4c|0.61.3": {
+  "at": "2026-12-18T04:33:58+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.2 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
+ },
  "ac1f05f98ad5126b3167283a|0.37.0": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 1,
