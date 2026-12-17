@@ -4677,6 +4677,11 @@
   "n": 1,
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
+ "c0d6f59a8011bd6936b20837|0.61.3": {
+  "at": "2026-12-17T18:54:26+07:00",
+  "n": 1,
+  "note": "new box 'Google HP40a' (sdk 31, rs n/a): add-on stopped, 1 other a11y on, ours dropped 3x; same firmware kind as MiTV-AFKR0 / MZTU0, nothing to fix"
+ },
  "c1350475387f482bb09ddfe1|0.34.1": {
   "at": "2026-11-05T10:40:29+07:00",
   "n": 1,
