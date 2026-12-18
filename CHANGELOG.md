@@ -4,7 +4,9 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.63.4 - 2026-12-18
+
+Web 0.63.4 · Phone app 0.60.3 · TV app 0.61.4 · TV Home 0.38.3 · TV Channels 0.28.3 · TV Games 0.28.3 · TV Apps 0.12.3
 
 - TV Setup: a TV whose system crashed after a home screen swap (and was put back) gets the launcher by the remote's Home key from then on, never a second swap.
 - Phone app: Find code has a Previous button, so one Next too many no longer loses the code that worked.
