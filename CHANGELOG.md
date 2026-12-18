@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- TV Setup: a TV whose system crashed after a home screen swap (and was put back) gets the launcher by the remote's Home key from then on, never a second swap.
 - Phone app: Find code has a Previous button, so one Next too many no longer loses the code that worked.
 - TV Channels and TV Home: cleaning the picture caches no longer crashes when a file changes during the cleanup (seen once in TV Channels).
 

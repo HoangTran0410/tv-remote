@@ -35,6 +35,7 @@ class LauncherTest {
         var users = "Users:\n\tUserInfo{0:Owner:c13} running"           // pm list users
         var bootAware: String? = null                                  // dumpsys's count of DIRECT_BOOT_AWARE; null: the TV says nothing
         var rec = ""
+        var crashed = false                                            // LauncherSwap.CRASHED is on the TV
         var crash = ""                                                 // logcat -b crash -v epoch
         var look = ""                                                  // LauncherWatch.LOOK's answer (dropbox, rescue props, uptime)
         var clock = 1000L
@@ -56,6 +57,8 @@ class LauncherTest {
             Regex("^echo '(.*)' > ${LauncherSwap.REC}$").find(cmd)?.let { rec = it.groupValues[1]; return "" }
             return when {
                 cmd == "cat ${LauncherSwap.REC} 2>/dev/null" -> rec
+                cmd == "touch ${LauncherSwap.CRASHED}" -> { crashed = true; "" }
+                cmd == "[ -e ${LauncherSwap.CRASHED} ] && echo y" -> if (crashed) "y" else ""
                 cmd == "rm -f ${LauncherSwap.REC}" -> { rec = ""; "" }
                 cmd.startsWith("getprop ro.product.manufacturer") -> maker
                 cmd.contains("DIRECT_BOOT_AWARE") -> bootAware ?: ""
@@ -490,6 +493,15 @@ class LauncherTest {
         keyWay(tv, s, "system_crash", saidBy = LauncherSwap({ tv.sh(it) }))
         assertFalse(w.systemWatching())
         assertTrue("system_crash" in LauncherSwap.WHYS)
+        assertTrue(tv.crashed)
+    }
+
+    @Test fun aTvThatCrashLoopedAfterASwapIsNeverSwappedAgain() {     // census a2c93330, Condor AI PONT: rolled back, then picked again
+        val tv = Tv(); tv.crashed = true
+        val s = LauncherSwap({ tv.sh(it) })
+        s.take("com.new.home")
+        keyWay(tv, s, "system_crash")
+        assertTrue(Setup.LAUNCHERX !in tv.disabled)
     }
 
     @Test fun aFirstBootThatRanFineEndsTheLookingOnce() {

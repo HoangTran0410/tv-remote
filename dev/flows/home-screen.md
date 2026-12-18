@@ -50,6 +50,7 @@ Cases (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/LauncherSwap.kt:WHYS`)
 | 3 | `com.control.device` (a ZTE box that factory-resets with no system launcher on) | key, via `zte` | `aZteBoxWithItsResetWatchdogKeepsItsLauncherOn` |
 | 3b | 2+ Android users (a Google TV profile), any brand: launcherx off is a crash loop, RescueParty resets settings, then "Can't load Android system" and a factory reset (Skyworth's remote service asks launcherx's provider per hotkey, cleanyourtv issue 2973; a TCL G10, Google TV 14, support 65513868) | key, via `users` | `aSecondUserKeepsLauncherxOn` |
 | 3c | Xiaomi PatchWall `com.mitv.tvhome` on Android 14+ (MiTV OS 4): MiTvSystemUI reads it on every volume press, off = an NPE, SystemUI restarts, the screen goes blank as if the TV turned off (MiTV-ASTR0, cleanyourtv PR 3848) | key, via `mitv` | `aXiaomiOnAndroid14KeepsPatchWallOnForItsVolumeKeys` |
+| 3d | this TV crash-looped after an earlier swap (S1 left `LauncherSwap.CRASHED`; a Condor AI PONT, Android TV 11, census a2c93330, launcherx off with tvlauncher): never a second swap | key, via `system_crash` | `aTvThatCrashLoopedAfterASwapIsNeverSwappedAgain` |
 | 4 | a MOKA board (`LauncherSwap.NO_SWAP`): the wizard comes back each boot, a boot loop | key, via `board` | `aMokaBoardGetsHomeByTheKeyFilterAndNothingIsTouched` |
 | 5 | no FallbackHome, the launcher not direct-boot aware: a black screen at boot | key, via `boot`, the role NOT set | `noFallbackHomeNeedsALauncherThatStartsBeforeTheUnlock` |
 | 6 | the wizard's Home cannot go off alone, and a saved Wi-Fi is the wizard's (`LauncherSwap.wifiSafe` false): off = offline | everything back on, key, via `wifi` (issue #9, a TCL) | `aWizardHoldingTheWifiLeavesHomeToTheKeyFilter` |
@@ -83,7 +84,7 @@ lines (the TV's local time, read in its own zone), the rescue properties, the re
 
 | # | Seen | Then | The person sees | Test |
 |---|---|---|---|---|
-| S1 | 3 system crashes within 10 min since the swap, or a rescue level > 0 / an attempted reboot or factory reset in the properties, or 4 reboots within 30 min of the swap | rollback `system_crash`, then `byKey` via `system_crash`; the census hears `rolledback` | nothing when the key way takes Home; else the notice `launcher.why_system_crash` | `aCrashLoopAfterTheSwapPutsTheTvsOwnHomeBackAndKeepsHomeOnTheLauncherPicked`, `dropboxCrashesOfSystemPartsSinceTheSwapAreALoop` |
+| S1 | 3 system crashes within 10 min since the swap, or a rescue level > 0 / an attempted reboot or factory reset in the properties, or 4 reboots within 30 min of the swap | rollback `system_crash` (leaves `LauncherSwap.CRASHED`: row 3d), then `byKey` via `system_crash`; the census hears `rolledback` | nothing when the key way takes Home; else the notice `launcher.why_system_crash` | `aCrashLoopAfterTheSwapPutsTheTvsOwnHomeBackAndKeepsHomeOnTheLauncherPicked`, `dropboxCrashesOfSystemPartsSinceTheSwapAreALoop` |
 | S2 | a boot after the swap has run 5 min with none of S1 | `Rec.ok`, never looked at again; the census hears `ok` once | | `aFirstBootThatRanFineEndsTheLookingOnce` |
 | S3 | the key way, a rolled-back swap, a swap older than 6 h | not looked at | | `theKeyWayAndARolledBackSwapAreNeverLookedAt` |
 

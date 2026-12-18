@@ -24,6 +24,8 @@ import java.io.IOException
 class LauncherSwap(private val sh: (String) -> String, private val log: (String) -> Unit = { }) {
     companion object {
         const val REC = "/data/local/tmp/tvr-launcher.json"
+        /** Left by a "system_crash" rollback: Android broke once with the TV's own home screens off, so every later pick goes the key way (a Condor AI PONT, census a2c93330). Gone with a factory reset, as is the cause. */
+        const val CRASHED = "/data/local/tmp/tvr-swap-crashed"
         const val CONFIRM_SEC = 30
         /**
          * The home screen in use, its component on the last line. Android 10+ keeps it as the HOME role: resolve-activity answered
@@ -244,6 +246,7 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
         cast() -> "cast"
         Pkg.installed(sh, ZTE_WATCHDOG) -> "zte"
         users(sh("pm list users")) > 1 -> "users"                    // any brand: a TCL G10 (Google TV 14, a profile) went the same way (support 65513868)
+        sh("[ -e $CRASHED ] && echo y").trim() == "y" -> "system_crash"   // this TV crash-looped after a swap before: never a second try
         Pkg.installed(sh, MI_HOME) && (sh("getprop ro.build.version.sdk").trim().toIntOrNull() ?: 0) >= 34 -> "mitv"
         sh("getprop ro.product.manufacturer; getprop ro.product.brand").lowercase().split("\n").any { it.trim() in NO_SWAP } -> "board"
         all.none { "FallbackHome" in it } && sh("dumpsys package $pkg 2>/dev/null | grep -c DIRECT_BOOT_AWARE").trim().toIntOrNull() == 0 -> "boot"
@@ -340,6 +343,7 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
         val back = backTo(r, off)
         if (back != null) sh("cmd package set-home-activity $back 2>/dev/null")
         sh("am start -a android.intent.action.MAIN -c android.intent.category.HOME")
+        if (why == "system_crash") sh("touch $CRASHED")               // before the record: the next pick must not swap again, whatever fails below
         if (r != null) save(r.with("rolledback", 0, why))
         if (r != null && r.why != KEY && r.state != "rolledback") report("rolledback", why, r.pkg, r.off, false)
         log("rolled back: $why")
