@@ -56,7 +56,9 @@ import java.net.NetworkInterface
 import java.util.Collections
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import dev.tvremote.core.Lan
 import dev.tvremote.core.SameTv
+import dev.tvremote.core.Wol
 
 // The first screen: saved TVs (with whether each answers now), waking one that is off, scanning the Wi-Fi, typing an IP.
 
@@ -77,23 +79,24 @@ internal fun MainActivity.wake(ip: String) {
     if (waking) return
     waking = true
     val mac = pref("mac:$ip")
-    val lan = pref("lan:$ip")
+    val lan = pref("lan:$ip").ifEmpty { ip.takeIf { Lan.home(it) != null } ?: "" }
     message(T("picker.waking", "name" to title(ip)), false)
     val port = upPort(ip)
     Thread {
         var up = open(ip, port, 1500)
         var sent = 0
         var i = 0
-        val hopeless = mac.isEmpty() || !Wol.sameNetwork(lan)     // no packet can reach the TV from here: say so at once instead of waiting
+        val onLan = if (lan.isNotEmpty()) Lan.onLink(lan) else null
+        val home = Wol.canSend(lan)
+        val hopeless = Wol.parseMacs(mac).isEmpty() || !home           // no packet can reach the TV from here: say so at once instead of waiting
         while (i < 22 && !up && !hopeless) {
-            if (i % 6 == 0 && mac.isNotEmpty()) sent += Wol.send(mac, lan)
+            if (i % 6 == 0) sent += Wol.send(mac, lan)
             try { Thread.sleep(1000) } catch (e: InterruptedException) { break }
-            up = open(ip, port, 600) || lan.isNotEmpty() && lan != ip && Wol.sameNetwork(lan) && open(lan, port, 400)
+            up = open(ip, port, 600) || lan.isNotEmpty() && lan != ip && onLan != false && open(lan, port, 400)
             i++
         }
         val ok = up
         val packets = sent > 0
-        val home = Wol.sameNetwork(lan)
         ui.post {
             waking = false
             if (isFinishing || host != null) return@post
@@ -189,7 +192,7 @@ internal fun MainActivity.probeSaved() {
             val curNet = dev.tvremote.core.Lan.net()
             val lanAddr = savedLan.ifEmpty { ip.takeIf { dev.tvremote.core.Lan.home(it) != null } ?: "" }
             val onLan = if (lanAddr.isNotEmpty()) dev.tvremote.core.Lan.onLink(lanAddr, curNet) else null
-            val away = if (onLan != null) !onLan else (lanAddr.isNotEmpty() && !Wol.sameNetwork(lanAddr))   // the phone is not on the TV's own Wi-Fi
+            val away = onLan == false                                  // onLan == null (Android 5/6 where Lan.onLink cannot tell) never shows "away"
             val candidates = listOfNotNull(
                 lastRoute,
                 savedLan.takeIf { it.isNotEmpty() && it != ip && dev.tvremote.core.Lan.onLink(it, curNet) == true },
