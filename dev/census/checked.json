@@ -5700,6 +5700,12 @@
   "n": 1,
   "note": "X99Q PRO Allwinner sdk 29 again on 0.60.2: taken out 3x, rs -, bound 0: firmware kind (memory keyfix-refused-firmware), nothing to fix"
  },
+ "ef46e92b5921045e1e901a58|0.61.2": {
+  "at": "2026-12-20T02:24:27+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.60.2 (bound 0, running)",
+  "auto": true
+ },
  "efa52b83207b258b74e55757|0.34.1": {
   "at": "2026-10-30T09:08:30+07:00",
   "n": 1,
