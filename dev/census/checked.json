@@ -5981,6 +5981,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "f8d904bc676c570a0a62944d|0.61.4": {
+  "at": "2026-12-21T00:02:39+07:00",
+  "n": 1,
+  "note": "TV Setup on a phone (Galaxy A10s, Android 11) with no ADB on 5555: the sleep timer cannot turn it off, the message says so; nothing to fix"
+ },
  "f933e5ca12291b653fb04d7d|0.60.1": {
   "at": "2026-12-11T18:49:08+07:00",
   "n": 1,
