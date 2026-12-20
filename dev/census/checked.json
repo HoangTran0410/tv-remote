@@ -1156,14 +1156,39 @@
   "note": "fixed in 5d4096ec"
  },
  "3178f9a58fcc2b3b3aaceecc|0.38.4": {
-  "at": "2026-11-06T17:03:02+07:00",
+  "at": "2026-12-21T03:00:49+07:00",
   "n": 2,
-  "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "3178f9a58fcc2b3b3aaceecc|0.45.0": {
-  "at": "2026-11-06T17:03:02+07:00",
+  "at": "2026-12-21T03:00:49+07:00",
   "n": 1,
-  "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "3178f9a58fcc2b3b3aaceecc|0.45.1": {
+  "at": "2026-12-21T03:00:49+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "3178f9a58fcc2b3b3aaceecc|0.53.1": {
+  "at": "2026-12-21T03:00:49+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "3178f9a58fcc2b3b3aaceecc|0.55.0": {
+  "at": "2026-12-21T03:00:49+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "3178f9a58fcc2b3b3aaceecc|0.58.0": {
+  "at": "2026-12-21T03:00:49+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "3178f9a58fcc2b3b3aaceecc|0.60.2": {
+  "at": "2026-12-21T03:00:49+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "31e00182e8bae0d89ebdda1f|0.43.0": {
   "at": "2026-11-05T10:40:14+07:00",
@@ -1635,6 +1660,21 @@
   "at": "2026-10-27T09:37:26+07:00",
   "n": 1,
   "note": "launcher picker: Play link opened with adb.shell on the click thread; moved to a Thread (next release)"
+ },
+ "428d694bbeccfbbc9738ea47|0.38.2": {
+  "at": "2026-12-21T03:00:48+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "428d694bbeccfbbc9738ea47|0.47.0": {
+  "at": "2026-12-21T03:00:48+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "428d694bbeccfbbc9738ea47|0.61.4": {
+  "at": "2026-12-21T03:00:48+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "43627e21321708400d72dc38|0.61.2": {
   "at": "2026-12-14T03:37:27+07:00",
@@ -3202,24 +3242,69 @@
   "note": "our test"
  },
  "777f6aa323b498b564ba389c|0.32.1": {
-  "at": "2026-10-30T09:08:16+07:00",
+  "at": "2026-12-21T03:00:47+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout), not a code fault"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "777f6aa323b498b564ba389c|0.34.0": {
-  "at": "2026-10-30T09:08:16+07:00",
+  "at": "2026-12-21T03:00:47+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout), not a code fault"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "777f6aa323b498b564ba389c|0.37.0": {
-  "at": "2026-11-02T22:17:48+07:00",
+  "at": "2026-12-21T03:00:47+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "777f6aa323b498b564ba389c|0.38.2": {
-  "at": "2026-11-02T22:17:48+07:00",
+  "at": "2026-12-21T03:00:47+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.47.0": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.53.0": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.53.1": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 2,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.55.0": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.57.1": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.58.0": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.59.0": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.61.1": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.61.4": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 2,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "77ae935846869c06a384678f|0.55.0": {
   "at": "2026-11-26T20:37:59+07:00",
@@ -4183,34 +4268,44 @@
   "note": "setup report, not a crash: ADB not reachable (refused = debugging off, allow = prompt not answered, tls = Wireless debugging pairing)"
  },
  "a706650c34c7566d87d64623|0.32.1": {
-  "at": "2026-11-23T20:01:12+07:00",
+  "at": "2026-12-21T03:00:48+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (not paired: wireless debugging pairing lost), not a code fault; worded by errors.tv_not_paired_with"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "a706650c34c7566d87d64623|0.47.0": {
-  "at": "2026-11-23T20:01:12+07:00",
+  "at": "2026-12-21T03:00:48+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (not paired: wireless debugging pairing lost), not a code fault; worded by errors.tv_not_paired_with"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "a706650c34c7566d87d64623|0.50.0": {
-  "at": "2026-11-23T20:01:12+07:00",
+  "at": "2026-12-21T03:00:48+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (not paired: wireless debugging pairing lost), not a code fault; worded by errors.tv_not_paired_with"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "a706650c34c7566d87d64623|0.53.0": {
-  "at": "2026-11-23T20:01:12+07:00",
+  "at": "2026-12-21T03:00:48+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (not paired: wireless debugging pairing lost), not a code fault; worded by errors.tv_not_paired_with"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "a706650c34c7566d87d64623|0.53.1": {
-  "at": "2026-11-23T20:01:12+07:00",
+  "at": "2026-12-21T03:00:48+07:00",
   "n": 2,
-  "note": "TV Setup ADB health report (not paired: wireless debugging pairing lost), not a code fault; worded by errors.tv_not_paired_with"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "a706650c34c7566d87d64623|0.55.0": {
-  "at": "2026-11-23T20:01:12+07:00",
+  "at": "2026-12-21T03:00:48+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (not paired: wireless debugging pairing lost), not a code fault; worded by errors.tv_not_paired_with"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "a706650c34c7566d87d64623|0.58.0": {
+  "at": "2026-12-21T03:00:48+07:00",
+  "n": 2,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "a706650c34c7566d87d64623|0.61.4": {
+  "at": "2026-12-21T03:00:48+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "a7704446a8c7641a1f20ede1|0.38.4": {
   "at": "2026-11-03T23:36:50+07:00",
