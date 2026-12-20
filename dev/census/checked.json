@@ -4263,9 +4263,14 @@
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
  "aa5953e524fd57327d2e3858|0.45.0": {
-  "at": "2026-11-06T00:58:39+07:00",
+  "at": "2026-12-20T23:24:09+07:00",
   "n": 1,
-  "note": "ADB key file cut short: Adb.kt now makes a new key and writes keys whole (tmp + rename)"
+  "note": "EACCES on adbkey.lock (Changhong AI PONT, old 0.55.0): lock/key files the app cannot open are now made again (Adb.lockFile), next release"
+ },
+ "aa5953e524fd57327d2e3858|0.55.0": {
+  "at": "2026-12-20T23:24:09+07:00",
+  "n": 1,
+  "note": "EACCES on adbkey.lock (Changhong AI PONT, old 0.55.0): lock/key files the app cannot open are now made again (Adb.lockFile), next release"
  },
  "aaa561abf78db4410f816c4c|0.49.0": {
   "at": "2026-12-20T20:13:21+07:00",

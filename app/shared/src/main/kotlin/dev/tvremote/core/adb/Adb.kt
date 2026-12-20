@@ -169,12 +169,17 @@ class Adb(private val dir: File) : Closeable {
     private val users = java.util.concurrent.atomic.AtomicInteger(1)  // whoever made it, plus each one sharing it (see connectOrShare)
     @Volatile private var at = ""                                     // the host, once connected: the key in LIVE
 
+    // a lock file the app may not open (EACCES: left by another owner, census aa5953e5 on a Changhong, 2026-12-20) killed
+    // every start of TV Setup's receivers: our own folder lets it be removed and made again
+    private fun lockFile(f: File): java.io.RandomAccessFile = try { java.io.RandomAccessFile(f, "rw") }
+        catch (e: java.io.FileNotFoundException) { f.delete(); java.io.RandomAccessFile(f, "rw") }
+
     init {
         // one key per app, made once: on the first start TV Setup's screen, its service and its Manage process (another
         // process) all reach here at the same moment; each made its own, one overwrote the others', and the rest kept
         // asking the TV with keys nobody would ever use again (the strange extra "Allow USB debugging?" questions)
         key = synchronized(KEY_LOCK) {
-            java.io.RandomAccessFile(File(dir, "adbkey.lock"), "rw").channel.use { ch ->
+            lockFile(File(dir, "adbkey.lock")).channel.use { ch ->
                 ch.lock().use {
                     val priv = File(dir, "adbkey.pk8")
                     val pub = File(dir, "adbkey.x509")
@@ -184,7 +189,7 @@ class Adb(private val dir: File) : Closeable {
                     // (the TV asks "Allow USB debugging?" once more) and written whole or not at all
                     val kept = if (priv.exists() && pub.exists()) try {
                         KeyPair(kf.generatePublic(X509EncodedKeySpec(pub.readBytes())), kf.generatePrivate(PKCS8EncodedKeySpec(priv.readBytes()))).takeIf { pair(it) }
-                    } catch (e: java.security.GeneralSecurityException) { null } else null
+                    } catch (e: java.security.GeneralSecurityException) { null } catch (e: java.io.IOException) { null } else null   // unreadable too (EACCES)
                     kept ?: KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair().also { k ->
                         whole(priv, k.private.encoded)
                         whole(pub, k.public.encoded)

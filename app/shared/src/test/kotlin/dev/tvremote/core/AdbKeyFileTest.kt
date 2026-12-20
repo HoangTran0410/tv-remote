@@ -39,4 +39,19 @@ class AdbKeyFileTest {
         File(d, "adbkey.pk8").writeBytes(byteArrayOf(1, 2, 3))
         Adb(d).fingerprint()
     }
+
+    @Test fun lockFileTheAppMayNotOpenIsMadeAgain() {                 // census aa5953e5, a Changhong: EACCES on adbkey.lock
+        val d = dir()
+        val old = Adb(d).fingerprint()
+        val lock = File(d, "adbkey.lock"); lock.setReadable(false); lock.setWritable(false)
+        assertEquals(old, Adb(d).fingerprint())                       // threw FileNotFoundException before
+    }
+
+    @Test fun keyFilesTheAppMayNotReadMakeANewOne() {
+        val d = dir()
+        val old = Adb(d).fingerprint()
+        File(d, "adbkey.pk8").setReadable(false)
+        val now = Adb(d).fingerprint()
+        assertNotEquals(old, now); assertEquals(now, Adb(d).fingerprint())
+    }
 }
