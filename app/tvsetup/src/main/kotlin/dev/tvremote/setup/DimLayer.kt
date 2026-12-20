@@ -45,10 +45,13 @@ internal object DimLayer {
         val wm = (c.getSystemService(android.content.Context.WINDOW_SERVICE) as WindowManager)
         if (!o.optBoolean("on")) { view?.let { try { wm.removeView(it) } catch (e: Exception) { } }; view = null; return }
         val v = view ?: View(c).also { it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
-        v.setBackgroundColor(Dim.rgb(o))
-        var alpha = Dim.pct(o.opt("pct")) / 100f
-        // Android 12+ keeps touches from the apps under a window more opaque than 0.8: a phone or tablet with TV Setup
-        if (Build.VERSION.SDK_INT >= 31 && c.packageManager.hasSystemFeature("android.hardware.touchscreen")) alpha = minOf(alpha, 0.8f)
+        val pct = Dim.pct(o.opt("pct")) / 100f
+        // Android 12+ keeps touches from the apps under a window more opaque than 0.8 (a phone or tablet with TV Setup): there the
+        // window's alpha says how see-through it is. Elsewhere the colour carries it: a Sony BRAVIA drew a 15 % tint fully opaque,
+        // the overlay's window alpha ignored (the user, 2026-12-20)
+        val touch = Build.VERSION.SDK_INT >= 31 && c.packageManager.hasSystemFeature("android.hardware.touchscreen")
+        val alpha = if (touch) minOf(pct, 0.8f) else 1f
+        v.setBackgroundColor(if (touch) Dim.rgb(o) else (Math.round(pct * 255) shl 24) or (Dim.rgb(o) and 0xFFFFFF))
         if (view != null) { val lp = v.layoutParams as WindowManager.LayoutParams; lp.alpha = alpha; try { wm.updateViewLayout(v, lp) } catch (e: Exception) { }; return }
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
