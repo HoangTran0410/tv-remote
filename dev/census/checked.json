@@ -2302,29 +2302,34 @@
   "note": "TV Setup ADB health report: AQUA MatrixTV not paired over Wireless debugging yet (5555 refused / tls not paired); TV Setup shows the pairing step and keeps trying; not a code fault"
  },
  "592b546d339601dd498113ae|0.47.0": {
-  "at": "2026-11-29T13:17:05+07:00",
+  "at": "2026-12-21T19:49:39+07:00",
   "n": 1,
-  "note": "Xiaomi MiTV-MZTU0 a14: TV Setup's own ADB to 127.0.0.1:5555 timed out while still connecting (port open in the same report); transient, the rule's message already says Reconnect"
+  "note": "Xiaomi MiTV-MZTU0 Android 14: an app limit could not close TizenTube because the Allow USB debugging question was not answered; user state, the message says what to do; nothing to fix"
  },
  "592b546d339601dd498113ae|0.51.0": {
-  "at": "2026-11-29T13:17:05+07:00",
+  "at": "2026-12-21T19:49:39+07:00",
   "n": 1,
-  "note": "Xiaomi MiTV-MZTU0 a14: TV Setup's own ADB to 127.0.0.1:5555 timed out while still connecting (port open in the same report); transient, the rule's message already says Reconnect"
+  "note": "Xiaomi MiTV-MZTU0 Android 14: an app limit could not close TizenTube because the Allow USB debugging question was not answered; user state, the message says what to do; nothing to fix"
  },
  "592b546d339601dd498113ae|0.52.0": {
-  "at": "2026-11-29T13:17:05+07:00",
+  "at": "2026-12-21T19:49:39+07:00",
   "n": 1,
-  "note": "Xiaomi MiTV-MZTU0 a14: TV Setup's own ADB to 127.0.0.1:5555 timed out while still connecting (port open in the same report); transient, the rule's message already says Reconnect"
+  "note": "Xiaomi MiTV-MZTU0 Android 14: an app limit could not close TizenTube because the Allow USB debugging question was not answered; user state, the message says what to do; nothing to fix"
  },
  "592b546d339601dd498113ae|0.55.0": {
-  "at": "2026-11-29T13:17:05+07:00",
+  "at": "2026-12-21T19:49:39+07:00",
   "n": 1,
-  "note": "Xiaomi MiTV-MZTU0 a14: TV Setup's own ADB to 127.0.0.1:5555 timed out while still connecting (port open in the same report); transient, the rule's message already says Reconnect"
+  "note": "Xiaomi MiTV-MZTU0 Android 14: an app limit could not close TizenTube because the Allow USB debugging question was not answered; user state, the message says what to do; nothing to fix"
  },
  "592b546d339601dd498113ae|0.56.0": {
-  "at": "2026-11-29T13:17:05+07:00",
+  "at": "2026-12-21T19:49:39+07:00",
   "n": 1,
-  "note": "Xiaomi MiTV-MZTU0 a14: TV Setup's own ADB to 127.0.0.1:5555 timed out while still connecting (port open in the same report); transient, the rule's message already says Reconnect"
+  "note": "Xiaomi MiTV-MZTU0 Android 14: an app limit could not close TizenTube because the Allow USB debugging question was not answered; user state, the message says what to do; nothing to fix"
+ },
+ "592b546d339601dd498113ae|0.61.4": {
+  "at": "2026-12-21T19:49:39+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MZTU0 Android 14: an app limit could not close TizenTube because the Allow USB debugging question was not answered; user state, the message says what to do; nothing to fix"
  },
  "592ef0de506c0c694f2d21c2|0.32.1": {
   "at": "2026-11-27T04:00:49+07:00",
