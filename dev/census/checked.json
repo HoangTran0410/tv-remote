@@ -2577,49 +2577,54 @@
   "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
  },
  "657718557b80576c615cdf0a|0.49.0": {
-  "at": "2026-12-16T17:57:41+07:00",
+  "at": "2026-12-21T17:45:55+07:00",
   "n": 1,
-  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
+  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
  },
  "657718557b80576c615cdf0a|0.50.0": {
-  "at": "2026-12-16T17:57:41+07:00",
+  "at": "2026-12-21T17:45:55+07:00",
   "n": 1,
-  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
+  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
  },
  "657718557b80576c615cdf0a|0.51.0": {
-  "at": "2026-12-16T17:57:41+07:00",
+  "at": "2026-12-21T17:45:55+07:00",
   "n": 3,
-  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
+  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
  },
  "657718557b80576c615cdf0a|0.53.0": {
-  "at": "2026-12-16T17:57:41+07:00",
+  "at": "2026-12-21T17:45:55+07:00",
   "n": 2,
-  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
+  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
  },
  "657718557b80576c615cdf0a|0.53.1": {
-  "at": "2026-12-16T17:57:41+07:00",
+  "at": "2026-12-21T17:45:55+07:00",
   "n": 1,
-  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
+  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
  },
  "657718557b80576c615cdf0a|0.56.0": {
-  "at": "2026-12-16T17:57:41+07:00",
+  "at": "2026-12-21T17:45:55+07:00",
   "n": 1,
-  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
+  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
  },
  "657718557b80576c615cdf0a|0.57.0": {
-  "at": "2026-12-16T17:57:41+07:00",
+  "at": "2026-12-21T17:45:55+07:00",
   "n": 1,
-  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
+  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
  },
  "657718557b80576c615cdf0a|0.58.0": {
-  "at": "2026-12-16T17:57:41+07:00",
+  "at": "2026-12-21T17:45:55+07:00",
   "n": 1,
-  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
+  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
  },
  "657718557b80576c615cdf0a|0.59.0": {
-  "at": "2026-12-16T17:57:41+07:00",
+  "at": "2026-12-21T17:45:55+07:00",
   "n": 1,
-  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
+  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
+ },
+ "657718557b80576c615cdf0a|0.61.3": {
+  "at": "2026-12-21T17:45:55+07:00",
+  "n": 1,
+  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
  },
  "657db7980ca8eda492ca97eb|0.29.0": {
   "at": "2026-10-28T14:05:41+07:00",
