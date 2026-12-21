@@ -475,54 +475,74 @@
   "note": "Skyworth 4K Google TV Stick sdk 34, rs allow, bound 0: operator kind again on 0.61.1, nothing to fix"
  },
  "13ebb1a66fdaf61270829f5a|0.26.3": {
-  "at": "2026-11-25T22:00:56+07:00",
+  "at": "2026-12-21T23:01:11+07:00",
   "n": 1,
-  "note": "TCL Smart TV (C06/G06/G10/G13, a11-14), 6 installs: 5555 open, the 'Allow USB debugging?' question was not answered on the TV; health report, nothing to fix"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "13ebb1a66fdaf61270829f5a|0.30.0": {
-  "at": "2026-11-25T22:00:56+07:00",
+  "at": "2026-12-21T23:01:11+07:00",
   "n": 1,
-  "note": "TCL Smart TV (C06/G06/G10/G13, a11-14), 6 installs: 5555 open, the 'Allow USB debugging?' question was not answered on the TV; health report, nothing to fix"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "13ebb1a66fdaf61270829f5a|0.31.0": {
-  "at": "2026-11-25T22:00:56+07:00",
+  "at": "2026-12-21T23:01:11+07:00",
   "n": 1,
-  "note": "TCL Smart TV (C06/G06/G10/G13, a11-14), 6 installs: 5555 open, the 'Allow USB debugging?' question was not answered on the TV; health report, nothing to fix"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "13ebb1a66fdaf61270829f5a|0.37.0": {
-  "at": "2026-11-25T22:00:56+07:00",
+  "at": "2026-12-21T23:01:11+07:00",
   "n": 2,
-  "note": "TCL Smart TV (C06/G06/G10/G13, a11-14), 6 installs: 5555 open, the 'Allow USB debugging?' question was not answered on the TV; health report, nothing to fix"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "13ebb1a66fdaf61270829f5a|0.40.0": {
-  "at": "2026-11-25T22:00:56+07:00",
+  "at": "2026-12-21T23:01:11+07:00",
   "n": 1,
-  "note": "TCL Smart TV (C06/G06/G10/G13, a11-14), 6 installs: 5555 open, the 'Allow USB debugging?' question was not answered on the TV; health report, nothing to fix"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "13ebb1a66fdaf61270829f5a|0.44.0": {
-  "at": "2026-11-25T22:00:56+07:00",
+  "at": "2026-12-21T23:01:11+07:00",
   "n": 1,
-  "note": "TCL Smart TV (C06/G06/G10/G13, a11-14), 6 installs: 5555 open, the 'Allow USB debugging?' question was not answered on the TV; health report, nothing to fix"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "13ebb1a66fdaf61270829f5a|0.45.0": {
-  "at": "2026-11-25T22:00:56+07:00",
+  "at": "2026-12-21T23:01:11+07:00",
   "n": 1,
-  "note": "TCL Smart TV (C06/G06/G10/G13, a11-14), 6 installs: 5555 open, the 'Allow USB debugging?' question was not answered on the TV; health report, nothing to fix"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "13ebb1a66fdaf61270829f5a|0.51.0": {
-  "at": "2026-11-25T22:00:56+07:00",
+  "at": "2026-12-21T23:01:11+07:00",
   "n": 2,
-  "note": "TCL Smart TV (C06/G06/G10/G13, a11-14), 6 installs: 5555 open, the 'Allow USB debugging?' question was not answered on the TV; health report, nothing to fix"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "13ebb1a66fdaf61270829f5a|0.53.1": {
-  "at": "2026-11-25T22:00:56+07:00",
-  "n": 1,
-  "note": "TCL Smart TV (C06/G06/G10/G13, a11-14), 6 installs: 5555 open, the 'Allow USB debugging?' question was not answered on the TV; health report, nothing to fix"
+  "at": "2026-12-21T23:01:11+07:00",
+  "n": 2,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "13ebb1a66fdaf61270829f5a|0.55.0": {
-  "at": "2026-11-25T22:00:56+07:00",
-  "n": 2,
-  "note": "TCL Smart TV (C06/G06/G10/G13, a11-14), 6 installs: 5555 open, the 'Allow USB debugging?' question was not answered on the TV; health report, nothing to fix"
+  "at": "2026-12-21T23:01:11+07:00",
+  "n": 7,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "13ebb1a66fdaf61270829f5a|0.57.0": {
+  "at": "2026-12-21T23:01:11+07:00",
+  "n": 3,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "13ebb1a66fdaf61270829f5a|0.58.0": {
+  "at": "2026-12-21T23:01:11+07:00",
+  "n": 1,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "13ebb1a66fdaf61270829f5a|0.61.0": {
+  "at": "2026-12-21T23:01:11+07:00",
+  "n": 1,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "13ebb1a66fdaf61270829f5a|0.61.4": {
+  "at": "2026-12-21T23:01:11+07:00",
+  "n": 1,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "14af966bdd502700e939ffb2|0.55.0": {
   "at": "2026-12-12T10:23:40+07:00",
@@ -1656,6 +1676,16 @@
   "note": "auto: firmware repeat of 0.58.0 (bound 0, running)",
   "auto": true
  },
+ "412e7b318a8121b49e4980ab|0.53.0": {
+  "at": "2026-12-21T23:01:13+07:00",
+  "n": 1,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "412e7b318a8121b49e4980ab|0.56.0": {
+  "at": "2026-12-21T23:01:13+07:00",
+  "n": 2,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
  "41dd31f77cb49ce98c2242e0|0.28.0": {
   "at": "2026-10-27T09:37:26+07:00",
   "n": 1,
@@ -1722,74 +1752,104 @@
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
  "4664ee61b8bdc5497e1638b0|0.32.1": {
-  "at": "2026-12-02T06:02:19+07:00",
+  "at": "2026-12-21T23:01:12+07:00",
   "n": 1,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "4664ee61b8bdc5497e1638b0|0.35.0": {
-  "at": "2026-12-02T06:02:19+07:00",
+  "at": "2026-12-21T23:01:12+07:00",
   "n": 2,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "4664ee61b8bdc5497e1638b0|0.37.0": {
-  "at": "2026-12-02T06:02:19+07:00",
+  "at": "2026-12-21T23:01:12+07:00",
   "n": 2,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "4664ee61b8bdc5497e1638b0|0.38.4": {
-  "at": "2026-12-02T06:02:19+07:00",
+  "at": "2026-12-21T23:01:12+07:00",
   "n": 1,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "4664ee61b8bdc5497e1638b0|0.42.0": {
-  "at": "2026-12-02T06:02:19+07:00",
+  "at": "2026-12-21T23:01:12+07:00",
   "n": 1,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "4664ee61b8bdc5497e1638b0|0.49.0": {
-  "at": "2026-12-02T06:02:19+07:00",
+  "at": "2026-12-21T23:01:12+07:00",
   "n": 1,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "4664ee61b8bdc5497e1638b0|0.50.0": {
-  "at": "2026-12-02T06:02:19+07:00",
+  "at": "2026-12-21T23:01:12+07:00",
   "n": 1,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "4664ee61b8bdc5497e1638b0|0.51.0": {
-  "at": "2026-12-02T06:02:19+07:00",
+  "at": "2026-12-21T23:01:12+07:00",
   "n": 1,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "4664ee61b8bdc5497e1638b0|0.52.0": {
-  "at": "2026-12-02T06:02:19+07:00",
+  "at": "2026-12-21T23:01:12+07:00",
   "n": 2,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "4664ee61b8bdc5497e1638b0|0.53.0": {
-  "at": "2026-12-02T06:02:19+07:00",
+  "at": "2026-12-21T23:01:12+07:00",
   "n": 1,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "4664ee61b8bdc5497e1638b0|0.53.1": {
-  "at": "2026-12-02T06:02:19+07:00",
+  "at": "2026-12-21T23:01:12+07:00",
   "n": 2,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "4664ee61b8bdc5497e1638b0|0.53.6": {
-  "at": "2026-12-02T06:02:19+07:00",
+  "at": "2026-12-21T23:01:12+07:00",
   "n": 1,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "4664ee61b8bdc5497e1638b0|0.55.0": {
-  "at": "2026-12-02T06:02:19+07:00",
+  "at": "2026-12-21T23:01:12+07:00",
   "n": 2,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "4664ee61b8bdc5497e1638b0|0.57.0": {
+  "at": "2026-12-21T23:01:12+07:00",
+  "n": 1,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "4664ee61b8bdc5497e1638b0|0.58.0": {
-  "at": "2026-12-02T06:02:19+07:00",
-  "n": 2,
-  "note": "TCL/IFFALCON Smart TV Pro: Allow question not answered; TV Setup already says tick Always allow; nothing to fix (2026-12-02)"
+  "at": "2026-12-21T23:01:12+07:00",
+  "n": 3,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "4664ee61b8bdc5497e1638b0|0.59.0": {
+  "at": "2026-12-21T23:01:12+07:00",
+  "n": 1,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "4664ee61b8bdc5497e1638b0|0.60.0": {
+  "at": "2026-12-21T23:01:12+07:00",
+  "n": 1,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "4664ee61b8bdc5497e1638b0|0.61.1": {
+  "at": "2026-12-21T23:01:12+07:00",
+  "n": 1,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "4664ee61b8bdc5497e1638b0|0.61.2": {
+  "at": "2026-12-21T23:01:12+07:00",
+  "n": 1,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "4664ee61b8bdc5497e1638b0|0.61.4": {
+  "at": "2026-12-21T23:01:12+07:00",
+  "n": 1,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "46a201947cd09f30b640db42|0.32.7": {
   "at": "2026-10-30T09:08:10+07:00",
@@ -3467,9 +3527,24 @@
   "note": "again on 0.61.2: MOKA STREAM R10G operator box (Realtek, sdk 34), another a11y service on, ours dropped; operator firmware kind, nothing to fix (0.61.3+ report shows 'as' AUTO_START state)"
  },
  "849cab1d400f0aea1d9415e5|0.45.0": {
-  "at": "2026-11-06T17:03:02+07:00",
+  "at": "2026-12-21T23:01:10+07:00",
   "n": 1,
-  "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "849cab1d400f0aea1d9415e5|0.47.0": {
+  "at": "2026-12-21T23:01:10+07:00",
+  "n": 1,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "849cab1d400f0aea1d9415e5|0.53.1": {
+  "at": "2026-12-21T23:01:10+07:00",
+  "n": 3,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "849cab1d400f0aea1d9415e5|0.58.0": {
+  "at": "2026-12-21T23:01:10+07:00",
+  "n": 1,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "851970ad88ae206fa9b4fc6c|0.32.1": {
   "at": "2026-10-29T17:19:47+07:00",
@@ -4347,6 +4422,11 @@
   "at": "2026-10-29T17:20:12+07:00",
   "n": 1,
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
+ },
+ "a7bc98976c06abd0929f4ea6|0.61.2": {
+  "at": "2026-12-21T23:01:13+07:00",
+  "n": 1,
+  "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "a7fbc1009aba63431ffc50ee|0.32.1": {
   "at": "2026-10-29T17:20:13+07:00",
