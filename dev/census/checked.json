@@ -2691,6 +2691,12 @@
   "n": 1,
   "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
  },
+ "657718557b80576c615cdf0a|0.61.4": {
+  "at": "2026-12-21T23:11:14+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.57.0 (bound 0, stopped)",
+  "auto": true
+ },
  "657db7980ca8eda492ca97eb|0.29.0": {
   "at": "2026-10-28T14:05:41+07:00",
   "n": 1,
