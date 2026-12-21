@@ -4585,6 +4585,12 @@
   "note": "auto: firmware repeat of 0.60.2 (bound 1, running)",
   "auto": true
  },
+ "aee77a3818915324ab95d974|0.61.4": {
+  "at": "2026-12-21T23:53:21+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.60.2 (bound 1, running)",
+  "auto": true
+ },
  "af07b280da306e71dfc625f7|0.34.1": {
   "at": "2026-10-30T09:08:24+07:00",
   "n": 1,
