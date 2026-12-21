@@ -5218,9 +5218,54 @@
   "note": "guarded in bdf3c3a3; why the node was missing in Safari not found"
  },
  "ce7844be7c0993855de522da|0.26.2": {
-  "at": "2026-10-27T09:37:21+07:00",
+  "at": "2026-12-22T01:00:54+07:00",
   "n": 1,
-  "note": "AdbReport: ADB not linked on the user's TV (debugging off / refused / not paired), not a code fault"
+  "note": "Xiaomi MiTV-MOSR4 Android 11: Allow USB debugging question not answered; user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "ce7844be7c0993855de522da|0.35.0": {
+  "at": "2026-12-22T01:00:54+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MOSR4 Android 11: Allow USB debugging question not answered; user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "ce7844be7c0993855de522da|0.48.0": {
+  "at": "2026-12-22T01:00:54+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MOSR4 Android 11: Allow USB debugging question not answered; user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "ce7844be7c0993855de522da|0.53.0": {
+  "at": "2026-12-22T01:00:54+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MOSR4 Android 11: Allow USB debugging question not answered; user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "ce7844be7c0993855de522da|0.55.0": {
+  "at": "2026-12-22T01:00:54+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MOSR4 Android 11: Allow USB debugging question not answered; user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "ce7844be7c0993855de522da|0.58.0": {
+  "at": "2026-12-22T01:00:54+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MOSR4 Android 11: Allow USB debugging question not answered; user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "ce7844be7c0993855de522da|0.60.2": {
+  "at": "2026-12-22T01:00:54+07:00",
+  "n": 2,
+  "note": "Xiaomi MiTV-MOSR4 Android 11: Allow USB debugging question not answered; user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "ce7844be7c0993855de522da|0.61.1": {
+  "at": "2026-12-22T01:00:54+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MOSR4 Android 11: Allow USB debugging question not answered; user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "ce7844be7c0993855de522da|0.61.2": {
+  "at": "2026-12-22T01:00:54+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MOSR4 Android 11: Allow USB debugging question not answered; user state, TV Setup already says tick Always allow; nothing to fix"
+ },
+ "ce7844be7c0993855de522da|0.61.4": {
+  "at": "2026-12-22T01:00:54+07:00",
+  "n": 2,
+  "note": "Xiaomi MiTV-MOSR4 Android 11: Allow USB debugging question not answered; user state, TV Setup already says tick Always allow; nothing to fix"
  },
  "ced1e3d1881839a032fe7b4c|0.61.1": {
   "at": "2026-12-12T18:05:06+07:00",
