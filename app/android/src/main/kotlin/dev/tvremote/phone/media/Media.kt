@@ -31,10 +31,11 @@ import dev.tvremote.core.manage.Manage
 
 // Things sent to the TV: links, shared links and files from other apps, photos / videos / songs from this phone, the Play Store.
 
-/** Makes the TV open a link: a Play Store page, a YouTube video, a web address. Works with and without ADB. */
-internal fun MainActivity.openLink(link: String) {
+/** Makes the TV open a link: a Play Store page, a YouTube video, a web address. Works with and without ADB. False: this TV cannot, and it was said. */
+internal fun MainActivity.openLink(link: String): Boolean {
     val b = basic
     val tv = tv
+    if (b != null && !b.opens(link)) { say(T("core.fr_only_youtube_links"), true); return false }
     if (b != null) b.launch(link)
     else if (tv != null && tv.ready()) Thread {
         try {
@@ -57,6 +58,7 @@ internal fun MainActivity.openLink(link: String) {
             ui.post { say(dev.tvremote.core.Errors.say(e, dev.tvremote.core.Words.lang), true) }
         }
     }.start()
+    return true
 }
 
 // ---------------------------------------------------------------- "Share → TV Remote" from other apps, and playing a file on the TV
@@ -93,7 +95,7 @@ internal fun MainActivity.sendShared(tries: Int) {
     }
     val link = Regex("(?i)https?://\\S+").find(i.getStringExtra(Intent.EXTRA_TEXT) ?: "")?.value
     if (link == null) say(T("media.what_was_shared_has"), true)
-    else askLink(Home.youtubeUrl(link) ?: link) { confirmShare(link) { openLink(link); Toast.makeText(this, T("notify.sent"), Toast.LENGTH_SHORT).show() } }
+    else askLink(Home.youtubeUrl(link) ?: link) { confirmShare(link) { if (openLink(link)) Toast.makeText(this, T("notify.sent"), Toast.LENGTH_SHORT).show() } }
 }
 
 /**

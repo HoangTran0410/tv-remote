@@ -1048,7 +1048,11 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
     /** Not a command: looked up on the TV, on YouTube when it has it (TvShell.search); keys only, YouTube by its link. */
     internal fun ask(sentence: String) {
         val tv = tv
-        basic?.let { if (!it.search(sentence)) it.launch(TvShell.youtube(sentence)); searched(sentence, "yt"); return }
+        basic?.let {
+            val link = TvShell.youtube(sentence)
+            val sent = it.search(sentence) || it.opens(link).also { ok -> if (ok) it.launch(link) }
+            searched(sentence, if (sent) "yt" else null); return
+        }
         if (tv != null && tv.ready()) Thread { val to = tv.search(sentence); ui.post { searched(sentence, to) } }.start()
         else { pendingAsk = sentence; Toast.makeText(this, T("phone.waiting_for_the_tv_2", "sentence" to sentence), Toast.LENGTH_SHORT).show() }
     }

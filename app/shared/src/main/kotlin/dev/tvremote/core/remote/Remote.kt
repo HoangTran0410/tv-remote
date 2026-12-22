@@ -4,6 +4,7 @@ import org.json.JSONObject
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
+import dev.tvremote.core.T
 import dev.tvremote.core.scenes.Scenes
 import dev.tvremote.core.ontv.Setup
 
@@ -55,6 +56,8 @@ interface Remote : Closeable {
     }
     /** A link, or an app by its id ([apps]). */
     fun launch(link: String)
+    /** False when [link] is one this TV is known not to open (Roku and VIDAA: only YouTube's): said to the person, as [launch] answers nothing. */
+    fun opens(link: String): Boolean = true
     /** The TV's apps, for the quick launch tiles and scenes; empty when this kind cannot list them. */
     fun apps(): List<App> = emptyList()
     /** An app's picture (PNG or JPEG), null when there is none. */
@@ -168,7 +171,10 @@ class RemoteSteps(private val r: Remote, private val wake: () -> Unit) : Scenes.
         Thread.sleep(150)
     }
     override fun app(pkg: String) = r.launch(pkg)
-    override fun link(url: String) = r.launch(url)
+    override fun link(url: String) {
+        if (!r.opens(url)) throw IllegalArgumentException(T("core.fr_only_youtube_links"))
+        r.launch(url)
+    }
     override fun volume(level: Int) {
         if (r.setVolume(level)) return
         throw IllegalArgumentException("this TV only has the volume keys")

@@ -1865,6 +1865,7 @@
  "core.fr_vpn_blocked": "已开启 VPN，连不上家里的电视。电视开着，并且和你在同一个 Wi-Fi 吗？是的话，请在 VPN 应用里允许本地网络（本地网络 / 绕过局域网），或关闭 VPN。",
  "core.fr_notify_no_overlay": "这台电视不支持在屏幕上方显示通知。",
  "core.fr_no_search": "这台电视没有 YouTube，也没有 Google 搜索，无法查找。",
+ "core.fr_only_youtube_links": "从这里只能在这台电视上打开 YouTube 链接。",
  "core.fr_vidaa_cert_needed": "这台海信电视需要海信“VIDAA Smart TV”应用里的证书。请在「配置」页选择该应用的 .apk。",
  "core.fr_vidaa_no_cert": "此文件里没有证书。请选择“VIDAA Smart TV”应用的 .apk，或 .p12 文件。",
  "core.fr_volume_locked": "这台电视自己控制音量，不允许远程调节。影片和音乐音量可以调。",

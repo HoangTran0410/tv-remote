@@ -565,6 +565,8 @@ class VidaaTest {
         v.launch("https://youtu.be/dQw4w9WgXcQ")
         v.launch("https://example.com/demo")
         v.launch("javascript:alert(1)")
+        assertTrue(v.opens("https://youtu.be/dQw4w9WgXcQ") && v.opens("Netflix"))
+        assertFalse(v.opens("https://example.com/demo"))            // launch() answers nothing: this is what the apps say it by
         v.launch("hulu")
 
         val launched = sent(1) { it.startsWith("launchapp ") }

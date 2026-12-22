@@ -547,6 +547,8 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         send(platform("bwsinputdata"), p)
     }
 
+    override fun opens(link: String) = !link.contains("://") || normalizeYouTubeUrl(link.trim()) != null   // a plain web link does nothing on the 58A5FX (#47)
+
     /** An app by its id or name from [apps], or a YouTube link to play. */
     override fun launch(link: String) {
         val target = link.trim()

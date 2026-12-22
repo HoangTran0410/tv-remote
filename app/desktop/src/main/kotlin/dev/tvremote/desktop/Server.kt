@@ -381,6 +381,7 @@ class Server(private val repo: File, private val keys: File, private val pass: P
                 if (link.isEmpty()) throw IllegalArgumentException("link required")
                 if (adbReady(s)) null                                 // Manage: ADB reports whether the TV really opened it
                 else if (native(s) && link == "settings") { s.need().key(176, Atv.SHORT); Response.json(JSONObject().put("ok", true).put("via", "remote")) }
+                else if (!s.need().opens(link)) throw IllegalArgumentException("this TV only opens YouTube links")
                 else { s.need().launch(if (link == "settings") "android-app://com.android.tv.settings" else link); Response.json(JSONObject().put("ok", true).put("via", "remote")) }   // best effort: many TVs ignore it
             }
             "/api/volume" -> volume(s, d)

@@ -8,6 +8,8 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 - TV Setup, Phone and Computer apps: an ADB key file the app may no longer open is made again instead of crashing at every start.
 - TV Setup: Dim the screen keeps its strength on TVs that drew the tint fully opaque (a 15 % yellow covered the whole picture).
+- Hisense VIDAA TVs: app icons, YouTube links open on the TV, holding OK or Mute works as a long press, and the sign-in renews itself before it runs out (thanks to stevene1919, #47).
+- Roku and VIDAA TVs: a link the TV cannot open is said so, instead of "opened".
 
 ## 0.63.4 - 2026-12-18
 

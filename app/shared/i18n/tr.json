@@ -1963,6 +1963,7 @@
  "core.fr_vpn_blocked": "VPN açık, bu yüzden evdeki TV’ye ulaşılamıyor. TV açık mı ve aynı Wi-Fi’da mı? Öyleyse VPN uygulamasında yerel ağa izin ver (Local network / Bypass LAN) ya da VPN’i kapat.",
  "core.fr_notify_no_overlay": "Bu TV, uygulamaların ekranının üstünde bildirim göstermesine izin vermiyor.",
  "core.fr_no_search": "Bu TV’de bunu aramak için ne YouTube ne Google araması var.",
+ "core.fr_only_youtube_links": "Bu TV’de buradan yalnızca YouTube bağlantıları açılır.",
  "core.fr_vidaa_cert_needed": "Bu Hisense TV, Hisense’nin “VIDAA Smart TV” uygulamasındaki sertifikaya ihtiyaç duyuyor. Kurulum sekmesinde o uygulamanın .apk’sını seç.",
  "core.fr_vidaa_no_cert": "Bu dosyada sertifika yok. “VIDAA Smart TV” uygulamasının .apk’sını ya da bir .p12 dosyasını seç.",
  "core.fr_volume_locked": "Bu TV bu sesi kendisi tutar ve uzaktan değiştirmeye izin vermez. Film ve müzik sesi değiştirilebilir.",

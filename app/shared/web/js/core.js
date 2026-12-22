@@ -240,6 +240,7 @@ const FRIENDLY = [
   [/welcome:nothing/, T('core.fr_welcome_nothing')],
   [/welcome:nofolder/, T('core.fr_welcome_nofolder')],
   [/no YouTube and no Google search/, T('core.fr_no_search')],
+  [/only opens YouTube links/, T('core.fr_only_youtube_links')],
   [/^unsupported: (LG|Samsung|Roku|Hisense VIDAA)$/, (m) => T('core.fr_unsupported', { brand: m[1] })],
   [/vidaa: the certificate from Hisense/, T('core.fr_vidaa_cert_needed')],
   [/vidaa: no certificate in this file/, T('core.fr_vidaa_no_cert')],

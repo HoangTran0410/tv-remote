@@ -132,8 +132,12 @@ class Roku(@Suppress("UNUSED_PARAMETER") dir: File, private val host: String, pr
     }
 
     /** A channel (app) by its id ("837" YouTube, "12" Netflix), an input ("tvinput.hdmi1"), or a YouTube link to play. */
+    private fun youtubeId(link: String) = Regex("(?:youtube\\.com/watch\\?v=|youtu\\.be/)([\\w-]{6,})").find(link)?.groupValues?.get(1)
+
+    override fun opens(link: String) = !link.contains("://") || youtubeId(link) != null   // no web browser on a Roku
+
     override fun launch(link: String) {
-        val yt = Regex("(?:youtube\\.com/watch\\?v=|youtu\\.be/)([\\w-]{6,})").find(link)?.groupValues?.get(1)
+        val yt = youtubeId(link)
         val path = when {
             yt != null -> "/launch/$YOUTUBE?contentId=$yt&mediaType=movie"
             Regex("^[\\w.-]{1,80}$").matches(link) -> "/launch/$link"

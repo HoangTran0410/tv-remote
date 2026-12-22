@@ -1395,7 +1395,7 @@ Roku: **Thêm** › **Tiện ích** › **Màn hình ẩn của Roku** mở các
 | Phím, gõ chữ, mở app, bật TV, cảnh | ✓ | ✓ | ✓ | ✓ |
 | Chuyển ngõ vào | ✓ |  | ✓ | ✓ |
 | Âm lượng theo số | ✓ |  |  | ✓ |
-| Link YouTube · tắt màn hình | ✓ |  |  |  |
+| Link YouTube · tắt màn hình | ✓ |  |  | ✓ |
 | Air Mouse (con trỏ) | ✓ |  |  |  |
 
 > 💡 Xem hình, tệp, quản lý app chỉ có ở Android TV. TV lạ cư xử sai: Giới thiệu → **📋 Gửi nhật ký**.

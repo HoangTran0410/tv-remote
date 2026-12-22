@@ -2059,6 +2059,7 @@
  "core.fr_vpn_blocked": "شبكة VPN مفعّلة، لذلك لا يمكن الوصول إلى التلفزيون في البيت. هل التلفزيون شغّال وعلى نفس شبكة Wi-Fi؟ إذا كان كذلك، اسمح بالشبكة المحلية في تطبيق VPN (Local network / Bypass LAN)، أو أوقف VPN.",
  "core.fr_notify_no_overlay": "هذا التلفزيون لا يسمح للتطبيقات بعرض إشعار فوق شاشته.",
  "core.fr_no_search": "لا يوجد على هذا التلفزيون YouTube ولا بحث Google للبحث عن هذا.",
+ "core.fr_only_youtube_links": "لا يفتح هذا التلفزيون من هنا إلا روابط YouTube.",
  "core.fr_vidaa_cert_needed": "تلفزيون Hisense هذا يحتاج الشهادة من تطبيق “VIDAA Smart TV” من Hisense. في تبويب الإعداد، اختر ملف .apk لهذا التطبيق.",
  "core.fr_vidaa_no_cert": "لا توجد شهادة في هذا الملف. اختر ملف .apk لتطبيق “VIDAA Smart TV”، أو ملف .p12.",
  "core.fr_volume_locked": "هذا التلفزيون يتحكم بهذا الصوت بنفسه ولا يسمح بتغييره عن بُعد. أما صوت الأفلام والموسيقى فيمكن تغييره.",

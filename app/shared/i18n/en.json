@@ -1945,6 +1945,7 @@
  "core.fr_vpn_blocked": "A VPN is on, so the TV at home is out of reach. Is the TV on and on the same Wi-Fi? If so, allow the local network in the VPN app (Local network / Bypass LAN), or turn the VPN off.",
  "core.fr_notify_no_overlay": "This TV does not let apps show a notification over its screen.",
  "core.fr_no_search": "This TV has neither YouTube nor Google search to look this up.",
+ "core.fr_only_youtube_links": "This TV can only open YouTube links from here.",
  "core.fr_vidaa_cert_needed": "This Hisense TV needs the certificate from Hisense’s “VIDAA Smart TV” app. On the Setup tab, pick that app’s .apk.",
  "core.fr_vidaa_no_cert": "No certificate in this file. Pick the .apk of the “VIDAA Smart TV” app, or a .p12 file.",
  "core.fr_volume_locked": "This TV keeps that volume itself and will not let it be changed remotely. Movie and music volume can be.",
