@@ -4428,7 +4428,6 @@
  "talk.sent": "Sent: {sentence}",
  "talk.why_mic": "Quick talk needs the phone microphone to hear you while you hold the button. It listens only while held and saves nothing.",
  "talk.mic_denied": "Microphone not allowed, using the old way",
- "talk.error": "Could not recognize speech ({code}), try again",
  "talk.ask": "Ask the TV: “{sentence}”",
  "talk.open_app": "Open {name}",
  "talk.pick_one": "Which one: {names}?",

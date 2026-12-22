@@ -4290,7 +4290,6 @@
  "talk.sent": "Đã gửi: {sentence}",
  "talk.why_mic": "Nói nhanh cần micro của điện thoại để nghe lệnh khi bạn giữ nút. Chỉ nghe lúc bạn đang giữ, không lưu.",
  "talk.mic_denied": "Chưa cho dùng micro, dùng cách nói cũ",
- "talk.error": "Không nhận được giọng nói ({code}), thử lại",
  "talk.ask": "Hỏi TV: “{sentence}”",
  "talk.open_app": "Mở {name}",
  "talk.pick_one": "Mở cái nào: {names}?",

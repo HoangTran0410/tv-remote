@@ -4284,7 +4284,6 @@
  "talk.sent": "已发送：{sentence}",
  "talk.why_mic": "快速对话需要手机麦克风，在你按住按钮时听你说话。只在按住时收听，不保存任何内容。",
  "talk.mic_denied": "没有麦克风权限，改用旧方式",
- "talk.error": "没能识别语音（{code}），请再试一次",
  "talk.ask": "问电视：「{sentence}」",
  "talk.open_app": "打开{name}",
  "talk.pick_one": "是哪一个：{names}？",

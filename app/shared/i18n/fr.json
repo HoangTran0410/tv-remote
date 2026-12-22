@@ -4458,7 +4458,6 @@
   "talk.sent": "Envoyé : {sentence}",
   "talk.why_mic": "La commande vocale rapide utilise le micro du téléphone pour vous entendre tant que vous maintenez le bouton. Il n'écoute que pendant ce temps et n'enregistre rien.",
   "talk.mic_denied": "Micro non autorisé, ancienne méthode utilisée",
-  "talk.error": "Reconnaissance vocale impossible ({code}), réessayez",
   "talk.ask": "Demander à la TV : « {sentence} »",
   "talk.open_app": "Ouvrir {name}",
   "talk.pick_one": "Lequel ouvrir : {names} ?",

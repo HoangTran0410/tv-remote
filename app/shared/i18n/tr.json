@@ -4470,7 +4470,6 @@
  "talk.sent": "Gönderildi: {sentence}",
  "talk.why_mic": "Hızlı konuşma, düğmeyi basılı tutarken seni duymak için telefonun mikrofonunu kullanır. Yalnızca basılıyken dinler ve hiçbir şey kaydetmez.",
  "talk.mic_denied": "Mikrofona izin verilmedi, eski yolla devam",
- "talk.error": "Konuşma tanınamadı ({code}), yeniden dene",
  "talk.ask": "TV’ye sor: “{sentence}”",
  "talk.open_app": "Aç: {name}",
  "talk.pick_one": "Hangisi: {names}?",

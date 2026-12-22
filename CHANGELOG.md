@@ -10,6 +10,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 - TV Setup: Dim the screen keeps its strength on TVs that drew the tint fully opaque (a 15 % yellow covered the whole picture).
 - Hisense VIDAA TVs: app icons, YouTube links open on the TV, holding OK or Mute works as a long press, and the sign-in renews itself before it runs out (thanks to stevene1919, #47).
 - Roku and VIDAA TVs: a link the TV cannot open is said so, instead of "opened".
+- Phone app, Quick talk: a tap says to hold the button, a slow speech service gets more time, and one that fails opens Google's dialog instead of saying "Heard nothing" (#49).
 
 ## 0.63.4 - 2026-12-18
 

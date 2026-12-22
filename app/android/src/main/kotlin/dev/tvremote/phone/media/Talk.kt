@@ -60,12 +60,27 @@ import android.widget.Toast
 // "Nói nhanh" (Quick talk): hold a big button and speak, see what the sentence would do ABOVE the finger, let go to send.
 // The old mic button (speak() in MainActivity.kt: Google's dialog) is untouched; this is a second way, in Tools. It listens with
 // SpeechRecognizer (no dialog), shows each partial result, and Voice.preview says what the text would do without doing it.
-// Denied microphone, or no recognizer on the phone: the old way. The web page has no such flow yet.
+// Denied microphone, no recognizer on the phone, or one that keeps failing: the old way. The web page has no such flow yet.
 
 private const val ASK_MIC = 31
 private const val CANCEL_DP = 110                                  // further than this from the button's centre: let go = cancel
 private const val FINAL_WAIT_MS = 300L                             // after letting go: the final result, else the last partial
-private const val FINAL_WAIT_EMPTY_MS = 1000L                      // nothing heard yet at that moment: give the recognizer a little more
+private const val FINAL_WAIT_EMPTY_MS = 3000L                      // nothing heard yet: a recognizer that sends no partials answers only now (its result or error ends the wait)
+private const val TAP_MS = 500L                                    // let go sooner than this: a tap, not a hold
+private const val MAX_AGAIN = 10                                   // silent rounds restarted while the finger stays down
+
+/** What follows the recognizer's error [code]; [broken]: errors other than silence so far in this press, this one not counted. */
+internal enum class AfterError { AGAIN, OLD_WAY, NOTHING, WAIT;
+    companion object {
+        fun of(code: Int, holding: Boolean, rounds: Int, broken: Int): AfterError = when {
+            code == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> OLD_WAY
+            code == SpeechRecognizer.ERROR_NO_MATCH || code == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+                if (!holding) NOTHING else if (rounds < MAX_AGAIN) AGAIN else WAIT   // it stopped listening, the finger is still down
+            holding && broken == 0 -> AGAIN                        // once more, without asking for the offline pack
+            else -> OLD_WAY                                        // this phone's recognizer fails for us: Google's dialog often still works (#49)
+        }
+    }
+}
 
 /** One Quick talk session on top of the remote; [open] shows it, [close] ends it. State lives here, the views are rebuilt each time. */
 internal class Talk(private val a: MainActivity) {
@@ -82,6 +97,10 @@ internal class Talk(private val a: MainActivity) {
     private var holding = false
     private var cancelling = false
     private var releasedAt = 0L
+    private var pressedAt = 0L
+    private var rounds = 0
+    private var broken = 0
+    private var loudest = -100f                                    // of this press, for the log: did the microphone hear anything
     private var settle: Runnable? = null
     private var lastPartial = ""
     private var alternatives: List<String> = emptyList()
@@ -156,7 +175,7 @@ internal class Talk(private val a: MainActivity) {
     private val listener = object : RecognitionListener {
         override fun onReadyForSpeech(p: Bundle?) { }
         override fun onBeginningOfSpeech() { }
-        override fun onRmsChanged(rms: Float) { pulse(rms) }
+        override fun onRmsChanged(rms: Float) { if (rms > loudest) loudest = rms; pulse(rms) }
         override fun onBufferReceived(b: ByteArray?) { }
         override fun onEndOfSpeech() { }
         override fun onEvent(t: Int, p: Bundle?) { }
@@ -169,13 +188,18 @@ internal class Talk(private val a: MainActivity) {
     private fun begin(isFake: Boolean = false) {
         if (holding || overlay == null) return
         holding = true; cancelling = false; fake = isFake; lastPartial = ""; alternatives = emptyList()
+        pressedAt = android.os.SystemClock.uptimeMillis(); rounds = 0; broken = 0; loudest = -100f
         settle?.let { h.removeCallbacks(it) }; settle = null
         a.buzz(); beep()
         liveText(T("talk.listening"), false)
         plans?.removeAllViews(); willDo?.visibility = View.GONE
         state?.text = T("talk.release")
         paintButton()
-        if (!isFake) try { rec?.startListening(intent()) } catch (e: Exception) { rec = null; warm(); try { rec?.startListening(intent()) } catch (e2: Exception) { failed(-1) } }
+        listen()
+    }
+
+    private fun listen() {
+        if (!fake) try { rec?.startListening(intent()) } catch (e: Exception) { rec = null; warm(); try { rec?.startListening(intent()) } catch (e2: Exception) { failed(-1) } }
     }
 
     /** Partial or final text, best guess first. */
@@ -188,14 +212,24 @@ internal class Talk(private val a: MainActivity) {
 
     private fun failed(code: Int) {
         if (!holding && settle == null) return
-        if (code == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { end(); a.speak(); return }
-        if (holding && code != SpeechRecognizer.ERROR_NO_MATCH && code != SpeechRecognizer.ERROR_SPEECH_TIMEOUT && code != SpeechRecognizer.ERROR_CLIENT) {
-            end(); say(T("talk.error", "code" to code)); return
+        val held = android.os.SystemClock.uptimeMillis() - pressedAt
+        // never the words: only what went wrong, so a log says why ("Heard nothing" alone could not, #49)
+        dev.tvremote.core.WireLog.all.add("·", "quick talk: error $code after $held ms, ${if (holding) "holding" else "let go"}, ${lang()}, offline $offline, loudest ${loudest.toInt()} dB")
+        val quick = !holding && releasedAt - pressedAt < TAP_MS
+        when (if (quick) AfterError.NOTHING else AfterError.of(code, holding, rounds, broken)) {
+            AfterError.AGAIN -> {
+                rounds++
+                if (code != SpeechRecognizer.ERROR_NO_MATCH && code != SpeechRecognizer.ERROR_SPEECH_TIMEOUT) { broken++; offline = false }
+                h.postDelayed({ if (holding) listen() }, 100)       // the service is still closing the round that failed
+            }
+            AfterError.WAIT -> { }
+            AfterError.OLD_WAY -> if (lastPartial.isNotBlank() && !holding) send(lastPartial) else { close(); a.speak() }   // closed first: the typing box would open under this screen
+            AfterError.NOTHING -> if (lastPartial.isNotBlank()) send(lastPartial) else nothing()
         }
-        if (holding) return                                        // quiet so far: the finger is still down, nothing to report yet
-        settle?.let { h.removeCallbacks(it) }; settle = null
-        if (lastPartial.isNotBlank()) send(lastPartial) else { end(); say(T("talk.heard_nothing")) }
     }
+
+    /** Let go with no words: after a tap, how to use the button; else that nothing was heard. */
+    private fun nothing() { end(); if (releasedAt - pressedAt < TAP_MS) idle() else say(T("talk.heard_nothing")) }
 
     private fun let_go(cancel: Boolean) {
         if (!holding) return
@@ -204,9 +238,14 @@ internal class Talk(private val a: MainActivity) {
         releasedAt = android.os.SystemClock.uptimeMillis()
         paintButton()
         if (!fake) try { rec?.stopListening() } catch (e: Exception) { }
-        val r = Runnable { settle = null; if (lastPartial.isNotBlank()) send(lastPartial) else { end(); say(T("talk.heard_nothing")) } }
+        val r = Runnable {
+            settle = null
+            if (lastPartial.isNotBlank()) { send(lastPartial); return@Runnable }
+            dev.tvremote.core.WireLog.all.add("·", "quick talk: no answer, held ${releasedAt - pressedAt} ms, ${lang()}, offline $offline, loudest ${loudest.toInt()} dB")
+            nothing()
+        }
         settle = r
-        h.postDelayed(r, if (lastPartial.isNotBlank()) FINAL_WAIT_MS else FINAL_WAIT_EMPTY_MS)
+        h.postDelayed(r, if (lastPartial.isNotBlank()) FINAL_WAIT_MS else if (releasedAt - pressedAt < TAP_MS) 0L else FINAL_WAIT_EMPTY_MS)
     }
 
     private fun cancelNow() {
@@ -350,7 +389,7 @@ internal class Talk(private val a: MainActivity) {
     }
 
     // ------------------------------------------------------------ debug hook (debuggable builds only)
-    // Real speech cannot be fed to an emulator: `adb shell am broadcast -a dev.tvremote.phone.TALK --es op down|partial|up|cancel|final --es text "mở youtube"`
+    // Real speech cannot be fed to an emulator: `adb shell am broadcast -a dev.tvremote.phone.TALK --es op down|partial|up|cancel|final|error --es text "mở youtube" --ei code 7`
     // runs the same code the touch and the recognizer do.
     private fun debuggable() = (a.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
     private var rx: BroadcastReceiver? = null
@@ -366,6 +405,7 @@ internal class Talk(private val a: MainActivity) {
                     "partial" -> heard(listOf(text) + (i.getStringExtra("alt")?.split("|") ?: emptyList()), false)
                     "final" -> heard(listOf(text), true)
                     "far" -> { cancelling = true; paintButton() }
+                    "error" -> failed(i.getIntExtra("code", 7))
                     "up" -> let_go(false)
                     "cancel" -> let_go(true)
                 }
