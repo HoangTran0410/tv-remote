@@ -1743,6 +1743,11 @@
   "n": 1,
   "note": "Fire TV AFTSSS: Amazon blocks local ADB (known since 2024); the shipped message says so, nothing to fix"
  },
+ "43667044018f48b56657c3a3|0.38.3": {
+  "at": "2026-12-23T02:53:44+07:00",
+  "n": 1,
+  "note": "OOM on an app's 14 MB banner: read smaller from the file, OOM = no picture (App.load); next release"
+ },
  "43698fd30ec8d059eadf6932|0.38.4": {
   "at": "2026-11-03T03:42:51+07:00",
   "n": 1,

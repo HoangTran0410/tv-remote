@@ -31,12 +31,12 @@ class App(val pkg: String, val orig: String, val info: ActivityInfo?, val pin: A
 
     fun load(c: Context) {
         Pics.of(c, pkg)?.let { banner = it; icon = null; return }     // the person's own picture ("pics") wins over the app's and a shortcut's
-        if (pin != null) { Pins.picture(c, this); return }
+        if (pin != null) { pic { Pins.picture(c, this) }; return }
         val info = info ?: return
         val pm = c.packageManager
-        banner = shrink(c, sharp(c, info) ?: try { info.loadBanner(pm) ?: info.applicationInfo.loadBanner(pm) } catch (e: Exception) { null }, BANNER_MAX)
+        banner = pic { shrink(c, sharp(c, info) ?: info.loadBanner(pm) ?: info.applicationInfo.loadBanner(pm), BANNER_MAX) }
         banner?.let { if (!wide(it.intrinsicWidth, it.intrinsicHeight)) banner = null }   // a square "banner" (Rockchip's Media Center, 64x64) cropped to 16:9 is a blur: the icon and name instead
-        if (banner == null || dev.tvremote.home.Look.tstyle != "banner") icon = shrink(c, try { info.loadIcon(pm) } catch (e: Exception) { null }, ICON_MAX)   // icon / glass tiles draw the icon even when a banner exists: made here, off the main thread, let go with the rest
+        if (banner == null || dev.tvremote.home.Look.tstyle != "banner") icon = pic { shrink(c, info.loadIcon(pm), ICON_MAX) }   // icon / glass tiles draw the icon even when a banner exists: made here, off the main thread, let go with the rest
     }
 }
 
@@ -44,11 +44,36 @@ class App(val pkg: String, val orig: String, val info: ActivityInfo?, val pin: A
  * The banner at xhdpi or more: a 1080p TV that calls itself hdpi or tvdpi got it small, then blurred by the focused tile's 1.12x
  * (cleanyourtv's AppAdapter). Its memory goes with the rest when Home is hidden ([App.release]).
  */
-private fun sharp(c: Context, info: ActivityInfo): Drawable? = try {
+private fun sharp(c: Context, info: ActivityInfo): Drawable? = pic {
     val id = info.banner.takeIf { it != 0 } ?: info.applicationInfo.banner
-    if (id == 0) null else c.packageManager.getResourcesForApplication(info.applicationInfo)
-        .getDrawableForDensity(id, maxOf(android.util.DisplayMetrics.DENSITY_XHIGH, c.resources.displayMetrics.densityDpi), null)
-} catch (e: Exception) { null }
+    if (id == 0) return@pic null
+    val res = c.packageManager.getResourcesForApplication(info.applicationInfo)
+    val dpi = maxOf(android.util.DisplayMetrics.DENSITY_XHIGH, c.resources.displayMetrics.densityDpi)
+    sampled(c, res, id, dpi, BANNER_MAX) ?: res.getDrawableForDensity(id, dpi, null)
+}
+
+/** A picture that cannot be made (a broken file, or no memory left for it on a weak box) is none: the tile shows what is left, Home stays up. */
+internal inline fun <T> pic(make: () -> T?): T? = try { make() } catch (e: Exception) { null } catch (e: OutOfMemoryError) { null }
+
+/**
+ * A picture that would come out over [max] px, read smaller straight from its file: decoded whole first and shrunk after, one
+ * app's 14 MB banner took the last of a small heap (crash 43667044). Null for one that fits, or is no bitmap file (XML).
+ */
+internal fun sampled(c: Context, res: android.content.res.Resources, id: Int, dpi: Int, max: Int): Drawable? = pic {
+    val v = android.util.TypedValue(); res.getValueForDensity(id, dpi, v, true)
+    val path = v.string?.toString() ?: return@pic null
+    if (path.endsWith(".xml")) return@pic null
+    fun read(o: android.graphics.BitmapFactory.Options) = res.assets.openNonAssetFd(v.assetCookie, path).use { fd ->
+        fd.createInputStream().use { android.graphics.BitmapFactory.decodeStream(it, null, o) } }
+    val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    read(o)
+    val long = maxOf(o.outWidth, o.outHeight); if (long <= 0) return@pic null
+    val from = if (v.density == 0) android.util.DisplayMetrics.DENSITY_DEFAULT else v.density   // 0: the plain drawable/ folder
+    val drawn = if (from == android.util.TypedValue.DENSITY_NONE) long else (long.toLong() * dpi / from).toInt()   // the system scales it up to the screen's density
+    if (drawn <= max) return@pic null
+    var n = 1; while (long / n > max) n *= 2
+    read(android.graphics.BitmapFactory.Options().apply { inSampleSize = n; inScaled = false })?.let { android.graphics.drawable.BitmapDrawable(c.resources, it) }
+}
 
 private const val BANNER_MAX = 1280                                   // px, the long side: a tile is ~440 px wide at 1080p, x1.12 focused
 private const val ICON_MAX = 512
