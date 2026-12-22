@@ -4979,10 +4979,14 @@
   "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
  },
  "c2a4b034b6a7cf8bb031dadc|0.60.2": {
-  "at": "2026-12-18T09:59:14+07:00",
+  "at": "2026-12-22T11:56:20+07:00",
   "n": 3,
-  "note": "auto: firmware repeat of 0.60.2 (bound 1, stopped)",
-  "auto": true
+  "note": "firmware: Hisense SmartTV 4K FFM sdk 31 on 0.61.4, add-on stopped again, as - (no AUTO_START op): same stopped kind as on 0.60.2, nothing to fix"
+ },
+ "c2a4b034b6a7cf8bb031dadc|0.61.4": {
+  "at": "2026-12-22T11:56:20+07:00",
+  "n": 1,
+  "note": "firmware: Hisense SmartTV 4K FFM sdk 31 on 0.61.4, add-on stopped again, as - (no AUTO_START op): same stopped kind as on 0.60.2, nothing to fix"
  },
  "c2ce1b1434df896de8fd1d70|0.23.0": {
   "at": "2026-11-06T12:32:24+07:00",
