@@ -5638,6 +5638,12 @@
   "n": 1,
   "note": "TD SYSTEMS (Expressluck m5621) sdk 30: add-on stopped (force-stopped by the firmware/cleaner), Android drops the a11y entry; same kind as ff386e26, nothing to fix"
  },
+ "dede28121993abafba7dec52|0.61.4": {
+  "at": "2026-12-23T00:35:17+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.55.0 (bound 0, stopped)",
+  "auto": true
+ },
  "dee32caa9a12b70028690412|0.60.2": {
   "at": "2026-12-11T04:23:41+07:00",
   "n": 1,
