@@ -552,7 +552,7 @@ class VidaaTest {
         }
     }
 
-    @Test fun launchesYouTubeAndHttpDeepLinksAndRejectsPlainSearch() {
+    @Test fun launchesYouTubeDeepLinksAndRejectsPlainHttpAndSearch() {
         assertTrue("link" in Remote.Kind.caps(Remote.Kind.VIDAA))
         assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ", Vidaa.normalizeYouTubeUrl("https://youtu.be/dQw4w9WgXcQ"))
         assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s", Vidaa.normalizeYouTubeUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s"))
@@ -567,19 +567,13 @@ class VidaaTest {
         v.launch("javascript:alert(1)")
         v.launch("hulu")
 
-        val launched = sent(2) { it.startsWith("launchapp ") }
-        assertEquals(2, launched.size)
+        val launched = sent(1) { it.startsWith("launchapp ") }
+        assertEquals(1, launched.size)
         val yt = JSONObject(launched[0].removePrefix("launchapp "))
         assertEquals("7", yt.getString("appId"))
         assertEquals(37, yt.getInt("urlType"))
         assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ", yt.getString("url"))
         assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ", yt.getString("appUrl"))
-
-        val web = JSONObject(launched[1].removePrefix("launchapp "))
-        assertEquals("", web.getString("appId"))
-        assertEquals(37, web.getInt("urlType"))
-        assertEquals("https://example.com/demo", web.getString("url"))
-        assertEquals("https://example.com/demo", web.getString("appUrl"))
         v.close()
     }
 

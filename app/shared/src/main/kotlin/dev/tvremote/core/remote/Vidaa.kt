@@ -547,7 +547,7 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         send(platform("bwsinputdata"), p)
     }
 
-    /** An app by its id or name from [apps], or a YouTube / HTTP(S) deep link. */
+    /** An app by its id or name from [apps], or a YouTube link to play. */
     override fun launch(link: String) {
         val target = link.trim()
         if (target.isEmpty()) return
@@ -557,11 +557,6 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
             val name = ytApp?.optString("name")?.ifEmpty { "YouTube" } ?: "YouTube"
             send(ui("launchapp"), JSONObject().put("appId", ytApp?.optString("appId") ?: "").put("name", name).put("url", ytUrl)
                 .put("urlType", 37).put("storeType", ytApp?.opt("storeType") ?: 0).put("appName", name).put("appUrl", ytUrl).toString())
-            return
-        }
-        if (HTTP_URL.matches(target)) {
-            send(ui("launchapp"), JSONObject().put("appId", "").put("name", target).put("url", target)
-                .put("urlType", 37).put("storeType", 0).put("appName", target).put("appUrl", target).toString())
             return
         }
         val a = pickApp(apps.ifEmpty { fetch("applist", "applist") }, target) ?: return
@@ -721,7 +716,6 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         internal const val LONG_PRESS_MS = 400L
 
         private val YOUTUBE_URL = Regex("(?i)^https?://(?:(?:www|m|music)\\.)?(?:youtube\\.com/(?:watch\\?[^\\s]*v=|shorts/|live/|embed/)|youtu\\.be/)([\\w-]{6,})")
-        private val HTTP_URL = Regex("(?i)^https?://\\S+$")
 
         /** Clean `httpIcon` values (some firmwares prefix `"iconDownloadhttps://..."`); null when not HTTP(S). */
         internal fun extractIconUrl(raw: String?): String? {
