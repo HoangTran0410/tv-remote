@@ -125,24 +125,44 @@
   "note": "TV Games 0.18.0 NM-TVBOX1: says ES3, EGL refuses the ES3 config; GlCheck asks first + GLThread guard, the game says so (fixed, next release)"
  },
  "079fd99f0b7cd0f6ad9bfa5b|0.34.0": {
-  "at": "2026-11-10T20:01:00+07:00",
+  "at": "2026-12-22T19:01:00+07:00",
   "n": 1,
-  "note": "ADB allow: the TV's 'Allow USB debugging?' was not answered by the person (state, not a bug); TV Setup already shows how"
+  "note": "HAKO Pro (Android 14): Allow question unanswered, 4 installs in 3 weeks; ADB does work on this model (5b2afde4 says adb up), so a setup state, nothing to fix"
  },
  "079fd99f0b7cd0f6ad9bfa5b|0.47.0": {
-  "at": "2026-11-10T20:01:00+07:00",
+  "at": "2026-12-22T19:01:00+07:00",
   "n": 1,
-  "note": "ADB allow: the TV's 'Allow USB debugging?' was not answered by the person (state, not a bug); TV Setup already shows how"
+  "note": "HAKO Pro (Android 14): Allow question unanswered, 4 installs in 3 weeks; ADB does work on this model (5b2afde4 says adb up), so a setup state, nothing to fix"
  },
  "079fd99f0b7cd0f6ad9bfa5b|0.48.0": {
-  "at": "2026-11-10T20:01:00+07:00",
+  "at": "2026-12-22T19:01:00+07:00",
   "n": 1,
-  "note": "ADB allow: the TV's 'Allow USB debugging?' was not answered by the person (state, not a bug); TV Setup already shows how"
+  "note": "HAKO Pro (Android 14): Allow question unanswered, 4 installs in 3 weeks; ADB does work on this model (5b2afde4 says adb up), so a setup state, nothing to fix"
  },
  "079fd99f0b7cd0f6ad9bfa5b|0.49.0": {
-  "at": "2026-11-10T20:01:00+07:00",
+  "at": "2026-12-22T19:01:00+07:00",
   "n": 1,
-  "note": "ADB allow: the TV's 'Allow USB debugging?' was not answered by the person (state, not a bug); TV Setup already shows how"
+  "note": "HAKO Pro (Android 14): Allow question unanswered, 4 installs in 3 weeks; ADB does work on this model (5b2afde4 says adb up), so a setup state, nothing to fix"
+ },
+ "079fd99f0b7cd0f6ad9bfa5b|0.53.1": {
+  "at": "2026-12-22T19:01:00+07:00",
+  "n": 1,
+  "note": "HAKO Pro (Android 14): Allow question unanswered, 4 installs in 3 weeks; ADB does work on this model (5b2afde4 says adb up), so a setup state, nothing to fix"
+ },
+ "079fd99f0b7cd0f6ad9bfa5b|0.55.0": {
+  "at": "2026-12-22T19:01:00+07:00",
+  "n": 2,
+  "note": "HAKO Pro (Android 14): Allow question unanswered, 4 installs in 3 weeks; ADB does work on this model (5b2afde4 says adb up), so a setup state, nothing to fix"
+ },
+ "079fd99f0b7cd0f6ad9bfa5b|0.58.0": {
+  "at": "2026-12-22T19:01:00+07:00",
+  "n": 1,
+  "note": "HAKO Pro (Android 14): Allow question unanswered, 4 installs in 3 weeks; ADB does work on this model (5b2afde4 says adb up), so a setup state, nothing to fix"
+ },
+ "079fd99f0b7cd0f6ad9bfa5b|0.61.3": {
+  "at": "2026-12-22T19:01:00+07:00",
+  "n": 2,
+  "note": "HAKO Pro (Android 14): Allow question unanswered, 4 installs in 3 weeks; ADB does work on this model (5b2afde4 says adb up), so a setup state, nothing to fix"
  },
  "0831a9cc1968dedff68abcc5|0.26.3": {
   "at": "2026-10-26T21:47:39+07:00",
