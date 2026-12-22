@@ -1402,7 +1402,7 @@ Roku: **More** › **Tools** › **Roku hidden screens** opens its secret screen
 
 > 💡 Sony BRAVIA, Xiaomi, TCL… run Android TV, so use them like any Android TV (not the table above). Changing their home screen: [Launcher gallery](#launchers).
 
-> 💡 VIDAA shows no code, will not wake or ignores the volume slider: [Common problems](#faq-fix).
+> 💡 VIDAA shows no code or will not wake: [Common problems](#faq-fix).
 
 ## Turn off tracking on Samsung, LG, Roku, VIDAA TVs
 
@@ -1531,4 +1531,3 @@ The phone app's Manage screen uses Android's own browser (WebView). If it is too
 | The TV's page shows no pairing code | A TV with no ADB cannot show it by itself: open TV Setup on the TV, the code is on its main screen (2 minutes). See [Open the TV's web page](#web-iphone). |
 | VIDAA shows no 4-digit code | In the TV’s Settings, turn on Smart / Connected Services and accept the terms. Still nothing: try pairing with the official VIDAA app, force-stop that app, then pair here again. |
 | VIDAA will not wake after a long time off | On the TV: Settings › Network, turn on Wake on Wireless Network (Wi-Fi) or Wake on LAN (cable). Still nothing: turn Wake on Cast off, it can get in the way. |
-| VIDAA: the volume slider does nothing, + / − work | The sound goes to a soundbar or receiver over HDMI ARC / eARC: the TV ignores a volume number. Use + / −. |

@@ -20,4 +20,4 @@ Roku: **Thêm** › **Tiện ích** › **Màn hình ẩn của Roku** mở các
 
 > 💡 Sony BRAVIA, Xiaomi, TCL… chạy Android TV, nên dùng như mọi TV Android (không phải bảng trên). Đổi màn hình chính trên các TV này: [Thư viện màn hình chính](launchers.md).
 
-> 💡 VIDAA không hiện mã, không bật lên hoặc không chỉnh được âm lượng: [Lỗi thường gặp](faq-fix.md).
+> 💡 VIDAA không hiện mã hoặc không bật lên được: [Lỗi thường gặp](faq-fix.md).

@@ -77,5 +77,5 @@ const FIND_TOPICS = [
   ["selfcheck","Tự kiểm tra khi không kết nối được","The self-check when it will not connect","tu kiem tra loi diagnose khong ket noi vpn dong ho clock mang khac thu lai quet mang bat adb"],
   ["webview","“Cần cập nhật trình duyệt”","“The browser needs an update”","webview play store cap nhat trinh duyet android system webview cu old"],
   ["log","Gửi nhật ký để được giúp","Send the log to get help","tra loi reply nhat ky log gui loi bao loi wirelog ho tro support ma 8 so"],
-  ["faq-fix","Lỗi thường gặp","Common problems","loi thuong gap faq khong bam duoc ma ghep hoi lai giat play protect vidaa hisense ma 4 so wake am luong arc"],
+  ["faq-fix","Lỗi thường gặp","Common problems","loi thuong gap faq khong bam duoc ma ghep hoi lai giat play protect vidaa hisense ma 4 so wake"],
 ];
