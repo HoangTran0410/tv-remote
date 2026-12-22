@@ -1402,6 +1402,8 @@ Roku: **Thêm** › **Tiện ích** › **Màn hình ẩn của Roku** mở các
 
 > 💡 Sony BRAVIA, Xiaomi, TCL… chạy Android TV, nên dùng như mọi TV Android (không phải bảng trên). Đổi màn hình chính trên các TV này: [Thư viện màn hình chính](#launchers).
 
+> 💡 VIDAA không hiện mã, không bật lên hoặc không chỉnh được âm lượng: [Lỗi thường gặp](#faq-fix).
+
 ## Tắt theo dõi trên TV Samsung, LG, Roku, VIDAA
 
 Các TV này không cho app tắt hộ: bấm remote một lần. Tên menu đổi theo đời TV: không thấy đúng chữ thì tìm trong **Quyền riêng tư**.
@@ -1527,3 +1529,6 @@ Màn hình Quản lý trong app điện thoại dùng trình duyệt của Andro
 | Cài đặt của TV đứng ở trang Chuyển văn bản thành giọng nói | Chạy lệnh `pm clear com.google.android.tts` (mục Terminal, hoặc `adb shell`); giọng đọc tải lại ở lần dùng đầu. |
 | Mọi app báo “Ứng dụng không sử dụng được… do Google TV quản lý” | Tab **Ứng dụng** có thẻ **🔒 App bị chặn**: bấm **Bỏ chặn** (màn hình chính Google TV được đặt lại). Bị lại đúng giờ cũ thì tắt giới hạn giờ trong hồ sơ. |
 | Trang web của TV không hiện mã ghép | TV không có ADB nên chưa tự hiện được: mở app TV Setup trên TV, mã ở màn hình chính (2 phút). Xem [Mở trang web của TV](#web-iphone). |
+| VIDAA không hiện mã 4 số | Trong Cài đặt của TV, bật dịch vụ thông minh (Smart / Connected Services) và đồng ý điều khoản. Vẫn không hiện: thử ghép bằng app VIDAA chính hãng, buộc dừng app đó rồi ghép lại ở đây. |
+| VIDAA tắt lâu thì không bật lên được | Trên TV: Cài đặt › Mạng, bật Wake on Wireless Network, Wake on LAN hoặc Wake on Cast (tên đổi theo đời TV). |
+| VIDAA: kéo thanh âm lượng không ăn, phím + / − vẫn được | Tiếng đang ra loa ngoài qua HDMI ARC / eARC: TV bỏ qua mức âm lượng theo số. Dùng phím + / −. |
