@@ -18,8 +18,11 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
 import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipInputStream
 import javax.net.ssl.KeyManagerFactory
@@ -64,6 +67,12 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
     @Volatile private var closed = false
     @Volatile private var apps: List<JSONObject> = emptyList()
     @Volatile private var sources: List<JSONObject> = emptyList()
+    private val iconUrls = ConcurrentHashMap<String, String>()
+    private val iconCache = ConcurrentHashMap<String, ByteArray>()
+    private val refreshLock = Any()                                   // guards only refreshTimer and refreshTask, never network I/O
+    @Volatile private var refreshing = false
+    private var refreshTimer: ScheduledExecutorService? = null
+    private var refreshTask: ScheduledFuture<*>? = null
     private val waits = CopyOnWriteArrayList<Pair<(String) -> Boolean, ArrayBlockingQueue<Pair<String, String>>>>()   // no CompletableFuture: Android 5 and 6
 
     private val me: String = id(dir)                                  // our made-up MAC: the TV knows this phone / computer by it
@@ -89,6 +98,7 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
                 if (saved.optString("profile") == "legacy") throw forget()
                 open(user, refresh(saved) ?: throw forget(), onClosed)   // the TV forgets tokens when it sleeps deeply
             }
+            load()?.let { scheduleRefresh(it, onClosed) }
             return
         }
         // Never paired here: a TV from before 2022 takes the fixed login, and only asks for a code if it wants one.
@@ -126,6 +136,7 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
 
     private fun open(user: String, pass: String, onClosed: () -> Unit) {
         val m = session(user, pass, onClosed)
+        if (closed) { m.close(); return }
         mqtt = m
         live = true
         m.subscribe(BROADCAST + "ui_service/state", BROADCAST + "platform_service/actions/volumechange", BROADCAST + "ui_service/volume",
@@ -133,7 +144,9 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         for (a in listOf("gettvstate", "sourcelist", "applist")) m.publish(ui(a))
         m.publish(platform("getvolume"))
         // the name before connect() returns: the phone saves it with the TV right after (#8: a TV added by address kept no name)
-        expect(1500, { it.endsWith("/platform_service/data/getdeviceinfo") || it.endsWith("/platform_service/data/gettvinfo") }) {
+        if (model.isEmpty()) expect(1500, { it.endsWith("/platform_service/data/getdeviceinfo") || it.endsWith("/platform_service/data/gettvinfo") }) {
+            for (a in listOf("getdeviceinfo", "gettvinfo")) m.publish(platform(a))
+        } else {
             for (a in listOf("getdeviceinfo", "gettvinfo")) m.publish(platform(a))
         }
     }
@@ -159,8 +172,12 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
     private fun login(ways: List<String>, user: String, pass: String, onClosed: () -> Unit, failed: (Exception) -> Unit): MqttLite? {
         val last = remembered("tls")
         for (way in ways.sortedBy { if (it == last) 0 else 1 }) {
+            var ref: MqttLite? = null
             val m = try {
-                MqttLite(socket(way), ::message) { if (live) { live = false; WireLog.all.add("·", "VIDAA $host closed the link"); if (!closed) onClosed() } }
+                MqttLite(socket(way), ::message) {
+                    if (refreshing || (ref != null && mqtt !== ref)) return@MqttLite
+                    if (live) { live = false; cancelRefresh(); WireLog.all.add("·", "VIDAA $host closed the link"); if (!closed) onClosed() }
+                }.also { ref = it }
             } catch (e: Exception) { failed(e); continue }
             try {
                 m.connect(cid, user, pass)
@@ -318,6 +335,67 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         } finally { m.close() }
     }
 
+    private fun scheduleRefresh(saved: JSONObject, onClosed: () -> Unit) {
+        val delayMs = refreshDelayMs(saved) ?: return
+        scheduleRefreshIn(delayMs, onClosed)
+    }
+
+    private fun scheduleRefreshIn(delayMs: Long, onClosed: () -> Unit) {
+        synchronized(refreshLock) {
+            if (closed || !live) return
+            refreshTask?.cancel(false)
+            val exec = refreshTimer ?: Executors.newSingleThreadScheduledExecutor { Thread(it, "vidaa-token").apply { isDaemon = true } }
+                .also { refreshTimer = it }
+            refreshTask = try {
+                exec.schedule({ proactiveRefresh(onClosed) }, maxOf(0L, delayMs), TimeUnit.MILLISECONDS)
+            } catch (ignored: java.util.concurrent.RejectedExecutionException) { null }
+        }
+    }
+
+    private fun cancelRefresh() {
+        synchronized(refreshLock) {
+            refreshTask?.cancel(false)
+            refreshTask = null
+            refreshTimer?.shutdownNow()
+            refreshTimer = null
+        }
+    }
+
+    /** Renews the 2-day access token an hour before expiry; swaps the MQTT session because the broker rejects a duplicate client_id. */
+    private fun proactiveRefresh(onClosed: () -> Unit) {
+        if (closed || !live) return
+        val saved = load() ?: return
+        if (saved.optString("profile") == "legacy") return
+        refreshing = true
+        val old = mqtt
+        mqtt = null
+        old?.close()
+        try {
+            val newToken = refresh(saved)
+            if (closed) return
+            if (newToken != null) {
+                open(saved.optString("user"), newToken, onClosed)
+                load()?.let { fresh -> refreshDelayMs(fresh)?.let { d -> scheduleRefreshIn(maxOf(d, REFRESH_RETRY_MS), onClosed) } }
+            } else {
+                open(saved.optString("user"), saved.optString("access"), onClosed)
+            }
+        } catch (e: Exception) {
+            WireLog.all.add("·", "VIDAA $host token renewal deferred: ${e.message ?: e.javaClass.simpleName}")
+            if (!closed) {
+                try {
+                    open(saved.optString("user"), saved.optString("access"), onClosed)
+                    scheduleRefreshIn(REFRESH_RETRY_MS, onClosed)
+                } catch (restoreErr: Exception) {
+                    live = false
+                    cancelRefresh()
+                    if (!closed) onClosed()
+                }
+            }
+        } finally {
+            refreshing = false
+        }
+    }
+
     private fun fromTokens(t: JSONObject): JSONObject {
         val now = System.currentTimeMillis() / 1000
         return JSONObject().put("access", t.optString("accesstoken")).put("refresh", t.optString("refreshtoken"))
@@ -363,7 +441,7 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
             topic.endsWith("/volumechange") || topic.endsWith("/ui_service/volume") || topic.endsWith("/platform_service/data/getvolume") -> o?.let { vol(it) }
             topic.endsWith("/actions/tvsleep") -> isOn = false
             topic.endsWith("/ui_service/data/sourcelist") -> sources = list(text, "sourcelist")
-            topic.endsWith("/ui_service/data/applist") -> apps = list(text, "applist")
+            topic.endsWith("/ui_service/data/applist") -> { apps = list(text, "applist"); recordIcons(apps) }
             topic.endsWith("/platform_service/data/getdeviceinfo") || topic.endsWith("/platform_service/data/gettvinfo") -> o?.let { device(it) }
         }
         for (w in waits) if (w.first(topic)) w.second.offer(topic to text)   // after the facts above are set: a wait that returns sees them (the name)
@@ -443,9 +521,16 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
 
     override fun key(code: Int, direction: Int) {
         if (direction == Atv.UP) return                               // the TV takes taps only
-        val name = KEYS[code] ?: return
+        val name = (if (direction == Atv.DOWN) LONG_PRESS[code] else null) ?: KEYS[code] ?: return
         send("/remoteapp/tv/remote_service/$cid/actions/sendkey", name)
         if (code == 26 && isOn != null) isOn = !isOn!!
+    }
+
+    /** Long-press keys (OK, Mute) when held at least [LONG_PRESS_MS]; shorter pulses (Phone tap: 110 ms) and all other keys send one tap. */
+    override fun pulse(code: Int, ms: Long) {
+        val name = if (ms >= LONG_PRESS_MS) LONG_PRESS[code] else null
+        if (name != null) send("/remoteapp/tv/remote_service/$cid/actions/sendkey", name)
+        else key(code, Atv.SHORT)
     }
 
     /** The backlight off, the sound on: KEY_AUDIO; the same key or any other brings the picture back. False when not connected. */
@@ -462,16 +547,63 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         send(platform("bwsinputdata"), p)
     }
 
-    /** An app by its id or name from [apps]. */
+    /** An app by its id or name from [apps], or a YouTube link to play. */
     override fun launch(link: String) {
-        val a = pickApp(apps.ifEmpty { fetch("applist", "applist") }, link) ?: return
+        val target = link.trim()
+        if (target.isEmpty()) return
+        val ytUrl = normalizeYouTubeUrl(target)
+        if (ytUrl != null) {
+            val ytApp = pickApp(apps.ifEmpty { fetch("applist", "applist") }, "YouTube")
+            val name = ytApp?.optString("name")?.ifEmpty { "YouTube" } ?: "YouTube"
+            send(ui("launchapp"), JSONObject().put("appId", ytApp?.optString("appId") ?: "").put("name", name).put("url", ytUrl)
+                .put("urlType", 37).put("storeType", ytApp?.opt("storeType") ?: 0).put("appName", name).put("appUrl", ytUrl).toString())
+            return
+        }
+        val a = pickApp(apps.ifEmpty { fetch("applist", "applist") }, target) ?: return
         send(ui("launchapp"), JSONObject().put("appId", a.optString("appId")).put("name", a.optString("name")).put("url", a.optString("url"))
             .put("urlType", a.opt("urlType") ?: 37).put("storeType", a.opt("storeType") ?: 0).put("appName", a.optString("name")).put("appUrl", a.optString("url")).toString())
     }
 
-    override fun apps(): List<Remote.App> = fetch("applist", "applist").mapNotNull { a ->
-        val id = a.optString("appId").ifEmpty { return@mapNotNull null }
-        Remote.App(id, a.optString("name").ifEmpty { id })
+    override fun apps(): List<Remote.App> = fetch("applist", "applist").also { recordIcons(it) }.mapNotNull { a ->
+        val id = a.optString("appId").ifEmpty { a.optString("app_id") }.ifEmpty { return@mapNotNull null }
+        val name = a.optString("name").ifEmpty { a.optString("appName") }.ifEmpty { id }
+        val icon = extractIconUrl(a.optString("httpIcon")) ?: ""
+        Remote.App(id, name, icon)
+    }
+
+    /** App artwork from [applist]'s `httpIcon`, cached in RAM and on disk ([MAX_ICON_BYTES] cap); null on any error. */
+    override fun icon(id: String): ByteArray? {
+        if (id.isEmpty()) return null
+        iconCache[id]?.let { return it }
+        val url = iconUrls[id] ?: run { recordIcons(apps.ifEmpty { fetch("applist", "applist") }); iconUrls[id] } ?: return null
+        val cacheDir = File(dir, "vidaa-icons")
+        val cacheFile = File(cacheDir, md5(url))
+        if (cacheFile.isFile && cacheFile.length() in 17L..MAX_ICON_BYTES.toLong()) {
+            try { return cacheFile.readBytes().also { iconCache[id] = it } } catch (ignored: Exception) { }
+        }
+        return try {
+            val c = dev.tvremote.core.Lan.open(URL(url)) as HttpURLConnection
+            c.connectTimeout = 3000; c.readTimeout = 5000; c.instanceFollowRedirects = true
+            try {
+                if (c.responseCode != 200) return null
+                c.getHeaderField("Content-Length")?.toLongOrNull()?.let { if (it > MAX_ICON_BYTES) return null }
+                val ct = c.contentType?.substringBefore(';')?.trim()?.lowercase().orEmpty()
+                if (ct.isNotEmpty() && !ct.startsWith("image/") && ct != "application/octet-stream") return null
+                val bytes = atMost(c.inputStream, MAX_ICON_BYTES) ?: return null
+                if (bytes.size <= 16) return null
+                try { cacheDir.mkdirs(); cacheFile.writeBytes(bytes) } catch (ignored: Exception) { }
+                iconCache[id] = bytes
+                bytes
+            } finally { c.disconnect() }
+        } catch (e: Exception) { null }
+    }
+
+    private fun recordIcons(list: List<JSONObject>) {
+        for (a in list) {
+            val id = a.optString("appId").ifEmpty { a.optString("app_id") }
+            val url = extractIconUrl(a.optString("httpIcon"))
+            if (id.isNotEmpty() && url != null) iconUrls[id] = url
+        }
     }
 
     override fun setVolume(level: Int): Boolean {
@@ -509,6 +641,7 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
     override fun close() {
         closed = true
         live = false
+        cancelRefresh()
         val a = mqtt; val b = pairing
         mqtt = null; pairing = null
         out.shutdown()
@@ -577,13 +710,51 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         }
         private val MAC = Regex("(?i)^[0-9a-f]{2}([:-][0-9a-f]{2}){5}$")
 
-        /** Android key codes to VIDAA's key names; what is missing is greyed. */
+        internal const val MAX_ICON_BYTES = 256 * 1024
+        internal const val REFRESH_LEAD_S = 3600L
+        internal const val REFRESH_RETRY_MS = 300_000L
+        internal const val LONG_PRESS_MS = 400L
+
+        private val YOUTUBE_URL = Regex("(?i)^https?://(?:(?:www|m|music)\\.)?(?:youtube\\.com/(?:watch\\?[^\\s]*v=|shorts/|live/|embed/)|youtu\\.be/)([\\w-]{6,})")
+
+        /** Clean `httpIcon` values (some firmwares prefix `"iconDownloadhttps://..."`); null when not HTTP(S). */
+        internal fun extractIconUrl(raw: String?): String? {
+            if (raw.isNullOrBlank()) return null
+            val idx = raw.indexOf("http")
+            if (idx < 0) return null
+            val cleaned = raw.substring(idx).trim()
+            return cleaned.takeIf { it.startsWith("http://") || it.startsWith("https://") }
+        }
+
+        internal fun normalizeYouTubeUrl(link: String): String? {
+            val m = YOUTUBE_URL.find(link) ?: return null
+            return if (link.contains("youtube.com/watch?", ignoreCase = true)) link else "https://www.youtube.com/watch?v=${m.groupValues[1]}"
+        }
+
+        /** Milliseconds until proactive token renewal (1 h before expiry), or null for legacy / incomplete tokens. */
+        internal fun refreshDelayMs(saved: JSONObject, nowS: Long = System.currentTimeMillis() / 1000, leadS: Long = REFRESH_LEAD_S): Long? {
+            if (saved.optString("profile") == "legacy" || saved.optString("refresh").isEmpty()) return null
+            val at = saved.optLong("access_time")
+            val days = saved.optInt("access_days")
+            if (at <= 0 || days <= 0) return null
+            return maxOf(0L, (at + days * 86400L - leadS - nowS) * 1000L)
+        }
+
+        /**
+         * Android key codes to VIDAA's key names; what is missing is greyed.
+         * Extra keys (KEY_CHANNELDOT, KEY_VOICEUP/VOICEDOWN, *_LONG_PRESS) come from Hisense's official Android remote APK
+         * (`com.universal.remote.multi`, SdkMqttPublishManager) and are best-effort on older or regional firmwares.
+         */
         val KEYS: Map<Int, String> = mapOf(19 to "KEY_UP", 20 to "KEY_DOWN", 21 to "KEY_LEFT", 22 to "KEY_RIGHT", 23 to "KEY_OK", 66 to "KEY_OK",
             4 to "KEY_RETURNS", 3 to "KEY_HOME", 82 to "KEY_MENU", 176 to "KEY_MENU", 111 to "KEY_EXIT", 26 to "KEY_POWER",
             24 to "KEY_VOLUMEUP", 25 to "KEY_VOLUMEDOWN", 164 to "KEY_MUTE", 85 to "KEY_PLAY", 126 to "KEY_PLAY", 127 to "KEY_PAUSE",
             86 to "KEY_STOP", 90 to "KEY_FORWARDS", 89 to "KEY_BACK", 166 to "KEY_CHANNELUP", 167 to "KEY_CHANNELDOWN",
+            56 to "KEY_CHANNELDOT", 69 to "KEY_CHANNELDOT", 234 to "KEY_CHANNELDOT",
+            257 to "KEY_VOICEUP", 258 to "KEY_VOICEDOWN",
             183 to "KEY_RED", 184 to "KEY_GREEN", 185 to "KEY_YELLOW", 186 to "KEY_BLUE", 175 to "KEY_SUBTITLE", 165 to "KEY_INFO",
             170 to "KEY_LIVETV", 172 to "KEY_EPG", 284 to "KEY_APPS", 190 to "KEY_YOUTUBE", 191 to "KEY_NETFLIX", 195 to "KEY_PRIME") + (0..9).associate { (7 + it) to "KEY_$it" }
+
+        val LONG_PRESS: Map<Int, String> = mapOf(23 to "KEY_OK_LONG_PRESS", 66 to "KEY_OK_LONG_PRESS", 164 to "KEY_MUTE_LONG_PRESS")
 
         private fun isAuthReject(code: Int) = code == 4 || code == 5 || code == 134 || code == 135
 

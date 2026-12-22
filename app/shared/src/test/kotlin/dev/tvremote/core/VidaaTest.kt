@@ -1,10 +1,13 @@
 package dev.tvremote.core
 
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.json.JSONObject
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
@@ -32,6 +35,8 @@ class VidaaTest {
     private var hangUps = 0                                           // logins hung up on (no CONNACK), as some firmwares refuse
     @Volatile private var deviceInfo = """{"model_name":"65U8K","brand":"Hisense","device_name":" Living room ","friendly_name":"x","wifi_mac":"aa-bb-cc-00-11-22"}"""
     @Volatile private var tvState = """{"statetype":"app","name":"Netflix"}"""
+    @Volatile private var appListJson = """[{"appId":"3","name":"Netflix","url":"netflix","storeType":0},{"appId":"7","name":"YouTube","url":"youtube"}]"""
+    @Volatile private var issuedAccess = "ACC1"
     private var silent = 0                                           // logins taken that never show a code
     private var tokenEarly = false                                    // the token comes as soon as the code is taken, unasked
     private var noWildcard = false                                    // a firmware that refuses "#" subscriptions: only exact topics get answers
@@ -66,7 +71,7 @@ class VidaaTest {
         val mute = user != Vidaa.STATIC_USER && synchronized(this) { silent-- > 0 }
         val ok = when {
             user == Vidaa.STATIC_USER -> legacy
-            pass == "ACC1" || pass == "REF1" -> true
+            pass == "ACC1" || pass == "ACC2" || pass == "REF1" -> true
             user.startsWith("$acceptBrand$") -> !legacy
             else -> false
         }
@@ -98,8 +103,8 @@ class VidaaTest {
                     }
                     else -> say("/ui_service/data/authenticationcode", if (payload.contains("1234")) """{"result":1}""" else """{"result":0}""")
                 }
-                "gettoken" -> if (!tokenEarly) say("/platform_service/data/tokenissuance", """{"accesstoken":"ACC1","refreshtoken":"REF1","accesstoken_time":${System.currentTimeMillis() / 1000},"accesstoken_duration_day":2}""")
-                "applist" -> say("/ui_service/data/applist", """[{"appId":"3","name":"Netflix","url":"netflix","storeType":0},{"appId":"7","name":"YouTube","url":"youtube"}]""")
+                "gettoken" -> if (!tokenEarly) say("/platform_service/data/tokenissuance", """{"accesstoken":"$issuedAccess","refreshtoken":"REF1","accesstoken_time":${System.currentTimeMillis() / 1000},"accesstoken_duration_day":2}""")
+                "applist" -> say("/ui_service/data/applist", appListJson)
                 "sourcelist" -> say("/ui_service/data/sourcelist", """[{"sourceid":"4","sourcename":"HDMI 2","displayname2":"PlayStation","is_signal":"1"},{"sourceid":"0","sourcename":"TV"}]""")
                 "getvolume" -> say("/platform_service/data/getvolume", """{"volume_type":0,"volume_value":17}""")
                 "getdeviceinfo" -> say("/platform_service/data/getdeviceinfo", deviceInfo)
@@ -478,5 +483,172 @@ class VidaaTest {
         assertEquals(false, v5.isOn)
         assertEquals("", v5.app)
         v5.close()
+    }
+
+    @Test fun fetchesCachesAndCapsAppIconsFromApplist() {
+        assertEquals("https://img.vidaahub.com/nf.png", Vidaa.extractIconUrl("iconDownloadhttps://img.vidaahub.com/nf.png"))
+        assertEquals("http://tv.local/yt.png", Vidaa.extractIconUrl("  http://tv.local/yt.png  "))
+        assertNull(Vidaa.extractIconUrl(""))
+        assertNull(Vidaa.extractIconUrl("not-a-url"))
+
+        val png = byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10) + ByteArray(24) { 1 }
+        val tooBig = ByteArray(Vidaa.MAX_ICON_BYTES + 64) { 2 }
+        val hits = Collections.synchronizedList(ArrayList<String>())
+        val http = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
+        Thread {
+            while (!http.isClosed) {
+                val c = try { http.accept() } catch (e: IOException) { break }
+                Thread {
+                    c.use {
+                        val req = it.getInputStream().bufferedReader().readLine() ?: return@use
+                        val path = req.split(" ").getOrNull(1) ?: "/"
+                        hits.add(path)
+                        val (code, ct, body) = when (path) {
+                            "/nf.png" -> Triple(200, "image/png", png)
+                            "/big.png" -> Triple(200, "image/png", tooBig)
+                            "/sinkhole.png" -> Triple(200, "text/html", "<html>blocked</html>".toByteArray())
+                            else -> Triple(404, "text/plain", ByteArray(0))
+                        }
+                        it.getOutputStream().apply {
+                            write("HTTP/1.1 $code OK\r\nContent-Type: $ct\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray())
+                            write(body)
+                            flush()
+                        }
+                    }
+                }.apply { isDaemon = true }.start()
+            }
+        }.apply { isDaemon = true }.start()
+
+        try {
+            val base = "http://127.0.0.1:${http.localPort}"
+            appListJson = """[
+                {"appId":"3","name":"Netflix","httpIcon":"iconDownload$base/nf.png"},
+                {"appId":"8","name":"BigApp","httpIcon":"$base/big.png"},
+                {"appId":"9","name":"BlockedApp","httpIcon":"$base/sinkhole.png"},
+                {"appId":"10","name":"MissingApp","httpIcon":"$base/missing.png"}
+            ]"""
+            legacy = true
+            val port = start()
+            val v = Vidaa(dir, "127.0.0.1", port)
+            v.connect {}
+            val apps = v.apps()
+            assertEquals("$base/nf.png", apps.first { it.id == "3" }.icon)
+            assertArrayEquals(png, v.icon("3"))
+            assertArrayEquals(png, v.icon("3"))                       // served from RAM cache
+            assertEquals(1, hits.count { it == "/nf.png" })
+            assertNull(v.icon("8"))                                   // exceeds 256 KB cap
+            assertNull(v.icon("9"))                                   // rejects text/html sinkhole
+            assertNull(v.icon("10"))                                  // 404 returns null
+            assertNull(v.icon("../x"))                                // unknown id
+            v.close()
+
+            val again = Vidaa(dir, "127.0.0.1", port)                 // served from disk cache
+            again.connect {}
+            assertArrayEquals(png, again.icon("3"))
+            assertEquals(1, hits.count { it == "/nf.png" })
+            again.close()
+        } finally {
+            http.close()
+        }
+    }
+
+    @Test fun launchesYouTubeDeepLinksAndRejectsPlainHttpAndSearch() {
+        assertTrue("link" in Remote.Kind.caps(Remote.Kind.VIDAA))
+        assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ", Vidaa.normalizeYouTubeUrl("https://youtu.be/dQw4w9WgXcQ"))
+        assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s", Vidaa.normalizeYouTubeUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s"))
+        assertNull(Vidaa.normalizeYouTubeUrl("https://example.com/watch?v=123"))
+
+        legacy = true
+        val v = Vidaa(dir, "127.0.0.1", start())
+        v.connect {}
+        assertFalse(v.search("cats"))
+        v.launch("https://youtu.be/dQw4w9WgXcQ")
+        v.launch("https://example.com/demo")
+        v.launch("javascript:alert(1)")
+        v.launch("hulu")
+
+        val launched = sent(1) { it.startsWith("launchapp ") }
+        assertEquals(1, launched.size)
+        val yt = JSONObject(launched[0].removePrefix("launchapp "))
+        assertEquals("7", yt.getString("appId"))
+        assertEquals(37, yt.getInt("urlType"))
+        assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ", yt.getString("url"))
+        assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ", yt.getString("appUrl"))
+        v.close()
+    }
+
+    @Test fun computesRefreshTimingAndProactivelyRenewsDynamicToken() {
+        val now = 1_700_000_000L
+        assertNull(Vidaa.refreshDelayMs(JSONObject().put("profile", "legacy").put("refresh", "R").put("access_time", now).put("access_days", 2), now))
+        assertNull(Vidaa.refreshDelayMs(JSONObject().put("profile", "dynamic").put("access_time", now).put("access_days", 2), now))
+        assertNull(Vidaa.refreshDelayMs(JSONObject().put("profile", "dynamic").put("refresh", "R"), now))
+        assertEquals((2 * 86400L - 3600L) * 1000L, Vidaa.refreshDelayMs(JSONObject().put("profile", "dynamic").put("refresh", "R").put("access_time", now).put("access_days", 2), now))
+        assertEquals(0L, Vidaa.refreshDelayMs(JSONObject().put("profile", "dynamic").put("refresh", "R").put("access_time", now - 2 * 86400L + 1800L).put("access_days", 2), now))
+
+        val cur = System.currentTimeMillis() / 1000
+        val tokenFile = File(dir, "vidaa-127.0.0.1.json")
+        tokenFile.writeText(JSONObject()
+            .put("profile", "dynamic")
+            .put("user", "his$123")
+            .put("access", "ACC1")
+            .put("refresh", "REF1")
+            .put("access_time", cur - 2 * 86400L + 1800L)         // within 1h lead: not expired at connect(), triggers timer at 0ms
+            .put("access_days", 2)
+            .put("refresh_time", cur)
+            .put("refresh_days", 30)
+            .toString())
+
+        issuedAccess = "ACC2"
+        var closedCalls = 0
+        val v = Vidaa(dir, "127.0.0.1", start())
+        v.connect { closedCalls++ }
+        waitFor { logins.any { it.endsWith(" ACC2") } && tokenFile.readText().contains("\"ACC2\"") }
+        assertTrue(v.ready())
+        assertEquals(0, closedCalls)
+        v.close()
+    }
+
+    @Test fun mapsExtraKeysAndSendsLongPressOnlyWhenHeld() {
+        assertEquals("KEY_CHANNELDOT", Vidaa.KEYS[56])
+        assertEquals("KEY_CHANNELDOT", Vidaa.KEYS[69])
+        assertEquals("KEY_CHANNELDOT", Vidaa.KEYS[234])
+        assertEquals("KEY_VOICEUP", Vidaa.KEYS[257])
+        assertEquals("KEY_VOICEDOWN", Vidaa.KEYS[258])
+        assertEquals("KEY_OK_LONG_PRESS", Vidaa.LONG_PRESS[23])
+        assertEquals("KEY_OK_LONG_PRESS", Vidaa.LONG_PRESS[66])
+        assertEquals("KEY_MUTE_LONG_PRESS", Vidaa.LONG_PRESS[164])
+
+        legacy = true
+        val v = Vidaa(dir, "127.0.0.1", start())
+        v.connect {}
+        v.pulse(23, 110)                                              // Phone's normal OK tap: must stay KEY_OK
+        v.pulse(23, 500)
+        v.pulse(66, 400)
+        v.pulse(164, 100)
+        v.pulse(164, 500)
+        v.pulse(19, 500)                                              // no long-press key for UP: regular tap
+        v.key(23, Atv.DOWN)
+        v.key(164, Atv.DOWN)
+        v.key(56, Atv.SHORT)
+        v.key(257, Atv.SHORT)
+        v.key(258, Atv.SHORT)
+
+        assertEquals(
+            listOf(
+                "sendkey KEY_OK",
+                "sendkey KEY_OK_LONG_PRESS",
+                "sendkey KEY_OK_LONG_PRESS",
+                "sendkey KEY_MUTE",
+                "sendkey KEY_MUTE_LONG_PRESS",
+                "sendkey KEY_UP",
+                "sendkey KEY_OK_LONG_PRESS",
+                "sendkey KEY_MUTE_LONG_PRESS",
+                "sendkey KEY_CHANNELDOT",
+                "sendkey KEY_VOICEUP",
+                "sendkey KEY_VOICEDOWN",
+            ),
+            sent(11) { it.startsWith("sendkey ") }
+        )
+        v.close()
     }
 }
