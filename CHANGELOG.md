@@ -12,6 +12,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 - Roku and VIDAA TVs: a link the TV cannot open is said so, instead of "opened".
 - Phone app, Quick talk: a tap says to hold the button, a slow speech service gets more time, and one that fails opens Google's dialog instead of saying "Heard nothing" (#49).
 - TV Home: an app with a very large banner no longer crashes it on a TV with little memory.
+- TV Setup opened on a phone: when it cannot connect it offers the Phone app, instead of opening Developer options over that question.
 
 ## 0.63.4 - 2026-12-18
 

@@ -570,11 +570,11 @@ class MainActivity : Activity() {
     }
 
     private var onPhoneShown = false
-    /** A phone: once, "this is for TVs; the phone app is tv-remote.apk". "Use it here" is remembered and never asked again. */
-    private fun askOnPhone() {
+    /** A phone: "this is for TVs; the phone app is tv-remote.apk". "Use it here" is remembered, asked again only when ADB cannot be reached ([failed]). */
+    private fun askOnPhone(failed: Boolean = false) {
         val prefs = getSharedPreferences("remote", MODE_PRIVATE)
         val isTv = packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
-        if (onPhoneShown || !OnPhone.shouldAsk(isTv, prefs.getBoolean("onphone_stay", false))) return
+        if (onPhoneShown || !OnPhone.shouldAsk(isTv, prefs.getBoolean("onphone_stay", false), failed)) return
         onPhoneShown = true
         val installed = packageManager.getLaunchIntentForPackage(OnPhone.PHONE_PKG)
         val d = android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen)
@@ -848,6 +848,13 @@ class MainActivity : Activity() {
                         LinkFailure.unansweredHowto(android.os.Build.VERSION.SDK_INT, wifiOn, usbOn).forEach { howto(T(it)) }
                         tiles[1].enable(true)
                         tiles[1].view.requestFocus()
+                        return@ui
+                    }
+                    if (!packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)) {   // a phone: most meant the Phone app. Developer options opened by itself covered the question that says so
+                        setStatus(BAD, T("tv_main.no_adb_connection"), T("onphone.body"))
+                        log("✗ " + if ((e.message ?: "").contains("refused", ignoreCase = true)) T("tv_main.adb_refused") else reason(e))
+                        tiles[1].enable(true)
+                        askOnPhone(failed = true)
                         return@ui
                     }
                     if (LinkFailure.fireBlocked(Build.MANUFACTURER, e.toString() + " " + e.cause)) {   // Amazon's block: no switch on the TV turns it back on
