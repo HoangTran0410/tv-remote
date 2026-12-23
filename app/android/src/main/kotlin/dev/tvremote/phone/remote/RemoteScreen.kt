@@ -99,7 +99,7 @@ internal fun MainActivity.layoutRemote() {
     val video = video && basic == null && !simple                 // keys only: there is no picture to show
     videoBtn.visibility = if (basic == null) View.VISIBLE else View.GONE
     basicBar.visibility = if (basic == null || kind() != dev.tvremote.core.remote.Remote.Kind.ANDROID) View.GONE else View.VISIBLE   // LG / Samsung have no ADB to turn on
-    greyRows()
+    kindRows()
     val full = video && host != null && !floating && (fullscreen || resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)   // landscape: the picture fills the screen
     (controls.parent as View).visibility = if (full || simple) View.GONE else View.VISIBLE
     remote.findViewWithTag<View>(SIMPLE_TAG)?.visibility = if (simple) View.VISIBLE else View.GONE
@@ -234,7 +234,7 @@ internal fun MainActivity.buildRemote() {
     val apps = icon("@apps", T("remote_screen.manage"), BTN)          // apps, files, health, automation, setup: the web's tabs, up here as there
     apps.setOnClickListener {
         (getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(it.windowToken, 0)
-        if (!needsAdb()) managing.open(host)
+        if (!manageBlocked()) managing.open(host)
     }
     for (b in listOf(listenBtn, videoBtn, apps)) tools.addView(b, LinearLayout.LayoutParams(dp(46), dp(40)).apply { rightMargin = dp(if (b === apps) 10 else 6) })
     bar.addView(tools, LinearLayout.LayoutParams(-2, -2))
@@ -349,9 +349,13 @@ internal fun MainActivity.buildRemote() {
     val moreBtn = icon("@more", T("remote.more_keys"), BTN)
     first.addView(moreBtn, cell(58, true))
     controls.addView(captioned(first))
+    handKeys["power"] = power to intArrayOf(26)
+    keyRows["first"] = KeyRows(listOf(first))
     moreBtn.caption = T("remote.more")                               // short under the icon; read out in full
     val more = col()
-    for (i in remoteSpec().rows["more"]!!.indices) more.addView(remoteRow("more", i, 58), gap(8))    // remote.json (PhoneRemote.kt)
+    val moreRows = remoteSpec().rows["more"]!!.indices.map { remoteRow("more", it, 58) }   // remote.json (PhoneRemote.kt)
+    moreRows.forEach { more.addView(it, gap(8)) }
+    keyRows["more"] = KeyRows(moreRows, 4)
     val kbd = col()
     val ime = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
     val fold = { which: View, btn: IconButton, key: String, on: Boolean ->
@@ -383,13 +387,14 @@ internal fun MainActivity.buildRemote() {
     val modes = listOf("arrows" to "@move|" + T("remote_screen.mid_arrows"), "touch" to "@hand|" + T("remote_screen.mid_touch"), "mouse" to "@mouse|" + T("rkey.air"))
     val mode = button(modes[0].second, BTN)                       // the one in use, with its icon
     mode.textSize = 13f; mode.setPadding(dp(12), 0, dp(12), 0); mode.minHeight = 0; mode.minimumHeight = 0
+    val saved = { prefs.getString("mid", null) ?: if (prefs.getBoolean("pad", false)) "touch" else "arrows" }   // "pad": the old touchpad switch
     val pick = { m: String, asked: Boolean ->
         arrows.visibility = if (m == "arrows") View.VISIBLE else View.GONE
         tpad.visibility = if (m == "touch") View.VISIBLE else View.GONE
         mpad.visibility = if (m == "mouse") View.VISIBLE else View.GONE
         mode.setLabel(modes.first { it.first == m }.second + "  ▾")
         airBtn?.setOn(m == "mouse", 16)
-        prefs.edit().putString("mid", m).apply()
+        if (asked) prefs.edit().putString("mid", m).apply()           // else the person's own choice is kept for their other TVs
         airStart(m)                                                   // the gyroscope only while the mouse pad is shown
         val pad = if (m == "mouse") mpad else if (m == "touch") tpad else null
         if (asked && pad != null) pad.post {                         // just switched on: the whole pad in sight, its chooser under it too
@@ -398,10 +403,14 @@ internal fun MainActivity.buildRemote() {
         }
     }
     airPick = { m -> pick(if (m == airMode()) "arrows" else m, true) }
-    pick(prefs.getString("mid", null) ?: if (prefs.getBoolean("pad", false)) "touch" else "arrows", false)   // "pad": the old touchpad switch
+    val fits = { m: String -> m != "mouse" || "mouse" in caps() }
+    pick(saved().takeIf(fits) ?: "arrows", false)
+    midFit = { val m = saved().takeIf(fits) ?: "arrows"; if (m != airMode()) pick(m, false) }
     mode.setOnClickListener {
         val subs = listOf(T("remote_screen.mid_arrows_sub"), T("remote_screen.mid_touch_sub"), T("remote_screen.mid_mouse_sub"))
-        menu(T("remote_screen.mid_title"), modes.indexOfFirst { it.first == airMode() }, modes.mapIndexed { i, (m, t) ->
+        val can = modes.indices.filter { fits(modes[it].first) }
+        menu(T("remote_screen.mid_title"), can.indexOfFirst { modes[it].first == airMode() }, can.map { i ->
+            val (m, t) = modes[i]
             Triple(t, subs[i]) { if (m == "mouse" && !airCan()) say(T("air.needs_adb"), true); pick(m, true) }
         })
     }
@@ -414,19 +423,24 @@ internal fun MainActivity.buildRemote() {
     sp2.gravity = Gravity.CENTER_HORIZONTAL
     sp2.topMargin = dp(8)
     controls.addView(chips, sp2)
-    controls.addView(remoteRow("nav", 0, 52, 0), gap(10))                    // Apps, Back, Home, Settings (Home and Back in the middle, for either thumb) across the width, close under the D-pad
+    val nav = remoteRow("nav", 0, 52, 0)
+    keyRows["nav"] = KeyRows(listOf(nav))
+    controls.addView(nav, gap(10))                    // Apps, Back, Home, Settings (Home and Back in the middle, for either thumb) across the width, close under the D-pad
     // the same rows, in the same order, as the two web remotes: remote.json
     // Volume on the left, channels on the right, each one tall bar for the thumb; the media keys between them.
     // The same block, in the same order, as the two web remotes.
     val mid = col()
-    for (i in remoteSpec().rows["media"]!!.indices) { val row = remoteRow("media", i, 58, 0); if (i == 0) mid.addView(row) else mid.addView(row, gap(8)) }   // two keys across the middle, not half of it
+    val media = remoteSpec().rows["media"]!!.indices.map { remoteRow("media", it, 58, 0) }
+    media.forEachIndexed { i, row -> if (i == 0) mid.addView(row) else mid.addView(row, gap(8)) }
+    keyRows["media"] = KeyRows(media)   // two keys across the middle, not half of it
     val cluster = LinearLayout(this)
-    cluster.addView(pill("Vol", "@plus", 24, T("remote.volume_up"), "@minus", 25, T("remote.volume_down")), LinearLayout.LayoutParams(0, -1, 1f))
-    val mp = LinearLayout.LayoutParams(0, -2, 2.4f)
-    mp.leftMargin = dp(10)
-    mp.rightMargin = dp(10)
-    cluster.addView(mid, mp)
-    cluster.addView(pill(T("remote.ch_2"), "@up", 166, T("remote_screen.channel_up"), "@down", 167, T("remote_screen.channel_down")), LinearLayout.LayoutParams(0, -1, 1f))
+    val vol = pill("Vol", "@plus", 24, T("remote.volume_up"), "@minus", 25, T("remote.volume_down"))
+    val ch = pill(T("remote.ch_2"), "@up", 166, T("remote_screen.channel_up"), "@down", 167, T("remote_screen.channel_down"))
+    handKeys["vol"] = vol to intArrayOf(24, 25)
+    handKeys["ch"] = ch to intArrayOf(166, 167)
+    cluster.addView(vol, LinearLayout.LayoutParams(0, -1, 1f).apply { rightMargin = dp(10) })   // the gaps are the bars': gone with them
+    cluster.addView(mid, LinearLayout.LayoutParams(0, -2, 2.4f))
+    cluster.addView(ch, LinearLayout.LayoutParams(0, -1, 1f).apply { leftMargin = dp(10) })
     controls.addView(cluster, gap(16))
 
     val line = LinearLayout(this)
@@ -471,6 +485,11 @@ internal fun MainActivity.buildRemote() {
     pad.addView(keys(48, "4", 11, "5", 12, "6", 13), gap(8))
     pad.addView(keys(48, "7", 14, "8", 15, "9", 16), gap(8))
     pad.addView(keys(48, "", 0, "0", 7, "", 0), gap(8))
+    val numbers = col()                                               // hidden with its button on a TV with no number keys
+    handKeys["del"] = edit.getChildAt(1) to intArrayOf(67)            // after the 123 button
+    handKeys["enter"] = edit.getChildAt(2) to intArrayOf(66)
+    handKeys["digits"] = digits to IntArray(10) { 7 + it }
+    handKeys["numbers"] = numbers to IntArray(10) { 7 + it }
     pad.visibility = if (prefs.getBoolean("numpad", false)) View.VISIBLE else View.GONE
     digits.setOnClickListener {
         val show = pad.visibility != View.VISIBLE
@@ -478,7 +497,8 @@ internal fun MainActivity.buildRemote() {
         pad.visibility = if (show) View.VISIBLE else View.GONE
         prefs.edit().putBoolean("numpad", show).apply()
     }
-    kbd.addView(pad)
+    numbers.addView(pad)
+    kbd.addView(numbers)
     // a sentence rather than letters: a command is done here, anything else is looked up (the web's "Hỏi TV" box)
     val askLine = LinearLayout(this)
     val ask = input(T("remote.ask_the_tv_open"))
@@ -652,7 +672,6 @@ internal fun MainActivity.bindKey(b: Button, code: Int, held: Drawable) {
     }
     b.setOnTouchListener { v, e ->
         val inside = e.x >= 0 && e.y >= 0 && e.x <= v.width && e.y <= v.height
-        if (b.tag === KIND_OFF) { if (e.actionMasked == MotionEvent.ACTION_UP && inside) kindOff(); return@setOnTouchListener true }
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 val go = Runnable {

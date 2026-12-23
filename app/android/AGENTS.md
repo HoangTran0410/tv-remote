@@ -24,7 +24,7 @@ app/android/.../phone/   phone app: extension functions on MainActivity, one fil
   picker/                the list of TVs and getting in: PickerScreen, ManyTvs (install / remove / restart on several), AdbHelp, Diagnosing
                          (the self-check's screen), Wol, TvStatus, SetupBanner (a new TV Setup), Net
   scenes/                Automation (timer, scenes, voice), SceneStore, Headless (acting with no remote screen)
-  manage/                Managing (the web UI in a WebView), InfoScreens (Settings, About), Updater, PhoneSupport
+  manage/                Managing (the web UI in a WebView), ManageKind (what it does per kind of TV), InfoScreens (Settings, About), Updater, PhoneSupport
   ir/                    the infrared remote on the phone's IR LED: IrRemote (screen), Ir (encoders NEC / Samsung32 / SIRC / RC5 / RC6 /
                          RCA / raw), IrCodes (`assets/ir/codes.json` made by `dev/gen/ir_codes.py` from Flipper-IRDB, CC0), IrAuto, IrLearn
   ui/                    Ui (colours, words, view helpers), Popup, IconButton, Palette

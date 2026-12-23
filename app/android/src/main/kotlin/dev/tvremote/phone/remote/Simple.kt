@@ -79,6 +79,7 @@ internal fun MainActivity.simpleRemote(): View {
             line.addView(b, cell(92, !first).apply { if (!first) leftMargin = dp(12) })
         }
         box.addView(line, gap(14))
+        keyRows["simple-" + row[0].id] = KeyRows(listOf(line))
     }
     val sv = ScrollView(this)
     sv.tag = SIMPLE_TAG

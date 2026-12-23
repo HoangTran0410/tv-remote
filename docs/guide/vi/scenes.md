@@ -15,6 +15,7 @@ Một cảnh là chuỗi việc chạy một lần bấm. Ví dụ “Xem phim�
 | Chuyển ngõ vào | HDMI hay nguồn khác. |
 | Chờ | Đợi vài giây giữa hai bước. |
 | Hẹn giờ tắt · Gửi thông báo | Như các tính năng riêng. Thông báo đọc to được. |
+| TV LG, Samsung, Roku, VIDAA | Chỉ các bước TV làm được. Không có hẹn giờ tắt, thông báo, **Bắt đầu lúc / khi**, ghim lên TV Home. |
 
 Chạy cảnh từ **Thêm phím → Cảnh**, bằng giọng nói (nói tên cảnh), hoặc widget, ô Cài đặt nhanh, phím tắt trên điện thoại.
 
@@ -26,7 +27,7 @@ Chạy cảnh từ **Thêm phím → Cảnh**, bằng giọng nói (nói tên c�
 
 **Bắt đầu khi:** **Mở một app** (mở YouTube thì đặt âm lượng 15) hoặc **Bật TV**. Mỗi lần mở hoặc bật chạy một lần. Cần TV Setup mới.
 
-TV tắt hay đồng hồ nhảy qua giờ hẹn thì bỏ lượt đó, không chạy bù. Cần TV Setup mới; không có trên TV LG, Samsung.
+TV tắt hay đồng hồ nhảy qua giờ hẹn thì bỏ lượt đó, không chạy bù. Cần TV Setup mới.
 
 Sao lưu: **⬇️ Xuất file sao lưu** và **⬆️ Nhập từ file**.
 

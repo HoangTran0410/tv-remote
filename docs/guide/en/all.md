@@ -1205,6 +1205,7 @@ A scene is a chain of steps run with one tap. For example “Movie”: turn on t
 | Switch input | HDMI or another source. |
 | Wait | Waits a few seconds between steps. |
 | Sleep timer · Send a notification | Like the separate features. A notification can be read aloud. |
+| LG, Samsung, Roku, VIDAA TVs | Only steps the TV can do. No sleep timer, notification, **Start at / when** or TV Home tile. |
 
 Run a scene from **More keys → Scenes**, by voice (say its name), or from the phone's widget, Quick Settings tile or shortcut.
 
@@ -1216,7 +1217,7 @@ Run a scene from **More keys → Scenes**, by voice (say its name), or from the 
 
 **Start when:** **An app opens** (YouTube opens, set volume 15) or **TV turns on**. Runs once per opening or turn-on. Needs a newer TV Setup.
 
-If the TV was off or its clock jumped past the time, that run is skipped, not made up. Needs a newer TV Setup; not for LG or Samsung TVs.
+If the TV was off or its clock jumped past the time, that run is skipped, not made up. Needs a newer TV Setup.
 
 Back up with **⬇️ Export a backup file** and **⬆️ Import from a file**.
 
@@ -1399,6 +1400,8 @@ Roku: **More** › **Tools** › **Roku hidden screens** opens its secret screen
 | Air Mouse (pointer) | ✓ |  |  |  |
 
 > 💡 Picture, files and app management are Android TV only. If a TV misbehaves: About → **📋 Send the log**.
+
+> 💡 The phone app hides buttons the TV lacks. **Manage TV** opens [Scenes](#scenes).
 
 > 💡 Sony BRAVIA, Xiaomi, TCL… run Android TV, so use them like any Android TV (not the table above). Changing their home screen: [Launcher gallery](#launchers).
 

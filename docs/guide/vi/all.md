@@ -1205,6 +1205,7 @@ Một cảnh là chuỗi việc chạy một lần bấm. Ví dụ “Xem phim�
 | Chuyển ngõ vào | HDMI hay nguồn khác. |
 | Chờ | Đợi vài giây giữa hai bước. |
 | Hẹn giờ tắt · Gửi thông báo | Như các tính năng riêng. Thông báo đọc to được. |
+| TV LG, Samsung, Roku, VIDAA | Chỉ các bước TV làm được. Không có hẹn giờ tắt, thông báo, **Bắt đầu lúc / khi**, ghim lên TV Home. |
 
 Chạy cảnh từ **Thêm phím → Cảnh**, bằng giọng nói (nói tên cảnh), hoặc widget, ô Cài đặt nhanh, phím tắt trên điện thoại.
 
@@ -1216,7 +1217,7 @@ Chạy cảnh từ **Thêm phím → Cảnh**, bằng giọng nói (nói tên c�
 
 **Bắt đầu khi:** **Mở một app** (mở YouTube thì đặt âm lượng 15) hoặc **Bật TV**. Mỗi lần mở hoặc bật chạy một lần. Cần TV Setup mới.
 
-TV tắt hay đồng hồ nhảy qua giờ hẹn thì bỏ lượt đó, không chạy bù. Cần TV Setup mới; không có trên TV LG, Samsung.
+TV tắt hay đồng hồ nhảy qua giờ hẹn thì bỏ lượt đó, không chạy bù. Cần TV Setup mới.
 
 Sao lưu: **⬇️ Xuất file sao lưu** và **⬆️ Nhập từ file**.
 
@@ -1399,6 +1400,8 @@ Roku: **Thêm** › **Tiện ích** › **Màn hình ẩn của Roku** mở các
 | Air Mouse (con trỏ) | ✓ |  |  |  |
 
 > 💡 Xem hình, tệp, quản lý app chỉ có ở Android TV. TV lạ cư xử sai: Giới thiệu → **📋 Gửi nhật ký**.
+
+> 💡 App điện thoại ẩn nút TV không có. **Quản lý TV** mở [Cảnh](#scenes).
 
 > 💡 Sony BRAVIA, Xiaomi, TCL… chạy Android TV, nên dùng như mọi TV Android (không phải bảng trên). Đổi màn hình chính trên các TV này: [Thư viện màn hình chính](#launchers).
 

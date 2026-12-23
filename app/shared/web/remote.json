@@ -104,7 +104,9 @@
       { "id": "tools-ir", "icon": "pulse", "t": "rkey.ir", "do": "ir", "cores": ["phone"], "when": "ir",
         "why": "the phone's own IR LED (IrRemote.kt), for this TV: a browser has none; 'when': only a phone that has one" },
       { "id": "tools-manage", "icon": "apps", "t": "rkey.manage_tv", "sub": "rkey.manage_tv_sub", "do": "manage", "needs": ["adb"], "cores": ["phone"],
-        "why": "the remote's top-right icon, here with its name: an icon alone is easy to miss; on the web the tabs are this" }
+        "why": "the remote's top-right icon, here with its name: an icon alone is easy to miss; on the web the tabs are this" },
+      { "id": "tools-manage-native", "icon": "apps", "t": "rkey.manage_tv", "sub": "rkey.scenes", "do": "manage", "when": "native", "cores": ["phone"],
+        "why": "on LG, Samsung, Roku, VIDAA the Manage screen holds the scenes only, so its line says so" }
     ],
     "tvkeys": [
       { "id": "tools-tv", "icon": "tv", "t": "rkey.tv", "do": "key", "arg": "LIVE" },
