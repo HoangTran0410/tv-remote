@@ -1,5 +1,6 @@
 package dev.tvremote.home.apps
 
+import dev.tvremote.home.SharedFiles
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -28,7 +29,7 @@ object Pics {
      */
     fun dir(c: Context) = File(c.filesDir, "pics")
     /** Where a client puts a new picture over ADB ([HomeConfig.picPath]: the shell cannot write [dir]); taken in by [file] / [sweep]. */
-    fun inbox(c: Context): File? = c.getExternalFilesDir(null)?.let { File(it, "pics") }
+    fun inbox(c: Context): File? = SharedFiles.dir(c)?.let { File(it, "pics") }
     /** Whether there is anything to sweep. */
     fun present(c: Context) = dir(c).isDirectory || inbox(c)?.isDirectory == true
 

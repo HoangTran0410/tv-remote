@@ -13,6 +13,11 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 - Roku and VIDAA TVs: a link the TV cannot open is said so, instead of "opened".
 - Phone app, Quick talk: a tap says to hold the button, a slow speech service gets more time, and one that fails opens Google's dialog instead of saying "Heard nothing" (#49).
 - TV Home: an app with a very large banner no longer crashes it on a TV with little memory.
+- TV Setup opened on a phone: when it cannot connect it offers the Phone app, instead of opening Developer options over that question.
+- TV Home: on Coocaa TVs whose Inputs list is empty, a second place that lists the sources is tried.
+- TV Home: it no longer hangs at start when a faulty USB drive (read-only NTFS) is plugged in.
+- TV Home: wallpapers and screensaver photos saved in a wide colour range (Display P3, AdobeRGB) no longer make the screen stutter.
+- Guide: what to switch on when TV Setup stops after a restart on a Hisense Android 11 TV.
 
 ## 0.63.4 - 2026-12-18
 

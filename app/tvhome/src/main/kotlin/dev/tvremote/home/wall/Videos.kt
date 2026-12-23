@@ -1,5 +1,6 @@
 package dev.tvremote.home.wall
 
+import dev.tvremote.home.SharedFiles
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaCodecList
@@ -45,7 +46,7 @@ object Videos {
     @Volatile var job: Job? = null
     private val lock = Any()
 
-    fun dir(c: Context) = File(c.getExternalFilesDir(null), "videos").also { it.mkdirs() }
+    fun dir(c: Context) = File(SharedFiles.dir(c), "videos").also { it.mkdirs() }
     fun staging(c: Context) = File(dir(c), "in").also { it.mkdirs() }
     fun file(c: Context, id: String) = File(dir(c), idOf(id) + ".mp4")
     fun poster(c: Context, id: String) = File(dir(c), idOf(id) + ".jpg")
