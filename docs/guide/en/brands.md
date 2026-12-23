@@ -18,6 +18,8 @@ Roku: **More** › **Tools** › **Roku hidden screens** opens its secret screen
 
 > 💡 Picture, files and app management are Android TV only. If a TV misbehaves: About → **📋 Send the log**.
 
+> 💡 The phone app hides buttons the TV lacks. **Manage TV** opens [Scenes](scenes.md).
+
 > 💡 Sony BRAVIA, Xiaomi, TCL… run Android TV, so use them like any Android TV (not the table above). Changing their home screen: [Launcher gallery](launchers.md).
 
 > 💡 VIDAA shows no code or will not wake: [Common problems](faq-fix.md).

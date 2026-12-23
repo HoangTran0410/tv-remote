@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Phone app, LG, Samsung, Roku and VIDAA TVs: Manage opens on Scenes, so scenes can be made, edited and run with no Android TV; remote buttons the TV can never do are hidden (#51, thanks to stevene1919).
 - TV Setup, Phone and Computer apps: an ADB key file the app may no longer open is made again instead of crashing at every start.
 - TV Setup: Dim the screen keeps its strength on TVs that drew the tint fully opaque (a 15 % yellow covered the whole picture).
 - Hisense VIDAA TVs: app icons, YouTube links open on the TV, holding OK or Mute works as a long press, and the sign-in renews itself before it runs out (thanks to stevene1919, #47).

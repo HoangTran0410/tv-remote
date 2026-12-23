@@ -511,6 +511,10 @@ const TEMPLATES = [
   { icon: '🌙', name: T('auto.tpl_tv_off'), steps: [{ do: 'sleep' }] },
 ];
 
+// What this TV can do as a step (its caps, and its remote's key names), for the editor's choices and its examples
+const stepKeys = () => STEP_KEYS.filter(([k]) => !NATIVE() || !TV_KEYS || TV_KEYS.has(k));
+const stepCan = (s) => !NATIVE() || !({ timer: !can('adb'), notify: !can('adb'), input: !can('inputs'), volume: !can('volume_set'), app: true })[s.do]
+  && (s.do !== 'key' || stepKeys().some(([k]) => k === s.key));   // an example's app is an Android TV's package
 async function loadScenes() { const r = await api('/api/scenes', null, true); if (r) { SCENES = r.scenes || []; renderScenes(); } }
 async function saveScenes(list) { const r = await api('/api/scenes', { scenes: list }); if (!r) return false; SCENES = r.scenes || []; renderScenes(); return true; }
 async function runScene(sc) {
@@ -518,7 +522,7 @@ async function runScene(sc) {
   const r = await api('/api/scene/run', sc.id ? { id: sc.id } : { steps: sc.steps });
   if (r && r.running) toast(T('auto.already_running', { name: sc.name }));   // started again before its last run ended: not run twice
   else if (r && !(r.failed && needSetup(r.failed))) toast(r.ok ? T('auto.done', { name: sc.name }) : T('auto.done_but', { why: friendly(r.failed) }));
-  setTimeout(refresh, 800); if (currentTab === 'auto') loadRules(null, true);
+  setTimeout(refresh, 800); if (currentTab === 'auto' && !NATIVE()) loadRules(null, true);
 }
 let sceneNamesAsked = false;
 function renderScenes() {
@@ -592,12 +596,12 @@ function sceneSums() {
 }
 $('#scenesay').addEventListener('input', sceneSums);
 function editScene(sc) {
-  editing = sc; atDraft = atFrom(sc && sc.at); onDraft = sc && sc.on ? { ...sc.on } : null; put('#sceneatbox', 'hidden', NATIVE()); put('#sceneonbox', 'hidden', NATIVE()); drawSceneAt(); drawSceneOn(); draft = sc ? JSON.parse(JSON.stringify(sc.steps)) : [];
+  editing = sc; atDraft = atFrom(sc && sc.at); onDraft = sc && sc.on ? { ...sc.on } : null; put('#sceneatbox', 'hidden', NATIVE()); put('#sceneonbox', 'hidden', NATIVE()); put('#scenepin', 'hidden', NATIVE()); if ($('#stepkind').selectedOptions[0]?.disabled) $('#stepkind').value = 'wake'; drawSceneAt(); drawSceneOn(); draft = sc ? JSON.parse(JSON.stringify(sc.steps)) : [];
   put('#scenetitle', 'textContent', T(sc ? 'auto.scene_edit_title' : 'auto.scene_new_title'));
   $('#scenename').value = sc ? sc.name : ''; $('#sceneicon').value = sc ? sc.icon || '' : ''; $('#scenesay').value = sc && sc.say ? sc.say.join(', ') : ''; sceneSums();
   $('#scenesayfold').open = false; $('#sceneatbox').open = false; $('#sceneonbox').open = false;                   // folded each time: the summary line says what is set
   put('#scenedel', 'hidden', !sc);
-  $('#scenetpl').replaceChildren(...(sc ? [] : [el('span', { className: 'muted', textContent: T('auto.examples') }), ...TEMPLATES.map((t) => el('button', { className: 'small', textContent: t.icon + ' ' + t.name, onclick: () => {
+  $('#scenetpl').replaceChildren(...(sc ? [] : [el('span', { className: 'muted', textContent: T('auto.examples') }), ...TEMPLATES.filter((t) => t.steps.every(stepCan)).map((t) => el('button', { className: 'small', textContent: t.icon + ' ' + t.name, onclick: () => {
     $('#scenename').value = t.name; $('#sceneicon').value = t.icon; draft = JSON.parse(JSON.stringify(t.steps)); drawSteps();
   } }))]));
   drawSteps(); stepArgs();
@@ -626,7 +630,7 @@ function stepArgs() {
     const b = el('button', { type: 'button', className: 'appchoice', id: 'steparg', onclick: async () => { const p = await chooseApp(T('scenedlg.open_an_app'), pickApps, b.value); if (p) appChoice(b, p); } });
     appChoice(b, ''); box.replaceChildren(b);
   }
-  else if (k === 'key') box.replaceChildren(stepPick(STEP_KEYS.map(([value, name]) => ({ value, name })), STEP_KEYS[0][0], T('scenedlg.press_a_key')));
+  else if (k === 'key') box.replaceChildren(stepPick(stepKeys().map(([value, name]) => ({ value, name })), stepKeys()[0]?.[0], T('scenedlg.press_a_key')));
   else if (k === 'volume') box.replaceChildren(num(10, 0, 100, ''));
   else if (k === 'wait') box.replaceChildren(num(2, 0, 30, T('auto.unit_sec')));
   else if (k === 'timer') box.replaceChildren(num(30, 0, 720, T('auto.unit_min')));

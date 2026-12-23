@@ -498,6 +498,7 @@ const kindWhy = () => SCOPE !== 'full' ? scopeWhy() : T('core.only_android');
 function unsupported(e, off) {
   if (e.matches('[data-tab]')) { e.toggleAttribute('data-kind-tab', off); return; }
   if (e.matches('input, select, fieldset')) { e.disabled = off; return; }
+  if (e.matches('option')) { e.disabled = e.hidden = off; return; }   // a scene step this TV cannot do is not offered
   if (!e.matches('button')) { e.classList.toggle('kind-off', off); return; }
   if (off && !('kindOff' in e.dataset)) { e.dataset.kindOff = e.title; e.title = kindWhy(); e.setAttribute('aria-disabled', 'true'); }
   else if (!off && 'kindOff' in e.dataset) { e.title = e.dataset.kindOff; if (!e.title) e.removeAttribute('title'); delete e.dataset.kindOff; e.removeAttribute('aria-disabled'); }

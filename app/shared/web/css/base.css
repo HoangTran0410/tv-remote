@@ -34,6 +34,9 @@ button:active { transform:scale(.97); }
 button:disabled { opacity:.45; cursor:not-allowed; transform:none; }
 .kind-off, html[data-kind=lg] .adbnote, html[data-kind=samsung] .adbnote { display:none !important; }   /* LG / Samsung: what needs ADB (applyKind) */
 button[data-kind-off] { opacity:.3; cursor:help; }
+/* the Phone app's Manage screen on LG / Samsung / Roku / VIDAA: only what works is there (the scenes), nothing greyed to find out about */
+html[data-core=phone] :is([data-kind-off], [data-kind-tab], [data-kindintro]),
+html[data-core=phone][data-kind]:not([data-kind=android]) .tabs { display:none !important; }   /* one page: no tabs, no feature search over what is not here */
 button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .primary { background:var(--accent); color:var(--accent-ink); font-weight:700; }
 .primary:hover { background:var(--accent); filter:brightness(1.08); }
