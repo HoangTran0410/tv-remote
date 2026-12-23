@@ -1,5 +1,6 @@
 package dev.tvremote.home.wall
 
+import dev.tvremote.home.SharedFiles
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -12,7 +13,7 @@ import java.io.File
 object Walls {
     /** The picture file of [id]: one of the person's photos, or the day's Bing picture; null for the drawn ones. */
     fun file(c: Context, id: String): File? = when {
-        HomeConfig.isPhoto(id) -> File(c.getExternalFilesDir(null), HomeConfig.photoName(id))
+        HomeConfig.isPhoto(id) -> File(SharedFiles.dir(c), HomeConfig.photoName(id))
         id == HomeConfig.BING -> Online.file(c)
         HomeConfig.isVideo(id) -> Videos.poster(c, id)             // the video's first frame: the picture everything but the player uses
         else -> null
@@ -43,7 +44,7 @@ object Walls {
         return try {
             val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(f.path, o)
-            val read = BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = Wall.sample(o.outWidth, o.outHeight, w, h) })
+            val read = BitmapFactory.decodeFile(f.path, Wall.srgb(BitmapFactory.Options().apply { inSampleSize = Wall.sample(o.outWidth, o.outHeight, w, h) }))
                 ?: return null
             val k = maxOf(w.toFloat() / read.width, h.toFloat() / read.height)
             val out = Bitmap.createScaledBitmap(read, maxOf(w, (read.width * k).toInt()), maxOf(h, (read.height * k).toInt()), true)

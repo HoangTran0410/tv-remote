@@ -1,5 +1,6 @@
 package dev.tvremote.home.apps
 
+import android.content.ContentResolver
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -108,17 +109,34 @@ object Inputs {
     /** Whether the Control Center shows its Inputs tile: any input listed, or a live TV app; a box (playback device) with neither has none; an unknown TV keeps it (its settings open). Pure. */
     fun showTile(listed: Int, liveApp: Boolean, box: Boolean): Boolean = listed > 0 || liveApp || !box
 
+    /** Some Coocaa builds (a 70A9) list nothing on the first provider and everything on the SDK one, which needs the columns named. */
+    private val COOCAA_LISTS = listOf("com.skyworth.tv.provider", "com.skyworth.tv.sdk.provider")
+
+    /** (name, index, label) from the first of [COOCAA_LISTS] that lists any; a missing provider, an error or other columns count as none. */
+    fun coocaaSources(r: ContentResolver): List<Triple<String, Int, String>> {
+        for (authority in COOCAA_LISTS) {
+            val found = try {
+                r.query(Uri.parse("content://$authority/system/source_list"), arrayOf("sourceName", "sourceIndex", "displayName"), null, null, null)?.use { c ->
+                    val name = c.getColumnIndexOrThrow("sourceName"); val index = c.getColumnIndexOrThrow("sourceIndex"); val label = c.getColumnIndex("displayName")
+                    val rows = ArrayList<Triple<String, Int, String>>()
+                    while (c.moveToNext()) {
+                        val n = c.getString(name) ?: continue
+                        rows.add(Triple(n, c.getInt(index), (if (label < 0) null else c.getString(label))?.takeIf { it.isNotEmpty() } ?: n))
+                    }
+                    rows
+                }
+            } catch (e: Exception) { null }
+            if (!found.isNullOrEmpty()) return found
+        }
+        return emptyList()
+    }
+
     /**
      * Coocaa OS (Skyworth) TVs register nothing with TvInputManager: com.skyworth.tv lists the sources its own panel shows and switches to
      * one. Ported from cleanyourtv's launcher (MIT, CoocaaSources.java). Empty where the provider is missing.
      */
     private fun coocaa(a: Context, onFail: () -> Unit): List<Drop.Row> {
-        val out = ArrayList<Triple<String, Int, String>>()
-        try {
-            a.contentResolver.query(Uri.parse("content://com.skyworth.tv.provider/system/source_list"), arrayOf("sourceName", "sourceIndex", "displayName"), null, null, null)?.use { c ->
-                while (c.moveToNext()) { val n = c.getString(0) ?: continue; out.add(Triple(n, c.getInt(1), c.getString(2)?.takeIf { it.isNotEmpty() } ?: n)) }
-            }
-        } catch (e: Exception) { return emptyList() }
+        val out = coocaaSources(a.contentResolver)
         fun rank(n: String) = when (n) { "HDMI" -> 0; "AV" -> 1; "VOD" -> 3; else -> 2 }
         return out.sortedWith(compareBy<Triple<String, Int, String>>({ rank(it.first) }, { it.second })).map { (name, index, label) ->
             Drop.Row(if (name == "HDMI") R.drawable.ic_input else if (name == "VOD") R.drawable.ic_tv else R.drawable.ic_plug, label, null, rank(name).coerceAtMost(2)) {
