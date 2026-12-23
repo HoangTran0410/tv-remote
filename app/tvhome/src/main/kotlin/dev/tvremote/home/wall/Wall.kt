@@ -1,5 +1,8 @@
 package dev.tvremote.home.wall
 
+import android.graphics.ColorSpace
+import android.os.Build
+import dev.tvremote.home.SharedFiles
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import java.io.File
@@ -32,14 +35,17 @@ object Wall {
         return if (k >= 1f) w to h else maxOf(dw, (w * k + 0.5f).toInt()) to maxOf(dh, (h * k + 0.5f).toInt())
     }
 
+    /** Read into sRGB (Android 8+): a Display P3 / AdobeRGB photo kept as it is gets converted on every frame drawn (late frames on a Mali TV, cleanyourtv). */
+    fun srgb(o: BitmapFactory.Options) = o.apply { if (Build.VERSION.SDK_INT >= 26) inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB) }
+
     /** [f] ready for a screen of [sw] x [sh]; null when it is not there or cannot be read. Off the main thread. */
     fun load(f: File, sw: Int, sh: Int): Bitmap? = try {
         val (dw, dh) = want(sw, sh)
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(f.path, o)
-        val read = BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply {
+        val read = BitmapFactory.decodeFile(f.path, srgb(BitmapFactory.Options().apply {
             inSampleSize = sample(o.outWidth, o.outHeight, dw, dh); inPreferredConfig = Bitmap.Config.ARGB_8888   // 565 banded every sky and dusk (Backdrop paints it on an 8-bit surface)
-        })
+        }))
         if (read == null) null else {
             val (w, h) = cover(read.width, read.height, dw, dh)
             if (w == read.width && h == read.height) read
@@ -81,5 +87,5 @@ object Wall {
         }
     }
 
-    fun file(c: android.content.Context) = File(c.getExternalFilesDir(null), "wall.jpg")
+    fun file(c: android.content.Context) = File(SharedFiles.dir(c), "wall.jpg")
 }

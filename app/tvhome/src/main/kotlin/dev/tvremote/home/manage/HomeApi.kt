@@ -1,5 +1,6 @@
 package dev.tvremote.home.manage
 
+import dev.tvremote.home.SharedFiles
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -81,7 +82,7 @@ object HomeApi {
             .put("config", config).put("apps", apps)
             .put("linkOk", true)                                    // takes any link and answers what opens it (/h/link): the page's preview asks first
             .put("pinOk", true)                                     // takes links to pin (/h/pin, HomeReceiver pin): clients check it, an older TV Home lacks it
-            .put("photo", File(c.getExternalFilesDir(null), "wall.jpg").isFile)
+            .put("photo", File(SharedFiles.dir(c), "wall.jpg").isFile)
             .put("photos", photos).put("framePics", frame).put("thumbs", pictures).put("shots", shots)
             // the media library (Videos.kt): its items, the work under way, the room left and the cap; the screen's real size for previews
             .put("video", JSONObject().put("items", library).put("job", Videos.job?.json() ?: JSONObject.NULL).put("free", Videos.free(c)).put("max", HomeConfig.VIDEO_MAX_BYTES).put("libmax", HomeConfig.VIDEO_LIB_MAX).put("perf", Videos.perf(c) ?: JSONObject.NULL))
