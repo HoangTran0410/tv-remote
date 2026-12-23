@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Phone and Computer apps: "Scan the Wi-Fi" lists only TVs you have not saved yet, and with a TV saved, scanning and typing an IP fold into one "Add a TV" button (#50, thanks to stevene1919).
 - TV Setup, Phone and Computer apps: an ADB key file the app may no longer open is made again instead of crashing at every start.
 - TV Setup: Dim the screen keeps its strength on TVs that drew the tint fully opaque (a 15 % yellow covered the whole picture).
 - Hisense VIDAA TVs: app icons, YouTube links open on the TV, holding OK or Mute works as a long press, and the sign-in renews itself before it runs out (thanks to stevene1919, #47).

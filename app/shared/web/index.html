@@ -109,13 +109,15 @@
         </div>
         <button class="small danger" id="fleetstop" hidden data-i18n="page.stop">■ Dừng</button>
       </details>
-      <section class="card">
+      <!-- with a TV saved it folds to "Add a TV"; with none ("plain") it has no fold at all (setup.js showAdd) -->
+      <details class="card plain" id="addcard" open>
+        <summary><span data-i18n="page.add_tv">➕ Thêm TV</span></summary>
         <div class="card-head"><h2 data-i18n="page.find_a_tv">🔍 Tìm TV</h2><button class="small primary" id="scan" data-i18n="page.scan">🔍 Quét mạng</button></div>
         <p class="note" id="scaninfo"></p>
         <div class="actions" id="scannone" hidden><button class="primary" id="scaninstall" data-i18n="setup.none_install">📺 Cài lên TV</button><button id="scanip" data-i18n="setup.none_ip">⌨️ Nhập IP</button><button id="scanagain" data-i18n="setup.none_again">↻ Quét lại</button></div>   <!-- nothing found: the next steps, not a dead end -->
         <form class="line" id="ipf"><input id="ipin" placeholder="Nhập IP của TV, vd 192.168.1.88" title="Xem IP trên TV: Cài đặt → Mạng và Internet → bấm vào tên Wi-Fi đang kết nối." autocomplete="off" inputmode="url" data-i18n-title="page.to_see_the_ip" data-i18n-placeholder="page.type_the_tv"><button class="primary" data-i18n="page.connect">Kết nối</button></form>
         <div class="list" id="scanlist"></div>
-      </section>
+      </details>
     </div>
   </div>
 
@@ -706,6 +708,7 @@
 <script src="js/fold.js"></script>
 <script src="js/welcome.js"></script>
 <script src="js/diagnose.js"></script>
+<script src="js/found_tv.js"></script>
 <script src="js/setup.js"></script>
 <script src="js/telegram.js"></script>
 <script src="js/launchers.js"></script>

@@ -18,6 +18,10 @@ object SameTv {
         return a.host in b.addresses || b.host in a.addresses
     }
 
+    /** The saved TV that [found] (a scan's answer: its address as [Tv.host], its Tailscale one as [Tv.ts] when known) is, or
+     *  null for a new one: the scan lists only new TVs. Case table: app/shared/tests/found_saved_cases.json (the page too). */
+    fun saved(found: Tv, saved: List<Tv>): Tv? = saved.firstOrNull { same(it, found) }
+
     /** [items] in their order, each with the later ones that are the same TV: the first is kept, the others fold into it. */
     fun <T> groups(items: List<T>, tv: (T) -> Tv): List<Pair<T, List<T>>> {
         val left = items.toMutableList()

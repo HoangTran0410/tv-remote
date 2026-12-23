@@ -307,6 +307,7 @@ $('#connecting').addEventListener('cancel', (e) => { e.preventDefault(); $('#con
 async function selectTv(host, name, kind) {
   const r = await api('/api/tv/select', kind ? { host, kind } : { host }); if (!r) return;
   if (r.host) host = r.host;                                         // "ip:5877" typed: the TV is the address, the port is kept for ADB
+  addAsked = false; put('#addcard', 'open', !savedTvs.length);       // folded again when the list comes back
   connecting(name || host, host); pickGo(host); showTab('remote'); await sleep(1200); await refresh(); loadSteps();
 }
 $('#switchtv').addEventListener('click', () => { pickOpen(); refresh(); });
@@ -319,17 +320,29 @@ async function wakeTv(b, t) {
   toast(r.ok ? T('remote.tv_ready') : T('remote.tv_not_up'));
   if (r.ok) openTv(t.host, null, t.name);
 }
-let savedTvs = [];                                                     // the saved list, for the scan to know a TV's other address
+let savedTvs = [];                                                     // the saved list: the scan shows only TVs that are not in it
+// With a TV saved, finding one folds into "Add a TV"; with none it is the screen itself. addAsked: opened from elsewhere
+// before the list was read, so reading it does not fold it away.
+let addAsked = false;
+function showAdd() {
+  const card = $('#addcard'), none = !savedTvs.length;
+  if (none) put(card, 'open', true);
+  else if (card.classList.contains('plain') && !addAsked) put(card, 'open', false);   // the first TV is saved (or the list just read)
+  card.classList.toggle('plain', none);
+}
+function openAdd() { addAsked = true; put('#addcard', 'open', true); }
 async function loadTvs() {
   const r = await api('/api/tvs', null, true); if (!r) return;
   savedTvs = r.tvs;
+  showAdd();
+  for (const row of $('#scanlist').querySelectorAll('.item')) if (savedAs({ ip: row.dataset.ip, tailscale: row.dataset.ts }, savedTvs)) row.remove();
   const rows = r.tvs.map((t) => el('div', { className: 'item', onclick: (e) => { if (!e.target.closest('button')) openTv(t.host, r.current, t.name); } },
     el('div', { className: 'name' }, el('span', { textContent: t.name || t.host }), t.host === r.current && cameFromTv ? el('span', { className: 'badge ok', textContent: T('setup.in_use') }) : null,
       el('small', { textContent: t.host + (t.lan && t.lan !== t.host ? ' · ' + T('setup.at_home', { lan: t.lan }) : '') })),
     el('div', { className: 'acts' },
       setLabel(el('button', { className: 'small primary', onclick: () => openTv(t.host, r.current) }), '▶', OPEN_TV),
       CORE === 'pc' ? setLabel(el('button', { className: 'small', title: T('remote.wake_the_tv_wake'), onclick: (e) => wakeTv(e.currentTarget, t) }), '☀️', T('remote.wake')) : null,
-      setLabel(el('button', { className: 'small danger', onclick: async () => { if (await ask(T('setup.forget_ask', { name: t.name || t.host }), { ok: T('setup.delete'), danger: true })) { await api('/api/tv/remove', { host: t.host }); await refresh(); loadTvs(); loadSteps(); } } }), '🗑', T('setup.delete'), true))));
+      setLabel(el('button', { className: 'small danger', onclick: async () => { if (await ask(T('setup.forget_ask', { name: t.name || t.host }), { ok: T('setup.delete'), danger: true })) { await api('/api/tv/remove', { host: t.host }); put('#scaninfo', 'textContent', ''); await refresh(); loadTvs(); loadSteps(); } } }), '🗑', T('setup.delete'), true))));
   $('#tvlist').replaceChildren(...rows);
   put('#savedcard', 'hidden', !rows.length); $('#pickcols').classList.toggle('solo', !rows.length);   // nothing saved: no empty box, just the search
   if (typeof fleetCheck === 'function') fleetCheck(rows.length);   // fleet.js comes later in the page: a list drawn before it loads is counted there
@@ -345,7 +358,7 @@ function scanRow(f) {
       native ? null : f.adb ? el('span', { className: 'badge ok', textContent: T('setup.adb_on') }) : el('span', { className: 'badge', textContent: T('setup.adb_off') })),
       el('small', { textContent: f.ip + (f.via === 'tailscale' ? ' · ' + T('setup.via_tailscale') : ' · ' + T('setup.same_network')) + (f.tailscale ? ' · Tailscale ' + f.tailscale : '') })),
     el('div', { className: 'acts' }, setLabel(el('button', { className: 'small primary', onclick: () => selectTv(f.ip, f.name, f.kind) }), '▶', OPEN_TV)));
-  row.dataset.ip = f.ip; return row;
+  row.dataset.ip = f.ip; row.dataset.ts = f.tailscale || ''; return row;
 }
 // The scan runs on the computer; asked again every 400 ms, each TV shows up as soon as it answers instead of after the
 // whole network (and a second pass when the first finds nothing)
@@ -353,17 +366,17 @@ $('#scan').addEventListener('click', async () => {
   const list = $('#scanlist'), done = UI.busy($('#scan'), T('setup.scanning')); list.replaceChildren(); put('#scaninfo', 'textContent', ''); put('#scannone', 'hidden', true);
   let r = await api('/api/discover?new=1');
   while (r) {
-    for (const f of r.found) {                                        // one row per TV: a saved one is known by both its addresses
-      const tv = savedTvs.find((t) => t.host === f.ip || t.lan === f.ip || (f.tailscale && t.host === f.tailscale));
-      const key = tv ? tv.host : f.ip;
-      if (!list.querySelector(`[data-tv="${key}"]`)) { const row = scanRow(f); row.dataset.tv = key; list.append(row); }
+    for (const f of r.found) {                                        // only TVs not saved yet; a Tailscale address can come a poll later
+      const row = list.querySelector(`[data-ip="${f.ip}"]`);
+      if (savedAs(f, savedTvs)) row?.remove();
+      else if (!row) list.append(scanRow(f));
     }
     if (r.done) break;
     await sleep(400);
     r = await api('/api/discover', null, true);
   }
   done(); if (!r) return;
-  put('#scaninfo', 'textContent', r.found.length ? '' : T('setup.no_tv_found'));
+  put('#scaninfo', 'textContent', !r.found.length ? T('setup.no_tv_found') : list.children.length ? '' : T('picker.all_saved'));
   put('#scannone', 'hidden', !!r.found.length);
 });
 // Nothing found (often: TV Setup not on the TV yet, or the TV off): install it by its Downloader code, type the address, or scan again

@@ -159,6 +159,7 @@ internal fun MainActivity.save(ip: String, model: String) {
     val e = prefs.edit().putString("ips", TextUtils.join(",", ips))
     if (model.isNotEmpty()) e.putString("name:$ip", model)
     e.apply()
+    addOpen = false                                                // in: "Add a TV" is folded again
     dev.tvremote.phone.NotificationRemote.sync(this)               // the first TV saved: the notification's remote can show
 }
 
@@ -295,6 +296,7 @@ internal fun MainActivity.askRemove(ip: String) {
             ips.remove(ip)
             prefs.edit().putString("ips", TextUtils.join(",", ips)).also { e -> PER_TV.forEach { e.remove("$it:$ip") } }.remove("atv:$ip").apply()
             probeFails.remove(ip); movedFindAt.remove(ip)
+            foundList.findViewWithTag<View>(ALL_SAVED)?.let { foundList.removeView(it) }   // it is not true any more
             refreshSaved()
         }.setNegativeButton(T("common.cancel"), null).show()
 }
@@ -302,6 +304,11 @@ internal fun MainActivity.askRemove(ip: String) {
 internal fun MainActivity.refreshSaved() {
     foldSaved()
     savedList.removeAllViews()
+    for (i in foundList.childCount - 1 downTo 0) {                   // a TV saved since the scan leaves what was found
+        val ip = foundList.getChildAt(i).tag as? String ?: continue
+        if (ip != ALL_SAVED && savedFound(ip) != null) foundList.removeViewAt(i)
+    }
+    showAdd()
     savedRows.clear()
     TvStatus.thumbs.clear()
     TvStatus.cards.clear()
@@ -343,6 +350,19 @@ private fun MainActivity.foundRow(f: Ssdp.Found) = row((if (f.name.isNotEmpty())
     prefs.edit().putString("kind:${f.ip}", f.kind).apply(); connect(f.ip)
 }
 
+private const val ALL_SAVED = "all-saved"                             // the tag of the note saying so (a found row's is its address)
+
+/** The saved TV [ip] is an address of, by the address it is saved under. */
+private fun MainActivity.savedFound(ip: String): String? = SameTv.saved(SameTv.Tv(ip), savedIps().map { savedTv(it) })?.host
+
+/** With a TV saved, scanning and typing an IP fold into one "Add a TV" button; with none they are the screen. */
+private fun MainActivity.showAdd() {
+    val none = savedIps().isEmpty()
+    addBtn.visibility = if (none) View.GONE else View.VISIBLE
+    addBtn.setLabel((if (addOpen) "@up|" else "@plus|") + T("picker.add_a_tv"))
+    addBox.visibility = if (none || addOpen) View.VISIBLE else View.GONE
+}
+
 private val MOBILE = Regex("^(rmnet|ccmni|pdp|v4-|clat|seth|wwan|tun|ppp|ipsec)")   // mobile data and VPNs; Wi-Fi, Ethernet and the hotspot stay
 
 internal fun MainActivity.scan() {
@@ -350,7 +370,18 @@ internal fun MainActivity.scan() {
     scanBtn.setBusy(T("picker.scanning"))
     foundList.removeAllViews()
     probe.run()                                                   // the saved TVs are asked again too: the button is also "refresh"
-    val saved = savedIps().toSet()
+    var sawSaved = false                                          // read and written on the screen's thread only
+    // one that is already saved only refreshes its row above; decided when it would be shown, as a TV can be saved during the scan
+    val offer = { ip: String, answers: Boolean, row: () -> View ->
+        ui.post {
+            val owner = savedFound(ip)
+            if (owner == null) foundList.addView(row().apply { tag = ip })
+            else {
+                sawSaved = true
+                if (answers && host == null) { route[owner] = ip; reach[owner] = true; showReach(owner, true) }   // found here: not "no answer" above
+            }
+        }
+    }
     Thread {
         val nets = ArrayList<String>()
         val found = Collections.synchronizedList(ArrayList<String>())
@@ -377,13 +408,12 @@ internal fun MainActivity.scan() {
             val seen = { ip: String ->
                 if (synchronized(found) { if (ip in found) false else found.add(ip) }) {
                     val adb = adbPortScan(ip, 900, lan) > 0
-                    if (ip in saved && adb && host == null) ui.post { route[ip] = ip; reach[ip] = true; showReach(ip, true) }   // found here: not "no answer" above
                     val n = name(ip).ifEmpty { dev.tvremote.core.remote.Ssdp.castName(ip) }
-                    ui.post { foundList.addView(foundRow(ip, n, adb)) }   // shown as soon as it answers, not after the whole network
+                    offer(ip, adb) { foundRow(ip, n, adb) }       // shown as soon as it answers, not after the whole network
                 }
             }
             val stopMdns = announced { ip -> Thread { seen(ip) }.start() }   // TVs also announce themselves; this finds the slow ones
-            val ssdp = Thread { Ssdp.find(3000, { so -> if (android.os.Build.VERSION.SDK_INT >= 22) lan?.bindSocket(so) }) { f -> if (synchronized(found) { if (f.ip in found) false else found.add(f.ip) }) ui.post { foundList.addView(foundRow(f)) } } }.apply { start() }   // LG and Samsung TVs answer this
+            val ssdp = Thread { Ssdp.find(3000, { so -> if (android.os.Build.VERSION.SDK_INT >= 22) lan?.bindSocket(so) }) { f -> if (synchronized(found) { if (f.ip in found) false else found.add(f.ip) }) offer(f.ip, true) { foundRow(f) } } }.apply { start() }   // LG and Samsung TVs answer this
             val pool = Executors.newFixedThreadPool(96)
             for (net in nets) for (i in 1 until 255) {
                 val ip = net + i
@@ -398,9 +428,10 @@ internal fun MainActivity.scan() {
         ui.post {
             scanBtn.isEnabled = true
             scanBtn.setLabel("@search|" + T("picker.scan_the_wi_fi"))
-            if (foundList.childCount == 0) foundList.addView(note(
-                if (nets.isEmpty()) T("picker.the_phone_is_not")
-                else T("picker.scanned", "nets" to nets.joinToString(", ") { it + "x" })))
+            if (foundList.childCount == 0) foundList.addView(
+                if (sawSaved) note(T("picker.all_saved")).apply { tag = ALL_SAVED }
+                else note(if (nets.isEmpty()) T("picker.the_phone_is_not")
+                    else T("picker.scanned", "nets" to nets.joinToString(", ") { it + "x" })))
         }
     }.start()
 }
@@ -453,16 +484,22 @@ internal fun MainActivity.buildPicker() {
         picker.addView(ir, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(10) })
     }
 
-    picker.addView(head(T("picker.find_on_the_wi")), gap(18))
+    addBtn = button("", BTN)
+    addBtn.setOnClickListener { addOpen = !addOpen; hideKeyboard(); showAdd() }
+    picker.addView(addBtn, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(10) })
+    addBox = col()
+    picker.addView(addBox)
+
+    addBox.addView(head(T("picker.find_on_the_wi")), gap(18))
     scanBtn = button("@search|" + T("picker.scan_the_wi_fi"), ACCENT)
     scanBtn.setOnClickListener { scan() }
     val sp = LinearLayout.LayoutParams(-1, dp(48))
     sp.topMargin = dp(6)
-    picker.addView(scanBtn, sp)
+    addBox.addView(scanBtn, sp)
     foundList = col()
-    picker.addView(foundList)
+    addBox.addView(foundList)
 
-    picker.addView(head(T("picker.type_the_tv_s")), gap(18))
+    addBox.addView(head(T("picker.type_the_tv_s")), gap(18))
     val line = LinearLayout(this)
     ipBox = input(T("picker.e_g_192_168"))
     ipBox.inputType = InputType.TYPE_CLASS_PHONE
@@ -478,14 +515,15 @@ internal fun MainActivity.buildPicker() {
     lp.leftMargin = dp(8)
     lp.width = dp(60)
     line.addView(go, lp)
-    picker.addView(line, gap(6))
+    addBox.addView(line, gap(6))
     val help = button(T("picker.how_to_connect"), 0)
     help.setTextColor(ACCENT_TEXT)
     help.setOnClickListener {
         Popup.Builder(this).setTitle(T("picker.how_to_connect")).setView(howSteps(T("picker.1_turn_on_adb"), T("setup.tcl_hidden_adb_short")))
             .setPositiveButton(T("setup_banner.got_it"), null).show()
     }
-    picker.addView(help, LinearLayout.LayoutParams(-1, dp(44)))
+    addBox.addView(help, LinearLayout.LayoutParams(-1, dp(44)))
+    showAdd()
 }
 
 /**

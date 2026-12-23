@@ -45,6 +45,7 @@ main:not(.picking) #picker { display:none; }
 main.picking > .tabs, main.picking > .panel, main.picking > #help, main.picking #chipTv, main.picking #chipAdb, main.picking #switchtv, main.picking #suptv { display:none; }
 #picker { display:flex; flex-direction:column; gap:14px; }
 #pickcols.solo { grid-template-columns:1fr; max-width:640px; width:100%; margin:0 auto; }
+#addcard.plain > summary, #addcard:not(.plain) h2 { display:none; }   /* "Add a TV" is the title when it folds */
 #picker .item { cursor:pointer; }
 #picker .item:hover { background:var(--btn); background:color-mix(in srgb, var(--ink) 8%, transparent); }
 /* each saved TV at a glance (js/tvstatus.js): a status line under the name; "Xem màn hình" turns the list into cards with a picture */

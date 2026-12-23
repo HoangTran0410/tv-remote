@@ -77,7 +77,7 @@ Remote control for Android TV / Google TV (and LG, Samsung, Roku, VIDAA) with no
 - [Home Assistant · Shortcuts (Siri)](hook.md): One link that controls the TV: use it from iPhone Shortcuts (Siri), an Android phone, Home Assistant or anything that can open a link. _(home assistant phim tat shortcuts siri android http shortcuts tasker hook rest_command yaml webhook ios tu dong hoa nha thong minh token)_
 
 ## More
-- [Several TVs](many.md): Save each TV: connect once and it stays in 💾 Saved TVs. _(nhieu tv fleet cai hang loat danh sach)_
+- [Several TVs](many.md): Save each TV: connect once and it stays in 💾 Saved TVs. For another one, tap ➕ Add a TV on that screen. _(nhieu tv fleet cai hang loat danh sach)_
 - [See every TV at a glance](tv-status.md): Each saved TV has a line: On, Standby or No answer, with its model and the app open. It refreshes every 10 seconds. _(tinh trang trang thai bat tat cho man hinh homestay nhieu tv status standby thumbnail)_
 - [Share with others](share.md): More keys → Tools → 📲 Share. _(chia se qr quyen scope toan quyen chi remote chi xem khach don gian ong ba simple)_
 - [Away from home (Tailscale)](away.md): Tailscale is a free private network joining your devices. No ports opened to the Internet. _(tailscale xa nha vpn 100 key expiry wake on lan dem)_

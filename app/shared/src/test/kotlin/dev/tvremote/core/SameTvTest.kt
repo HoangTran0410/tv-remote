@@ -21,6 +21,18 @@ class SameTvTest {
         assertFalse(SameTv.same(SameTv.Tv(""), SameTv.Tv("")))
     }
 
+    /** The page holds the same table (tests/found_tv.test.js). */
+    @Test fun a_scan_lists_only_tvs_not_saved() {
+        val cases = org.json.JSONObject(java.io.File("tests/found_saved_cases.json").readText()).getJSONArray("cases")
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            fun tv(o: org.json.JSONObject, host: String, ts: String) = SameTv.Tv(o.optString(host), lan = o.optString("lan"), ts = o.optString(ts))
+            val saved = c.getJSONArray("saved").let { a -> (0 until a.length()).map { tv(a.getJSONObject(it), "host", "ts") } }
+            val want = if (c.isNull("is")) null else c.getString("is")
+            assertEquals(c.getString("name"), want, SameTv.saved(tv(c.getJSONObject("found"), "ip", "tailscale"), saved)?.host)
+        }
+    }
+
     @Test fun groups_keep_the_first_and_its_order() {
         val g = SameTv.groups(listOf(SameTv.Tv("192.168.1.5"), SameTv.Tv("10.0.0.2"), home)) { it }
         assertEquals(listOf("192.168.1.5", "10.0.0.2"), g.map { it.first.host })

@@ -1,6 +1,6 @@
 # Several TVs
 
-1. Save each TV: connect once and it stays in **💾 Saved TVs**.
+1. Save each TV: connect once and it stays in **💾 Saved TVs**. For another one, tap **➕ Add a TV** on that screen.
 2. Switch with **📺 Change TV**.
 3. To act on many: open **📦 Several TVs at once**, tick the TVs, then choose **📦 Install APK** (a 💾.tar backup works too) or **🔁 Restart**.
 4. **📤 Copy apps to other TVs**: pick the TV they come from, tick the apps, pick the TVs. Each app is read once, then installed on each TV (the app's private data is not copied).

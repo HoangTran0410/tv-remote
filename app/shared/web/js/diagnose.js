@@ -67,7 +67,7 @@ function diagShow(r, s) {
     retry: () => el('button', { className: 'small primary', textContent: T('diagnose.retry'), onclick: async () => {
       await again();
       if (pc) selectTv(s.host, s.name, s.kind); else { await api('/api/adb/connect', {}, true); refresh(); } } }),
-    scan: () => pc ? el('button', { className: 'small', textContent: T('page.scan'), onclick: () => { again(); pickOpen(); refresh(); $('#scan').click(); } }) : null,
+    scan: () => pc ? el('button', { className: 'small', textContent: T('page.scan'), onclick: () => { again(); pickOpen(); openAdd(); refresh(); $('#scan').click(); } }) : null,
     wireless: () => CORE !== 'tv' ? el('button', { className: 'small primary', textContent: T('setup.wireless_title'), onclick: () => { again(); wirelessPair(); } }) : null,
     adbhelp: () => pc ? el('button', { className: 'small', textContent: T('setup.turn_on_adb_help'), onclick: () => adbHelp() }) : null,
     use: () => pc && r.found ? el('button', { className: 'small primary', textContent: T('diagnose.use_address', { ip: r.found.ip }), onclick: () => { again(); selectTv(r.found.ip, r.found.name || s.name, r.kind); } }) : null,

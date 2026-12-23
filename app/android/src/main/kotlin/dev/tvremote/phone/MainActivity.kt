@@ -202,6 +202,9 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
     internal lateinit var pickerMsg: TextView
     internal lateinit var ipBox: EditText
     internal lateinit var scanBtn: Button
+    internal lateinit var addBtn: Button                              // "Add a TV" (PickerScreen.kt), with a TV saved
+    internal lateinit var addBox: LinearLayout                        // scanning and typing an IP
+    internal var addOpen = false
     internal val route = HashMap<String, String>()                     // saved TV -> the address that answered last: itself, its Tailscale IP or its home IP
     internal var waking = false
     // Each saved TV says whether it answers right now, so nobody has to tap it to find out; the wake button appears only when it does not.

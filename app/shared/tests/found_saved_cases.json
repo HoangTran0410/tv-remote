@@ -1,0 +1,103 @@
+{
+ "cases": [
+  {
+   "name": "saved by this address",
+   "found": {
+    "ip": "192.168.1.5"
+   },
+   "saved": [
+    {
+     "host": "192.168.1.5"
+    }
+   ],
+   "is": "192.168.1.5"
+  },
+  {
+   "name": "a new one beside a saved one",
+   "found": {
+    "ip": "192.168.1.6"
+   },
+   "saved": [
+    {
+     "host": "192.168.1.5",
+     "lan": "192.168.1.5"
+    }
+   ],
+   "is": null
+  },
+  {
+   "name": "nothing saved",
+   "found": {
+    "ip": "192.168.1.5"
+   },
+   "saved": [],
+   "is": null
+  },
+  {
+   "name": "saved over Tailscale, found by its home address",
+   "found": {
+    "ip": "192.168.1.5"
+   },
+   "saved": [
+    {
+     "host": "100.64.0.7",
+     "lan": "192.168.1.5"
+    }
+   ],
+   "is": "100.64.0.7"
+  },
+  {
+   "name": "saved at home, found over Tailscale",
+   "found": {
+    "ip": "100.64.0.7"
+   },
+   "saved": [
+    {
+     "host": "192.168.1.5",
+     "ts": "100.64.0.7"
+    }
+   ],
+   "is": "192.168.1.5"
+  },
+  {
+   "name": "the scan knows its Tailscale address, which is the saved one",
+   "found": {
+    "ip": "192.168.1.5",
+    "tailscale": "100.64.0.7"
+   },
+   "saved": [
+    {
+     "host": "100.64.0.7"
+    }
+   ],
+   "is": "100.64.0.7"
+  },
+  {
+   "name": "another home's TV at the address a saved one has at its own home",
+   "found": {
+    "ip": "192.168.1.5"
+   },
+   "saved": [
+    {
+     "host": "100.64.0.9",
+     "lan": "192.168.1.5"
+    }
+   ],
+   "is": "100.64.0.9"
+  },
+  {
+   "name": "two homes: only the Tailscale addresses they learnt are alike",
+   "found": {
+    "ip": "192.168.1.8",
+    "tailscale": "100.64.0.9"
+   },
+   "saved": [
+    {
+     "host": "192.168.1.5",
+     "ts": "100.64.0.9"
+    }
+   ],
+   "is": null
+  }
+ ]
+}
