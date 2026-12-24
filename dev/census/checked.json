@@ -5785,6 +5785,11 @@
   "n": 3,
   "note": "fixed in 9831be93, shipped in v0.44.0 (phone 0.41.0); these are 0.40.0 installs"
  },
+ "e55b86b8fea42ff092c429f8|0.61.4": {
+  "at": "2026-12-24T20:36:25+07:00",
+  "n": 1,
+  "note": "firmware: MagentaTV One 2nd gen (SEI Robotics SEI804DT, amlogic, Telekom) sdk 31 on 0.61.4, add-on stopped 3x, rs -, as -, others 0: same kind as the other SEI Robotics boxes, nothing to fix"
+ },
  "e64a6aea48ad472759061a7e|0.45.0": {
   "at": "2026-11-09T10:42:18+07:00",
   "n": 1,
