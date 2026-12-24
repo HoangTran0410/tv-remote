@@ -5680,6 +5680,11 @@
   "n": 1,
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
+ "e099c87f5d92ffed3ff08621|0.55.0": {
+  "at": "2026-12-25T02:04:11+07:00",
+  "n": 1,
+  "note": "rules_no_adb (TV360 4K Box, IP952, sdk 30) on 0.55.0: the TV was still asking 'Allow USB debugging?', so the sleep timer could not turn it off; the TV's state (same as ZTE B860H), TV Setup already says to open it and reconnect, not a code fault"
+ },
  "e0be0cf9e82a45620963a226|0.40.0": {
   "at": "2026-11-03T06:59:49+07:00",
   "n": 1,
