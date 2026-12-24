@@ -2984,6 +2984,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "69fdaf78dbaf1b5c14aea862|0.61.4": {
+  "at": "2026-12-24T16:38:21+07:00",
+  "n": 1,
+  "note": "firmware: Kickpi KP1 (SEI Robotics SEI700BKP, amlogic) sdk 34 on 0.61.4, add-on stopped 3x, rs allow, as -: same kind as SEI STR-D2 / Thomson 150, nothing to fix"
+ },
  "6a301ce35b080b921814a52a|0.29.0": {
   "at": "2026-10-28T14:05:22+07:00",
   "n": 1,
