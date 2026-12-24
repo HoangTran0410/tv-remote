@@ -33,6 +33,8 @@ interface Remote : Closeable {
     val app: String
     /** The TV's network card, for Wake-on-LAN ("" when it did not say). */
     val mac: String get() = ""
+    /** All known network card MACs (e.g. eth0 and wlan0 on VIDAA), for Wake-on-LAN; stored comma-separated in `mac:<ip>`. */
+    val macs: List<String> get() = dev.tvremote.core.Wol.parseMacs(mac)
     /** The TV is showing its "allow this device?" question for us right now (LG, Samsung). */
     val asking: Boolean get() = false
 

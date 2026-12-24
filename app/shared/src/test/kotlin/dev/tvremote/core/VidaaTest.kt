@@ -216,8 +216,9 @@ class VidaaTest {
         v.startPairing(); v.finishPairing("1234"); v.connect {}
         waitFor { v.mac.isNotEmpty() && v.model.isNotEmpty() }
         assertEquals("Hisense TV", v.model); assertEquals("E4:3B:C9:57:F1:4F", v.mac)
+        assertEquals(listOf("E4:3B:C9:57:F1:4F", "E8:51:77:EC:98:1C"), v.macs)
         val file = File(dir, "vidaa-127.0.0.1.json")
-        waitFor { file.readText().contains("E8:51:77:EC:98:1C") }
+        waitFor { file.readText().contains("E8:51:77:EC:98:1C") && file.readText().contains("\"upnp_macs\":true") }
         assertTrue(file.readText().contains("\"mac\":\"E4:3B:C9:57:F1:4F\""))   // the single value old versions read stays
         v.close()
         val port = ServerSocket(0).use { it.localPort }               // standby: a packet to each interface
@@ -652,5 +653,11 @@ class VidaaTest {
             sent(11) { it.startsWith("sendkey ") }
         )
         v.close()
+    }
+
+    @Test fun parsesMacWifiAndMacEthernetFromUpnpDescription() {
+        val xml = "<root><device><modelDescription>brand=his macWifi=e8:51:77:ec:98:1c macEthernet=e43bc957f14f</modelDescription></device></root>"
+        assertEquals(listOf("E4:3B:C9:57:F1:4F", "E8:51:77:EC:98:1C"), Vidaa.parseUpnpMacs(xml))
+        assertEquals(emptyList<String>(), Vidaa.parseUpnpMacs("<root><device><modelDescription>macWifi=00:00:00:00:00:00</modelDescription></device></root>"))
     }
 }

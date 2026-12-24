@@ -13,6 +13,8 @@ class SameTvTest {
         assertTrue(SameTv.same(home, SameTv.Tv("192.168.1.5")))
         assertTrue(SameTv.same(SameTv.Tv("192.168.1.5", ts = "100.64.0.7"), SameTv.Tv("100.64.0.7")))
         assertTrue(SameTv.same(home, SameTv.Tv("192.168.1.9", mac = "aa:bb:cc:00:00:01")))   // a new IP from the router
+        assertTrue(SameTv.same(home, SameTv.Tv("192.168.1.9", mac = "AA:BB:CC:00:00:01,DD:EE:FF:00:00:02")))   // multi-MAC saved row
+        assertFalse(SameTv.same(home, SameTv.Tv("192.168.1.9", mac = "AA:BB:CC:00:00:02,DD:EE:FF:00:00:03")))
     }
 
     @Test fun two_homes_with_the_same_wifi_address() {

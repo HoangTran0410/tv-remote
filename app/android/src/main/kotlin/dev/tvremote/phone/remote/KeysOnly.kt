@@ -88,7 +88,8 @@ internal fun MainActivity.startBasic(ip: String, justPaired: Boolean) {
                 if (a.kind == Remote.Kind.ANDROID) prefs.edit().putBoolean("atv:$ip", true).apply()
                 else {
                     val e = prefs.edit().putString("kind:" + (entry ?: ip), a.kind)
-                    if (a.mac.isNotEmpty()) e.putString("mac:" + (entry ?: ip), a.mac)
+                    val macStr = a.macs.joinToString(",")            // older app versions read a comma-separated value as "bad MAC" (downgrade-only)
+                    if (macStr.isNotEmpty()) e.putString("mac:" + (entry ?: ip), macStr)
                     if (Regex("^(10|192\\.168|172\\.(1[6-9]|2\\d|3[01]))\\.").containsMatchIn(ip)) e.putString("lan:" + (entry ?: ip), ip)   // for Wake-on-LAN from home
                     e.apply()
                 }
@@ -99,6 +100,9 @@ internal fun MainActivity.startBasic(ip: String, justPaired: Boolean) {
                 show(true)
                 layoutRemote()
                 status.text = title(ip) + " · " + keysLine(a)
+                // VIDAA in Fast Boot standby answers with its screen off: its power key, once, after a Wake the person pressed. Only there: 26
+                // is a toggle (an Android TV just woken could go off again), and an Android TV's [wakeNext] is for its ADB session (Tv)
+                if (a.kind == Remote.Kind.VIDAA && wakeNext) { wakeNext = false; if (a.isOn == false) a.key(26, Atv.SHORT) }
                 if (a is Atv) { watchAdb(a, ip); watchField(a) }
             }
         } catch (e: Remote.Refused) {

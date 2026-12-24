@@ -59,7 +59,8 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         private set
     @Volatile override var mac = ""
         private set
-    @Volatile private var macs: List<String> = emptyList()           // every interface the TV named; [mac] is the first
+    @Volatile override var macs: List<String> = emptyList()           // every interface the TV named; [mac] is the first
+        private set
     override val keys: Set<Int> get() = KEYS.keys
 
     @Volatile private var mqtt: MqttLite? = null
@@ -121,10 +122,16 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         if (portOpen()) return
         WireLog.all.add("→", "VIDAA $host refuses port $port: Wake-on-LAN to " + macs.joinToString(" "))
         try { for (m in macs) wol(m, host) } catch (e: Exception) { return }
-        val until = System.currentTimeMillis() + wakeWaitMs
+        var lastSend = System.currentTimeMillis()
+        val until = lastSend + wakeWaitMs
         while (System.currentTimeMillis() < until) {
             try { Thread.sleep(wakePollMs) } catch (e: InterruptedException) { Thread.currentThread().interrupt(); return }
             if (portOpen()) return
+            val now = System.currentTimeMillis()
+            if (now - lastSend >= 6000L && now < until) {
+                for (m in macs) try { wol(m, host) } catch (ignored: Exception) { }
+                lastSend = now
+            }
         }
     }
 
@@ -149,6 +156,9 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         } else {
             for (a in listOf("getdeviceinfo", "gettvinfo")) m.publish(platform(a))
         }
+        if (remembered("upnp_macs") != true && !closed) Thread({
+            if (!closed) tvProbe()
+        }, "vidaa-upnp").apply { isDaemon = true }.start()
     }
 
     /** A logged-in MQTT link (our own topics subscribed), over the TLS the TV takes: with the certificate, without, or plain. */
@@ -423,7 +433,10 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
                     ?: Regex("<manufacturer>\\s*([^<]+?)\\s*</manufacturer>", RegexOption.IGNORE_CASE).find(body)?.groupValues?.get(1)
                         ?.takeIf { it.trim().lowercase() !in GENERIC_MANUFACTURERS }
                 val resolvedBrand = rawBrand?.let { normalizeBrand(it) }
-                if (ts > 0 || proto > 0 || resolvedBrand != null) {
+                val upnpMacs = parseUpnpMacs(body)
+                if (upnpMacs.isNotEmpty()) recordMacs(upnpMacs)
+                remember("upnp_macs", true)                           // the TV answered: not asked again; a look that failed is tried at the next connect
+                if (ts > 0 || proto > 0 || resolvedBrand != null || upnpMacs.isNotEmpty()) {
                     return TvProbe(if (ts > 0) ts else System.currentTimeMillis() / 1000, proto, resolvedBrand)
                 }
             } finally { c.disconnect() }
@@ -485,6 +498,10 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         val found = LinkedHashSet<String>()                           // the field's name changes between firmwares: *mac*, or eth0 / wlan0 (VIDAA U6)
         val keys = o.keys().asSequence().sortedBy { it.lowercase().let { l -> if (l == "eth0") 0 else if (l == "wlan0") 1 else 2 } }.toList()   // the cable first: JSON keys come in no order
         for (k in keys) if ("mac" in k.lowercase() || k.lowercase() in IFACES) normMac(o.optString(k))?.let { found.add(it) }
+        recordMacs(found)
+    }
+
+    private fun recordMacs(found: Collection<String>) {
         if (found.isEmpty()) return
         val all = LinkedHashSet<String>(); all.addAll(macs); all.addAll(found)
         macs = all.toList()
@@ -656,7 +673,7 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
 
     private fun save(o: JSONObject) {
         val old = try { if (tokenFile.isFile) JSONObject(tokenFile.readText()) else JSONObject() } catch (e: Exception) { JSONObject() }
-        for (k in listOf("tls", "static", "mac", "macs", "brand")) if (!o.has(k) && old.has(k)) o.put(k, old.get(k))
+        for (k in listOf("tls", "static", "mac", "macs", "brand", "upnp_macs")) if (!o.has(k) && old.has(k)) o.put(k, old.get(k))
         dir.mkdirs(); tokenFile.writeText(o.toString())
     }
 
@@ -695,6 +712,7 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
         private val NAME_FIELDS = listOf("devicename", "device_name", "friendly_name", "tv_name")
         private val IFACES = setOf("eth0", "wlan0")
         private val RAW_MAC = Regex("(?i)^[0-9a-f]{12}$")
+        private val UPNP_MAC = Regex("(?i)\\b(macEthernet|macWifi)\\s*=\\s*([0-9a-f:-]{12,17})")
         /** AA:BB:CC:DD:EE:FF (upper case, as already stored) from "e43bc957f14f", "E4-3B-..." or "e4:3b:..."; null for anything else and for all-zero / all-ff. */
         internal fun normMac(v: String): String? {
             val t = v.trim()
@@ -702,6 +720,12 @@ class Vidaa(private val dir: File, private val host: String, private val port: I
             if (hex == "000000000000" || hex == "FFFFFFFFFFFF") return null
             return hex.chunked(2).joinToString(":")
         }
+        /** Extracts `macEthernet=` / `macWifi=` from UPnP `rendererdevicedesc.xml`, Ethernet first to match [device]. */
+        internal fun parseUpnpMacs(body: String): List<String> =
+            UPNP_MAC.findAll(body)
+                .sortedBy { if (it.groupValues[1].equals("macEthernet", true)) 0 else 1 }
+                .mapNotNull { normMac(it.groupValues[2]) }
+                .distinct().toList()
         /** Letters and digits only, lowercase: "Spotify : Music & Podcasts" and "Stan." compare as the words a person types. */
         internal fun norm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
         /** By id, then by exact name, then by normalised name, then by a name that starts with it. */

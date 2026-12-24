@@ -598,10 +598,10 @@ class Server(private val repo: File, private val keys: File, private val pass: P
     private fun wake(s: Session, host: String): Response {             // host: a saved TV from the list, not only the one in use
         val mine = host == s.host
         if (!mine && saved.find(host) == null) return Response.error(400, "not a saved TV")   // and not 60 s of waking a stranger
-        val r = Wake.wake(host, (saved.find(host) ?: JSONObject()).let { if (mine) it.put("kind", s.kind) else it }, 60, if (mine) s.atv?.mac ?: "" else "")
-        if (mine && r.ok && !native(s) && s.atv?.isOn != true) {
+        val r = Wake.wake(host, (saved.find(host) ?: JSONObject()).let { if (mine) it.put("kind", s.kind) else it }, 60, if (mine) s.atv?.macs?.joinToString(",") ?: "" else "")
+        if (mine && r.ok && s.atv?.let { (!native(s) && it.isOn != true) || (s.kind == Remote.Kind.VIDAA && it.isOn == false) } == true) {
             Thread.sleep(2000)
-            if (s.available) s.atv?.key(26, Atv.SHORT)                 // screen off but the network alive
+            if (s.available) s.atv?.key(26, Atv.SHORT)                 // screen off / Fast Boot standby with the network alive
         }
         return Response.json(JSONObject().put("ok", r.ok).put("log", r.log.takeLast(400)))
     }
@@ -671,13 +671,14 @@ class Server(private val repo: File, private val keys: File, private val pass: P
         val st = if (native(s)) "none" else settled(s)
         val o = JSONObject().put("host", s.host).put("adb", JSONObject().put("state", st)).put("remote", s.state()).put("saved", saved.find(s.host) ?: JSONObject.NULL)
         if (st == "ready") try { val i = tvInfoCached(s); for (k in i.keys()) o.put(k, i.get(k)) } catch (e: IOException) { }
-        if (native(s)) s.atv?.let { a -> o.put("model", a.model).put("mac", a.mac) }
+        if (native(s)) s.atv?.let { a -> o.put("model", a.model).put("mac", a.macs.joinToString(",")) }   // older versions read comma-separated as "bad MAC" (downgrade-only)
         return Response.json(o.put("kind", s.kind))
     }
 
     /** Remember the current TV. Once it has a Tailscale IP that becomes its address, so it works from anywhere. */
     private fun tvSave(s: Session, d: JSONObject): Response {
-        val info = if (adbReady(s)) tvInfo(s) else if (native(s)) JSONObject().put("model", s.atv?.model ?: "").put("mac", s.atv?.mac ?: "") else JSONObject()
+        val info = if (adbReady(s)) tvInfo(s) else if (native(s)) JSONObject().put("model", s.atv?.model ?: "").put("mac", s.atv?.macs?.joinToString(",") ?: "")
+            .put("lan_ip", if (dev.tvremote.core.Lan.home(s.host) != null) s.host else "") else JSONObject()
         val old = s.host
         val host = info.optString("tailscale_ip").ifEmpty { old }
         if (host.isEmpty()) throw IllegalArgumentException("no TV selected")

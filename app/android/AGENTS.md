@@ -22,7 +22,7 @@ app/android/.../phone/   phone app: extension functions on MainActivity, one fil
                          HID mouse through scrcpy, `Tv.mouseOpen`; LG's pointer by `Remote.pointer`)
   media/                 sound and what plays: Listen (🎧), Talk (quick talk), NowPlayingBar (+ the TV's clipboard), NowApp, Media (links, shares, files to the TV)
   picker/                the list of TVs and getting in: PickerScreen, ManyTvs (install / remove / restart on several), AdbHelp, Diagnosing
-                         (the self-check's screen), Wol, TvStatus, SetupBanner (a new TV Setup), Net
+                         (the self-check's screen), TvStatus, SetupBanner (a new TV Setup), Net
   scenes/                Automation (timer, scenes, voice), SceneStore, Headless (acting with no remote screen)
   manage/                Managing (the web UI in a WebView), ManageKind (what it does per kind of TV), InfoScreens (Settings, About), Updater, PhoneSupport
   ir/                    the infrared remote on the phone's IR LED: IrRemote (screen), Ir (encoders NEC / Samsung32 / SIRC / RC5 / RC6 /
