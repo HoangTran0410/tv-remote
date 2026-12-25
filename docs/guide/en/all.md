@@ -336,7 +336,7 @@ The voice button on the phone app's remote: hold, speak, let go and the TV does 
 3. Let go to send at once; slide away and let go to cancel.
 
 - Switch back: the **Old way** chip, a long-press on the button, or Settings → Voice button.
-- Uses the offline speech pack when the phone has it; asks for the microphone once, and if denied falls back to the old way. The web page does not have it yet.
+- Uses the offline speech pack when the phone has it; asks for the microphone once, and if denied, or if the phone's speech service fails, falls back to the old way. The web page does not have it yet.
 
 ## See and touch the TV's picture
 
@@ -1053,7 +1053,7 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 1. Open **More keys → Tools → Video on the TV**.
 2. Tap **🎞️ Pick a video** to play a file, or **📷 Camera** to show your phone's or computer's camera (**🔄 Switch camera** for front / back).
 3. A big file on a slow link? Tap **⚡ Play now**: the TV shows it in seconds, without waiting for the whole file. The picture is a little softer, and the window must stay open.
-4. Want the TV to hear you too? Turn on **🔊 Sound** before or while the camera runs: the microphone plays on the TV's speakers. Off at first. Needs TV Setup 0.52.1.
+4. Want the TV to hear you too? Turn on **🔊 Sound** before or while the camera runs: the microphone plays on the TV's speakers. Off at first. Needs TV Setup 0.53.0.
 5. Drag the box to move it, drag its blue corner to resize it, even while it plays. Arrow keys and + / − work too.
 6. An upright video? Tap **↷ Rotate** to turn the picture 90°: it lies across the TV and the box grows to fill it. Needs TV Setup 0.47.1.
 7. Pause, turn the sound on, or **⏹ Remove from TV**.

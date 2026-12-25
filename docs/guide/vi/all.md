@@ -336,7 +336,7 @@ Nút Nói trên remote của app điện thoại: giữ, nói, buông là TV là
 3. Buông tay để gửi ngay; trượt ra ngoài rồi buông để hủy.
 
 - Đổi lại cách cũ: chip **Cách cũ**, giữ nút Nói, hoặc Cài đặt → Nút Nói.
-- Dùng gói giọng nói offline nếu máy có; hỏi quyền micro lần đầu, từ chối thì dùng cách cũ. Trang web chưa có.
+- Dùng gói giọng nói offline nếu máy có; hỏi quyền micro lần đầu, từ chối hoặc máy không nhận được giọng nói thì dùng cách cũ. Trang web chưa có.
 
 ## Xem và chạm lên màn hình TV
 
@@ -1053,7 +1053,7 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 1. Mở **Thêm phím → Tiện ích → Video trên TV**.
 2. Bấm **🎞️ Chọn video** để phát một file, hoặc **📷 Camera** để chiếu camera của điện thoại / máy tính (**🔄 Đổi camera** để đổi trước / sau).
 3. File lớn, mạng chậm? Bấm **⚡ Phát ngay**: TV hiện hình sau vài giây, không đợi gửi cả file. Hình kém hơn một chút, và phải để cửa sổ mở.
-4. Muốn TV nghe cả tiếng? Bật **🔊 Tiếng** trước hoặc trong khi chiếu camera: tiếng từ micro phát trên loa TV. Mặc định tắt. Cần TV Setup 0.52.1.
+4. Muốn TV nghe cả tiếng? Bật **🔊 Tiếng** trước hoặc trong khi chiếu camera: tiếng từ micro phát trên loa TV. Mặc định tắt. Cần TV Setup 0.53.0.
 5. Kéo khung để di chuyển, kéo góc xanh để đổi cỡ, ngay cả khi đang phát. Phím mũi tên và + / − cũng được.
 6. Video quay dọc? Bấm **↷ Xoay** để xoay hình 90°: video nằm ngang, khung to ra lấp đầy TV. Cần TV Setup 0.47.1.
 7. Tạm dừng, bật tiếng, hoặc **⏹ Gỡ khỏi TV**.
