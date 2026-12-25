@@ -2453,6 +2453,11 @@
   "n": 3,
   "note": "4K Google TV Box (a14), 3 installs: 5555 open, the 'Allow USB debugging?' question was not answered; health report, nothing to fix"
  },
+ "59cc69674adecd8e190b4f84|0.38.3": {
+  "at": "2026-12-25T11:54:43+07:00",
+  "n": 1,
+  "note": "DeadSystemException in getMemoryInfo on an FPT Play 650 (TV Home 0.38.3): Android's system_server died and took the app with it, not ours; same as the earlier FPT one"
+ },
  "5a3f0f3294d8f48d02e14828|0.43.0": {
   "at": "2026-11-05T10:40:20+07:00",
   "n": 1,
