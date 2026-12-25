@@ -4,6 +4,10 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
+## Unreleased
+
+- Sound output: a TV that does not let ADB switch it (Android 10, most on Android 11) says so and offers its own sound settings; every choice failed with an error before.
+
 ## 0.64.0 - 2026-12-25
 
 Web 0.64.0 · Phone app 0.61.0 · TV app 0.62.0 · TV Home 0.39.0 · TV Channels 0.29.0 · TV Games 0.29.0 · TV Apps 0.13.0

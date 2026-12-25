@@ -1,5 +1,5 @@
 // 🔊 Where the TV's sound plays (AudioOut.kt, /api/sound/out): the outputs the TV reports, a tap sends the sound there. The button to the
-// TV's own sound screen is always there, for a TV where switching does not work (Android before 10, or a box that says no).
+// TV's own sound screen is always there, for a TV where switching does not work (its Android does not let ADB switch, or a box that says no).
 const AUDIO_ICON = { speaker: 'tv', hdmi: 'plug', arc: 'plug', earc: 'plug', optical: 'zap', line: 'plug', headphones: 'headphones', bluetooth: 'bluetooth', ble: 'bluetooth', usb: 'usb' };
 const audioKind = (t) => ({ speaker: T('audio.t_speaker'), hdmi: T('audio.t_hdmi'), arc: T('audio.t_arc'), earc: T('audio.t_earc'), optical: T('audio.t_optical'), line: T('audio.t_line'),
   headphones: T('audio.t_headphones'), bluetooth: T('audio.t_bluetooth'), ble: T('audio.t_bluetooth'), usb: T('audio.t_usb') })[t] || t;
@@ -25,7 +25,7 @@ async function audioOpen() {
     el('span', { className: 'mt' }, el('b', { textContent: name }), sub ? el('small', { textContent: sub }) : null),
     el('span', { className: 'mgo', textContent: on ? '✓' : '' }));
   function draw() {
-    const can = s.api >= 29, outs = s.outputs;
+    const can = s.can, outs = s.outputs;
     const any = outs.some((o) => o.on);
     const own = (n) => outs.filter((o) => o.name === n).length > 1 || outs.some((o) => o.type === 'speaker' && o.name === n);   // the TV's own model on every built-in output (BRAVIA: 3 rows of it): says nothing
     const alike = (o) => outs.filter((x) => audioKind(x.type) === audioKind(o.type)).length > 1;   // two rows with one label: tell them apart

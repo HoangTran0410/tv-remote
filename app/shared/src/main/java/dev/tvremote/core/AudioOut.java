@@ -8,9 +8,9 @@ import android.os.Looper;
 import java.lang.reflect.Method;
 
 /**
- * Where the TV's sound goes, run as the shell with app_process (tvr-helper.jar). `list` prints "api N" then one line per output the
+ * Where the TV's sound goes, run as the shell with app_process (tvr-helper.jar). `list` prints "can 1" (this TV lets the shell switch, [can]) or "can 0", then one line per output the
  * TV reports: "id TAB type TAB name TAB 1 if it is the one in use (preferred) else 0". `set ID` sends the sound there for media
- * (AudioManager.setPreferredDeviceForStrategy, API 29+, the shell holds MODIFY_AUDIO_ROUTING); `set 0` goes back to the TV's own choice.
+ * (AudioManager.setPreferredDeviceForStrategy, see [can]); `set 0` goes back to the TV's own choice.
  * It prints "ok" or "error ..." as the last line. Reflection for the calls newer than the SDK the jar is built with.
  */
 public final class AudioOut {
@@ -33,7 +33,7 @@ public final class AudioOut {
         int api = Build.VERSION.SDK_INT;
         AudioDeviceInfo[] outs = api >= 23 ? am.getDevices(AudioManager.GET_DEVICES_OUTPUTS) : new AudioDeviceInfo[0];
         if (args.length >= 2 && args[0].equals("set")) {
-            if (api < 29) { System.out.println("error old"); return; }
+            if (!can(ctx)) { System.out.println("error old"); return; }
             int id = Integer.parseInt(args[1]);
             AudioDeviceInfo pick = null;
             for (AudioDeviceInfo d : outs) if (d.getId() == id) pick = d;
@@ -47,8 +47,9 @@ public final class AudioOut {
             System.out.println(ok ? "ok" : "error refused");
             return;
         }
-        System.out.println("api " + api);
-        Object pref = api >= 29 ? preferred(am) : null;
+        boolean can = can(ctx);
+        System.out.println("can " + (can ? 1 : 0));
+        Object pref = can ? preferred(am) : null;
         boolean marked = false;                                        // outputs of one type and address (a TV's built-in ones) look alike: the first only is "in use"
         for (AudioDeviceInfo d : outs) {
             String type = kind(d.getType());
@@ -58,6 +59,13 @@ public final class AudioOut {
             System.out.println(d.getId() + "\t" + type + "\t" + String.valueOf(d.getProductName()).replace('\t', ' ').replace('\n', ' ') + "\t" + (on ? 1 : 0));
         }
         System.out.println("ok");
+    }
+
+    /** Whether the shell may switch here: Android 10 has the strategies but no AudioDeviceAttributes (support 00995678), and stock Android 11's
+     *  shell has no MODIFY_AUDIO_ROUTING (measured on the emulator), so the TV is asked instead of trusting its version. */
+    private static boolean can(Context ctx) {
+        return Build.VERSION.SDK_INT >= 30 && ctx.checkPermission("android.permission.MODIFY_AUDIO_ROUTING", android.os.Process.myPid(),
+            android.os.Process.myUid()) == android.content.pm.PackageManager.PERMISSION_GRANTED;
     }
 
     /** The strategy that carries media (AudioProductStrategy with USAGE_MEDIA), found by reflection: it is a hidden class. */
@@ -72,7 +80,7 @@ public final class AudioOut {
     }
 
     /** The hidden AudioDeviceAttributes of an output: its own constructor from the device (API 31+), else role OUTPUT + type + address. */
-    @android.annotation.TargetApi(29)                                 // only on "set", refused before API 29
+    @android.annotation.TargetApi(30)                                 // only on "set", refused unless [can]
     private static Object attrs(AudioDeviceInfo d) throws Exception {
         Class<?> ada = Class.forName("android.media.AudioDeviceAttributes");
         try { return ada.getConstructor(AudioDeviceInfo.class).newInstance(d); } catch (NoSuchMethodException old) {
@@ -80,7 +88,7 @@ public final class AudioOut {
         }
     }
 
-    @android.annotation.TargetApi(29)                                 // a pinned output (pref) exists only on API 29+
+    @android.annotation.TargetApi(30)                                 // a pinned output (pref) is read only when [can]
     private static boolean same(Object a, AudioDeviceInfo d) {
         if (a == null) return false;
         try {

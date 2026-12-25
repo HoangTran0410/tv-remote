@@ -1076,7 +1076,7 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 1. Bấm **Thêm phím** → **Tiện ích** → **Âm thanh ra**.
 2. Chạm loa TV, HDMI ARC, cổng quang, tai nghe… TV chuyển ngay. **Tự động** trả lại cho TV tự chọn.
 
-> 💡 Android 9 trở xuống không cho đổi từ xa: bấm **Mở cài đặt âm thanh của TV**, nút này luôn có.
+> 💡 TV Android 11 trở xuống thường không cho đổi từ xa: bấm **Mở cài đặt âm thanh của TV**, nút này luôn có.
 
 ## Hẹn giờ tắt TV
 

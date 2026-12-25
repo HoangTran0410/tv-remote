@@ -7,7 +7,7 @@ import dev.tvremote.core.adb.Adb
 /**
  * Where the TV's sound goes: the outputs it reports (speakers, HDMI ARC / eARC, optical, headphones, Bluetooth) and a switch to one,
  * both done by tvr-helper's `AudioOut` on the TV ([list], [choose]); [settings] opens the TV's own sound screen, for a TV where
- * switching does not work (the popup always offers it). Android 9 and older can only be listed: `api` < 29 says so.
+ * switching does not work (the popup always offers it). A TV whose shell may not switch (Android 10 and older, stock Android 11) can only be listed: `can` false says so.
  */
 object AudioOut {
     private const val MAIN = "dev.tvremote.core.AudioOut"
@@ -25,23 +25,23 @@ object AudioOut {
         return a.shell("CLASSPATH=$jar app_process / $MAIN $args 2>&1", 20000).replace("\r", "").trim().lines()
     }
 
-    /** {api, outputs: [{id, type, name, on}]}: [type] is speaker, hdmi, arc, earc, optical, line, headphones, bluetooth, ble or usb. */
+    /** {can, outputs: [{id, type, name, on}]}: [type] is speaker, hdmi, arc, earc, optical, line, headphones, bluetooth, ble or usb. */
     @Throws(IOException::class)
     fun list(a: Adb, helper: ByteArray): JSONObject {
         val lines = run(a, helper, "list")
         val last = lines.lastOrNull().orEmpty()
         if (last != "ok") throw IOException("audio:" + last.removePrefix("error ").ifEmpty { "refused" })
         val o = JSONArray()
-        var api = 0
+        var can = false
         for (l in lines) {
-            if (l.startsWith("api ")) { api = l.substring(4).trim().toIntOrNull() ?: 0; continue }
+            if (l.startsWith("can ")) { can = l.substring(4).trim() == "1"; continue }
             val p = l.split('\t')
             if (p.size == 4 && p[0].toIntOrNull() != null) o.put(JSONObject().put("id", p[0].toInt()).put("type", p[1]).put("name", p[2]).put("on", p[3] == "1"))
         }
-        return JSONObject().put("api", api).put("outputs", o)
+        return JSONObject().put("can", can).put("outputs", o)
     }
 
-    /** Sends the sound to output [id] (0: back to the TV's own choice). IOException "audio:old" before Android 10, "audio:gone" when it left, "audio:refused" when the TV said no. */
+    /** Sends the sound to output [id] (0: back to the TV's own choice). IOException "audio:old" when this TV does not let the shell switch, "audio:gone" when it left, "audio:refused" when the TV said no. */
     @Throws(IOException::class)
     fun choose(a: Adb, helper: ByteArray, id: Int) {
         val last = run(a, helper, "set $id").lastOrNull().orEmpty()
