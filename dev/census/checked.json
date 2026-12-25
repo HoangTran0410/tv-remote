@@ -982,19 +982,59 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired / reset), not a code fault"
  },
  "2a125baae45135ddf67b1231|0.26.2": {
-  "at": "2026-11-03T23:36:35+07:00",
+  "at": "2026-12-25T22:02:23+07:00",
   "n": 2,
-  "note": "another FPT Play 650 (Android 11, not the owner's 14): adb_enabled=0, adbd stopped; FPT locks Developer options (memory fpt-isp-box-support), TV Setup already asks to turn ADB on"
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
  },
  "2a125baae45135ddf67b1231|0.26.3": {
-  "at": "2026-11-03T23:36:35+07:00",
+  "at": "2026-12-25T22:02:23+07:00",
   "n": 1,
-  "note": "another FPT Play 650 (Android 11, not the owner's 14): adb_enabled=0, adbd stopped; FPT locks Developer options (memory fpt-isp-box-support), TV Setup already asks to turn ADB on"
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
  },
  "2a125baae45135ddf67b1231|0.42.0": {
-  "at": "2026-11-03T23:36:35+07:00",
+  "at": "2026-12-25T22:02:23+07:00",
   "n": 1,
-  "note": "another FPT Play 650 (Android 11, not the owner's 14): adb_enabled=0, adbd stopped; FPT locks Developer options (memory fpt-isp-box-support), TV Setup already asks to turn ADB on"
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.55.0": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 3,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.56.0": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 1,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.59.0": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 1,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.60.2": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 1,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.61.1": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 1,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.61.2": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 1,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.61.4": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 2,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.62.0": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 2,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
  },
  "2a6f32b7626c956e23ec6576|0.45.1": {
   "at": "2026-11-14T17:01:42+07:00",
