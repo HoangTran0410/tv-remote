@@ -37,11 +37,17 @@ OTHER = "kidguard"
 def call(base, path, params, method="GET"):
     q = urllib.parse.urlencode({k: v for k, v in params.items() if v})
     req = urllib.request.Request(f"{base}{path}?{q}", method=method, headers={"Authorization": "Bearer " + token(), "User-Agent": "tvr-crashes"})
-    try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            d = json.load(r)
-    except urllib.error.HTTPError as e:
-        sys.exit(f"{e.code} {e.read().decode()[:200]}")
+    tries = 3 if method == "GET" else 1                              # a dropped link hung a read for 20 s and lost the whole command (2026-12-25)
+    for left in range(tries - 1, -1, -1):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                d = json.load(r)
+            break
+        except urllib.error.HTTPError as e:
+            sys.exit(f"{e.code} {e.read().decode()[:200]}")
+        except OSError as e:                                          # URLError and a read's TimeoutError
+            if not left:
+                sys.exit(f"the census server did not answer: {e}")
     # KidGuard (its own repo) shares the crash table: its rows show only with --app kidguard, never in tv-remote's lists / --new / --mark all
     if isinstance(d, dict) and isinstance(d.get("crashes"), list) and params.get("app") != OTHER:
         d["crashes"] = [r for r in d["crashes"] if r.get("app") != OTHER]

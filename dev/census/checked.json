@@ -2108,6 +2108,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired / reset), not a code fault"
  },
+ "4da2db7e079c9ca1ae975b50|0.61.4": {
+  "at": "2026-12-25T08:11:38+07:00",
+  "n": 1,
+  "note": "firmware: Vega 2.16 (Allwinner sun50iw9p1, fake google fps) sdk 31 on 0.61.4, add-on running, bound 0, crashed 0, taken out 3x, rs -, as -: the Allwinner kind (IP STATION 1eb7f68a, same chip), nothing to fix"
+ },
  "4dd85a42bd586b391688123b|0.32.1": {
   "at": "2026-10-29T17:20:02+07:00",
   "n": 1,
