@@ -176,7 +176,8 @@ flowchart LR
 | TVs | TCL, Xiaomi / Mi TV, Hisense (Google TV), Philips (Google TV), OnePlus, BenQ, CHiQ, RCA, SANYO, Toshiba, Insignia, Thomson | owners ([cleanyourtv](https://github.com/Gathin23/cleanyourtv)) |
 | Boxes | Chromecast with Google TV, NVIDIA Shield, Mi Box S, Mi TV Stick, Fire TV (Optimize TV cannot change Home) | owners |
 | Projectors | XGIMI, Epson | owners |
-| Other brands | LG, Samsung, Roku, VIDAA | beta, not tested on a real TV |
+| Other brands | LG, Samsung, Roku | beta, not tested on a real TV |
+| Other brands | Hisense VIDAA (58A5FX) | beta, owners |
 
 ### Where Optimize TV's lists come from
 

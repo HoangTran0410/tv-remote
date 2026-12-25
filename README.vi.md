@@ -178,7 +178,8 @@ flowchart LR
 | TV | TCL, Xiaomi / Mi TV, Hisense (Google TV), Philips (Google TV), OnePlus, BenQ, CHiQ, RCA, SANYO, Toshiba, Insignia, Thomson | chủ TV báo ([cleanyourtv](https://github.com/Gathin23/cleanyourtv)) |
 | Box | Chromecast with Google TV, NVIDIA Shield, Mi Box S, Mi TV Stick, Fire TV (Tối ưu TV không đổi được Home) | chủ TV báo |
 | Máy chiếu | XGIMI, Epson | chủ TV báo |
-| Hãng khác | LG, Samsung, Roku, VIDAA | thử nghiệm, chưa thử trên TV thật |
+| Hãng khác | LG, Samsung, Roku | thử nghiệm, chưa thử trên TV thật |
+| Hãng khác | Hisense VIDAA (58A5FX) | thử nghiệm, chủ TV báo |
 
 ### Danh sách của Tối ưu TV lấy từ đâu
 

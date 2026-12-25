@@ -17,4 +17,4 @@ Chưa có ADB thì trang Quản lý sẽ chỉ bạn bật nó: bấm **🧭 B�
 
 ### Mẹo
 
-- VIDAA (Hisense...) ghi "thử nghiệm, chưa thử trên TV thật" ở danh sách TV tìm thấy.
+- VIDAA (Hisense...) ghi "thử nghiệm" ở danh sách TV tìm thấy.

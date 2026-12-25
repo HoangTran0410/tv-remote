@@ -67,7 +67,7 @@ Without ADB the Manage page shows you how to turn it on: tap **🧭 Turn ADB on 
 
 ### Tips
 
-- VIDAA (Hisense...) is labelled "beta, not tested on a real TV" in the found-TV list.
+- VIDAA (Hisense...) is labelled "beta" in the found-TV list.
 
 ## Install the app on the TV (TV Setup)
 
