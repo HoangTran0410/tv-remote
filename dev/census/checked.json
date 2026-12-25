@@ -4918,6 +4918,11 @@
   "n": 1,
   "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
  },
+ "bb25e17b2906c1a153d77cb7|0.61.4": {
+  "at": "2026-12-25T07:26:16+07:00",
+  "n": 1,
+  "note": "rules_no_adb (Google TV Streamer, sdk 34) on 0.61.4: 5555 open but the TV was asking 'Allow USB debugging?', so the sleep timer could not turn it off; the TV's state (same as TV360 e099c87f), TV Setup already says to open it and reconnect, not a code fault"
+ },
  "bb31c57aee184b485cef511f|0.49.0": {
   "at": "2026-11-14T03:58:30+07:00",
   "n": 1,
