@@ -1411,6 +1411,11 @@
   "n": 1,
   "note": "fixed in 314c0f33 (IR import capped 1 MB)"
  },
+ "3c0f24e5e8d280df23c112c2|0.62.0": {
+  "at": "2026-12-25T22:59:48+07:00",
+  "n": 1,
+  "note": "firmware: RockChip RK3518 box (S13Air, fake redfin fingerprint) sdk 34, rs allow, add-on running, bound 0, a11y entry dropped 3x: same board and state as aaa561ab; nothing to fix"
+ },
  "3cefc344bd184c43c4a35642|0.50.0": {
   "at": "2026-11-09T10:46:21+07:00",
   "n": 1,
