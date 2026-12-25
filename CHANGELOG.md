@@ -6,6 +6,8 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Phone app: "Video on the TV" with Sound on sends the phone's microphone again; it always said the microphone was busy or missing.
+- TV Home, TV Channels, TV Games: every move with the arrow keys makes the TV's click sound; the app grid, the widgets and the settings pages were silent while the top bar clicked.
 - Phone and Computer apps: "Scan the Wi-Fi" lists only TVs you have not saved yet, and with a TV saved, scanning and typing an IP fold into one "Add a TV" button (#50, thanks to stevene1919).
 - Phone app, LG, Samsung, Roku and VIDAA TVs: Manage opens on Scenes, so scenes can be made, edited and run with no Android TV; remote buttons the TV can never do are hidden (#51, thanks to stevene1919).
 - Phone app: Wake reaches the TV with a VPN on; Phone and Computer apps: Wake tries every network card of the TV (Wi-Fi and cable) when more than one is known (#48, thanks to stevene1919).

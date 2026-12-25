@@ -1,5 +1,6 @@
 package dev.tvremote.channels
 
+import dev.tvremote.tvui.MoveSound
 import dev.tvremote.tvui.pill
 import android.app.Activity
 import android.graphics.Color
@@ -99,7 +100,7 @@ class Shelves(private val a: Activity, private val host: Host) {
         outer.post {
             if (outer.hasFocus() && channelAt(view.findFocus()) != null) return@post
             val r = list.indexOfFirst { it.id == id }.takeIf { it >= 0 } ?: at.coerceAtMost(list.size - 1)
-            if (r >= 0) { outerLm.scrollToPositionWithOffset(r, topPad); outer.post { focusIn(r, col) } } else searchBtn.requestFocus()
+            if (r >= 0) { pressed = 0; outerLm.scrollToPositionWithOffset(r, topPad); outer.post { focusIn(r, col) } } else searchBtn.requestFocus()
         }
     }
 
@@ -111,7 +112,7 @@ class Shelves(private val a: Activity, private val host: Host) {
         val r = rows.indexOfFirst { it.id == id }.takeIf { it >= 0 } ?: return false
         col = 0
         outerLm.scrollToPositionWithOffset(r, topPad)
-        outer.post { focusIn(r, 0) }
+        pressed = 0; outer.post { focusIn(r, 0) }
         return true
     }
 
@@ -121,7 +122,7 @@ class Shelves(private val a: Activity, private val host: Host) {
         if (f === searchBtn || f === menuBtn) return false
         val inner = f?.parent as? RecyclerView
         if (f != null && inner != null && outer.getChildAdapterPosition(inner.parent as View) == 0 && inner.getChildAdapterPosition(f) == 0) return false
-        col = 0; outerLm.scrollToPositionWithOffset(0, topPad); outer.post { focusIn(0, 0) }
+        pressed = 0; col = 0; outerLm.scrollToPositionWithOffset(0, topPad); outer.post { focusIn(0, 0) }
         return true
     }
 
@@ -134,8 +135,11 @@ class Shelves(private val a: Activity, private val host: Host) {
 
     // ---- the D-pad ----
 
+    private var pressed = 0                                           // the arrow whose move may land a frame later: its click sound
+
     /** ▲▼◀▶ on a card (and ▼ from the top bar); true when handled here. Called on a key down. */
     fun key(k: Int): Boolean {
+        pressed = k
         val f = view.findFocus() ?: return false
         if (channelAt(f) == null) return when (k) {                    // the top bar: ◀▶ between its buttons are the focus search's
             KeyEvent.KEYCODE_DPAD_DOWN -> { if (rows.isNotEmpty()) moveTo(0); true }
@@ -175,9 +179,9 @@ class Shelves(private val a: Activity, private val host: Host) {
 
     private fun card(inner: RecyclerView, pos: Int, done: () -> Unit) {
         val v = inner.findViewHolderForAdapterPosition(pos)?.itemView
-        if (v != null) { v.requestFocus(); done(); return }
+        if (v != null) { v.requestFocus(); MoveSound.late(v, pressed); done(); return }
         inner.scrollToPosition(pos)                                    // not drawn yet: after the scroll's layout
-        inner.post { inner.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus(); done() }
+        inner.post { inner.findViewHolderForAdapterPosition(pos)?.itemView?.let { it.requestFocus(); MoveSound.late(it, pressed) }; done() }
     }
 
     // ---- the rows ----

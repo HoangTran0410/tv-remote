@@ -897,6 +897,8 @@ class BrowseActivity : Activity() {
         dlg.show()
     }
 
+    override fun dispatchKeyEvent(e: KeyEvent): Boolean = dev.tvremote.tvui.MoveSound.around(window.decorView, e) { super.dispatchKeyEvent(e) }   // the shelves and the lists move the focus themselves
+
     override fun onKeyDown(k: Int, e: KeyEvent): Boolean {
         val v0 = currentFocus
         if (homeShown() && shelves.view.visibility == View.VISIBLE) {      // the shelves: their own D-pad; Menu on a card is its menu (hold OK is the card's own long click), Menu elsewhere the "⋯" menu

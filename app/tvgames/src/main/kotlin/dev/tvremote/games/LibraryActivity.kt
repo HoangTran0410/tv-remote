@@ -208,7 +208,8 @@ class LibraryActivity : ComponentActivity() {
     }
 
     /** The Add-game card answers Back / Escape / a pad's B itself (down and up both eaten), so none of them reaches the launcher. */
-    override fun dispatchKeyEvent(ev: android.view.KeyEvent): Boolean {
+    override fun dispatchKeyEvent(ev: android.view.KeyEvent): Boolean = dev.tvremote.tvui.MoveSound.around(window.decorView, ev) { handKey(ev) }
+    private fun handKey(ev: android.view.KeyEvent): Boolean {
         if (dl != null && ev.keyCode == android.view.KeyEvent.KEYCODE_BACK) { if (ev.action == android.view.KeyEvent.ACTION_UP) cancelDl(); return true }
         if (overlay != null && (ev.keyCode == android.view.KeyEvent.KEYCODE_BACK || ev.keyCode == android.view.KeyEvent.KEYCODE_ESCAPE || ev.keyCode == android.view.KeyEvent.KEYCODE_BUTTON_B)) {
             if (ev.action == android.view.KeyEvent.ACTION_UP) closeOverlay()

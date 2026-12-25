@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Rect
 import android.os.Build
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.AnimationUtils
@@ -24,6 +25,7 @@ import kotlin.math.roundToInt
  */
 open class TvScroll(c: Context) : ScrollView(c) {
     private val glide = Glide(this, { scrollY }) { super.scrollTo(scrollX, it) }
+    override fun dispatchKeyEvent(e: KeyEvent) = MoveSound.around(this, e) { super.dispatchKeyEvent(e) }   // its own arrow keys move the focus with no sound
     override fun computeScrollDeltaToGetChildRectOnScreen(rect: Rect): Int {
         if (childCount == 0) return 0
         val d = centered(rect.top, rect.bottom, scrollY, height - paddingTop - paddingBottom, paddingTop,
@@ -38,6 +40,7 @@ open class TvScroll(c: Context) : ScrollView(c) {
 
 open class TvHScroll(c: Context) : HorizontalScrollView(c) {
     private val glide = Glide(this, { scrollX }) { super.scrollTo(it, scrollY) }
+    override fun dispatchKeyEvent(e: KeyEvent) = MoveSound.around(this, e) { super.dispatchKeyEvent(e) }   // its own arrow keys move the focus with no sound
     override fun computeScrollDeltaToGetChildRectOnScreen(rect: Rect): Int {
         if (childCount == 0) return 0
         val d = centered(rect.left, rect.right, scrollX, width - paddingLeft - paddingRight, paddingLeft,

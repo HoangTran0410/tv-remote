@@ -1386,7 +1386,8 @@ class HomeActivity : Activity() {
         } else { shownKey = ""; show() }                              // the saved order, tile by tile as it was
     }
 
-    override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+    override fun dispatchKeyEvent(e: KeyEvent): Boolean = dev.tvremote.tvui.MoveSound.around(window.decorView, e) { handKey(e) }   // the grid, the widgets and the bar move the focus themselves
+    private fun handKey(e: KeyEvent): Boolean {
         val t = moving
         if (t != null && !locked) {
             if (e.action == KeyEvent.ACTION_DOWN) { if (e.repeatCount == 0 || e.keyCode != KeyEvent.KEYCODE_DPAD_CENTER) moveKey(t, e.keyCode).let { if (it) return true } }

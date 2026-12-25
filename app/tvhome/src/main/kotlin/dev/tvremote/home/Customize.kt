@@ -1295,7 +1295,8 @@ object Customize {
 
         val panel = object : FrameLayout(a) {
             // Left from a control with nothing to its left, on a page: back to the first level (a held key does it once)
-            override fun dispatchKeyEvent(e: android.view.KeyEvent): Boolean {
+            override fun dispatchKeyEvent(e: android.view.KeyEvent): Boolean = dev.tvremote.tvui.MoveSound.around(this, e) { handKey(e) }
+            private fun handKey(e: android.view.KeyEvent): Boolean {
                 if (cur != null && e.keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT && !dev.tvremote.tvui.TvField.soft(e)) {   // the keyboard's ◀: the field's caret
 
                     val f = findFocus()

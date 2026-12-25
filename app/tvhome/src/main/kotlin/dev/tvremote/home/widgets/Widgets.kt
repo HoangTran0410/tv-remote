@@ -245,11 +245,11 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
             if (e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
             val i = hot.indexOf(v)
             when (code) {
-                KeyEvent.KEYCODE_DPAD_LEFT -> { if (k == "recent" && recentAt > 0) { recentAt--; recentMark() } else if (side) near(v, -1, 0)?.requestFocus() ?: onSide?.invoke(v, -1) else (near(v, -1, 0) ?: hot.getOrNull(i - 1))?.requestFocus(); true }
-                KeyEvent.KEYCODE_DPAD_RIGHT -> { if (k == "recent" && recentAt < recentApps.size - 1) { recentAt++; recentMark() } else if (side) near(v, 1, 0)?.requestFocus() ?: onSide?.invoke(v, 1) else (near(v, 1, 0) ?: hot.getOrNull(i + 1))?.requestFocus(); true }
+                KeyEvent.KEYCODE_DPAD_LEFT -> { if (k == "recent" && recentAt > 0) { recentAt--; recentMark(); dev.tvremote.tvui.MoveSound.step(v, code) } else if (side) near(v, -1, 0)?.requestFocus() ?: onSide?.invoke(v, -1) else (near(v, -1, 0) ?: hot.getOrNull(i - 1))?.requestFocus(); true }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> { if (k == "recent" && recentAt < recentApps.size - 1) { recentAt++; recentMark(); dev.tvremote.tvui.MoveSound.step(v, code) } else if (side) near(v, 1, 0)?.requestFocus() ?: onSide?.invoke(v, 1) else (near(v, 1, 0) ?: hot.getOrNull(i + 1))?.requestFocus(); true }
                 // a small widget stacked over another: Down goes to it before the grid, Up from it back to the top one (the user, 2026-10-27)
-                KeyEvent.KEYCODE_DPAD_UP -> { if (k == "news" && newsAt > 0) { newsAt--; onWeather?.invoke() } else near(v, 0, -1)?.requestFocus() ?: onUp?.invoke(v); true }
-                KeyEvent.KEYCODE_DPAD_DOWN -> { if (k == "news" && newsAt < newsCount - 1) { newsAt++; onWeather?.invoke() } else near(v, 0, 1)?.requestFocus() ?: onDown?.invoke(v); true }
+                KeyEvent.KEYCODE_DPAD_UP -> { if (k == "news" && newsAt > 0) { newsAt--; onWeather?.invoke(); dev.tvremote.tvui.MoveSound.step(v, code) } else near(v, 0, -1)?.requestFocus() ?: onUp?.invoke(v); true }
+                KeyEvent.KEYCODE_DPAD_DOWN -> { if (k == "news" && newsAt < newsCount - 1) { newsAt++; onWeather?.invoke(); dev.tvremote.tvui.MoveSound.step(v, code) } else near(v, 0, 1)?.requestFocus() ?: onDown?.invoke(v); true }
                 else -> false
             }
         }
