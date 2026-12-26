@@ -85,6 +85,11 @@ def key_fields(msg):
     return tuple(m.group(1).strip() for m in KEY_FIELDS.finditer((msg or "").split(";", 1)[-1]))
 
 
+def whole(r, history):
+    """r's message uncut: the list's rows carry only its first 120 characters, which lost "running" when 0.61.3 added "as -" before it."""
+    return next((h.get("msg") for h in history if h["sig"] == r["sig"] and h["v"] == r["v"]), None) or r.get("msg") or ""
+
+
 def firmware_repeat(r, history, marks):
     """The firmware-marked version [r] repeats (same sig, a version marked with a "firmware" note, the same key_fields), or None.
     [history]: every version's row of r's sig (their msg is the first report of that version). Only keyfix_refused: the kind
@@ -92,7 +97,7 @@ def firmware_repeat(r, history, marks):
     rs / bound / add-on state, or any other crash still goes to the user."""
     if not (r.get("msg") or "").startswith("keyfix_refused"):
         return None
-    want = key_fields(r["msg"])
+    want = key_fields(whole(r, history))
     for h in history:
         m = marks.get(h["sig"] + "|" + h["v"])
         if h["sig"] == r["sig"] and m and "firmware" in (m.get("note") or "").lower() and not m.get("auto") and key_fields(h.get("msg")) == want:
@@ -200,7 +205,7 @@ def main():
             if r["sig"] not in hist: hist[r["sig"]] = call(o.url, "/v1/crashes", {"sig": r["sig"]})["crashes"]
             v, new = firmware_repeat(r, hist[r["sig"]], marks), unseen(r, marks)
             if v:
-                note = f"auto: firmware repeat of {v} ({', '.join(key_fields(r['msg']))})"
+                note = f"auto: firmware repeat of {v} ({', '.join(key_fields(whole(r, hist[r['sig']])))})"
                 marks[r["sig"] + "|" + r["v"]] = {"at": at, "n": r["n"], "note": note, "auto": True}
                 done.append({"sig": r["sig"], "v": r["v"], "n": new, "device": device(r), "note": note})
         if done:

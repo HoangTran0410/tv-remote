@@ -20,6 +20,14 @@ class Auto(unittest.TestCase):
     def test_update_only_is_a_repeat(self):                          # TV Setup 0.61.1 -> 0.61.2: the same box, the same answer
         self.assertEqual(crashes.firmware_repeat(row("0.61.2", A.replace("sdk 34", "sdk 35")), [row("0.61.1")], {"s1|0.61.1": FW}), "0.61.1")
 
+    def test_cut_list_row(self):                                     # the list cuts msg at 120: "running" was lost once "as -" came before it (a0ef02bf, 0.62.0)
+        new = A.replace("rs allow,", "rs allow, as -,")
+        hist = [row("0.62.0", new), row("0.61.1")]
+        self.assertNotIn("running", new[:110])
+        self.assertEqual(crashes.firmware_repeat(row("0.62.0", new[:110]), hist, {"s1|0.61.1": FW}), "0.61.1")
+        held = [row("0.62.0", new.replace("as -", "as ignore")), row("0.61.1")]
+        self.assertIsNone(crashes.firmware_repeat(row("0.62.0", new[:110]), held, {"s1|0.61.1": FW}))   # TCL's AUTO_START hold: still news
+
     def test_changed_fields_are_news(self):
         for other in (A.replace("rs allow", "rs -"), A.replace("bound 0", "bound 1"), A.replace("running", "stopped")):
             self.assertIsNone(crashes.firmware_repeat(row("0.61.2", other), [row("0.61.1")], {"s1|0.61.1": FW}))

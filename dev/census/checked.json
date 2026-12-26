@@ -4221,6 +4221,12 @@
   "note": "auto: firmware repeat of 0.61.2 (rs allow, bound 0, running)",
   "auto": true
  },
+ "a0ef02bfc8edf9bdb3f78d1d|0.62.0": {
+  "at": "2026-12-26T07:23:39+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.2 (rs allow, bound 0, running)",
+  "auto": true
+ },
  "a11df287c4b27a276b8f644e|0.27.0": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 2,
@@ -6519,9 +6525,10 @@
   "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.61.4": {
-  "at": "2026-12-20T20:13:21+07:00",
-  "n": 1,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "at": "2026-12-26T07:23:39+07:00",
+  "n": 2,
+  "note": "auto: firmware repeat of 0.61.4 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
  },
  "fc50f4abd4e3d69b9a57334c|0.34.1": {
   "at": "2026-10-30T09:08:32+07:00",
