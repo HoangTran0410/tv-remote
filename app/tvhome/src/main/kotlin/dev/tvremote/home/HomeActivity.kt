@@ -145,6 +145,9 @@ class HomeActivity : Activity() {
     private var snapper: WebSnapper? = null                         // "web" in snap mode: takes the pictures that are the background (no page on screen)
     private lateinit var head: LinearLayout
     private lateinit var headLeft: LinearLayout
+    private lateinit var headWords: LinearLayout                      // the greeting over the day
+    private lateinit var slot: FrameLayout                            // where [headLeft] stands in the top bar
+    private lateinit var hero: FrameLayout                            // ...and in the middle of the screen, big ("layout" clock)
     private var scrollAnim: ObjectAnimator? = null
     private val zoom by lazy { Zoom(this) }
     private var away = false                                        // really left (stopped), not just paused: only then does the screen come in again
@@ -250,6 +253,7 @@ class HomeActivity : Activity() {
             setPadding(dp(14), dp(6), dp(14), dp(6));             setOnLongClickListener { headMenu(); true }
             setOnKeyListener { v, code, e ->
                 if (code == KeyEvent.KEYCODE_MENU) { if (e.action == KeyEvent.ACTION_UP) headMenu(); true }
+                else if (code == KeyEvent.KEYCODE_DPAD_UP && v.parent === hero) { if (e.action == KeyEvent.ACTION_DOWN) bar.buttons.firstOrNull { it.isShown }?.requestFocus(); true }   // in the middle the buttons are over it
                 else code == KeyEvent.KEYCODE_DPAD_DOWN && e.action == KeyEvent.ACTION_DOWN && (widgets.hotAt(centre(v)) ?: below(v))?.let { go(it); true } == true
             }
             setOnClickListener { headMenu() }
@@ -263,13 +267,13 @@ class HomeActivity : Activity() {
         greetLine = text(16f, HEAD_DIM).apply { setPadding(0, 0, 0, dp(2)); maxLines = 1; ellipsize = TextUtils.TruncateAt.END }   // a person's own words can be long
         dateLine = text(22f, Color.WHITE).apply { typeface = Font.medium }
         // each line as wide as its words: at the column's width (the default), new words were only re-wrapped in the old width, cut short
-        val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(greetLine, LinearLayout.LayoutParams(-2, -2)); addView(dateLine, LinearLayout.LayoutParams(-2, -2)) }
+        headWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(greetLine, LinearLayout.LayoutParams(-2, -2)); addView(dateLine, LinearLayout.LayoutParams(-2, -2)) }
         left.addView(clock)
         rule = View(this).apply { setBackgroundColor(HEAD_RULE) }   // [clockAndDay] tints it with the accent
         left.addView(rule, LinearLayout.LayoutParams(dp(1), dp(56)).apply { leftMargin = dp(28); rightMargin = dp(28) })
-        left.addView(words, LinearLayout.LayoutParams(-2, -2))
+        left.addView(headWords, LinearLayout.LayoutParams(-2, -2))
         // as wide as its words, in a slot that takes the rest of the row: stretched, its focus (the glass) reached the top bar (the user, 2026-10-27)
-        val slot = FrameLayout(this).apply { clipChildren = false; clipToPadding = false }
+        slot = FrameLayout(this).apply { clipChildren = false; clipToPadding = false }
         slot.addView(left, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL))
         head.addView(slot, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = -dp(14); rightMargin = dp(16) })   // its padding is the ring's room: the clock stays where it was
         bar = TopBar(this, ::dp)
@@ -294,6 +298,8 @@ class HomeActivity : Activity() {
         for (b in bar.buttons) b.onFocusChangeListener.let { l -> b.setOnFocusChangeListener { v, f -> l?.onFocusChange(v, f); if (!f) glassOff() } }
         head.addView(bar)
         col.addView(head); col.head = head
+        hero = FrameLayout(this).apply { clipChildren = false; clipToPadding = false; visibility = View.GONE }
+        col.addView(hero, LinearLayout.LayoutParams(-1, -2))
         widgets = Widgets(this, ::dp).apply { visibility = View.GONE; onWeather = { runOnUiThread { if (!isDestroyed) widgetsRead() } } }
         widgets.onMenu = ::widgetMenu
         widgets.onApp = ::widgetApp
@@ -723,16 +729,21 @@ class HomeActivity : Activity() {
     private fun place() = conf.optString("wplace").takeIf { it in HomeConfig.WPLACES } ?: HomeConfig.WPLACES[0]
     /** The gap between app tiles, across and down ("tgap": tight / normal / wide; [GRID_GAP] is the normal one). */
     /** About one app row's height before the grid is laid out (tiles are about 0.56 as tall as wide). */
-    private fun tileRowEstimate() = ((resources.displayMetrics.widthPixels - dp(96) - (gridCols() - 1) * gridGap()) / gridCols() * 0.56f).toInt()
+    private fun tileRowEstimate() = ((resources.displayMetrics.widthPixels - dp(96) - (fitCols() - 1) * gridGap()) / fitCols() * 0.56f).toInt()
     private fun gridGap() = dp(HomeConfig.tgapDp(conf.optString("tgap")))
     /** The widgets stand in a column beside the grid now (and there are some). */
     private fun sideNow() = HomeConfig.side(place()) && !noWidgets
+    /** How the apps lie on the screen ([HomeConfig] "layout"). */
+    private fun layout() = conf.optString("layout").takeIf { it in HomeConfig.LAYOUTS } ?: HomeConfig.LAYOUTS[0]
+    /** The grid stands from the top down (beside a widget column, or a block at one side): every row shows, "rows" does not count. */
+    private fun tallGrid() = sideNow() || HomeConfig.block(layout())
 
     /** Puts the widgets and the grid in [body] as "wplace" says; nothing is rebuilt when the place is the same. */
     private fun arrange() {
         val p = place()
-        if (p == arranged) return
-        arranged = p
+        if (p + layout() == arranged) return
+        arranged = p + layout()
+        heroSet(layout() == "clock")
         widgets.place = p
         val side = HomeConfig.side(p)
         body.removeAllViews()
@@ -743,6 +754,19 @@ class HomeActivity : Activity() {
         if (p != "right") { body.addView(widgets, wl); body.addView(grid, gl) } else { body.addView(grid, gl); body.addView(widgets, wl) }
         shownKey = ""
         body.requestLayout()
+    }
+
+    /** The clock, the greeting and the day big in the middle of the screen, one under the other ([on]), or in the top bar as always. */
+    private fun heroSet(on: Boolean) {
+        val to = if (on) hero else slot
+        if (headLeft.parent === to) return
+        (headLeft.parent as ViewGroup).removeView(headLeft)
+        headLeft.orientation = if (on) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        headLeft.gravity = if (on) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL
+        headWords.gravity = if (on) Gravity.CENTER_HORIZONTAL else Gravity.START
+        clock.textSize = if (on) 128f else 60f
+        to.addView(headLeft, FrameLayout.LayoutParams(-2, -2, if (on) Gravity.CENTER_HORIZONTAL else Gravity.START or Gravity.CENTER_VERTICAL))
+        hero.visibility = if (on) View.VISIBLE else View.GONE
     }
 
     /** The grid's tile nearest [v] in height, on the side next to the widgets: where Left / Right from a side column lands. */
@@ -761,8 +785,10 @@ class HomeActivity : Activity() {
         return shown.minByOrNull { Math.abs(centre(it) - centre(v)) }
     }
 
-    /** How many app tiles a grid row holds: "cols", fewer beside a side column (tiles keep about their size: readable at 1080p, not squeezed to fit). */
-    private fun gridCols(): Int {
+    /** How many app tiles a grid row holds: [fitCols], half of them in a block at one side. A shelf (one long row) counts what it shows at once. */
+    private fun gridCols() = if (HomeConfig.block(layout())) minOf(fitCols(), HomeConfig.blockCols(conf.optInt("cols", HomeConfig.COLS_DEFAULT))) else fitCols()
+    /** How many tiles the grid's room holds side by side: what a tile's width is cut from. "cols", fewer beside a side column (tiles keep about their size: readable at 1080p, not squeezed to fit). */
+    private fun fitCols(): Int {
         val c = conf.optInt("cols", HomeConfig.COLS_DEFAULT)
         if (!sideNow()) return c
         val gap = gridGap(); val base = (resources.displayMetrics.widthPixels - dp(96) - (c - 1) * gap) / c
@@ -773,10 +799,14 @@ class HomeActivity : Activity() {
     private fun peek() {
         val lp = grid.layoutParams as LinearLayout.LayoutParams
         val rows = grid.childCount
-        val rowH = if (rows > 0) grid.getChildAt(0).height else 0
-        val want = conf.optDouble("rows", 0.0).let { if (it >= 1) it else if (noWidgets) 1.2 else 0.0 }
+        val rowH = (if (rows > 0) grid.getChildAt(0).height else 0).let { if (it > 0 && grid.getChildAt(0) is Strip) it - 2 * dp(STRIP_PAD_V) else it }   // a sideways row is taller than its tiles by the ring's room
+        val shelf = layout() == "shelf"
+        val want = if (shelf) rows.toDouble() else conf.optDouble("rows", 0.0).let { if (it >= 1) it else if (noWidgets) 1.2 else 0.0 }
         if (want > 0 && rows > 0 && rowH == 0) return                   // new rows, not laid out yet: the next layout asks again
-        val above = if (noWidgets || sideNow()) head.bottom else (widgets.parent as View).top + widgets.seenBottom()
+        // the big clock: in the middle of what the grid leaves free; with widgets under it, right under the top bar
+        val big = dp(if (noWidgets || sideNow()) 128 else 68).toFloat()  // with widgets under it the clock is smaller: at full size it pushed the first apps off the screen
+        if (hero.isShown && clock.textSize != big) { clock.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, big); return }   // the layout it causes asks again
+        val above = if (noWidgets || sideNow()) (if (hero.isShown) head.bottom + hero.height else head.bottom) else (widgets.parent as View).top + widgets.seenBottom()
         val least = dp(if (noWidgets) 48 else 36); val gap = gridGap()
         if (rowH > 0 && scroll.height > 0) {
             val room = scroll.height - above - least
@@ -784,16 +814,21 @@ class HomeActivity : Activity() {
             rowsFit = maxOf(1.0, if (f >= 1) n + 1.0 else n + Math.floor(f * 10) / 10)
         }
         // one row sits where row 1 of many would (more columns put few apps in one row: it rose to the clock)
-        val m = if (sideNow()) dp(28) else if (want == 0.0 || rows == 0 || rowH == 0 || scroll.height == 0) least else {
+        val under = if (tallGrid()) (if (noWidgets || sideNow()) dp(28) else least) else if (want == 0.0 || rows == 0 || rowH == 0 || scroll.height == 0) least else {
             val n = Math.floor(want + 1e-6).toInt(); val f = want - n
             // whole rows keep half a row clear under them (the rows below, hidden there until the focus goes down: [veil])
-            val tall = if (f < 0.05) n * (rowH + gap) + rowH / 2 else n * (rowH + gap) + (f * rowH).toInt()
+            val tall = if (shelf) n * (rowH + gap) + dp(24) else if (f < 0.05) n * (rowH + gap) + rowH / 2 else n * (rowH + gap) + (f * rowH).toInt()
             maxOf(least, scroll.height - tall - above)
         }
+        val lift = if (!hero.isShown || !noWidgets || sideNow()) 0 else (under - least) / 3   // the clock's share of the free height: a little above the middle, where the eye puts it
+        (hero.layoutParams as LinearLayout.LayoutParams).let { if (Math.abs(it.topMargin - lift) > 1) { it.topMargin = lift; hero.requestLayout() } }
+        val m = under - lift
         if (Math.abs(m - lp.topMargin) > 1) {
             // a new number of rows glides there: the grid moved at once and drawn from where it was (no layout per frame)
             val from = lp.topMargin
             lp.topMargin = m; grid.requestLayout()
+            // the page may still stand scrolled for where row 1 was (a theme whose row sat lower): shown again from the new place
+            grid.post { currentFocus?.let { if (it is Tile && moving == null && grid.childCount > 0 && it.parent === grid.getChildAt(0)) reveal(it) } }
             if (Motion.on && grid.isLaidOut && grid.alpha == 1f && grid.animation == null) {
                 grid.animate().cancel()
                 grid.translationY = grid.translationY + from - m
@@ -811,7 +846,7 @@ class HomeActivity : Activity() {
             return
         }
         val r = conf.optDouble("rows", 0.0)
-        val n = if (r >= 1 && r - Math.floor(r) < 0.05 && !sideNow()) Math.floor(r).toInt() else Int.MAX_VALUE   // beside a column every row shows: hidden ones left it a lone row and blank
+        val n = if (r >= 1 && r - Math.floor(r) < 0.05 && !tallGrid() && layout() != "shelf") Math.floor(r).toInt() else Int.MAX_VALUE   // beside a column every row shows: hidden ones left it a lone row and blank
         var v: View? = currentFocus
         while (v != null && v.parent !== grid) v = v.parent as? View
         val down = v != null && grid.indexOfChild(v) >= n || touchScrolled   // a finger (scrcpy's touch, a mouse) scrolled to them: no focus came down to show them
@@ -1008,7 +1043,7 @@ class HomeActivity : Activity() {
         var y = 0; var x0 = 0; var p: View? = row
         while (p != null && p !== content) { y += p.top; x0 += p.left; p = p.parent as? View }
         val h = dp(48)
-        tipBelow = y + row.height + dp(40) + h <= scroll.height - dp(8)
+        tipBelow = layout() != "shelf" && y + row.height + dp(40) + h <= scroll.height - dp(8)   // under the shelf stands Play Next
         var at = if (tipBelow) y + row.height + dp(40) else y - h - dp(24)   // clear of the focused tile, which grows when focused
         var x = x0                                                    // the grid's left edge (a column of widgets may stand at the left)
         // beside the gear first, wherever the bar has room: under the first row it lay over the second row's names, above it over the
@@ -1017,8 +1052,12 @@ class HomeActivity : Activity() {
         tipView.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
         val b = at(bar); val l = at(headLeft)
         val bx = b[0] - dp(16) - tipView.measuredWidth
-        val leftEnd = if (headLeft.isShown && headLeft.width > 0) l[0] + headLeft.width else 0
+        val leftEnd = if (headLeft.isShown && headLeft.parent === slot && headLeft.width > 0) l[0] + headLeft.width else 0
         if (bx >= leftEnd + dp(24)) { x = bx; at = b[1] + (bar.height - tipView.measuredHeight) / 2; tipBelow = false }   // above the row now: Up from row 1 reaches its ✕
+        else if (HomeConfig.block(layout())) {                        // a block at one side: the other side is free, low on the screen (under row 1 it lay over row 2)
+            tipBelow = true; at = scroll.height - h - dp(32)
+            x = if (layout() == "right") dp(48) else b[0] + bar.width - tipView.measuredWidth
+        }
         if (!tipBelow && at == y - h - dp(24) && widgets.isShown && !sideNow()) {   // neither beside the gear nor under the row: above the row is ON the widgets; the band between the top bar and the widgets, under the gear, is free
             val gapY = at(widgets)[1] - tipView.measuredHeight - dp(8)       // hard under the widgets' top, clear of the buttons (the bar's box is taller than they are)
             if (gapY >= b[1] + bar.height * 6 / 10) { at = gapY; x = maxOf(leftEnd + dp(8), b[0] + bar.width - tipView.measuredWidth) }
@@ -1205,10 +1244,10 @@ class HomeActivity : Activity() {
         // other apps' Play Next and channels ([Watch]): by "watchAt" a row of their own (above, under the first row, after the last: it scrolls sideways) or tiles after the grid's last
         val shows = watch.take(watchCap()).map { (it, pic) -> moves(Tile(this, null, w, it.title, ::dp, mark = R.drawable.ic_play, art = pic?.let { b -> android.graphics.drawable.BitmapDrawable(resources, b) }, corner = if (pic == null) it.app else null)
             .apply { setOnClickListener { _ -> if (editing) watchMenu(it) else watchOpen(it) }; setOnLongClickListener { _ -> watchMenu(it); true } }) { watchMenu(it) } }
-        val at = when (watchAt()) { "top" -> 0; "under1" -> minOf(cols, cells.size); else -> cells.size }
+        val at = when (watchAt()) { "top" -> 0; "under1" -> if (layout() == "shelf") cells.size else minOf(cols, cells.size); else -> cells.size }
         cells.addAll(at, shows)
         val own = shows.isNotEmpty() && watchAt() != "tiles"
-        fill(cells, cols, gap, if (own) setOf(at, at + shows.size) else emptySet(), if (own) at until at + shows.size else IntRange.EMPTY)
+        fill(cells, cols, gap, if (own) setOf(at, at + shows.size) else emptySet(), if (own) at until at + shows.size else IntRange.EMPTY, layout() == "shelf")
         tileCache = made
         badgeTiles()
         ui.removeCallbacks(liveTick); if (!away && liveViews().isNotEmpty()) ui.post(liveTick)   // a new grid asks at once
@@ -1227,20 +1266,21 @@ class HomeActivity : Activity() {
         bg.execute { now.forEach { it.load(this) }; runOnUiThread { if (!isDestroyed) { shownKey = ""; show() } } }
     }
 
-    private fun tileW(): Int { val cols = gridCols(); return (gridRoom() - (cols - 1) * gridGap()) / cols }
+    private fun tileW(): Int { val cols = fitCols(); return (gridRoom() - (cols - 1) * gridGap()) / cols }
 
-    /** [breaks]: where a row starts early (the Play Next row stands alone); [strip]: the cells that are one sideways-scrolling [Strip] whatever their number. */
-    private fun fill(cells: List<View>, cols: Int, gap: Int, breaks: Set<Int> = emptySet(), strip: IntRange = IntRange.EMPTY) {
+    /** [breaks]: where a row starts early (the Play Next row stands alone); [strip]: the cells that are one sideways-scrolling [Strip] whatever their number; [shelf]: every row is one. */
+    private fun fill(cells: List<View>, cols: Int, gap: Int, breaks: Set<Int> = emptySet(), strip: IntRange = IntRange.EMPTY, shelf: Boolean = false) {
         var row: LinearLayout? = null
         var n = 0
         cells.forEachIndexed { i, v ->
-            if (i == 0 || (n == cols && i !in strip) || i in breaks) {
-                if (i in strip) {
+            if (i == 0 || (n == cols && i !in strip && !shelf) || i in breaks) {
+                if (i in strip || shelf) {
                     val px = dp(STRIP_PAD); val py = dp(STRIP_PAD_V)   // bounds wider than the grid by the room a focused tile's ring needs, so the clip cuts nothing of it
                     row = Strip(this, px, py)
-                    grid.addView(row, LinearLayout.LayoutParams(-1, -2).apply { setMargins(-px, (if (i > 0) gap else 0) - py, -px, -py) })
+                    val block = HomeConfig.block(layout())            // beside the free picture: no wider than the apps' own columns
+                    grid.addView(row, LinearLayout.LayoutParams(if (block) cols * tileW() + (cols - 1) * gap + 2 * px else -1, -2).apply { if (layout() == "right") gravity = Gravity.RIGHT; setMargins(-px, (if (i > 0) gap else 0) - py, -px, -py) })
                 } else {
-                    row = Flat(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false; clipToPadding = false; if (conf.optBoolean("center", false)) gravity = Gravity.CENTER_HORIZONTAL }   // "center": a short row sits in the middle (off = left, as always)
+                    row = Flat(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false; clipToPadding = false; gravity = if (layout() == "right") Gravity.RIGHT else if (conf.optBoolean("center", false) && layout() != "left") Gravity.CENTER_HORIZONTAL else Gravity.START }   // "center": a short row sits in the middle (off = left, as always)
                     grid.addView(row, LinearLayout.LayoutParams(-1, -2).apply { if (i > 0) topMargin = gap })   // as far apart as the tiles are side by side
                 }
                 n = 0
@@ -1286,7 +1326,7 @@ class HomeActivity : Activity() {
             val d = (to - scrollX).toFloat()
             scrollX = to                                       // the pane goes to the tile's final place; the tiles slide there
             if (!Motion.on) return null
-            return { for (i in 0 until childCount) getChildAt(i).let { t -> t.animate().cancel(); t.translationX += d; t.animate().translationX(0f).setDuration(320).setInterpolator(Motion.glide).start() } }
+            return { for (i in 0 until childCount) getChildAt(i).let { t -> t.animate().cancel(); if (t.right + Math.abs(d) < to || t.left - Math.abs(d) > to + width) t.translationX = 0f else { t.translationX += d; t.animate().translationX(0f).setDuration(320).setInterpolator(Motion.glide).start() } } }   // only the tiles seen on the way: a shelf holds every app
         }
     }
 
@@ -1332,7 +1372,7 @@ class HomeActivity : Activity() {
         val cols = gridCols()
         val d = when (code) {
             KeyEvent.KEYCODE_DPAD_LEFT -> -1; KeyEvent.KEYCODE_DPAD_RIGHT -> 1
-            KeyEvent.KEYCODE_DPAD_UP -> -cols; KeyEvent.KEYCODE_DPAD_DOWN -> cols
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> if (layout() == "shelf") return true else if (code == KeyEvent.KEYCODE_DPAD_UP) -cols else cols   // one row: nowhere up or down
             else -> return false
         }
         val shown = tiles()
@@ -2181,7 +2221,7 @@ class HomeActivity : Activity() {
         val placed = placedNow?.takeIf { placedFor == placedKey(conf) } ?: HomeConfig.placed(conf)   // what the widgets really placed once read; a guess before, and right after a change
         clock.visibility = if (HomeConfig.barClock(conf, placed)) View.VISIBLE else View.GONE   // a clock widget is the clock then
         dateLine.visibility = if (HomeConfig.barDate(conf, placed)) View.VISIBLE else View.GONE
-        rule.visibility = if (clock.isShown && (dateLine.isShown || greetLine.isShown)) View.VISIBLE else View.GONE   // the line between them only while there are two sides
+        rule.visibility = if (headLeft.parent === slot && clock.isShown && (dateLine.isShown || greetLine.isShown)) View.VISIBLE else View.GONE   // the line between them only while there are two sides
         Profiles.on(conf).let { p ->                                       // the chip: only with profiles, the name's first letter in a ring
             profilePill.visibility = if (p != null) View.VISIBLE else View.GONE
             if (p != null) { profilePill.setImageDrawable(Profiles.initial(this, p.name)); profilePill.label = p.name; profilePill.contentDescription = getString(R.string.pf_chip, p.name); bar.relabel(profilePill) }

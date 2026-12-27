@@ -142,6 +142,10 @@ import org.json.JSONObject
  *           Checked by the screensaver's once-a-minute tick; not a theme key
  *   center  the app grid's tiles sit in the middle of their row (a row with fewer tiles than [cols] too), default false = left-aligned.
  *           A look, so a theme key
+ *   layout  how the apps lie on the screen ([LAYOUTS]): "grid" (default / unknown) = rows across the whole width; "left" / "right" = a narrow
+ *           block ([blockCols] columns, tiles as big as "cols" makes them) at that side, from the top down, the wallpaper free beside it;
+ *           "shelf" = every app in one row that scrolls sideways; "clock" = the time, greeting and day big in the middle, the grid under
+ *           them. "rows" counts only in grid and clock. A look. A TV Home that has this reports "layoutOk": true
  *   wplace  where the widgets sit ([WPLACES]): "top" (default, also a missing key) = one row under the top bar; "top2" = two rows there
  *           (more widgets, fewer apps on the first screen; [packRows]; an older TV Home reads it as "top"); "left" / "right" = a
  *           column of full-form widgets beside the grid (the grid keeps its tile size and takes fewer columns). No "under the apps": the grid is
@@ -471,6 +475,11 @@ object HomeConfig {
     val WHEIGHTS = listOf("normal", "compact", "tall")
     fun wheightScale(k: String?) = when (k) { "compact" -> 0.75f; "tall" -> 1.2f; else -> 1f }
     /** The gap between app tiles in dp: "normal" first, so a missing key is today's 32 dp. */
+    val LAYOUTS = listOf("grid", "left", "right", "shelf", "clock")
+    /** The apps are a narrow block at one side ("layout" left / right). */
+    fun block(layout: String?) = layout == "left" || layout == "right"
+    /** The columns of that block for "cols" [cols]: half of them, so half the picture stays free. Twin: homeBlockCols in js/home_walls.js. */
+    fun blockCols(cols: Int) = maxOf(2, cols / 2)
     val TGAPS = listOf("normal", "tight", "wide")
     fun tgapDp(k: String?) = when (k) { "tight" -> 20; "wide" -> 44; else -> 32 }
     fun side(place: String?) = place == "left" || place == "right"
@@ -710,7 +719,7 @@ object HomeConfig {
     const val THEME_NAME_MAX = 24
     /** The settings a theme holds and an apply switches . */
     val THEME_KEYS = listOf("wall", "walls", "wurl", "wcol", "wdir", "wmode", "wsnap", "wkeep", "wevery", "shade", "wfit", "wfade",
-        "widgets", "wsize", "wopt", "wplace", "cols", "center", "rows", "focus", "tstyle", "accent", "motion", "anim", "clock24", "greet")
+        "widgets", "wsize", "wopt", "wplace", "layout", "cols", "center", "rows", "focus", "tstyle", "accent", "motion", "anim", "clock24", "greet")
     /** The cities of the clock widget's time zone option ("zone"): a time zone id each, the city is the id's last part. "local" = the TV's own zone. */
     val CITIES = listOf("Pacific/Honolulu", "America/Anchorage", "America/Los_Angeles", "America/Denver", "America/Chicago", "America/Mexico_City",
         "America/New_York", "America/Toronto", "America/Bogota", "America/Lima", "America/Caracas", "America/Halifax", "America/Sao_Paulo",
@@ -1117,6 +1126,7 @@ object HomeConfig {
             .put("center", o.optBoolean("center", false))
             .put("wplace", o.optString("wplace").takeIf { it in WPLACES } ?: WPLACES[0])
             .put("wheight", o.optString("wheight").takeIf { it in WHEIGHTS } ?: WHEIGHTS[0])
+            .put("layout", o.optString("layout").takeIf { it in LAYOUTS } ?: LAYOUTS[0])
             .put("tgap", o.optString("tgap").takeIf { it in TGAPS } ?: TGAPS[0])
             .put("note", o.optString("note").replace(Regex("\\s+"), " ").trim().take(NOTE_MAX))
             .put("place", o.optString("place").replace(Regex("\\s+"), " ").trim().take(PLACE_MAX))

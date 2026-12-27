@@ -107,9 +107,15 @@ object ThemePreview {
     private fun layout(cv: Canvas, p: Paint, conf: JSONObject, live: List<String>, w: Float, h: Float) {
         val m = w * 0.06f
         // the head is one row on TV Home (time, greeting, date | buttons): one bar each side, where things are, not each one
-        bar(cv, p, m, h * 0.075f, w * 0.30f, h * 0.07f, 0xCC)
+        val lay = conf.optString("layout").takeIf { it in HomeConfig.LAYOUTS } ?: "grid"
+        val block = HomeConfig.block(lay)
+        if (lay != "clock") bar(cv, p, m, h * 0.075f, w * 0.30f, h * 0.07f, 0xCC)
         bar(cv, p, w - m - w * 0.16f, h * 0.085f, w * 0.16f, h * 0.05f, 0x40)
         var y = h * 0.21f
+        if (lay == "clock") {                                         // the time big in the middle, the day under it
+            val cy = if (strs(conf, "widgets").isEmpty()) h * 0.30f else h * 0.16f
+            bar(cv, p, w * 0.36f, cy, w * 0.28f, h * 0.17f, 0xCC); bar(cv, p, w * 0.42f, cy + h * 0.21f, w * 0.16f, h * 0.035f, 0x99); y = cy + h * 0.29f
+        }
         // the widgets, in the columns HomeActivity makes of them: a row under the head, or a column beside the grid ("wplace" left / right)
         val keys = strs(conf, "widgets")
         val place = conf.optString("wplace").takeIf { it in HomeConfig.WPLACES } ?: "top"
@@ -163,23 +169,25 @@ object ThemePreview {
         val base = (w - 2 * m - (cols0 - 1) * gap) / cols0
         val gx = if (side && place == "left") m + sideW + sideGap else m; val gw = if (side) w - 2 * m - sideW - sideGap else w - 2 * m
         // beside a column the tiles keep about their size and the row holds fewer (HomeActivity.gridCols)
-        val cols = if (side) minOf(cols0, maxOf(minOf(3, cols0), ((gw + gap) / (base * 0.88f + gap)).toInt())) else cols0
-        val tw = (gw - (cols - 1) * gap) / cols
+        val fits = if (side) minOf(cols0, maxOf(minOf(3, cols0), ((gw + gap) / (base * 0.88f + gap)).toInt())) else cols0
+        val tw = (gw - (fits - 1) * gap) / fits
+        val cols = if (block) minOf(fits, HomeConfig.blockCols(cols0)) else if (lay == "shelf") fits + 1 else fits   // the shelf's next tile, cut by the screen's edge
+        val bx = if (lay == "right") gx + gw - cols * tw - (cols - 1) * gap else gx
         val th = tw * 0.56f
         val rows = conf.optDouble("rows", 0.0)
         val room = (h - y).toDouble()
         val fit = (room + gap) / (th + gap)
-        val shown = if (rows >= 1 && !side) minOf(rows, fit.coerceAtLeast(1.0)) else minOf(fit, 3.0)
+        val shown = if (lay == "shelf") 1.0 else if (rows >= 1 && !side && !block) minOf(rows, fit.coerceAtLeast(1.0)) else minOf(fit, 3.0)
         val whole = Math.ceil(shown - 0.0001).toInt().coerceAtLeast(1)
         // TV Home keeps the grid at the bottom of the screen: whole rows above a margin, a part of a row cut by the screen's edge
         val exact = Math.abs(shown - Math.rint(shown)) < 0.0001
-        if (!side) y = maxOf(y, (if (exact) h * 0.94f else h) - (shown * (th + gap) - (if (exact) gap else 0f)).toFloat())
+        if (!side && !block) y = maxOf(y, (if (exact) h * 0.94f else h) - (shown * (th + gap) - (if (exact) gap else 0f)).toFloat())
         val ring = conf.optString("focus", "glass") == "ring"
         val tstyle = conf.optString("tstyle").takeIf { it in HomeConfig.TSTYLES } ?: "banner"
         val acc = HomeConfig.ACCENTS[conf.optString("accent")]?.let { Look.argb(it) }
         val edge = acc ?: INK                                                            // the ring and the glass's rim: the accent, else white
         for (i in 0 until whole * cols) {
-            val rx = gx + (i % cols) * (tw + gap); val ry = y + (i / cols) * (th + gap)
+            val rx = bx + (i % cols) * (tw + gap); val ry = y + (i / cols) * (th + gap)
             val vis = if (i / cols + 1 <= shown + 0.0001) 1f else (shown - (i / cols)).toFloat().coerceIn(0.05f, 1f)
             val bottom = ry + th * vis
             val isLive = i < live.size

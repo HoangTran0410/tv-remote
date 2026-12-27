@@ -944,15 +944,24 @@ object Customize {
             tile(R.drawable.ic_sparkle, a.getString(R.string.c_accent), null, "accent",
                 listOf("" to a.getString(R.string.c_accent_none)) + HomeConfig.ACCENTS.keys.map { it to a.getString(a.resources.getIdentifier("c_accent_$it", "string", a.packageName).takeIf { id -> id != 0 } ?: R.string.c_accent_none) })
             section(a.getString(R.string.g_sec_grid))
+            var fit = {}
+            tile(R.drawable.ic_apps, a.getString(R.string.c_layout), null, "layout", HomeConfig.LAYOUTS.map { it to a.getString(when (it) { "left" -> R.string.c_layout_left; "right" -> R.string.c_layout_right; "shelf" -> R.string.c_layout_shelf; "clock" -> R.string.c_layout_clock; else -> R.string.c_layout_grid }) }, then = { fit() })
             tile(R.drawable.ic_apps, a.getString(R.string.c_cols), null, "cols", (HomeConfig.COLS_MIN..HomeConfig.COLS_MAX).map { "$it" to "$it" })
             val side = { Store.get(a).optString("wplace") in listOf("left", "right") }
             tile(R.drawable.ic_apps, a.getString(R.string.c_tgap), null, "tgap",
                 HomeConfig.TGAPS.map { it to a.getString(when (it) { "tight" -> R.string.c_tgap_tight; "wide" -> R.string.c_tgap_wide; else -> R.string.c_tgap_normal }) })   // the gap between tiles, default normal
             val heightTile = tile(R.drawable.ic_updown, a.getString(R.string.c_wheight), null, "wheight",
                 HomeConfig.WHEIGHTS.map { it to a.getString(when (it) { "compact" -> R.string.c_wheight_compact; "tall" -> R.string.c_wheight_tall; else -> R.string.c_wheight_normal }) }).apply { visibility = if (side()) View.GONE else View.VISIBLE }   // beside a column the widgets have no height to give
-            val rowsTile = tile(R.drawable.ic_updown, a.getString(R.string.c_rows), null, "rows").apply { visibility = if (side()) View.GONE else View.VISIBLE }   // beside a widget column every row shows: the setting would do nothing
-            tile(R.drawable.ic_apps, a.getString(R.string.c_center), null, "center")   // a short row in the middle, default off
-            tile(R.drawable.ic_updown, a.getString(R.string.c_wplace), null, "wplace", HomeConfig.WPLACES.map { it to a.getString(when (it) { "left" -> R.string.c_wplace_left; "right" -> R.string.c_wplace_right; "top2" -> R.string.c_wplace_top2; else -> R.string.c_wplace_top }) }, then = { rowsTile.visibility = if (side()) View.GONE else View.VISIBLE; heightTile.visibility = rowsTile.visibility })   // where the widgets sit, default top
+            val rowsTile = tile(R.drawable.ic_updown, a.getString(R.string.c_rows), null, "rows")
+            val centerTile = tile(R.drawable.ic_apps, a.getString(R.string.c_center), null, "center")   // a short row in the middle, default off
+            fit = {                                                   // a setting that would do nothing now is not offered
+                val lay = Store.get(a).optString("layout"); val block = HomeConfig.block(lay)
+                heightTile.visibility = if (side()) View.GONE else View.VISIBLE
+                rowsTile.visibility = if (side() || block || lay == "shelf") View.GONE else View.VISIBLE   // every row shows there
+                centerTile.visibility = if (block || lay == "shelf") View.GONE else View.VISIBLE
+            }
+            fit()
+            tile(R.drawable.ic_updown, a.getString(R.string.c_wplace), null, "wplace", HomeConfig.WPLACES.map { it to a.getString(when (it) { "left" -> R.string.c_wplace_left; "right" -> R.string.c_wplace_right; "top2" -> R.string.c_wplace_top2; else -> R.string.c_wplace_top }) }, then = { fit() })   // where the widgets sit, default top
             section(a.getString(R.string.g_sec_edit))
             val doors = launchPage(a, col, ::glass, ::label, gap, quick = false)
             doors.getOrNull(doorAt)?.let { v -> groups[2].start = { v } }; doorAt = -1   // come back from a door: on it
@@ -1719,6 +1728,7 @@ object Customize {
             a.getString(R.string.c_shade) to "${conf.optInt("shade", HomeConfig.SHADE_DEFAULT)}%",
             a.getString(R.string.w_widgets) to (if (widgets.isEmpty()) a.getString(R.string.th_none) else widgets.joinToString(", ")),
             a.getString(R.string.c_wplace) to a.getString(when (conf.optString("wplace")) { "left" -> R.string.c_wplace_left; "right" -> R.string.c_wplace_right; "top2" -> R.string.c_wplace_top2; else -> R.string.c_wplace_top }),
+            a.getString(R.string.c_layout) to a.getString(when (conf.optString("layout")) { "left" -> R.string.c_layout_left; "right" -> R.string.c_layout_right; "shelf" -> R.string.c_layout_shelf; "clock" -> R.string.c_layout_clock; else -> R.string.c_layout_grid }),
             a.getString(R.string.c_cols) to "${conf.optInt("cols", HomeConfig.COLS_DEFAULT)}",
             a.getString(R.string.c_rows) to rowsWord(a, conf.optDouble("rows", 0.0)),
             a.getString(R.string.c_focus) to a.getString(if (conf.optString("focus") == "ring") R.string.c_focus_ring else R.string.c_focus_glass),

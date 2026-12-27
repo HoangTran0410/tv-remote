@@ -500,7 +500,7 @@ A home screen with no ads, set up from the phone or computer. Install it from th
 
 1. **TV** tab → **Home screen** card → **Customize TV Home**.
 2. **Layout**: drag apps on the grid, then **Save order**.
-3. Pick a background and widgets; preview at the top, the TV changes at once.
+3. Pick a background, widgets, app layout; preview at the top, the TV changes at once.
 4. **Themes**: ready-made looks, or **Save the current look as a theme**.
 
 | Widget | Shows |
@@ -668,7 +668,7 @@ Paste a web or YouTube link, or an app's deep link (`app://…`): see which app 
 
 ## TV Home themes
 
-A theme changes the whole home screen in one press: background, widgets and where they sit (top, left or right column), app tile style (banner, icon, frosted glass), accent colour, columns and rows, live widgets.
+A theme changes the whole home screen in one press: background, widgets, app layout (full width, one side, one sideways row, a big clock), app tile style, accent colour.
 
 1. On the TV: ⚙ → **Quick settings** → **Customize** → **Themes**. Phone, computer: **TV** tab → **Customize TV Home** → **Themes**.
 2. Each tile is the home screen in miniature: the real background, where the widgets go, the app grid. Pick one and the TV changes at once.
@@ -679,7 +679,7 @@ A theme changes the whole home screen in one press: background, widgets and wher
 | Ready-made | For |
 | --- | --- |
 | Default | Back to the look TV Home had right after installing |
-| Ha Long Bay, Lacquer, Rice terraces, Lantern river | Painted for TV Home, scenes of Vietnam |
+| Tet, Ha Long Bay, Lacquer, Rice terraces, Lantern river | Painted for TV Home, scenes of Vietnam |
 | Sand dunes, Northern lights | Painted landscapes |
 | Vietnam, Art frame, Fireplace | A slideshow, famous paintings or a video fills the screen |
 | Easy to read, Kids | Big text, a few tiles, little to learn |

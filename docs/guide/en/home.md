@@ -4,7 +4,7 @@ A home screen with no ads, set up from the phone or computer. Install it from th
 
 1. **TV** tab → **Home screen** card → **Customize TV Home**.
 2. **Layout**: drag apps on the grid, then **Save order**.
-3. Pick a background and widgets; preview at the top, the TV changes at once.
+3. Pick a background, widgets, app layout; preview at the top, the TV changes at once.
 4. **Themes**: ready-made looks, or **Save the current look as a theme**.
 
 | Widget | Shows |

@@ -136,6 +136,8 @@ Kinds that are a picture of their own stay a card in every style: a live widget 
 
 `wplace` (where the widgets sit): `top` (default: one row under the top bar) or `left` / `right` (a column beside the grid, 20 dp under the top bar like the grid; blocks packed into the screen's height, `HomeConfig.packColumn`). Beside a column every row of apps shows, so the Rows setting is hidden there.
 
+`layout` (how the apps lie): `grid` (default: the screen's width) · `left` / `right` (a block of half the columns, at least 2, at that side; tiles keep the size `cols` gives them; the other side stays free for the picture) · `shelf` (every app in one row that scrolls sideways, low on the screen, Play Next under it) · `clock` (clock, greeting and day big in the middle, 128 dp; 68 dp when widgets stand under it, so the first apps stay on screen). `rows` and `center` do nothing outside `grid` / `clock` and their settings hide. The "Hold OK" tip goes to the free side of a block, above a shelf. An older TV Home drops the key and shows the grid.
+
 `accent`: `""` (default: today's blue ring, red date and today) or one colour of the palette. One colour for what says "this is chosen / now": it is chosen to be seen on a dark and on a light wall (contrast against `#0E1116` / `#F4F4F6`, both at least 3.3 except blue 4.0 on light and violet 3.9 on dark).
 
 | Name | Value | Dark / light |

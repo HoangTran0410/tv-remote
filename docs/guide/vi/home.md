@@ -4,7 +4,7 @@ Màn hình chính không quảng cáo, chỉnh từ điện thoại hoặc máy 
 
 1. Tab **TV** → thẻ **Màn hình chính** → **Tùy chỉnh TV Home**.
 2. **Bố cục**: kéo thả app trên lưới, bấm **Lưu thứ tự**. Ẩn app không cần.
-3. Chọn hình nền và widget; xem trước ở trên cùng, TV đổi ngay.
+3. Chọn hình nền, widget, cách xếp app; xem trước ở trên cùng, TV đổi ngay.
 4. **Chủ đề**: giao diện có sẵn, hoặc **Lưu giao diện đang có thành chủ đề**.
 
 | Widget | Hiện gì |

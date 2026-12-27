@@ -500,7 +500,7 @@ Màn hình chính không quảng cáo, chỉnh từ điện thoại hoặc máy 
 
 1. Tab **TV** → thẻ **Màn hình chính** → **Tùy chỉnh TV Home**.
 2. **Bố cục**: kéo thả app trên lưới, bấm **Lưu thứ tự**. Ẩn app không cần.
-3. Chọn hình nền và widget; xem trước ở trên cùng, TV đổi ngay.
+3. Chọn hình nền, widget, cách xếp app; xem trước ở trên cùng, TV đổi ngay.
 4. **Chủ đề**: giao diện có sẵn, hoặc **Lưu giao diện đang có thành chủ đề**.
 
 | Widget | Hiện gì |
@@ -668,7 +668,7 @@ Dán link web, YouTube hoặc deeplink của app (`app://…`): xem TV mở bằ
 
 ## Chủ đề TV Home
 
-Một chủ đề đổi cả màn hình chính trong một lần bấm: hình nền, widget và chỗ đặt (trên, cột trái, cột phải), kiểu ô app (thẻ, biểu tượng, kính mờ), màu nhấn, số cột và hàng, live widget.
+Một chủ đề đổi cả màn hình chính trong một lần bấm: hình nền, widget, bố cục app (kín màn hình, gọn một bên, một hàng ngang, đồng hồ to), kiểu ô app, màu nhấn.
 
 1. Trên TV: ⚙ → **Cài đặt nhanh** → **Tùy chỉnh** → **Chủ đề**. Điện thoại, máy tính: tab **TV** → **Tùy chỉnh TV Home** → **Chủ đề**.
 2. Mỗi ô là màn hình chính thu nhỏ: nền thật, chỗ widget, lưới app. Chọn một ô là TV đổi ngay.
@@ -679,7 +679,7 @@ Một chủ đề đổi cả màn hình chính trong một lần bấm: hình n
 | Có sẵn | Cho ai |
 | --- | --- |
 | Mặc định | Về lại giao diện lúc vừa cài TV Home |
-| Vịnh Hạ Long, Sơn mài, Ruộng bậc thang, Phố đèn lồng | Tranh vẽ riêng cho TV Home, cảnh Việt Nam |
+| Tết, Vịnh Hạ Long, Sơn mài, Ruộng bậc thang, Phố đèn lồng | Tranh vẽ riêng cho TV Home, cảnh Việt Nam |
 | Đồi cát, Cực quang | Tranh vẽ riêng, phong cảnh |
 | Việt Nam, Khung tranh, Lò sưởi | Loạt ảnh, tranh nổi tiếng hay video phủ cả màn hình |
 | Dễ nhìn, Bé vui | Chữ to, vài ô, ít thứ để học |

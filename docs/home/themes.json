@@ -77,6 +77,43 @@
    "thumb": "https://tvremote.pages.dev/home/vn-t.jpg"
   },
   {
+   "id": "tet",
+   "names": {
+    "vi": "Tết",
+    "en": "Tet (Lunar New Year)",
+    "ru": "Тет, лунный Новый год",
+    "fr": "Têt, Nouvel An lunaire",
+    "ar": "رأس السنة القمرية",
+    "tr": "Tet, Ay Yeni Yılı",
+    "zh": "春节"
+   },
+   "for": {
+    "vi": "Cành mai vàng trên nền giấy đỏ, app gọn bên phải",
+    "en": "A yellow mai branch on red paper, the apps neat on the right"
+   },
+   "tags": [
+    "art",
+    "vietnam"
+   ],
+   "conf": {
+    "wall": "web",
+    "wurl": "https://tvremote.pages.dev/home/loop.html?i=https%3A%2F%2Ftvremote.pages.dev%2Fhome%2Fwall-tet.jpg",
+    "shade": 0,
+    "rows": 1,
+    "greet": true,
+    "motion": "calm",
+    "widgets": [],
+    "layout": "right",
+    "cols": 6,
+    "focus": "ring",
+    "tstyle": "glass",
+    "accent": "amber"
+   },
+   "look": "wine",
+   "src": "Painted for TV Home (dev/gen/theme_walls.html)",
+   "thumb": "https://tvremote.pages.dev/home/wall-tet-t.jpg"
+  },
+  {
    "id": "halong",
    "names": {
     "vi": "Vịnh Hạ Long",
@@ -125,8 +162,8 @@
     "zh": "漆画"
    },
    "for": {
-    "vi": "Trăng vàng lá và hoa sen trên nền son, thêm lịch âm nhỏ",
-    "en": "A gold-leaf moon and lotus on red lacquer, with a small lunar date"
+    "vi": "Trăng vàng lá và hoa sen trên nền son, app gọn bên trái, thêm lịch âm nhỏ",
+    "en": "A gold-leaf moon and lotus on red lacquer, apps at the left, a small lunar date"
    },
    "tags": [
     "art",
@@ -151,10 +188,11 @@
       "look": "none"
      }
     },
-    "cols": 5,
+    "cols": 6,
     "focus": "glass",
     "tstyle": "icon",
-    "accent": "amber"
+    "accent": "amber",
+    "layout": "left"
    },
    "look": "wine",
    "src": "Painted for TV Home (dev/gen/theme_walls.html)",
@@ -172,8 +210,8 @@
     "zh": "梯田"
    },
    "for": {
-    "vi": "Nắng sớm trên ruộng bậc thang, thêm thời tiết nhỏ",
-    "en": "First sun on the rice terraces, with a small weather card"
+    "vi": "Nắng sớm trên ruộng bậc thang, một hàng ô to lướt ngang, thêm thời tiết nhỏ",
+    "en": "First sun on the rice terraces, one row of big tiles to slide through, a small weather card"
    },
    "tags": [
     "art",
@@ -198,10 +236,11 @@
       "look": "none"
      }
     },
-    "cols": 5,
+    "cols": 4,
     "focus": "glass",
     "tstyle": "glass",
-    "accent": "green"
+    "accent": "green",
+    "layout": "shelf"
    },
    "look": "moss",
    "src": "Painted for TV Home (dev/gen/theme_walls.html)",
@@ -219,8 +258,8 @@
     "zh": "灯笼河"
    },
    "for": {
-    "vi": "Phố cổ ven sông, đèn lồng và hoa đăng, ô ứng dụng nhỏ ở giữa",
-    "en": "An old town by the river, lanterns above and on the water, small tiles in the middle"
+    "vi": "Phố cổ ven sông, đèn lồng và hoa đăng, đồng hồ to giữa màn hình",
+    "en": "An old town by the river, lanterns above and on the water, a big clock in the middle"
    },
    "tags": [
     "art",
@@ -239,7 +278,8 @@
     "center": true,
     "focus": "ring",
     "tstyle": "icon",
-    "accent": "orange"
+    "accent": "orange",
+    "layout": "clock"
    },
    "look": "plum",
    "src": "Painted for TV Home (dev/gen/theme_walls.html)",
@@ -257,8 +297,8 @@
     "zh": "沙丘"
    },
    "for": {
-    "vi": "Hoàng hôn trên đồi cát, 5 ô to dễ bấm",
-    "en": "Dusk over the dunes, 5 big tiles"
+    "vi": "Hoàng hôn trên đồi cát, ô to dễ bấm xếp bên trái",
+    "en": "Dusk over the dunes, big tiles at the left"
    },
    "tags": [
     "art",
@@ -272,10 +312,11 @@
     "greet": false,
     "motion": "calm",
     "widgets": [],
-    "cols": 5,
+    "cols": 4,
     "focus": "ring",
     "tstyle": "glass",
-    "accent": "red"
+    "accent": "red",
+    "layout": "left"
    },
    "look": "dunes",
    "src": "Painted for TV Home (dev/gen/theme_walls.html)",
@@ -319,9 +360,9 @@
       "look": "none"
      }
     },
-    "cols": 6,
+    "cols": 8,
     "focus": "ring",
-    "tstyle": "glass",
+    "tstyle": "icon",
     "accent": "violet"
    },
    "look": "aurora",
@@ -335,8 +376,8 @@
     "en": "Art frame"
    },
    "for": {
-    "vi": "Phòng khách như treo tranh: tranh nổi tiếng đổi mỗi 5 phút phủ cả màn hình, gần như không có chữ",
-    "en": "A living room that hangs paintings: famous paintings, a new one every 5 minutes, almost no words"
+    "vi": "Phòng khách như treo tranh: tranh nổi tiếng đổi mỗi 5 phút phủ cả màn hình, app một hàng nhỏ bên dưới",
+    "en": "A living room that hangs paintings: famous paintings, a new one every 5 minutes, the apps in one small row"
    },
    "tags": [
     "slideshow",
@@ -345,7 +386,7 @@
    "conf": {
     "shade": 30,
     "widgets": [],
-    "cols": 6,
+    "cols": 8,
     "focus": "glass",
     "motion": "calm",
     "greet": false,
@@ -354,7 +395,8 @@
     "rows": 1,
     "center": true,
     "clock24": true,
-    "tstyle": "icon"
+    "tstyle": "icon",
+    "layout": "shelf"
    },
    "look": "dusk",
    "src": "Public domain, Wikimedia Commons (Google Art Project): titles and sources in docs/home/art.json, shown under each picture",
@@ -367,8 +409,8 @@
     "en": "Fireplace"
    },
    "for": {
-    "vi": "Tối mùa lạnh cả nhà quây quần: video lò sưởi cháy, đồng hồ La Mã và lịch ngày",
-    "en": "Cold evenings together: a crackling fireplace video, a Roman clock and the date"
+    "vi": "Tối mùa lạnh cả nhà quây quần: video lò sưởi cháy, app bên trái, đồng hồ La Mã và lịch ngày bên phải",
+    "en": "Cold evenings together: a crackling fireplace video, apps at the left, a Roman clock and the date at the right"
    },
    "tags": [
     "video",
@@ -380,7 +422,7 @@
      "clock",
      "calendar"
     ],
-    "cols": 5,
+    "cols": 4,
     "focus": "ring",
     "motion": "calm",
     "greet": true,
@@ -402,7 +444,8 @@
     },
     "wplace": "right",
     "tstyle": "glass",
-    "accent": "amber"
+    "accent": "amber",
+    "layout": "left"
    },
    "look": "ember",
    "src": "Pexels License: pexels.com/video/855381",
@@ -507,8 +550,8 @@
     "en": "Bedtime"
    },
    "for": {
-    "vi": "Xem trước khi ngủ: Ngân Hà tối, ít động, thẻ Hẹn giờ tắt ở đầu",
-    "en": "Winding down: a dark Milky Way, almost still, the sleep-timer tile first"
+    "vi": "Xem trước khi ngủ: Ngân Hà tối, app bên trái, thẻ Hẹn giờ tắt bên phải",
+    "en": "Winding down: a dark Milky Way, apps at the left, the sleep timer at the right"
    },
    "tags": [
     "photo",
@@ -517,34 +560,30 @@
    "conf": {
     "shade": 70,
     "widgets": [
-     "timer",
-     "clock"
+     "timer"
     ],
-    "cols": 5,
+    "cols": 6,
     "focus": "glass",
     "motion": "calm",
     "greet": false,
     "wall": "web",
     "wurl": "https://tvremote.pages.dev/home/loop.html?i=https%3A%2F%2Ftvremote.pages.dev%2Fhome%2Fmilky-way.jpg",
     "wsize": {
-     "timer": "big",
-     "clock": "small"
+     "timer": "small"
     },
     "wopt": {
      "timer": {
       "look": "none"
-     },
-     "clock": {
-      "face": "minimal",
-      "theme": "dark"
      }
     },
     "rows": 1,
-    "center": true,
+    "center": false,
     "anim": false,
     "clock24": true,
     "tstyle": "icon",
-    "accent": "violet"
+    "accent": "violet",
+    "layout": "left",
+    "wplace": "right"
    },
    "tiles": [
     "tile:dev.tvremote.setup/sleep"
@@ -560,8 +599,8 @@
     "en": "OLED night"
    },
    "for": {
-    "vi": "TV OLED xem đêm: đen tuyền, chỉ một đồng hồ nhỏ, 7 ô nhỏ một hàng, không hiệu ứng",
-    "en": "OLED TVs at night: pure black, one small clock, 7 small tiles in one row, no effects"
+    "vi": "TV OLED xem đêm: đen tuyền, app nhỏ gọn bên phải, thời tiết bên trái, không hiệu ứng",
+    "en": "OLED TVs at night: pure black, small apps at the right, the weather at the left, no effects"
    },
    "tags": [
     "minimal",
@@ -589,11 +628,12 @@
     "rows": 1,
     "anim": false,
     "clock24": true,
-    "wplace": "right",
+    "wplace": "left",
     "tstyle": "icon",
-    "accent": "teal"
+    "accent": "teal",
+    "layout": "right"
    }
   }
  ],
- "rev": 1798307551
+ "rev": 1798369122
 }

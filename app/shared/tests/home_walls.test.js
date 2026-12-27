@@ -91,4 +91,13 @@ test('the preview puts the widgets where "wplace" says (HomeConfig.WPLACES): row
   const p = JSON.parse(JSON.stringify(sb.col(['clock', 'weather', 'calendar'], ['weather', 'calendar'], false, 378)));
   assert.deepEqual(p.cols.map((c) => c.weight), [90, 180]);                // the twin of HomeConfigTest.sideColumnPacking
   assert.deepEqual(p.waiting, ['calendar']);
+  // "layout" (HomeConfig.LAYOUTS): a block at one side, one long row, the big clock over the grid
+  const plain = draw({ cols: 6, rows: 1 }), at = (layout, o) => draw({ cols: 6, rows: 1, layout, ...o }).tile, xs = (t) => [...new Set(t.map((b) => Math.round(b.x)))];
+  assert.deepEqual(at('grid'), plain.tile); assert.deepEqual(at('nope'), plain.tile);
+  const l = at('left'), r = at('right'), shelf = at('shelf');
+  assert.equal(xs(l).length, 3); assert.equal(l[0].bw, plain.tile[0].bw);  // half the columns, the tiles as big as in the grid
+  assert.ok(l.every((b) => b.x + b.bw < 480) && r.every((b) => b.x > 480), 'the other half stays free');
+  assert.ok(new Set(l.map((b) => b.y)).size > 1, 'every row shows, whatever "rows" says');
+  assert.equal(new Set(shelf.map((b) => b.y)).size, 1); assert.ok(Math.max(...shelf.map((b) => b.x + b.bw)) > 960, 'the next tile is cut by the edge');
+  assert.ok(at('clock', { rows: 0 }).every((b) => b.y > 270), 'the grid under the clock');
 });

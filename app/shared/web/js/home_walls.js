@@ -170,6 +170,10 @@ function homeVeil(ctx, w, h, k, user) {
 /** HomeConfig.ACCENTS (a test keeps them equal) and TSTYLES: the page's twins of the TV's look choices. */
 const HOME_ACCENTS = { blue: '#2F72F0', teal: '#0E9F92', green: '#2E9E55', amber: '#C57400', orange: '#E8590C', red: '#E5383B', pink: '#D6336C', violet: '#7B55EE' };
 const HOME_TSTYLES = ['banner', 'icon', 'glass'];
+const HOME_APP_LAYOUTS = ['grid', 'left', 'right', 'shelf', 'clock'];   // HomeConfig.LAYOUTS: how the apps lie on the screen
+const HOME_LAYOUT_WORDS = { grid: 'home.applay_grid', left: 'home.applay_left', right: 'home.applay_right', shelf: 'home.applay_shelf', clock: 'home.applay_clock' };
+const homeBlock = (layout) => layout === 'left' || layout === 'right';   // HomeConfig.block
+const homeBlockCols = (cols) => Math.max(2, Math.floor(cols / 2));   // HomeConfig.blockCols
 const HOME_PREV = { ink: '255,255,255', live: ['#4fc3a1', '#ffc857', '#8ab4f8', '#f28b82'], none: '#2a2f3a' };
 // the wall moves (a video, or a web page that is one video): the picture alone cannot say so (ThemePreview.moving is the twin)
 function homeThemeMoving(conf) {
@@ -205,21 +209,29 @@ function homeThemePaint(cv, conf, tiles, img, look, now) {   // now: a Date, for
     else { const c = (HOME_WALLS[wall] || HOME_PREV.none).split(','), g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, c[0]); g.addColorStop(1, c[c.length - 1]); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
     homeVeil(ctx, w, h, 1, user);
   }
+  const lay = HOME_APP_LAYOUTS.includes(conf.layout) ? conf.layout : 'grid', block = homeBlock(lay), hero = lay === 'clock';
   const m = w * 0.06, head = homeBar(conf);                             // a clock widget takes the bar's time (and date): one clock on the screen, as on the TV
   let hx = m;
-  if (head.clock) {
+  if (hero) {                                                           // the time big in the middle, the day under it
+    const cy = (conf.widgets || []).length ? h * 0.16 : h * 0.30;
+    if (head.clock && now) {
+      ctx.font = `300 ${Math.round(h * 0.24)}px system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(${HOME_PREV.ink},0.95)`;
+      ctx.fillText((conf.clock24 === false ? (now.getHours() % 12 || 12) : String(now.getHours()).padStart(2, '0')) + ':' + String(now.getMinutes()).padStart(2, '0'), w / 2, cy + h * 0.085); ctx.textAlign = 'start';
+    } else if (head.clock) bar(w * 0.36, cy, w * 0.28, h * 0.17, 0.8);
+    if (head.date) bar(w * 0.42, cy + h * 0.21, w * 0.16, h * 0.035, 0.6);
+  } else if (head.clock) {
     if (now) {                                                          // the clock as the TV writes it
       const hh = conf.clock24 === false ? (now.getHours() % 12 || 12) : String(now.getHours()).padStart(2, '0'), t = hh + ':' + String(now.getMinutes()).padStart(2, '0');
       ctx.font = `300 ${Math.round(h * 0.11)}px system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.fillStyle = `rgba(${HOME_PREV.ink},0.95)`;
       ctx.fillText(t, m, h * 0.11); hx = m + ctx.measureText(t).width + w * 0.025;
     } else { bar(m, h * 0.075, w * 0.12, h * 0.07, 0.8); hx = m + w * 0.145; }
   }
-  if (conf.greet !== false) bar(hx, h * 0.08, w * 0.16, h * 0.026, 0.45);
-  if (head.date) bar(hx, h * 0.122, w * 0.22, h * 0.034, 0.75);
+  if (conf.greet !== false && !hero) bar(hx, h * 0.08, w * 0.16, h * 0.026, 0.45);
+  if (head.date && !hero) bar(hx, h * 0.122, w * 0.22, h * 0.034, 0.75);
   bar(w - m - w * 0.16, h * 0.085, w * 0.16, h * 0.05, 0.25);           // the buttons as one bar: where things are, not each one
   // where the widgets sit (HomeConfig "wplace"): the row under the top bar (top, today), a column beside the grid (left / right)
   const place = HOME_PLACES.includes(conf.wplace) ? conf.wplace : 'top', side0 = place === 'left' || place === 'right';
-  let y = h * 0.21;
+  let y = hero ? h * ((conf.widgets || []).length ? 0.45 : 0.59) : h * 0.21;
   const big = HOME_WIDGETS.concat(['qr1', 'qr2', 'qr3', 'qr4']).filter((k) => homeSize(conf, k) === 'big'), keys = (conf.widgets || []).filter((k) => HOME_WIDGETS.includes(k));
   const lines = side0 ? [homePackColumn(keys, big, false, 378)] : homePackRows(keys, big, false, place === 'top2' ? 2 : 1);   // 378 dp: what is left of a 1080p screen under the top bar; top2: two rows
   const packed = lines[0];
@@ -254,15 +266,17 @@ function homeThemePaint(cv, conf, tiles, img, look, now) {   // now: a Date, for
   const cols0 = Math.min(8, Math.max(4, conf.cols || 5)), gap = w * 0.014, base = (w - 2 * m - (cols0 - 1) * gap) / cols0;
   const gx = side && place === 'left' ? m + sideW + sideGap : m, gw = side ? w - 2 * m - sideW - sideGap : w - 2 * m;
   // beside a column the tiles keep about their size and the row holds fewer (HomeActivity.gridCols)
-  const cols = side ? Math.min(cols0, Math.max(Math.min(3, cols0), Math.floor((gw + gap) / (base * 0.88 + gap)))) : cols0;
-  const tw = (gw - (cols - 1) * gap) / cols, th = tw * 0.56;
-  const fit = (h - y + gap) / (th + gap), shown = conf.rows >= 1 && !side ? Math.min(conf.rows, Math.max(fit, 1)) : Math.min(fit, 3), ring = conf.focus === 'ring';
+  const fits = side ? Math.min(cols0, Math.max(Math.min(3, cols0), Math.floor((gw + gap) / (base * 0.88 + gap)))) : cols0;
+  const tw = (gw - (fits - 1) * gap) / fits, th = tw * 0.56;
+  const cols = block ? Math.min(fits, homeBlockCols(cols0)) : lay === 'shelf' ? fits + 1 : fits;   // the shelf's next tile, cut by the screen's edge
+  const bx = lay === 'right' ? gx + gw - cols * tw - (cols - 1) * gap : gx;
+  const fit = (h - y + gap) / (th + gap), shown = lay === 'shelf' ? 1 : conf.rows >= 1 && !side && !block ? Math.min(conf.rows, Math.max(fit, 1)) : Math.min(fit, 3), ring = conf.focus === 'ring';
   const tstyle = HOME_TSTYLES.includes(conf.tstyle) ? conf.tstyle : 'banner', accent = HOME_ACCENTS[conf.accent] || '';
   // TV Home keeps the grid at the bottom of the screen: whole rows above a margin, a part of a row cut by the screen's edge
   const whole = Math.abs(shown - Math.round(shown)) < 0.0001;
-  if (!side) y = Math.max(y, (whole ? h * 0.94 : h) - (shown * (th + gap) - (whole ? gap : 0)));
+  if (!side && !block) y = Math.max(y, (whole ? h * 0.94 : h) - (shown * (th + gap) - (whole ? gap : 0)));
   for (let i = 0; i < Math.ceil(shown - 0.0001) * cols; i++) {
-    const rx = gx + (i % cols) * (tw + gap), ry = y + Math.floor(i / cols) * (th + gap), row = Math.floor(i / cols);
+    const rx = bx + (i % cols) * (tw + gap), ry = y + Math.floor(i / cols) * (th + gap), row = Math.floor(i / cols);
     const vis = row + 1 <= shown + 0.0001 ? 1 : Math.min(1, Math.max(0.05, shown - row)), live = i < tiles.length;
     if (live || tstyle === 'banner') {
       ctx.fillStyle = live ? HOME_PREV.live[i % 4] : `rgba(${HOME_PREV.ink},0.15)`;

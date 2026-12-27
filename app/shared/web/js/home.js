@@ -42,7 +42,7 @@ const HOME_KEY_WORDS = { 183: 'home.key_red', 184: 'home.key_green', 185: 'home.
   175: 'home.key_captions', 222: 'home.key_audio', 229: 'home.key_lastch' };   // HomeConfig.KEY_NAMES
 const homeKeyName = (code) => HOME_KEY_WORDS[code] ? T(HOME_KEY_WORDS[code]) : code >= 7 && code <= 16 ? String(code - 7) : T('home.key_code', { n: code });   // KEYCODE_0 is 7
 const homeThemeName = (t) => (t.names || {})[window.LANG] || (t.names || {}).en || t.id;   // a ready-made theme's name in the page's language (the signed list's)
-const HOME_THEME_KEYS = ['wall', 'walls', 'wurl', 'wcol', 'wdir', 'wmode', 'wsnap', 'wkeep', 'wevery', 'shade', 'wfit', 'wfade', 'widgets', 'wsize', 'wopt', 'wplace', 'cols', 'center', 'rows', 'focus', 'tstyle', 'accent', 'motion', 'anim', 'clock24', 'greet'];   // HomeConfig.THEME_KEYS (tvcopy.test.js keeps them equal)
+const HOME_THEME_KEYS = ['wall', 'walls', 'wurl', 'wcol', 'wdir', 'wmode', 'wsnap', 'wkeep', 'wevery', 'shade', 'wfit', 'wfade', 'widgets', 'wsize', 'wopt', 'wplace', 'layout', 'cols', 'center', 'rows', 'focus', 'tstyle', 'accent', 'motion', 'anim', 'clock24', 'greet'];   // HomeConfig.THEME_KEYS (tvcopy.test.js keeps them equal)
 // "wopt" without "OK opens" (the "app" options), for what carries a look to this TV or another: a theme file, Copy settings
 const homeNoOpen = (w) => { const o = {}; for (const k of Object.keys(w || {})) { const e = { ...w[k] }; delete e.open; if (Object.keys(e).length) o[k] = e; } return o; };
 const HOME_THEME_FILE_MAX = 32768;                                 // a theme file is a few KB; more is not one
@@ -562,6 +562,7 @@ async function homeOpen() {
   const center = el('input', { type: 'checkbox', onchange: () => send({ center: center.checked }) });   // the app grid's tiles in the middle of their row (HomeConfig "center", default off)
   const wplaceHead = el('h3', { textContent: T('home.wplace') }), wplace = el('div', { className: 'fchips wrap' });   // where the widgets sit (HomeConfig "wplace", default top); only a TV Home that reports it
   const wheightHead = el('h3', { textContent: T('home.wheight') }), wheight = el('div', { className: 'fchips wrap' });   // HomeConfig "wheight" (default normal); only a TV Home that reports "wheightOk"
+  const layoutHead = el('h3', { textContent: T('home.applay') }), layout = el('div', { className: 'fchips wrap' });   // HomeConfig "layout" (default grid); only a TV Home that reports "layoutOk"
   const tgapHead = el('h3', { textContent: T('home.tgap') }), tgap = el('div', { className: 'fchips wrap' });   // HomeConfig "tgap" (default normal); only a TV Home that reports "tgapOk"
   // remote keys that open an app, and the app that opens each time the TV turns on (HomeConfig keyon / keyapps / autoon / autoapp).
   // Both default off. TV Home answers a key on its own screen; TV Setup does it everywhere and the power-on app: said under each
@@ -796,7 +797,7 @@ async function homeOpen() {
     colsHead.hidden = cols.hidden = !c.colsOk;
     cols.replaceChildren(...[4, 5, 6, 7, 8].map((n) =>
       el('button', { type: 'button', className: (c.cols || 5) === n ? 'on' : '', 'aria-pressed': String((c.cols || 5) === n), onclick: () => send({ cols: n }) }, String(n))));
-    rowsHead.hidden = rowsLine.hidden = rowsNote.hidden = !c.rowsOk || c.wplace === 'left' || c.wplace === 'right';   // beside a widget column every row shows: the setting would do nothing
+    rowsHead.hidden = rowsLine.hidden = rowsNote.hidden = !c.rowsOk || c.wplace === 'left' || c.wplace === 'right' || homeBlock(c.layout) || c.layout === 'shelf';   // beside a widget column every row shows: the setting would do nothing
     if (document.activeElement !== rowsIn) rowsIn.value = c.rows >= 1 ? String(c.rows) : '';
     rowsIn.placeholder = T('home.rows_auto'); if (c.rowsMax >= 1) rowsIn.max = String(c.rowsMax);
     rowsNote.textContent = c.rowsMax >= 1 ? T('home.rows_note', { n: c.rowsMax }) : T('home.rows_note0');
@@ -870,9 +871,11 @@ async function homeOpen() {
     const pickChips = (box, keys, cur, key, words) => box.replaceChildren(...keys.map((k) => el('button', { type: 'button', className: cur === k ? 'on' : '', 'aria-pressed': String(cur === k), onclick: () => send({ [key]: k }) }, T(words[k]))));
     wheightHead.hidden = wheight.hidden = !c.wheightOk || c.wplace === 'left' || c.wplace === 'right';   // beside a widget column the widgets have no height to give
     pickChips(wheight, HOME_WHEIGHTS, c.wheight || 'normal', 'wheight', HOME_WHEIGHT_WORDS);
+    layoutHead.hidden = layout.hidden = !c.layoutOk;
+    pickChips(layout, HOME_APP_LAYOUTS, c.layout || 'grid', 'layout', HOME_LAYOUT_WORDS);
     tgapHead.hidden = tgap.hidden = !c.tgapOk;
     pickChips(tgap, HOME_TGAPS, c.tgap || 'normal', 'tgap', HOME_TGAP_WORDS);
-    center.closest('label').hidden = c.center === undefined;          // a TV Home older than it
+    center.closest('label').hidden = c.center === undefined || homeBlock(c.layout) || c.layout === 'shelf';          // a TV Home older than it
     const ka = c.keyapps || {}, kOk = !!c.keysOk;                     // an older TV Home has neither: shown, with its update
     keyOn.checked = !!c.keyon;
     keyOn.disabled = !kOk; keysOld.hidden = kOk;
@@ -1295,7 +1298,7 @@ async function homeOpen() {
       sect(showHead, check(shows.showClock, 'home.show_clock'), check(shows.showDate, 'home.show_date'), check(fixHead, 'home.fix_head'), check(shows.showNet, 'home.show_net'), check(showInputs, 'home.show_inputs'), check(shows.showGear, 'home.show_gear'),
         check(shows.showAdd, 'home.show_add'), check(shows.showSuggest, 'home.show_suggest'), check(shows.showWatch, 'home.show_watch'), check(infold, 'home.show_infold'), watchAtHead, watchAt),
       sect('home.sec_motion', check(anim, 'home.anim'), motionHead, motion, focusHead, focus, tstyleHead, tstyle, accentHead, accent),
-      sect('home.sec_grid', colsHead, cols, check(center, 'home.center'), wplaceHead, wplace, wheightHead, wheight, tgapHead, tgap, rowsHead, rowsLine, rowsNote),
+      sect('home.sec_grid', layoutHead, layout, colsHead, cols, check(center, 'home.center'), wplaceHead, wplace, wheightHead, wheight, tgapHead, tgap, rowsHead, rowsLine, rowsNote),
       sect('home.sec_edit', check(lockLayout, 'home.lock_layout'), orderHead, orderBox, foldHead, foldNote, foldBox),
       sect(null, tilesHead, tilesNote, addHome, tilesList),
       sect(null, el('div', { className: 'card-head' }, el('h3', { textContent: T('home.hidden') }), addHidden), hidden),

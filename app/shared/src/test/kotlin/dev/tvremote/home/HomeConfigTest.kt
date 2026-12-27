@@ -56,6 +56,10 @@ class HomeConfigTest {
         assertEquals("normal", HomeConfig.clean(JSONObject().put("wheight", "huge")).getString("wheight"))
         assertEquals("normal", HomeConfig.clean(JSONObject().put("tgap", 7)).getString("tgap"))
         assertEquals(1f, HomeConfig.wheightScale(null)); assertEquals(32, HomeConfig.tgapDp(null))
+        assertEquals("grid", HomeConfig.clean(JSONObject()).getString("layout"))
+        for (p in HomeConfig.LAYOUTS) assertEquals(p, HomeConfig.clean(JSONObject().put("layout", p)).getString("layout"))
+        assertEquals("grid", HomeConfig.clean(JSONObject().put("layout", "circle")).getString("layout"))
+        assertEquals(listOf(2, 2, 3, 3, 4), (4..8).map { HomeConfig.blockCols(it) })
     }
 
     @Test fun sideColumnPacking() {
