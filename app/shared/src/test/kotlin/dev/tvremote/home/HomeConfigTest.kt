@@ -690,23 +690,25 @@ class HomeConfigTest {
         val old = JSONObject().put("dock", JSONArray(listOf("com.a.b"))).put("lang", "vi").put("keyon", true).put("wall", "ocean").put("cols", 8).put("focus", "ring")
             .put("qrs", JSONObject().put("qr1", JSONObject().put("tpl", "link").put("f", JSONObject().put("url", "https://x.dev")).put("cap", "x").put("show", true)))
             .put("widgets", JSONArray(listOf("system", "qr1")))
-        val n = HomeConfig.merge(old, op("apply" to "cinema"))
-        assertEquals("web", n.getString("wall")); assertEquals(55, n.getInt("shade")); assertEquals(6, n.getInt("cols")); assertEquals("ring", n.getString("focus"))
+        val (id, look) = HomeConfig.BUILTIN.first { (_, l) -> l.getInt("cols") != 8 && l.getJSONArray("widgets").length() == 0 }   // any of the site's: they come and go
+        val n = HomeConfig.merge(old, op("apply" to id))
+        for (k in listOf("wall", "shade", "cols", "focus")) assertEquals(k, look.get(k), n.get(k))
         assertEquals(listOf("com.a.b"), dock(n)); assertEquals("vi", n.getString("lang")); assertTrue(n.getBoolean("keyon"))      // the apps, language, keys are not a look
         assertEquals(listOf("qr1"), n.getJSONArray("widgets").let { a -> List(a.length()) { a.getString(it) } })              // the cards go, the QR card stays
         assertTrue(n.getJSONObject("qrs").has("qr1"))
-        assertEquals("cinema", HomeConfig.themeNow(n))
+        assertEquals(id, HomeConfig.themeNow(n))
         assertFalse(n.has("theme"))                                                                                            // an operation, never stored
     }
 
     @Test fun unsavedLookIsKeptBeforeASwitch() {
+        val (one, two) = HomeConfig.BUILTIN.map { it.first }.filter { it != "easy" && it != "default" }        // any two of the site's themes
         var c = HomeConfig.merge(JSONObject(), JSONObject().put("wall", "teal").put("cols", 7).put("shade", 70))
         assertFalse(c.has("before"))
-        c = HomeConfig.merge(c, op("apply" to "cinema"))                                                                       // the look matched nothing: kept
-        assertEquals("teal", c.getJSONObject("before").getString("wall")); assertEquals("cinema", HomeConfig.themeNow(c))
-        c = HomeConfig.merge(c, op("apply" to "tech"))                                                                         // cinema is a saved look: the slot stays
+        c = HomeConfig.merge(c, op("apply" to one))                                                                       // the look matched nothing: kept
+        assertEquals("teal", c.getJSONObject("before").getString("wall")); assertEquals(one, HomeConfig.themeNow(c))
+        c = HomeConfig.merge(c, op("apply" to two))                                                                         // that is a saved look: the slot stays
         assertEquals("teal", c.getJSONObject("before").getString("wall"))
-        c = HomeConfig.merge(c, op("apply" to "before"))                                                                       // the way back; the look left (tech) matches a theme
+        c = HomeConfig.merge(c, op("apply" to "before"))                                                                       // the way back; the look left (two) matches a theme
         assertEquals("teal", c.getString("wall")); assertEquals(7, c.getInt("cols")); assertEquals("before", HomeConfig.themeNow(c))
         c = HomeConfig.merge(c, JSONObject().put("wall", "ocean")); c = HomeConfig.merge(c, op("apply" to "easy"))             // a new unsaved look replaces the slot
         assertEquals("ocean", c.getJSONObject("before").getString("wall"))
