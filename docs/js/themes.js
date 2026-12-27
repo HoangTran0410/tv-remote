@@ -24,7 +24,7 @@
   // kind from the settings, not from a label: a video, a slideshow (its list names the pictures) or a photo is a "web" wall; the rest is drawn (or Bing's daily photo)
   function kind(t){
     var c = t.conf || {};
-    if (c.wall === "web" && c.wurl){ if (param(t, "v")) return "video"; if (param(t, "s")) return "slideshow"; if (param(t, "i")) return "photo"; return "photo"; }
+    if (c.wall === "web" && c.wurl){ if (param(t, "v")) return "video"; if (param(t, "s")) return "slideshow"; return (t.tags || []).indexOf("art") >= 0 ? "art" : "photo"; }   // a picture painted for TV Home is drawn too
     return c.wall === "bing" ? "photo" : "art";
   }
 
@@ -40,7 +40,7 @@
   }
 
   // ---- the cards
-  function shot(it){ return "img/themes/" + it.id + ".webp?v=11051554"; }
+  function shot(it){ return "img/themes/" + it.id + ".webp?v=12270100"; }
   function fallbacks(it){ return [shot(it), it.t.thumb ? local(String(it.t.thumb)) : ""].filter(Boolean); }
   function setImg(img, srcs){
     var i = 0; img.onerror = function(){ i++; if (i < srcs.length) img.src = srcs[i]; else { img.onerror = null; img.classList.add("none"); } };
@@ -126,7 +126,7 @@
 
   // ---- the dialog
   var stage = document.getElementById("d-stage"), cap = document.getElementById("d-cap"), stopShow = null;
-  function bigSrc(it){ return "img/themes/" + it.id + "-big.webp?v=11051554"; }
+  function bigSrc(it){ return "img/themes/" + it.id + "-big.webp?v=12270100"; }
   function pictureSrcs(it){
     var s = [bigSrc(it)], i = param(it.t, "i"); if (i) s.push(local(i));
     if (it.t.thumb) s.push(local(String(it.t.thumb)));

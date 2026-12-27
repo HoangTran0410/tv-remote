@@ -225,6 +225,7 @@ p.state.bad { color:var(--bad); }
 .owndirs i { width:22px; height:14px; border-radius:4px; border:1px solid var(--line); flex:none; }
 .homewalls i.add { background:transparent; border-style:dashed; }
 .homewalls span { overflow:hidden; text-overflow:ellipsis; }
+.fchips.homewalls.themes button > span { white-space:normal; line-height:1.25; }   /* a theme's name takes a second line, not three dots */
 .homewalls small.badge { margin:0; align-self:center; max-width:100%; overflow:hidden; white-space:nowrap; display:inline-flex; align-items:center; }   /* a theme's tags: Video, rotation of N, each a line icon + words */
 .homewalls small.badge span + .ui-ic { margin-left:6px; }
 .homewalls small.badge .ui-ic { margin-right:.25em; }

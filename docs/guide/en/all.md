@@ -679,10 +679,11 @@ A theme changes the whole home screen in one press: background, widgets and wher
 | Ready-made | For |
 | --- | --- |
 | Default | Back to the look TV Home had right after installing |
-| Easy to read, Kids, Guest TV | Big text, a few tiles in the middle, little to learn |
-| Art frame, See-through, Vietnam, Fireplace | A picture, a slideshow or a video fills the screen |
-| Morning briefing, Daylight office, Tech | Cards of news, weather, calendar, memory, recent apps |
-| Gamer, Match day, Cinema, Tết, Bedtime, OLED night | For the occasion, with a fitting live widget (Free RAM, Keep watching, Sleep timer) |
+| Ha Long Bay, Lacquer, Rice terraces, Lantern river | Painted for TV Home, scenes of Vietnam |
+| Sand dunes, Northern lights | Painted landscapes |
+| Vietnam, Art frame, Fireplace | A slideshow, famous paintings or a video fills the screen |
+| Easy to read, Kids | Big text, a few tiles, little to learn |
+| Bedtime, OLED night | Night viewing: dark, almost still |
 
 ### Tips
 

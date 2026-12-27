@@ -77,216 +77,256 @@
    "thumb": "https://tvremote.pages.dev/home/vn-t.jpg"
   },
   {
-   "id": "easy",
+   "id": "halong",
    "names": {
-    "vi": "Dễ nhìn",
-    "en": "Easy to read"
+    "vi": "Vịnh Hạ Long",
+    "en": "Ha Long Bay",
+    "ru": "Бухта Халонг",
+    "fr": "Baie d’Halong",
+    "ar": "خليج ها لونغ",
+    "tr": "Ha Long Körfezi",
+    "zh": "下龙湾"
    },
    "for": {
-    "vi": "Người lớn tuổi: đồng hồ số và lịch âm thật to, chỉ 4 ô ứng dụng, nền xanh đậm, thẻ đặc, viền chọn rõ",
-    "en": "Older people: a huge digital clock and lunar date, only 4 big tiles, deep blue, solid cards, a clear ring"
+    "vi": "Buổi sớm trên vịnh, thuyền buồm nâu, ô ứng dụng trong như kính",
+    "en": "Early morning on the bay, a brown-sailed junk, tiles like glass"
    },
    "tags": [
-    "art"
-   ],
-   "conf": {
-    "shade": 0,
-    "widgets": [
-     "clock",
-     "lunar"
-    ],
-    "cols": 4,
-    "focus": "ring",
-    "motion": "calm",
-    "greet": true,
-    "wall": "own",
-    "wcol": "0b2a5b,040d20",
-    "wdir": "tb",
-    "wsize": {
-     "clock": "big",
-     "lunar": "big"
-    },
-    "wopt": {
-     "clock": {
-      "face": "digital",
-      "look": "solid"
-     },
-     "lunar": {
-      "look": "solid"
-     }
-    },
-    "rows": 1,
-    "center": true,
-    "anim": false,
-    "clock24": true,
-    "accent": "amber"
-   }
-  },
-  {
-   "id": "kids",
-   "names": {
-    "vi": "Bé vui",
-    "en": "Kids"
-   },
-   "for": {
-    "vi": "Nhà có trẻ nhỏ: cánh đồng tulip, 4 ô thật to ở giữa màn hình, một đồng hồ to vui mắt, chuyển động vui",
-    "en": "Homes with small children: a tulip field, 4 very big tiles in the middle, one big cheerful clock, playful motion"
-   },
-   "tags": [
-    "photo",
-    "kids",
+    "art",
+    "vietnam",
     "nature"
    ],
    "conf": {
-    "shade": 45,
-    "widgets": [
-     "clock"
-    ],
-    "cols": 4,
-    "focus": "ring",
-    "motion": "full",
-    "greet": true,
     "wall": "web",
-    "wurl": "https://tvremote.pages.dev/home/loop.html?i=https%3A%2F%2Ftvremote.pages.dev%2Fhome%2Ftulips-sunset.jpg",
-    "wsize": {
-     "clock": "big"
-    },
-    "wopt": {
-     "clock": {
-      "face": "modern",
-      "theme": "light",
-      "look": "solid"
-     }
-    },
-    "rows": 0,
-    "center": true,
-    "wplace": "left",
-    "tstyle": "glass",
-    "accent": "pink"
-   },
-   "look": "candy",
-   "src": "Wikimedia Commons, CC BY 2.0 (rboed*): Tulip field in Holland2.jpg",
-   "thumb": "https://tvremote.pages.dev/home/tulips-sunset-t.jpg"
-  },
-  {
-   "id": "cinema",
-   "names": {
-    "vi": "Rạp phim",
-    "en": "Cinema"
-   },
-   "for": {
-    "vi": "Tối xem phim: ghế đỏ rạp hát, không thẻ, một hàng ứng dụng ở giữa như poster",
-    "en": "Movie night: a theatre in red, no cards, one row of apps in the middle like posters"
-   },
-   "tags": [
-    "photo",
-    "night"
-   ],
-   "conf": {
-    "shade": 55,
+    "wurl": "https://tvremote.pages.dev/home/loop.html?i=https%3A%2F%2Ftvremote.pages.dev%2Fhome%2Fwall-halong.jpg",
+    "shade": 0,
+    "rows": 1,
+    "greet": false,
+    "motion": "calm",
     "widgets": [],
     "cols": 6,
-    "focus": "ring",
-    "motion": "calm",
-    "greet": false,
-    "wall": "web",
-    "wurl": "https://tvremote.pages.dev/home/loop.html?i=https%3A%2F%2Ftvremote.pages.dev%2Fhome%2Ftheatre-red.jpg",
-    "rows": 1,
-    "center": true,
-    "accent": "red"
+    "focus": "glass",
+    "tstyle": "glass",
+    "accent": "teal"
    },
-   "look": "canyon",
-   "src": "Wikimedia Commons, CC BY-SA 4.0 (Bretonjulie123): Theatre Lionel Groulx.jpg",
-   "thumb": "https://tvremote.pages.dev/home/theatre-red-t.jpg"
+   "look": "mist",
+   "src": "Painted for TV Home (dev/gen/theme_walls.html)",
+   "thumb": "https://tvremote.pages.dev/home/wall-halong-t.jpg"
   },
   {
-   "id": "oled",
+   "id": "lacquer",
    "names": {
-    "vi": "Đêm OLED",
-    "en": "OLED night"
+    "vi": "Sơn mài",
+    "en": "Lacquer",
+    "ru": "Лаковая живопись",
+    "fr": "Laque",
+    "ar": "لوحة لاكيه",
+    "tr": "Lake resim",
+    "zh": "漆画"
    },
    "for": {
-    "vi": "TV OLED xem đêm: đen tuyền, chỉ một đồng hồ nhỏ, 7 ô nhỏ một hàng, không hiệu ứng",
-    "en": "OLED TVs at night: pure black, one small clock, 7 small tiles in one row, no effects"
+    "vi": "Trăng vàng lá và hoa sen trên nền son, thêm lịch âm nhỏ",
+    "en": "A gold-leaf moon and lotus on red lacquer, with a small lunar date"
    },
    "tags": [
-    "minimal",
+    "art",
+    "vietnam",
     "night"
    ],
    "conf": {
+    "wall": "web",
+    "wurl": "https://tvremote.pages.dev/home/loop.html?i=https%3A%2F%2Ftvremote.pages.dev%2Fhome%2Fwall-lacquer.jpg",
     "shade": 0,
+    "rows": 1,
+    "greet": false,
+    "motion": "calm",
+    "widgets": [
+     "lunar"
+    ],
+    "wsize": {
+     "lunar": "small"
+    },
+    "wopt": {
+     "lunar": {
+      "look": "none"
+     }
+    },
+    "cols": 5,
+    "focus": "glass",
+    "tstyle": "icon",
+    "accent": "amber"
+   },
+   "look": "wine",
+   "src": "Painted for TV Home (dev/gen/theme_walls.html)",
+   "thumb": "https://tvremote.pages.dev/home/wall-lacquer-t.jpg"
+  },
+  {
+   "id": "terraces",
+   "names": {
+    "vi": "Ruộng bậc thang",
+    "en": "Rice terraces",
+    "ru": "Рисовые террасы",
+    "fr": "Rizières en terrasses",
+    "ar": "مدرجات الأرز",
+    "tr": "Pirinç terasları",
+    "zh": "梯田"
+   },
+   "for": {
+    "vi": "Nắng sớm trên ruộng bậc thang, thêm thời tiết nhỏ",
+    "en": "First sun on the rice terraces, with a small weather card"
+   },
+   "tags": [
+    "art",
+    "vietnam",
+    "nature"
+   ],
+   "conf": {
+    "wall": "web",
+    "wurl": "https://tvremote.pages.dev/home/loop.html?i=https%3A%2F%2Ftvremote.pages.dev%2Fhome%2Fwall-terraces.jpg",
+    "shade": 0,
+    "rows": 1,
+    "greet": false,
+    "motion": "calm",
     "widgets": [
      "weather"
     ],
-    "cols": 6,
-    "focus": "glass",
-    "motion": "calm",
-    "greet": false,
-    "wall": "black",
     "wsize": {
      "weather": "small"
     },
     "wopt": {
-     "clock": {
-      "face": "digital",
+     "weather": {
       "look": "none"
      }
     },
-    "rows": 1,
-    "anim": false,
-    "clock24": true,
-    "wplace": "right",
-    "tstyle": "icon",
-    "accent": "teal"
-   }
+    "cols": 5,
+    "focus": "glass",
+    "tstyle": "glass",
+    "accent": "green"
+   },
+   "look": "moss",
+   "src": "Painted for TV Home (dev/gen/theme_walls.html)",
+   "thumb": "https://tvremote.pages.dev/home/wall-terraces-t.jpg"
   },
   {
-   "id": "morning",
+   "id": "river",
    "names": {
-    "vi": "Bản tin sáng",
-    "en": "Morning briefing"
+    "vi": "Phố đèn lồng",
+    "en": "Lantern river",
+    "ru": "Река фонарей",
+    "fr": "Rivière aux lanternes",
+    "ar": "نهر الفوانيس",
+    "tr": "Fener nehri",
+    "zh": "灯笼河"
    },
    "for": {
-    "vi": "Trước khi ra khỏi nhà: tin mới, thời tiết, chất lượng không khí và giá vàng, thẻ ấm trên nền đào",
-    "en": "Before leaving home: the news, weather, air quality and gold price, warm cards on a peach wall"
+    "vi": "Phố cổ ven sông, đèn lồng và hoa đăng, ô ứng dụng nhỏ ở giữa",
+    "en": "An old town by the river, lanterns above and on the water, small tiles in the middle"
    },
    "tags": [
-    "art"
+    "art",
+    "vietnam",
+    "night"
    ],
    "conf": {
-    "shade": 20,
+    "wall": "web",
+    "wurl": "https://tvremote.pages.dev/home/loop.html?i=https%3A%2F%2Ftvremote.pages.dev%2Fhome%2Fwall-river.jpg",
+    "shade": 0,
+    "rows": 1,
+    "greet": false,
+    "motion": "calm",
+    "widgets": [],
+    "cols": 7,
+    "center": true,
+    "focus": "ring",
+    "tstyle": "icon",
+    "accent": "orange"
+   },
+   "look": "plum",
+   "src": "Painted for TV Home (dev/gen/theme_walls.html)",
+   "thumb": "https://tvremote.pages.dev/home/wall-river-t.jpg"
+  },
+  {
+   "id": "sands",
+   "names": {
+    "vi": "Đồi cát",
+    "en": "Sand dunes",
+    "ru": "Песчаные дюны",
+    "fr": "Dunes de sable",
+    "ar": "كثبان الرمل",
+    "tr": "Kum tepeleri",
+    "zh": "沙丘"
+   },
+   "for": {
+    "vi": "Hoàng hôn trên đồi cát, 5 ô to dễ bấm",
+    "en": "Dusk over the dunes, 5 big tiles"
+   },
+   "tags": [
+    "art",
+    "nature"
+   ],
+   "conf": {
+    "wall": "web",
+    "wurl": "https://tvremote.pages.dev/home/loop.html?i=https%3A%2F%2Ftvremote.pages.dev%2Fhome%2Fwall-sands.jpg",
+    "shade": 0,
+    "rows": 1,
+    "greet": false,
+    "motion": "calm",
+    "widgets": [],
+    "cols": 5,
+    "focus": "ring",
+    "tstyle": "glass",
+    "accent": "red"
+   },
+   "look": "dunes",
+   "src": "Painted for TV Home (dev/gen/theme_walls.html)",
+   "thumb": "https://tvremote.pages.dev/home/wall-sands-t.jpg"
+  },
+  {
+   "id": "aurora",
+   "names": {
+    "vi": "Cực quang",
+    "en": "Northern lights",
+    "ru": "Северное сияние",
+    "fr": "Aurore boréale",
+    "ar": "الشفق القطبي",
+    "tr": "Kuzey ışıkları",
+    "zh": "极光"
+   },
+   "for": {
+    "vi": "Cực quang trên hồ núi, căn nhà sáng đèn, thêm thời tiết nhỏ",
+    "en": "Northern lights over a mountain lake, one lit cabin, a small weather card"
+   },
+   "tags": [
+    "art",
+    "night",
+    "nature"
+   ],
+   "conf": {
+    "wall": "web",
+    "wurl": "https://tvremote.pages.dev/home/loop.html?i=https%3A%2F%2Ftvremote.pages.dev%2Fhome%2Fwall-aurora.jpg",
+    "shade": 0,
+    "rows": 1,
+    "greet": false,
+    "motion": "calm",
     "widgets": [
-     "news",
-     "weather",
-     "air"
+     "weather"
     ],
-    "cols": 6,
-    "focus": "glass",
-    "motion": "full",
-    "greet": true,
-    "wall": "peach",
     "wsize": {
-     "news": "big",
-     "weather": "small",
-     "air": "small"
+     "weather": "small"
     },
     "wopt": {
-     "news": {
-      "look": "tonal"
-     },
      "weather": {
-      "look": "tonal"
-     },
-     "air": {
-      "look": "tonal"
+      "look": "none"
      }
     },
-    "rows": 1,
-    "clock24": true,
-    "wplace": "left",
+    "cols": 6,
+    "focus": "ring",
     "tstyle": "glass",
-    "accent": "orange"
-   }
+    "accent": "violet"
+   },
+   "look": "aurora",
+   "src": "Painted for TV Home (dev/gen/theme_walls.html)",
+   "thumb": "https://tvremote.pages.dev/home/wall-aurora-t.jpg"
   },
   {
    "id": "frame",
@@ -319,61 +359,6 @@
    "look": "dusk",
    "src": "Public domain, Wikimedia Commons (Google Art Project): titles and sources in docs/home/art.json, shown under each picture",
    "thumb": "https://tvremote.pages.dev/home/art-t.jpg"
-  },
-  {
-   "id": "clear",
-   "names": {
-    "vi": "Trong veo",
-    "en": "See-through"
-   },
-   "for": {
-    "vi": "Phòng khách ban ngày: ảnh Bing của ngày, đồng hồ và thời tiết viết thẳng lên ảnh, không khung thẻ",
-    "en": "The living room by day: the day's Bing picture, the clock and weather written right on it, no card frames"
-   },
-   "tags": [
-    "photo",
-    "nature"
-   ],
-   "conf": {
-    "shade": 55,
-    "widgets": [
-     "clock",
-     "weather",
-     "lunar"
-    ],
-    "cols": 5,
-    "focus": "glass",
-    "motion": "calm",
-    "greet": true,
-    "wall": "bing",
-    "walls": [
-     "bing",
-     "peaks",
-     "waves",
-     "meadow"
-    ],
-    "wevery": "6h",
-    "wsize": {
-     "clock": "big",
-     "weather": "big",
-     "lunar": "small"
-    },
-    "wopt": {
-     "clock": {
-      "face": "modern",
-      "theme": "light",
-      "look": "none"
-     },
-     "weather": {
-      "look": "none"
-     },
-     "lunar": {
-      "look": "none"
-     }
-    }
-   },
-   "look": "peaks",
-   "since": "0.13.1"
   },
   {
    "id": "fireplace",
@@ -424,146 +409,96 @@
    "thumb": "https://tvremote.pages.dev/home/v-fireplace-t.jpg"
   },
   {
-   "id": "gamer",
+   "id": "kids",
    "names": {
-    "vi": "Game thủ",
-    "en": "Gamer"
+    "vi": "Bé vui",
+    "en": "Kids"
    },
    "for": {
-    "vi": "Chơi game trên TV: nền neon tím xanh, game vừa chơi hiện to, thẻ RAM sống để dọn bộ nhớ",
-    "en": "Gaming on the TV: a neon purple-blue wall, the games just played shown big, a live RAM tile"
+    "vi": "Nhà có trẻ nhỏ: cánh đồng tulip, 4 ô thật to ở giữa màn hình, một đồng hồ to vui mắt, chuyển động vui",
+    "en": "Homes with small children: a tulip field, 4 very big tiles in the middle, one big cheerful clock, playful motion"
    },
    "tags": [
-    "art",
-    "night"
+    "photo",
+    "kids",
+    "nature"
    ],
    "conf": {
-    "shade": 25,
+    "shade": 45,
     "widgets": [
-     "clock",
-     "recent"
+     "clock"
     ],
-    "cols": 7,
+    "cols": 4,
     "focus": "ring",
     "motion": "full",
-    "greet": false,
-    "wall": "own",
-    "wcol": "2a0845,061a3a",
-    "wdir": "tr_bl",
+    "greet": true,
+    "wall": "web",
+    "wurl": "https://tvremote.pages.dev/home/loop.html?i=https%3A%2F%2Ftvremote.pages.dev%2Fhome%2Ftulips-sunset.jpg",
     "wsize": {
-     "clock": "small",
-     "recent": "big"
+     "clock": "big"
     },
     "wopt": {
-     "recent": {
+     "clock": {
+      "face": "modern",
+      "theme": "light",
       "look": "solid"
      }
     },
     "rows": 0,
-    "clock24": true,
+    "center": true,
     "wplace": "left",
     "tstyle": "glass",
-    "accent": "violet"
+    "accent": "pink"
    },
-   "tiles": [
-    "tile:dev.tvremote.setup/ram"
-   ],
-   "look": "bokeh"
+   "look": "candy",
+   "src": "Wikimedia Commons, CC BY 2.0 (rboed*): Tulip field in Holland2.jpg",
+   "thumb": "https://tvremote.pages.dev/home/tulips-sunset-t.jpg"
   },
   {
-   "id": "sports",
+   "id": "easy",
    "names": {
-    "vi": "Bóng đá",
-    "en": "Match day"
+    "vi": "Dễ nhìn",
+    "en": "Easy to read"
    },
    "for": {
-    "vi": "Fan thể thao: sân cỏ ban đêm, đồng hồ số to, ngày thi đấu, thẻ Xem tiếp kênh của TV Channels",
-    "en": "Sports fans: a floodlit pitch, a big digital clock, the match date, TV Channels' Continue-watching tile"
+    "vi": "Người lớn tuổi: đồng hồ số và lịch âm thật to, chỉ 4 ô ứng dụng, nền xanh đậm, thẻ đặc, viền chọn rõ",
+    "en": "Older people: a huge digital clock and lunar date, only 4 big tiles, deep blue, solid cards, a clear ring"
    },
    "tags": [
-    "photo",
-    "night"
+    "art"
    ],
    "conf": {
-    "shade": 35,
+    "shade": 0,
     "widgets": [
      "clock",
-     "weather"
+     "lunar"
     ],
-    "cols": 5,
+    "cols": 4,
     "focus": "ring",
-    "motion": "full",
-    "greet": false,
-    "wall": "web",
-    "wurl": "https://tvremote.pages.dev/home/loop.html?i=https%3A%2F%2Ftvremote.pages.dev%2Fhome%2Fpitch-night.jpg",
+    "motion": "calm",
+    "greet": true,
+    "wall": "own",
+    "wcol": "0b2a5b,040d20",
+    "wdir": "tb",
     "wsize": {
      "clock": "big",
-     "weather": "big"
+     "lunar": "big"
     },
     "wopt": {
      "clock": {
       "face": "digital",
       "look": "solid"
      },
-     "weather": {
+     "lunar": {
       "look": "solid"
      }
     },
-    "clock24": true,
-    "accent": "green"
-   },
-   "tiles": [
-    "tile:dev.tvremote.channels/next"
-   ],
-   "look": "forest",
-   "src": "Wikimedia Commons, CC BY-SA 4.0 (Emessem T): The Peninsula Stadium at night - Salford City - Aug 24.jpg",
-   "thumb": "https://tvremote.pages.dev/home/pitch-night-t.jpg"
-  },
-  {
-   "id": "tet",
-   "names": {
-    "vi": "Tết",
-    "en": "Lunar New Year"
-   },
-   "for": {
-    "vi": "Dịp Tết và rằm: đèn lồng đỏ, lịch âm và lịch tháng cỡ lớn, đồng hồ La Mã, ô ứng dụng ở giữa",
-    "en": "Tết and full-moon days: red lanterns, big lunar and month cards, a Roman clock, tiles in the middle"
-   },
-   "tags": [
-    "photo",
-    "vietnam"
-   ],
-   "conf": {
-    "shade": 40,
-    "widgets": [
-     "lunar",
-     "clock"
-    ],
-    "cols": 5,
-    "focus": "ring",
-    "motion": "full",
-    "greet": true,
-    "wall": "web",
-    "wurl": "https://tvremote.pages.dev/home/loop.html?i=https%3A%2F%2Ftvremote.pages.dev%2Fhome%2Flanterns-red.jpg",
-    "wsize": {
-     "lunar": "big",
-     "clock": "big"
-    },
-    "wopt": {
-     "lunar": {
-      "look": "tonal"
-     },
-     "clock": {
-      "face": "roman",
-      "theme": "light"
-     }
-    },
+    "rows": 1,
     "center": true,
+    "anim": false,
+    "clock24": true,
     "accent": "amber"
-   },
-   "look": "ember",
-   "src": "Wikimedia Commons, CC BY-SA 4.0 (Tony Ng): Chinese Lanterns at Night in Chinatown (2).jpg",
-   "thumb": "https://tvremote.pages.dev/home/lanterns-red-t.jpg"
+   }
   },
   {
    "id": "bed",
@@ -597,7 +532,7 @@
     },
     "wopt": {
      "timer": {
-      "look": "tonal"
+      "look": "none"
      },
      "clock": {
       "face": "minimal",
@@ -619,143 +554,46 @@
    "thumb": "https://tvremote.pages.dev/home/milky-way-t.jpg"
   },
   {
-   "id": "tech",
+   "id": "oled",
    "names": {
-    "vi": "Công nghệ",
-    "en": "Tech"
+    "vi": "Đêm OLED",
+    "en": "OLED night"
    },
    "for": {
-    "vi": "Người hay chỉnh TV: bộ nhớ, ứng dụng dùng nhiều, chặn quảng cáo (DNS), 8 cột",
-    "en": "Tinkerers: memory, most-used apps, the ad-block switch, 8 columns"
+    "vi": "TV OLED xem đêm: đen tuyền, chỉ một đồng hồ nhỏ, 7 ô nhỏ một hàng, không hiệu ứng",
+    "en": "OLED TVs at night: pure black, one small clock, 7 small tiles in one row, no effects"
    },
    "tags": [
-    "art"
+    "minimal",
+    "night"
    ],
    "conf": {
-    "shade": 40,
-    "widgets": [
-     "system",
-     "adblock",
-     "clock"
-    ],
-    "cols": 6,
-    "focus": "ring",
-    "motion": "calm",
-    "greet": false,
-    "wall": "own",
-    "wcol": "0d2a1c,020806",
-    "wdir": "radial",
-    "wsize": {
-     "system": "big",
-     "adblock": "small",
-     "clock": "small"
-    },
-    "wopt": {
-     "system": {
-      "look": "solid"
-     },
-     "adblock": {
-      "look": "solid"
-     },
-     "clock": {
-      "face": "minimal"
-     }
-    },
-    "clock24": true,
-    "wplace": "right",
-    "tstyle": "icon",
-    "accent": "green"
-   }
-  },
-  {
-   "id": "guest",
-   "names": {
-    "vi": "Khách lưu trú",
-    "en": "Guest TV"
-   },
-   "for": {
-    "vi": "TV khách sạn, homestay, Airbnb: lời chào to, thời tiết nhỏ, một hàng ít ô, dễ đoán",
-    "en": "Hotel, homestay and Airbnb TVs: a big welcome, small local weather, a single row of few tiles, nothing to learn"
-   },
-   "tags": [
-    "art"
-   ],
-   "conf": {
-    "shade": 15,
+    "shade": 0,
     "widgets": [
      "weather"
     ],
-    "cols": 5,
+    "cols": 6,
     "focus": "glass",
     "motion": "calm",
-    "greet": true,
-    "wall": "own",
-    "wcol": "2b6a9e,12304f",
-    "wdir": "tr_bl",
+    "greet": false,
+    "wall": "black",
     "wsize": {
      "weather": "small"
     },
     "wopt": {
-     "weather": {
-      "look": "tonal"
+     "clock": {
+      "face": "digital",
+      "look": "none"
      }
     },
     "rows": 1,
-    "center": true,
-    "tstyle": "glass",
-    "accent": "teal"
-   }
-  },
-  {
-   "id": "day",
-   "names": {
-    "vi": "Văn phòng",
-    "en": "Daylight office"
-   },
-   "for": {
-    "vi": "Phòng làm việc, quán, phòng chờ ban ngày: nền bình minh sáng, lịch tháng và đồng hồ to, thời tiết và không khí",
-    "en": "Offices, cafes and waiting rooms by day: a bright dawn wall, a big month and clock, weather and air"
-   },
-   "tags": [
-    "art"
-   ],
-   "conf": {
-    "shade": 20,
-    "widgets": [
-     "calendar",
-     "weather",
-     "air"
-    ],
-    "cols": 6,
-    "focus": "glass",
-    "motion": "full",
-    "greet": false,
-    "wall": "dawn",
-    "wsize": {
-     "calendar": "big",
-     "weather": "small",
-     "air": "small"
-    },
-    "wopt": {
-     "clock": {
-      "face": "modern",
-      "theme": "light"
-     },
-     "calendar": {
-      "layout": "month"
-     },
-     "weather": {
-      "look": "solid"
-     },
-     "air": {
-      "look": "solid"
-     }
-    },
+    "anim": false,
     "clock24": true,
-    "wplace": "left",
-    "accent": "blue"
+    "wplace": "right",
+    "tstyle": "icon",
+    "accent": "teal"
    }
   }
  ],
- "rev": 1798299775
+ "rev": 1798307551
 }

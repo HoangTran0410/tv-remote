@@ -61,7 +61,7 @@ class HomeThemesTest {
         for (bad in listOf("http://x.dev/a.jpg", "javascript:alert(1)", "https://x.dev/a b.jpg", "https://x.dev/a\"b", "https://", "https://x.dev/" + "a".repeat(HomeConfig.THUMB_MAX), "file:///sdcard/a.jpg", ""))
             assertEquals(bad, "", thumb(bad))
         val r = HomeConfig.parseReady(String(list), "99.0.0")
-        for (id in listOf("frame", "fireplace", "sports", "cinema", "tet", "kids", "bed")) assertTrue("$id: thumb", r.first { it.id == id }.thumb.startsWith("https://tvremote.pages.dev/home/"))
+        for (id in listOf("frame", "fireplace", "kids", "bed", "halong", "aurora")) assertTrue("$id: thumb", r.first { it.id == id }.thumb.startsWith("https://tvremote.pages.dev/home/"))
     }
 
     @Test fun everyShippedThemeHasAudienceNamesAndNoFlatBlack() {
@@ -76,7 +76,7 @@ class HomeThemesTest {
         val r = HomeConfig.parseReady(String(list), "99.0.0")
         assertEquals(j.length(), r.size)
         assertEquals(listOf("tile:dev.tvremote.setup/sleep"), r.first { it.id == "bed" }.live)
-        assertEquals("forest", r.first { it.id == "sports" }.look)
+        assertEquals("candy", r.first { it.id == "kids" }.look)
     }
 
     @Test fun aThemesLiveWidgetsGoFirstBesideTheOwnAndAMissingProviderIsSkipped() {
