@@ -10,6 +10,7 @@ import dev.tvremote.core.ontv.Setup
 import dev.tvremote.core.ontv.SetupNeed
 import dev.tvremote.core.ontv.SetupUpdate
 import dev.tvremote.core.ontv.Welcome
+import dev.tvremote.core.ontv.YoutubeLinks
 import dev.tvremote.core.web.Cancel
 import dev.tvremote.core.web.HttpServer
 import dev.tvremote.update.Release
@@ -34,6 +35,7 @@ internal class SetupApi(core: ManageCore, private val copy: TvCopy) : ManagePart
                 return if (b64.isEmpty()) HttpServer.Response.error(404, "no picture") else HttpServer.Response.of("image/jpeg", B64.decode(b64))
             }
             "tvset" -> if (!post) return tvsetRead()
+            "ytlinks" -> if (!post) return HttpServer.Response.json(YoutubeLinks.read { sh(it) }.json())
             "setup/version" -> return HttpServer.Response.json(setupVersion())
             "setup/need" -> { SetupNeed.check(link.get(), r.q("f")); return HttpServer.Response.json(JSONObject().put("ok", true)) }
             "setup/restore" -> if (!post) return HttpServer.Response.json(JSONObject().put("has", Setup(link.get(), dir, r.lang) { }.optimized()))   // whether the card offers the script
@@ -60,6 +62,7 @@ internal class SetupApi(core: ManageCore, private val copy: TvCopy) : ManagePart
             "tvset" -> { val d = r.json(); val k = d.optString("key"); val v = d.optString("value")
                 if (k == "home") homeSet(v, r.lang) else text(TvShell.tvset(k, v), 60000) }
             "rules" -> HttpServer.Response.json(rules(r.json()))
+            "ytlinks" -> HttpServer.Response.json(YoutubeLinks.choose({ sh(it) }, r.json().optString("pkg")).json())
             "telegram" -> HttpServer.Response.json(telegram(r))
             "support/tv" -> HttpServer.Response.json(supportTv(r.json().optString("act"), r.json()))
             "welcome" -> HttpServer.Response.json(Welcome.call({ sh(it) }, r.json()))

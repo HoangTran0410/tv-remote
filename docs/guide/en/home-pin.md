@@ -10,3 +10,5 @@ Paste a web or YouTube link, or an app's deep link (`app://…`): see which app 
 - In YouTube, Share → TV Remote asks Pin or Open.
 - Remote → Open on the TV → Open a link: any link asks Pin or Try too.
 - A TV with a modded YouTube (SmartTube, TizenTube…) opens the right app.
+
+Which app opens YouTube links from other apps: **Setup** tab, **📺 TV** card, **YouTube links open with** (shown when the TV has two or more YouTube apps). Needs ADB; pick **TV default** to undo.

@@ -451,8 +451,22 @@ object MicVoice {
         val has = yt != null
         val i = if (yt != null) Intent(Intent.ACTION_VIEW, android.net.Uri.parse(dev.tvremote.core.adb.TvShell.youtube(text))).setPackage(yt)
             else Intent("android.search.action.GLOBAL_SEARCH").putExtra(android.app.SearchManager.QUERY, text)
-        return try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); if (has) T("remote.searching_youtube", "q" to text) else T("talk.ask", "sentence" to text) } catch (e: Exception) { null }
+        val again = yt?.let { resend(it, dev.tvremote.core.adb.TvShell.youtube(text)) }
+        return try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); send(again); if (has) T("remote.searching_youtube", "q" to text) else T("talk.ask", "sentence" to text) } catch (e: Exception) { null }
     }
+
+    /**
+     * What to run once [url] has started [pkg] ([dev.tvremote.core.adb.TvShell.searchAgain]), null: nothing. Asked before the start,
+     * as a running app takes the words the first time; the wait is one `pidof`. No ADB: nothing (no way to know what is in front).
+     */
+    private fun resend(pkg: String, url: String): String? {
+        val again = dev.tvremote.core.adb.TvShell.searchAgain(pkg, url) ?: return null
+        var off = false
+        val t = Thread { off = RemoteService.shell("pidof $pkg")?.isBlank() == true }   // a thread: search() runs on the main one
+        t.start(); t.join(1500)
+        return again.takeIf { !t.isAlive && off }
+    }
+    private fun send(again: String?) { if (again != null) Thread { RemoteService.shell(again) }.start() }
 
     /** The app that opens YouTube's links and not every link (the same test as [dev.tvremote.core.adb.TvShell.search]), null: none. */
     private fun youtubeApp(c: Context): String? {
@@ -494,7 +508,8 @@ object MicVoice {
             // not there or off (an FPT box's Google YouTube): the app taking this link and not every link (TvShell.NOT_YOUTUBE), as TvShell.searchIn
             val any = try { pm.queryIntentActivities(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(dev.tvremote.core.adb.TvShell.NOT_YOUTUBE)).addCategory(Intent.CATEGORY_BROWSABLE), 0).map { it.activityInfo.packageName }.toSet() } catch (e: Exception) { emptySet() }
             val own = if (installed) cmd.pkg else try { pm.queryIntentActivities(view, 0).map { it.activityInfo.packageName }.firstOrNull { it !in any } } catch (e: Exception) { null }
-            if (go(if (own != null) view.setPackage(own) else view)) return null
+            val again = own?.let { resend(it, cmd.url!!) }
+            if (go(if (own != null) view.setPackage(own) else view)) { send(again); return null }
         }
         val search = Intent(Intent.ACTION_SEARCH).setPackage(cmd.pkg).putExtra(android.app.SearchManager.QUERY, cmd.query)
         if (installed && pm.queryIntentActivities(search, 0).isNotEmpty() && go(search)) return null

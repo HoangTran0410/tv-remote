@@ -5,9 +5,9 @@ Read [README.md](README.md) first: change the row a fault belongs to, and this f
 **Code:** `app/tvsetup/src/main/kotlin/dev/tvremote/setup/MicActivity.kt`, `app/tvsetup/src/main/kotlin/dev/tvremote/setup/MicVoice.kt`,
 `app/tvsetup/src/main/kotlin/dev/tvremote/setup/VoiceActivity.kt`, `app/tvsetup/src/main/kotlin/dev/tvremote/setup/home/HomeControl.kt`,
 `app/tvhome/src/main/kotlin/dev/tvremote/home/ui/ControlCenter.kt`, `app/shared/src/main/kotlin/dev/tvremote/core/ontv/VoiceAddon.kt`,
-`app/shared/web/js/tvset.js`, `app/tvvoice/src/main/kotlin/dev/tvremote/setup/voice/VoiceService.kt`, `app/tvvoice/src/protocol/kotlin/dev/tvremote/setup/voice/VoiceProtocol.kt`.
+`app/shared/web/js/tvset.js`, `app/shared/src/main/kotlin/dev/tvremote/core/ontv/YoutubeLinks.kt`, `app/tvvoice/src/main/kotlin/dev/tvremote/setup/voice/VoiceService.kt`, `app/tvvoice/src/protocol/kotlin/dev/tvremote/setup/voice/VoiceProtocol.kt`.
 
-**Tests:** `app/tvsetup/src/test/kotlin/dev/tvremote/setup/MicVoiceTest.kt`, `app/tvsetup/src/test/kotlin/dev/tvremote/setup/home/HomeControlTest.kt`, `app/tvvoice/src/test/kotlin/dev/tvremote/setup/voice/VoiceProtocolTest.kt`; the numbers: `dev/test/voice_wer.py`.
+**Tests:** `app/shared/src/test/kotlin/dev/tvremote/core/CobaltSearchTest.kt`, `app/shared/src/test/kotlin/dev/tvremote/core/ontv/YoutubeLinksTest.kt`, `app/tvsetup/src/test/kotlin/dev/tvremote/setup/MicVoiceTest.kt`, `app/tvsetup/src/test/kotlin/dev/tvremote/setup/home/HomeControlTest.kt`, `app/tvvoice/src/test/kotlin/dev/tvremote/setup/voice/VoiceProtocolTest.kt`; the numbers: `dev/test/voice_wer.py`.
 
 Turning Google's own listener off or back on (`MicVoice`) acts on the user in front (`TvUser`, Google TV profiles; dev/decisions/tv-setup.md "Profiles").
 
@@ -124,7 +124,7 @@ TV Setup's More TV apps row also shows TV Setup Voice (not in `Bundle.apps`, whi
 | Case | What happens |
 |---|---|
 | nothing picked (rules `voice_search`, `voice_youtube` empty) | as before: "tìm X" is null (the TV's own search), "YouTube" is the YouTube app |
-| `voice_search` = an installed app | a bare "tìm / search / find X" (`search.verbs` in the signed list) is a search in that app: SmartTube takes the youtube.com/results?search_query= link; TizenTube has no search link, so it is only opened (the page says so); a channel name still wins ("tìm vtv3") |
+| `voice_search` = an installed app | a bare "tìm / search / find X" (`search.verbs` in the signed list) is a search in that app: SmartTube, TizenTube and YouTube take the youtube.com/results?search_query= link (a Cobalt app: the table below); a channel name still wins ("tìm vtv3") |
 | `voice_search` / `voice_youtube` names an app no longer installed | ignored: today's behaviour |
 | `voice_youtube` = SmartTube / TizenTube | "mở / tắt youtube" and "X trên youtube" use that app (alias `tube: main`); "mở smarttube" still opens SmartTube |
 | a scene has `say` phrases | matched first, accents and case folded, before the built-in commands; exact phrase only; `Scenes.clean` keeps at most 5 (`MAX_SAY`) |
@@ -132,6 +132,32 @@ TV Setup's More TV apps row also shows TV Setup Voice (not in `Bundle.apps`, whi
 | an older TV Setup | no `voice_tubes` in the state: the page shows no picker |
 
 Cases: `app/shared/tests/voice_picks_cases.json` (page and phone). Clients read the picks from `/api/rules` (`loadVoicePrefs` in `auto.js`, `warmAppNames` on the phone).
+
+## A search link that has to start a Cobalt app (`TvShell.COBALT`: TizenTube, `dev.cobalt.youtube`, Google's YouTube for TV)
+
+Started by the link, such an app opens the search page with the words lost; once it runs, the same link works (seen on a TX3 box, TizenTube 2.0.3).
+
+| # | Case | What happens |
+|---|---|---|
+| S1 | the app is not running (`pidof`) and the link goes through the shell (`TvShell.search`, `TvShell.searchIn`: page, computer and phone app) | the link is sent, the command answers at once; 5 s later, apart from it, the link once more (`TvShell.again`) |
+| S2 | S1, but after 5 s another app is in front (Home pressed) | nothing is sent |
+| S3 | the app already runs, or it is SmartTube, or the link is not a YouTube search | sent once |
+| S4 | the TV's mic button (`MicVoice`, started as an activity), TV Setup has ADB | as S1 (`TvShell.searchAgain`) |
+| S5 | no ADB (mic button on such a TV, or the remote-protocol link of the phone / computer app) | sent once: nothing can tell what runs or what is in front |
+
+## "YouTube links open with" (the whole TV; page: Setup tab → TV card, `/api/ytlinks`, `YoutubeLinks`; needs ADB)
+
+Not voice's choice (`voice_youtube`) nor TV Home's pins (`LinkApps.choose`): links opened by any other app. Read when the card loads, one command.
+
+| Case | What happens |
+|---|---|
+| fewer than two YouTube apps (browsers, Downloader, stubs left out, `Home.youtubeApps`) | no row |
+| Android 11 and older | `pm set-app-link`: the chosen one `always`, the others `undefined` |
+| Android 12 and newer | the chosen one: link opening allowed + its links selected; the other YouTube apps: link opening off (a verified app beats the person's choice) |
+| "TV default" | every listed app: `undefined`, or allowed and nothing selected |
+| after a choice | `resolve-activity` is read back: the chip and the message say what the TV really does, also when it did not change |
+| Google TV profile in front | written for the user in front (`TvUser.ID`), the one the read-back follows |
+| "Remove everything" (`RemoveAll`) | back to the default, only when a choice was made here (`/data/local/tmp/tvr-ytlinks`); Optimize TV's Undo does not touch it |
 
 ## Checking it
 

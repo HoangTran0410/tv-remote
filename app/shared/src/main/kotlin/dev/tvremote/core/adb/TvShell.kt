@@ -1,4 +1,5 @@
 package dev.tvremote.core.adb
+import dev.tvremote.core.ontv.Foreground
 /**
  * Shell recipes run on the TV for the Apps tab (clean, back up, restore, log) and the TV card (restart, DNS, quick settings).
  * app/shared/tests/tvshell_cases.json holds what each must give (TvShellTest); all three remotes run these, so they change
@@ -26,7 +27,8 @@ object TvShell {
             "u=\$(\$q " + Adb.q(youtube("x")) + " 2>/dev/null | grep /); b=\$(\$q " + Adb.q(NOT_YOUTUBE) + " 2>/dev/null | grep /); y=; " +
             "for a in \$u; do case \"\$b\" in *\"\$a\"*) ;; *) y=\${a%%/*}; break;; esac; done; " +
             "[ -z \"\$u\" ] && pm list packages -e 2>/dev/null | grep -qx package:$YOUTUBE && y=$YOUTUBE; " +   // Android 5-6: no query-activities
-            "if [ -n \"\$y\" ]; then am start -a android.intent.action.VIEW -d " + Adb.q(youtube(s)) + " -p \$y 2>&1 | grep -q Error || echo yt; " +
+            "if [ -n \"\$y\" ]; then " + cold("\$y") + "if am start -a android.intent.action.VIEW -d " + Adb.q(youtube(s)) + " -p \$y 2>&1 | grep -q Error; then c=; else echo yt; fi; " +
+            again(youtube(s)) +
             "else am start -a android.search.action.GLOBAL_SEARCH --es query " + Adb.q(s) + " 2>&1 | grep -q Error || echo gs; fi"
     }
     /**
@@ -45,10 +47,30 @@ object TvShell {
         val pick = if (url == null) "" else "g=\$(cmd package query-activities --brief -a android.intent.action.VIEW -d '$NOT_YOUTUBE' 2>/dev/null); " +
             "for a in \$(cmd package query-activities --brief -a android.intent.action.VIEW -d " + Adb.q(url) + " 2>/dev/null | grep /); do " +
             "case \"\$g\" in *\"\$a\"*) ;; *) t=\"-p \${a%%/*}\"; break;; esac; done; "
-        return "p=$p; r=none; t=; if pm list packages -e \$p 2>/dev/null | grep -qx \"package:\$p\"; then t=\"-p \$p\"; else $pick fi; " +
+        val words = url != null && SEARCH_LINK in url                // a search in a Cobalt app may need the link twice
+        return "p=$p; r=none; t=; c=; if pm list packages -e \$p 2>/dev/null | grep -qx \"package:\$p\"; then t=\"-p \$p\"; else $pick fi; " +
+            (if (words) "k=\${t#-p }; " + cold("\$k") else "") +
             (if (url != null) "am start -a android.intent.action.VIEW -d " + Adb.q(url) + " \$t 2>&1 | grep -q Error || r=url; " else "") +
+            (if (words) "[ \$r = url ] || c=; " + again(url!!) else "") +
             "if [ \$r = none ] && cmd package query-activities --brief -a android.intent.action.SEARCH 2>/dev/null | grep -q \"^ *\$p/\"; then " +
             "am start -a android.intent.action.SEARCH -p \$p --es query " + Adb.q(s) + " 2>&1 | grep -q Error || r=search; fi; echo \$r"
+    }
+    /**
+     * Shell, before a search link is sent: `c` = the package when [app] (a shell word) is one of [COBALT] and not running, else empty.
+     * Cobalt apps (YouTube written for TVs) started by the link open the search page with the words lost; once running, the same
+     * link works (seen on a TX3 box, TizenTube 2.0.3).
+     */
+    private fun cold(app: String) = "c=; case \"$app\" in " + COBALT.joinToString("|") + ") pidof $app >/dev/null 2>&1 || c=$app;; esac; "
+    /** Shell, after it: 5 s later and apart from this command (nobody waits), the link once more, only while that app is still in front. */
+    private fun again(url: String) = "if [ -n \"\$c\" ]; then (trap '' HUP PIPE; sleep 5; " + Foreground.CMD + " | grep -q \" \$c/\" && " +
+        "am start -a android.intent.action.VIEW -d " + Adb.q(url) + " -p \$c) </dev/null >/dev/null 2>&1 & fi; "
+    /**
+     * For a link started without the shell (TV Setup's voice screen): what to run right after [url] started [pkg] when `pidof` found
+     * it not running before. Null: this app or link needs no second send.
+     */
+    fun searchAgain(pkg: String, url: String): String? {
+        pkg(pkg)
+        return if (pkg in COBALT && SEARCH_LINK in url) "c=$pkg; " + again(url) else null
     }
     /** The only intent actions a voice command starts: a Settings screen, or Google's pairing screen (the list's "settings"; sign_voice.py checks the same). */
     private val SETTING_ACTION = Regex("^(?:android\\.settings\\.[A-Z_]+|com\\.google\\.android\\.intent\\.action\\.CONNECT_INPUT)$")
@@ -69,7 +91,10 @@ object TvShell {
      */
     const val YOUTUBE = "com.google.android.youtube.tv"
     const val NOT_YOUTUBE = "https://example.com/results?search_query=x"
-    fun youtube(q: String) = "https://www.youtube.com/results?search_query=" + java.net.URLEncoder.encode(q.trim(), "UTF-8")
+    private const val SEARCH_LINK = "youtube.com/results?search_query="
+    fun youtube(q: String) = "https://www.$SEARCH_LINK" + java.net.URLEncoder.encode(q.trim(), "UTF-8")
+    /** YouTube apps built on Cobalt: TizenTube, its repack on FPT boxes, Google's YouTube for TV. SmartTube is not one. */
+    val COBALT = listOf("io.gh.reisxd.tizentube.cobalt", "dev.cobalt.youtube", YOUTUBE)
 
     const val CLEAN = "a=\$(stat -f -c '%a %S' /data); pm trim-caches 999G >/dev/null 2>&1; sleep 2; echo \$a \$(stat -f -c '%a %S' /data)"
 

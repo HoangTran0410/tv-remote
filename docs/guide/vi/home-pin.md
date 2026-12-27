@@ -10,3 +10,5 @@ Dán link web, YouTube hoặc deeplink của app (`app://…`): xem TV mở bằ
 - Trong YouTube, bấm Chia sẻ → TV Remote để chọn Ghim hay Mở.
 - Remote → Mở trên TV → Mở link: link nào cũng hỏi Ghim hay Thử.
 - TV dùng bản YouTube chỉnh sửa (SmartTube, TizenTube…) vẫn mở đúng app.
+
+Link YouTube từ app khác mở bằng app nào: tab **Thiết lập**, thẻ **📺 TV**, dòng **Link YouTube mở bằng** (hiện khi TV có từ hai app YouTube). Cần ADB; chọn **Theo TV** để trả lại.

@@ -283,6 +283,21 @@
   root.SET_GROUPS = SET_GROUPS; root.settingInfo = settingInfo; root.settingEdit = settingEdit; root.settingWord = settingWord;
 
   root.capsRead = capsRead; root.sizeName = sizeName; root.appInfoRead = appInfoRead; root.permName = permName; root.bootRead = bootRead; root.settingsRead = settingsRead;
-  root.cleanFreed = cleanFreed; root.logNext = logNext; root.logLevel = logLevel; root.readTvset = readTvset; root.densityChoices = densityChoices;
-  if (typeof module !== 'undefined') module.exports = { cleanFreed, logNext, logLevel, readTvset, densityChoices, capsRead, sizeName, appInfoRead, permName, bootRead, settingsRead, settingInfo, SET_GROUPS, settingEdit };
+  // "YouTube links open with" (/api/ytlinks: {apps, now}; now "" = the TV asks each time). Shown with two YouTube apps or more.
+  // on: the chip that is lit, "" the TV's own way, null neither (a browser or another app takes the links: note says which).
+  function ytLinksView(d) {
+    const apps = (d && d.apps) || [];
+    if (apps.length < 2) return null;
+    const on = apps.includes(d.now) ? d.now : d.now ? null : '';
+    return { apps, on, note: on === '' ? { id: 'tvset.yt_asks' } : on === null ? { id: 'tvset.yt_other', pkg: d.now } : null };
+  }
+  // What to say after [pick] ("" = the TV's own way), from what the TV does now: never "done" when it does something else
+  function ytLinksSaid(pick, d) {
+    if (!pick) return { id: 'tvset.yt_reset' };
+    if (d.now === pick) return { id: 'tvset.yt_set', pkg: pick };
+    return d.now ? { id: 'tvset.yt_still', pkg: d.now } : { id: 'tvset.yt_still_asks' };
+  }
+
+  root.ytLinksView = ytLinksView; root.ytLinksSaid = ytLinksSaid; root.cleanFreed = cleanFreed; root.logNext = logNext; root.logLevel = logLevel; root.readTvset = readTvset; root.densityChoices = densityChoices;
+  if (typeof module !== 'undefined') module.exports = { ytLinksView, ytLinksSaid, cleanFreed, logNext, logLevel, readTvset, densityChoices, capsRead, sizeName, appInfoRead, permName, bootRead, settingsRead, settingInfo, SET_GROUPS, settingEdit };
 })(typeof window !== 'undefined' ? window : globalThis);

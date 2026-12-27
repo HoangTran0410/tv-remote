@@ -57,6 +57,7 @@ class RemoveAll(private val sh: (String) -> String, private val lang: String, pr
         }
         for (a in EXTRAS) if (a.pkg in have && a.pkg !in keep) remove(a.pkg, a.name)
         if (dns) { sh(TvShell.tvset("dns", "")); log(t("removeall.dns_back")) }
+        YoutubeLinks.undo(sh)                                         // "YouTube links open with", before its mark goes with the files
         sh(FILES)
         sh("am start -a android.intent.action.MAIN -c android.intent.category.HOME")
         for (p in have.filter { it.startsWith("$SETUP.") }) remove(p, p)   // the keys and voice add-ons: no use without TV Setup

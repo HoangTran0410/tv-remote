@@ -6,6 +6,8 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Voice search in TizenTube searches for your words; it only opened the app before. A TizenTube or YouTube that was not running yet gets the search a second time after 5 seconds, so the words are not lost.
+- Setup tab, TV card: "YouTube links open with" picks which YouTube app links from any app on the TV go to (needs ADB; shown with two or more YouTube apps).
 - Android 7.0 and older: updates, apps, themes and voice packs download again. These TVs do not know the certificate GitHub and our site use now ("Trust anchor for certification path not found"). A TV that has this problem needs one update by hand (from the Phone or Computer app); after that it updates by itself.
 - TV Home: a new Layout setting for the apps: a full-width grid, a block on the left or on the right, one row that scrolls sideways, or a big clock in the middle. Ready-made themes now use different layouts.
 - TV Home themes: seven new painted ones (Tet, Ha Long Bay, Lacquer, Rice terraces, Lantern river, Sand dunes, Northern lights). Nine weaker ones left the list; a TV using one of them keeps its look.

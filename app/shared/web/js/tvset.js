@@ -41,6 +41,7 @@ let tvsetBusy = false;
 
 async function loadTvset() {
   if (ADB.state !== 'ready' || tvsetBusy) return;
+  loadYtLinks();
   const gen = tvGen, r = await api('/api/tvset', null, true);
   if (r) drawTvset(readTvset(r.text));
   else if (gen === tvGen && $('#tvset > .muted')) failed($('#tvset'), loadTvset);   // still "Reading TV settings...": say so, with Try again
@@ -106,7 +107,45 @@ function drawTvset(t) {
   // the remote's Màn hình TV menu (remote.json "screen") again here, where Manage is used without the remote
   rows.push(el('div', { className: 'setrow' }, el('b', { textContent: T('tvset.screen_title') }),
     UI.actions(UI.btn(T('rkey.screen_off'), () => screenOff()), UI.btn(T('rkey.dim'), () => dimOpen()), UI.btn(T('rkey.vbox'), () => videoOpen()))));
-  $('#tvset').replaceChildren(...rows);
+  $('#tvset').replaceChildren(...rows, ytBox);
+}
+
+// "YouTube links open with" (YoutubeLinks.kt): which app a youtube.com link from any app on the TV goes to. Its own read, asked when
+// this card loads and kept 30 s; the row stays out of sight with fewer than two YouTube apps.
+const ytBox = el('div', { className: 'setrow', hidden: true });
+let ytAt = 0, ytGen = 0;
+onTvChange(() => { ytGen++; ytAt = 0; ytBox.hidden = true; ytBox.replaceChildren(); });
+async function loadYtLinks() {
+  if (Date.now() - ytAt < 30000) return;
+  const gen = ytGen; ytAt = Date.now();
+  const d = await api('/api/ytlinks', null, true);
+  if (gen !== ytGen) return;
+  if (d) drawYtLinks(d); else ytAt = 0;
+}
+function drawYtLinks(d) {
+  const v = ytLinksView(d);
+  ytBox.hidden = !v;
+  if (!v) return ytBox.replaceChildren();
+  const named = (pkg, set) => { set(appName(pkg)); onMeta(pkg, (m) => { if (m.label) set(m.label); }); };
+  const chips = ['', ...v.apps].map((pkg) => {
+    const b = el('button', { className: v.on === pkg ? 'on' : '', textContent: pkg ? '' : T('tvset.yt_default'), onclick: () => pickYtLinks(pkg) });
+    if (pkg) named(pkg, (name) => { b.textContent = name; });
+    return b;
+  });
+  const note = v.note ? el('p', { className: 'muted' }) : null;
+  if (note) { if (v.note.pkg) named(v.note.pkg, (name) => { note.textContent = T(v.note.id, { name }); }); else note.textContent = T(v.note.id); }
+  ytBox.replaceChildren(el('b', { textContent: T('tvset.yt_title') }), el('div', { className: 'places' }, ...chips), ...(note ? [note] : []));
+}
+async function pickYtLinks(pkg) {
+  const gen = ytGen, busy = (on) => ytBox.querySelectorAll('button').forEach((b) => { b.disabled = on; });
+  busy(true);
+  const d = await api('/api/ytlinks', { pkg });
+  if (gen !== ytGen) return;
+  busy(false);
+  if (!d) return;
+  const said = ytLinksSaid(pkg, d);
+  toast(T(said.id, said.pkg ? { name: appName(said.pkg) } : undefined));
+  ytAt = Date.now(); drawYtLinks(d);
 }
 
 async function askWait(now) {
@@ -234,7 +273,6 @@ async function loadHold(now) {
   const voicePick = tubes.length ? [UI.group(T('voice.title'),
     el('p', { className: 'note', textContent: T('voice.search') }),
     UI.chips([{ label: T('voice.search_tv'), on: !pickedSearch, fn: () => pickVoice('voice_search', '') }, ...tubes.map((t) => ({ label: t.name, on: t === pickedSearch, fn: () => pickVoice('voice_search', t.pkg) }))]),
-    ...(pickedSearch && !pickedSearch.query ? [UI.note(T('voice.open_only'))] : []),
     ...(mainTube && others.length ? [el('p', { className: 'note', textContent: T('voice.youtube') }),
       UI.chips([mainTube, ...others].map((t) => ({ label: t.name, on: t.pkg === r.voice_youtube || (t === mainTube && !tubes.some((x) => x.pkg === r.voice_youtube)), fn: () => pickVoice('voice_youtube', t === mainTube ? '' : t.pkg) })))] : []),
     UI.note(T('voice.note')))] : [];

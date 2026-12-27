@@ -281,9 +281,12 @@ object Home {
     internal fun queryPackages(out: String): List<String> =
         out.lines().map { it.trim() }.filter { Regex("^[A-Za-z][\\w.]*/\\S+$").matches(it) }.map { it.substringBefore('/') }.distinct()
 
+    /** The YouTube apps among those that take a YouTube link ([yt]): no stub, browser or downloader ([web]: who takes any page). */
+    internal fun youtubeApps(yt: List<String>, web: List<String>): List<String> = yt.filter { it !in web && !NOT_YT.containsMatchIn(it) }
+
     /** The app that opens [yt] links: [prefer] if the TV has it, stock YouTube for TV, else the first other app that is no stub, browser or downloader. */
     internal fun youtubeApp(yt: List<String>, web: List<String>, prefer: String? = null): String? {
-        val apps = yt.filter { it !in web && !NOT_YT.containsMatchIn(it) }
+        val apps = youtubeApps(yt, web)
         return apps.firstOrNull { it == prefer } ?: apps.firstOrNull { it == YT_TV } ?: apps.firstOrNull()
     }
 

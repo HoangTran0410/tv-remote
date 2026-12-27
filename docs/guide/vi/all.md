@@ -302,7 +302,7 @@ Clipboard là chỗ TV giữ chữ vừa sao chép. Dùng để xem chữ trên 
 | tắt TV · bật TV | Nguồn. |
 | hẹn giờ tắt 30 phút · hủy hẹn giờ | Hẹn giờ tắt. |
 | mở kênh VTV1 · kênh tiếp | Mở kênh trên [TV Channels](#channels). |
-| tìm sơn tùng · YouTube | Mở và tìm trong app chọn ở Thiết lập → Nút remote → Lệnh giọng nói (SmartTube, YouTube; TizenTube chỉ mở). Cũng chọn app nào là “YouTube”. Mặc định như cũ. |
+| tìm sơn tùng · YouTube | Mở và tìm trong app chọn ở Thiết lập → Nút remote → Lệnh giọng nói (YouTube, SmartTube, TizenTube). Cũng chọn app nào là “YouTube”. Mặc định như cũ. |
 | tên một cảnh | Chạy cảnh đó. |
 
 > 💡 Câu nào lạ thì chuyển cho Trợ lý hoặc tìm trên YouTube.
@@ -665,6 +665,8 @@ Dán link web, YouTube hoặc deeplink của app (`app://…`): xem TV mở bằ
 - Trong YouTube, bấm Chia sẻ → TV Remote để chọn Ghim hay Mở.
 - Remote → Mở trên TV → Mở link: link nào cũng hỏi Ghim hay Thử.
 - TV dùng bản YouTube chỉnh sửa (SmartTube, TizenTube…) vẫn mở đúng app.
+
+Link YouTube từ app khác mở bằng app nào: tab **Thiết lập**, thẻ **📺 TV**, dòng **Link YouTube mở bằng** (hiện khi TV có từ hai app YouTube). Cần ADB; chọn **Theo TV** để trả lại.
 
 ## Chủ đề TV Home
 
