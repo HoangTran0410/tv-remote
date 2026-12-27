@@ -4,7 +4,9 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.65.0 - 2026-12-27
+
+Web 0.65.0 · Phone app 0.62.0 · TV app 0.63.0 · TV Home 0.40.0 · TV Channels 0.30.0 · TV Games 0.30.0 · TV Apps 0.14.0
 
 - Xiaomi and TCL TVs: TV Home and TV Setup now also ask for permission to start by themselves, so the TV is less likely to hold them back (it does nothing on TVs without this permission; not tried on a Xiaomi yet). When ADB does not answer on a Xiaomi, TV Setup says that some models turn ADB off each time they power on.
 - Voice search in TizenTube searches for your words; it only opened the app before. A TizenTube or YouTube that was not running yet gets the search a second time after 5 seconds, so the words are not lost.
