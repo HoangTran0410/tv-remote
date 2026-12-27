@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Xiaomi and TCL TVs: TV Home and TV Setup now also ask for permission to start by themselves, so the TV is less likely to hold them back (it does nothing on TVs without this permission; not tried on a Xiaomi yet). When ADB does not answer on a Xiaomi, TV Setup says that some models turn ADB off each time they power on.
 - Voice search in TizenTube searches for your words; it only opened the app before. A TizenTube or YouTube that was not running yet gets the search a second time after 5 seconds, so the words are not lost.
 - Setup tab, TV card: "YouTube links open with" picks which YouTube app links from any app on the TV go to (needs ADB; shown with two or more YouTube apps).
 - Android 7.0 and older: updates, apps, themes and voice packs download again. These TVs do not know the certificate GitHub and our site use now ("Trust anchor for certification path not found"). A TV that has this problem needs one update by hand (from the Phone or Computer app); after that it updates by itself.

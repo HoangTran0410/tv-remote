@@ -2650,7 +2650,7 @@
   "tv_main.shield_adb": "SHIELD : dans Options pour les développeurs, activez « Débogage réseau », puis choisissez Reconnecter.",
   "setup.shield_title": "NVIDIA SHIELD",
   "setup.shield_steps": "1. Ouvrez Options pour les développeurs (la méthode habituelle, ci-dessous).\n2. Activez « Débogage USB » et « Débogage réseau ».",
-  "tv_main.xiaomi_adb": "TV Xiaomi (version Chine) : Paramètres → Compte et sécurité → Débogage ADB (ADB调试) → Activé, puis revenez ici et choisissez Reconnecter.",
+  "tv_main.xiaomi_adb": "TV Xiaomi (version Chine) : Paramètres → Compte et sécurité → Débogage ADB (ADB调试) → Activé, puis revenez ici et choisissez Reconnecter. Certaines désactivent ADB à chaque démarrage : réactivez-le de la même façon.",
   "tv_main.fire_adb_blocked": "Fire TV n'autorise plus les applications du téléviseur à utiliser son propre ADB (bloqué par Amazon en 2024).",
   "tv_main.adb_not_answering": "L'ADB du téléviseur ne répond pas. Désactivez puis réactivez le débogage USB ou sans fil, ou redémarrez le téléviseur.",
   "tv_main.adb_stopped_asking": "La question ne s'affiche plus sur le téléviseur. Ouvrez TV Setup ou appuyez sur un bouton de la page télécommande pour la reposer.",

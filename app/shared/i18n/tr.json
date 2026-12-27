@@ -2662,7 +2662,7 @@
  "tv_main.shield_adb": "SHIELD: Geliştirici seçeneklerinde “Ağ hata ayıklama”yı aç, sonra Yeniden bağlan’ı seç.",
  "setup.shield_title": "NVIDIA SHIELD",
  "setup.shield_steps": "1. Geliştirici seçenekleri’ni aç (aşağıdaki yaygın yol).\n2. “USB ile hata ayıklama”yı ve “Ağ hata ayıklama”yı aç.",
- "tv_main.xiaomi_adb": "Xiaomi TV (Çin sürümü): Ayarlar → Hesap ve Güvenlik → ADB ile hata ayıklama (ADB调试) → Aç, sonra buraya dön ve Yeniden bağlan’ı seç.",
+ "tv_main.xiaomi_adb": "Xiaomi TV (Çin sürümü): Ayarlar → Hesap ve Güvenlik → ADB ile hata ayıklama (ADB调试) → Aç, sonra buraya dön ve Yeniden bağlan’ı seç. Bazıları her açılışta ADB’yi kapatır: aynı yoldan yeniden açın.",
  "tv_main.fire_adb_blocked": "Fire TV, TV’deki uygulamaların kendi ADB’sini kullanmasına izin vermez (Amazon 2024’te engelledi).",
  "tv_main.adb_not_answering": "TV’nin ADB’si cevap vermiyor. USB ya da Kablosuz hata ayıklamayı kapatıp aç ya da TV’yi yeniden başlat.",
  "tv_main.adb_stopped_asking": "TV’de sorma durdu. Yeniden sormak için TV Setup’ı aç ya da kumanda sayfasında bir düğmeye bas.",

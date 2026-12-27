@@ -61,7 +61,8 @@ class RescueTest {
     @Test fun keepAliveSilencesWhatOldAndroidLacks() {
         val k = RulesClient.KEEP_ALIVE
         assertTrue(k.contains("dev.tvremote.setup") && k.contains("dev.tvremote.home"))
-        for (c in listOf("deviceidle whitelist", "set-standby-bucket", "RUN_ANY_IN_BACKGROUND")) assertTrue(c, k.substringAfter(c).substringBefore(";").contains("2>/dev/null") || k.substringAfter(c).substringBefore(";").contains("2>&1"))
+        for (c in listOf("deviceidle whitelist", "set-standby-bucket", "appops set")) assertTrue(c, k.substringAfter(c).substringBefore(";").contains("2>/dev/null") || k.substringAfter(c).substringBefore(";").contains("2>&1"))
+        assertTrue(k, Regex("for o in [A-Z_ ]*\\bAUTO_START APP_AUTO_START;").containsMatchIn(k))   // TV Home and TV Setup may start by themselves (TCL, Xiaomi)
         assertTrue(RulesClient.START.startsWith(k))
     }
 }

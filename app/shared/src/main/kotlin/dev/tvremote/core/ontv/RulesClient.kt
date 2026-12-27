@@ -15,10 +15,12 @@ object RulesClient {
      * What Tailscale.keepAlive does, for TV Setup and TV Home (when installed): Doze, standby buckets and "background restricted" are
      * how a low-RAM TV lets go of them. Each command is on its own line of defence (`2>/dev/null`): Android 8 / 9 lack `cmd appops` /
      * `set-standby-bucket` and must not break what follows. Repeating it changes nothing.
+     * AUTO_START / APP_AUTO_START: the ops a TCL and (by others' account, untested here) a Xiaomi hold an app back with; a TV
+     * without them prints an error and goes on. The keys add-on has its own (KeysAddon.lifts).
      */
     const val KEEP_ALIVE = "for p in $SETUP dev.tvremote.home; do pm path \$p >/dev/null 2>&1 || continue; " +
         "dumpsys deviceidle whitelist +\$p >/dev/null 2>&1; am set-standby-bucket \$p active >/dev/null 2>&1; " +
-        "cmd appops set \$p RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1; done; "
+        "for o in RUN_ANY_IN_BACKGROUND AUTO_START APP_AUTO_START; do cmd appops set \$p \$o allow >/dev/null 2>&1; done; done; "
 
     /**
      * Starts TV Setup's service from the shell. On Doze's allow list a plain start is let through with no deadline; a foreground

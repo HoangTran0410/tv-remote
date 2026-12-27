@@ -2548,7 +2548,7 @@
  "tv_main.shield_adb": "SHIELD：请在开发者选项里开启“网络调试”，然后选择“重新连接”。",
  "setup.shield_title": "NVIDIA SHIELD",
  "setup.shield_steps": "1. 打开开发者选项（方法见下方通用方法）。\n2. 开启“USB 调试”和“网络调试”。",
- "tv_main.xiaomi_adb": "小米电视（国行版）：设置 → 账号与安全 → ADB调试 → 开启，然后回到这里选择“重新连接”。",
+ "tv_main.xiaomi_adb": "小米电视（国行版）：设置 → 账号与安全 → ADB调试 → 开启，然后回到这里选择“重新连接”。部分机型每次开机都会关闭 ADB，请按同样步骤重新开启。",
  "tv_main.fire_adb_blocked": "Fire TV 不允许电视上的应用使用它自己的 ADB（亚马逊在 2024 年封锁了）。",
  "tv_main.adb_not_answering": "电视的 ADB 没有响应。请把 USB 调试或无线调试关掉再打开，或重启电视。",
  "tv_main.adb_stopped_asking": "电视上已不再询问。打开 TV Setup，或在遥控页面按任意键，即可再次询问。",
