@@ -2398,6 +2398,11 @@
   "n": 1,
   "note": "Android-x86 8.1 PC (QEMU), 1 install: stack is only Runtime.exec(Native) calling itself, no app frame; TV Games never calls exec: a hook on that device, left"
  },
+ "5671cf83bc4c837c6616b3f3|0.63.0": {
+  "at": "2026-12-28T00:37:03+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-AYFR0 sdk 30, stopped, others 2: same kind as MiTV-ASTR0 / MOOR1 (firmware takes the service out); cause of the stop unproven"
+ },
  "56896279f11d1d78d1f16136|0.53.1": {
   "at": "2026-11-19T21:00:47+07:00",
   "n": 1,
