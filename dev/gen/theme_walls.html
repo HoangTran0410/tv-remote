@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- dev/gen/theme_walls.html: paints TV Home's own theme backgrounds (docs/home/wall-<name>.jpg): open it as #<name> (halong, lacquer, terraces, river, sands, aurora) at 1920x1080, screenshot, JPEG 88. -->
+<!-- dev/gen/theme_walls.html: paints TV Home's own theme backgrounds (docs/home/wall-<name>.jpg): open it as #<name> (halong, lacquer, terraces, river, sands, aurora, tet) at 1920x1080, screenshot, JPEG 88. -->
 <meta charset=utf-8><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id=c width=1920 height=1080></canvas><script>
 const W=1920,H=1080,c=document.getElementById('c'),x=c.getContext('2d'),which=location.hash.slice(1);
 let s=7;const R=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296},rr=(a,b)=>a+(b-a)*R();
@@ -154,5 +154,27 @@ function aurora(){
  // one cabin with its light
  x.save();x.translate(1500,wy+2);x.fillStyle='#081521';x.fillRect(-30,-26,60,28);x.beginPath();x.moveTo(-40,-24);x.lineTo(0,-52);x.lineTo(40,-24);x.fill();x.fillStyle='#ffc874';x.fillRect(-16,-19,12,12);x.fillRect(6,-19,12,12);x.fillStyle=rad(0,-12,90,[[0,'rgba(255,190,100,.4)'],[1,'rgba(255,190,100,0)']]);x.fillRect(-90,-102,180,180);x.fillStyle='rgba(255,200,116,.28)';for(let i=0;i<9;i++)x.fillRect(-14+rr(-4,4),10+i*7,30,2);x.restore();
  fill(lin(0,H,[[0,'rgba(3,8,20,.25)'],[.3,'rgba(3,8,20,0)'],[.75,'rgba(3,8,20,0)'],[1,'rgba(3,8,20,.45)']]));grain(5)}
-({halong,lacquer,terraces,river,sands,aurora})[which]();
+function tet(){
+ fill(lin(0,H,[[0,'#8c1a1a'],[.55,'#b32a22'],[1,'#8a1a17']]));
+ fill(rad(560,560,900,[[0,'rgba(255,150,84,.42)'],[.5,'rgba(230,90,50,.2)'],[1,'rgba(230,90,50,0)']]));
+ // lucky clouds, tone on tone: rings of arcs, as on old paper
+ x.save();x.lineWidth=2;for(let r=0;r<16;r++)for(let i=-1;i<18;i++){const cx=i*120+(r%2)*60,cy=H+40-r*62;for(let k=1;k<=4;k++){x.beginPath();x.arc(cx,cy,60-(4-k)*14,Math.PI,2*Math.PI);x.strokeStyle=`rgba(255,196,120,${.085*Math.max(0,1-r/13)})`;x.stroke()}}x.restore();
+ // the full disc behind the branch, a thin gold ring round it
+ const mx=560,my=590,mr=330;x.fillStyle=rad(mx,my,mr,[[0,'#f0a65a'],[.7,'#e78a44'],[1,'#dc7638']]);x.globalAlpha=.55;x.beginPath();x.arc(mx,my,mr,0,7);x.fill();x.globalAlpha=1;
+ x.strokeStyle='rgba(255,214,140,.55)';x.lineWidth=2.5;x.beginPath();x.arc(mx,my,mr+22,0,7);x.stroke();
+ // the branch of mai: old wood from the lower left, thin twigs up and to the right
+ const tips=[];const twig=(X,Y,a,l,w,d)=>{const n=16;let px=X,py=Y;for(let i=1;i<=n;i++){a+=rr(-.13,.13)+(d?-.004:-.012);const q=px+Math.cos(a)*l/n,z=py+Math.sin(a)*l/n,ww=w*(1-.62*i/n);if(q>990||z<255){tips.push([px,py,rr(.6,.9)]);return}x.lineCap='round';x.strokeStyle='#2a0d0a';x.lineWidth=ww+1;x.beginPath();x.moveTo(px,py);x.lineTo(q,z);x.stroke();x.strokeStyle='rgba(150,84,50,.55)';x.lineWidth=ww*.32;x.beginPath();x.moveTo(px-ww*.16,py-ww*.24);x.lineTo(q-ww*.16,z-ww*.24);x.stroke();px=q;py=z;
+   if(d<3&&i>3&&i%(d?4:3)===0){const sd=(i/(d?4:3))%2?1:-1;twig(px,py,a+sd*rr(.5,.95),l*rr(.34,.55),ww*.62,d+1)}
+   if(d>=1&&i%5===0)tips.push([px+rr(-8,8),py+rr(-8,8),rr(.55,1)])}
+  tips.push([px,py,rr(.7,1.05)])};
+ twig(-40,1010,-.62,1010,34,0);
+ const petal=(k,a,c0,c1)=>{x.save();x.rotate(a);x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-26*k,-14*k,-24*k,-46*k,-5*k,-46*k);x.quadraticCurveTo(0,-41*k,5*k,-46*k);x.bezierCurveTo(24*k,-46*k,26*k,-14*k,0,0);const g=x.createRadialGradient(0,0,0,0,0,48*k);g.addColorStop(0,c1);g.addColorStop(1,c0);x.fillStyle=g;x.fill();x.strokeStyle='rgba(190,110,10,.35)';x.lineWidth=1;x.stroke();x.restore()};
+ const flower=(cx,cy,k,a,t)=>{x.save();x.translate(cx,cy);x.rotate(a);x.scale(1,t);x.shadowColor='rgba(70,8,4,.35)';x.shadowBlur=10;x.shadowOffsetY=5;for(let i=0;i<5;i++)petal(k,i*1.2566,'#ffdf62','#f0a51c');x.shadowColor='transparent';for(let i=0;i<14;i++){const b=i*.4488+.2,r=rr(10,18)*k;x.strokeStyle='rgba(170,70,10,.7)';x.lineWidth=1.2;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(b)*r,Math.sin(b)*r);x.stroke();x.fillStyle='#a8400f';x.beginPath();x.arc(Math.cos(b)*r,Math.sin(b)*r,2.1*k,0,7);x.fill()}x.fillStyle='#d9761a';x.beginPath();x.arc(0,0,4.5*k,0,7);x.fill();x.restore()};
+ const bud=(cx,cy,k,a)=>{x.save();x.translate(cx,cy);x.rotate(a);x.fillStyle='#6f8a34';x.beginPath();x.ellipse(0,2*k,6*k,8*k,0,0,7);x.fill();x.fillStyle='#ffd24a';x.beginPath();x.ellipse(0,-7*k,8*k,11*k,0,0,7);x.fill();x.restore()};
+ const put=[];tips.sort(()=>R()-.5).forEach(([X,Y,k])=>{if(X<10||X>1010||Y<230||Y>1060)return;const near=put.some(([a,b])=>Math.hypot(a-X,b-Y)<46);if(near)return;put.push([X,Y]);if(R()<.62)flower(X,Y,k,rr(0,6),rr(.78,1));else bud(X,Y,k,rr(-.8,.8))});
+ // petals carried off to the right, where the apps are: few and faint
+ for(let i=0;i<26;i++){const X=rr(700,1860),y=300+ (X-700)*.34+rr(-200,240);x.save();x.globalAlpha=rr(.25,.75)*(X>1100?.6:1);x.translate(X,y);x.rotate(rr(0,6));x.scale(1,rr(.35,.9));petal(rr(.3,.55),0,'#ffdf62','#f2a92a');x.restore()}
+ fill(lin(0,H,[[0,'rgba(60,6,6,.5)'],[.28,'rgba(60,6,6,0)'],[.75,'rgba(60,6,6,0)'],[1,'rgba(60,6,6,.45)']]));
+ const g=x.createLinearGradient(0,0,W,0);g.addColorStop(.5,'rgba(70,6,6,0)');g.addColorStop(1,'rgba(70,6,6,.45)');fill(g);grain(5)}
+({halong,lacquer,terraces,river,sands,aurora,tet})[which]();
 </script>
