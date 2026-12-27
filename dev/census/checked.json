@@ -2193,6 +2193,11 @@
   "n": 1,
   "note": "AdbReport: ADB not linked on the user's TV (debugging off / refused / not paired), not a code fault"
  },
+ "4f8881fa7111ea124846e073|0.61.0": {
+  "at": "2026-12-27T22:59:28+07:00",
+  "n": 3,
+  "note": "fixed in dc1caad3: install screen cannot open, browser download offered; next phone app release"
+ },
  "4fd6dfb7a5e2bf0670b7f85e|0.59.0": {
   "at": "2026-12-06T11:48:08+07:00",
   "n": 1,
