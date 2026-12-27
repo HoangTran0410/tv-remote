@@ -1841,6 +1841,7 @@
  "updater.allow_body": "只有你允许后，Android 才会安装这个应用的更新。在下一个界面打开「允许来自此来源」，再回来：更新会自动开始。",
  "updater.allow_open": "打开设置",
  "updater.failed_title": "无法安装更新",
+ "updater.no_installer": "这台手机打不开 Android 的安装界面。",
  "updater.failed_body": "仍可用浏览器获取：点「用浏览器下载」，打开下载的文件，点「安装」。",
  "updater.failed_samsung": "三星手机：开启「自动拦截」后，手机会拒绝 Play 商店和 Galaxy Store 以外的应用，下载的文件也一样。请到设置 → 安全和隐私 → 自动拦截中关闭，更新后再打开。",
  "updater.failed_browser": "用浏览器下载",

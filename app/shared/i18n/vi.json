@@ -1846,6 +1846,7 @@
  "updater.allow_body": "Android chỉ cài bản cập nhật từ app này khi bạn cho phép. Ở màn hình tiếp theo, bật \"Cho phép từ nguồn này\" rồi quay lại: bản cập nhật tự bắt đầu.",
  "updater.allow_open": "Mở cài đặt",
  "updater.failed_title": "Không cài được bản mới",
+ "updater.no_installer": "Điện thoại này không mở được màn hình cài đặt ứng dụng của Android.",
  "updater.failed_body": "Bạn vẫn tải được bằng trình duyệt: bấm Tải bằng trình duyệt, mở file vừa tải rồi bấm Cài đặt.",
  "updater.failed_samsung": "Máy Samsung: khi Trình chặn tự động đang bật, máy chặn mọi app ngoài Play Store và Galaxy Store, kể cả file tải về. Tắt nó trong Cài đặt → Bảo mật và quyền riêng tư → Trình chặn tự động, cập nhật xong rồi bật lại.",
  "updater.failed_browser": "Tải bằng trình duyệt",

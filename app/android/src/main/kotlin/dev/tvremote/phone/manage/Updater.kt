@@ -174,6 +174,8 @@ internal fun MainActivity.resumeUpdate() {
     if (Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()) startUpdate(r)
 }
 
+private var dropped = -1                                              // the install session given up because no screen could ask about it
+
 /** Android reports back with the install's progress; true when this intent was that. */
 internal fun MainActivity.installResult(i: Intent): Boolean {
     if (INSTALL_RESULT != i.action) return false
@@ -181,9 +183,17 @@ internal fun MainActivity.installResult(i: Intent): Boolean {
     if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
         @Suppress("DEPRECATION")
         val confirm = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-        if (confirm != null) startActivity(confirm)
+        try { if (confirm != null) startActivity(confirm) }
+        catch (e: Exception) {                                        // no screen to ask on (its installer is off: an Infinix, Android 11, crash 4f8881fa): the browser way
+            dropped = i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
+            try { packageManager.packageInstaller.abandonSession(dropped) } catch (_: Exception) { }
+            updating = false
+            showUpdate()
+            failed(update, T("updater.no_installer"))
+        }
         return true
     }
+    if (status == PackageInstaller.STATUS_FAILURE_ABORTED && dropped != -1 && dropped == i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)) return true   // our own abandon, already told
     if (status == PackageInstaller.STATUS_SUCCESS) return true    // the app is restarted by the install anyway
     updating = false
     showUpdate()

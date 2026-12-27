@@ -1939,6 +1939,7 @@
  "updater.allow_body": "Android, bu uygulamadan gelen güncellemeyi yalnızca sen izin verince kurar. Sonraki ekranda “Bu kaynaktan kuruluma izin ver”i aç, sonra geri dön: güncelleme kendiliğinden başlar.",
  "updater.allow_open": "Ayarları aç",
  "updater.failed_title": "Güncelleme kurulamadı",
+ "updater.no_installer": "Bu telefon Android’in kurulum ekranını açamadı.",
  "updater.failed_body": "Yine tarayıcıdan alabilirsin: tarayıcıda indir’e bas, inen dosyayı aç, Kur’a bas.",
  "updater.failed_samsung": "Samsung: Auto Blocker açıkken telefon Play Store ve Galaxy Store dışındaki uygulamaları, inen dosyaları da reddeder. Ayarlar → Güvenlik ve gizlilik → Auto Blocker’dan kapat, güncelle, sonra geri aç.",
  "updater.failed_browser": "Tarayıcıda indir",

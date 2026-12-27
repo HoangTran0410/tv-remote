@@ -1921,6 +1921,7 @@
  "updater.allow_body": "Android installs an update from this app only once you allow it. On the next screen, turn on \"Allow from this source\", then come back: the update starts by itself.",
  "updater.allow_open": "Open settings",
  "updater.failed_title": "Could not install the update",
+ "updater.no_installer": "This phone could not open Android's install screen.",
  "updater.failed_body": "You can still get it from the browser: tap Download in browser, open the downloaded file and tap Install.",
  "updater.failed_samsung": "Samsung: with Auto Blocker on, the phone refuses apps from outside the Play Store and Galaxy Store, downloaded files too. Turn it off in Settings → Security and privacy → Auto Blocker, update, then turn it back on.",
  "updater.failed_browser": "Download in browser",

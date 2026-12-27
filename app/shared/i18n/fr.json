@@ -1927,6 +1927,7 @@
   "updater.allow_body": "Android n’installe une mise à jour depuis cette application qu’avec votre accord. Sur l’écran suivant, activez « Autoriser depuis cette source », puis revenez : la mise à jour démarre toute seule.",
   "updater.allow_open": "Ouvrir les paramètres",
   "updater.failed_title": "Impossible d’installer la mise à jour",
+  "updater.no_installer": "Ce téléphone n’a pas pu ouvrir l’écran d’installation d’Android.",
   "updater.failed_body": "Vous pouvez encore l’obtenir depuis le navigateur : touchez Télécharger dans le navigateur, ouvrez le fichier téléchargé et touchez Installer.",
   "updater.failed_samsung": "Samsung : avec le Blocage automatique activé, le téléphone refuse les applications venant d’ailleurs que du Play Store et du Galaxy Store, même téléchargées. Désactivez-le dans Paramètres → Sécurité et confidentialité → Blocage automatique, mettez à jour, puis réactivez-le.",
   "updater.failed_browser": "Télécharger dans le navigateur",
