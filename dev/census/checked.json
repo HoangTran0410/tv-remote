@@ -4253,6 +4253,12 @@
   "n": 1,
   "note": "again on 0.61.3: Xiaomi MiTV-AFKR0, now sdk 34 (was 30 on 0.51.0), add-on stopped, 1 other a11y on, ours dropped 3x; same firmware kind as MiTV-MZTU0, nothing to fix (next TV Setup reports the 'as' AUTO_START state)"
  },
+ "a216e51fefcf2051073411f5|0.62.0": {
+  "at": "2026-12-27T12:11:25+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.3 (rs allow, bound 1, add-on by shell, stopped)",
+  "auto": true
+ },
  "a301db96eb9605ab2e155ea0|0.30.0": {
   "at": "2026-10-30T09:08:22+07:00",
   "n": 1,
