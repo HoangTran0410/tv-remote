@@ -62,6 +62,7 @@ object Guard {
     fun install(app: Application, words: (Context) -> GuardWords, share: Boolean = false) {
         if (this::app.isInitialized) return
         this.app = app; this.words = words; this.share = share
+        OldRoots.install()                                            // here because every app starts with this call: before its first download
         prev = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { th, t -> onThrow(th, t) }
         debuggable = app.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0

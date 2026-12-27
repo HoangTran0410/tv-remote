@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Android 7.0 and older: updates, apps, themes and voice packs download again. These TVs do not know the certificate GitHub and our site use now ("Trust anchor for certification path not found"). A TV that has this problem needs one update by hand (from the Phone or Computer app); after that it updates by itself.
 - TV Home themes: six new painted ones (Ha Long Bay, Lacquer, Rice terraces, Lantern river, Sand dunes, Northern lights). Nine weaker ones left the list; a TV using one of them keeps its look.
 - Setup tab, Optimize TV: "Remove everything" puts the TV back as it was before our apps. It turns the apps back on, brings back the old home screen, then uninstalls TV Home, TV Setup and the other apps (untick the ones to keep). Nothing is uninstalled unless the old home screen is there.
 - Undo gives back the animation speeds the TV had, not always 1.0x.
