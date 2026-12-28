@@ -5989,6 +5989,12 @@
   "n": 1,
   "note": "firmware: RK3528 R69-1 box, sdk 34 (says Android 16), running, rs allow, bound 0, same board and state as aaa561ab"
  },
+ "e9538b0f712b6d7bada1ce14|0.63.0": {
+  "at": "2026-12-28T20:44:42+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.62.0 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
+ },
  "e966b83874d60582b3123b92|0.55.0": {
   "at": "2026-11-25T08:37:18+07:00",
   "n": 1,
