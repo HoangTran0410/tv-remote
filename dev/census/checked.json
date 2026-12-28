@@ -6483,6 +6483,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (refused = debugging off; EOF on Fire TV = Amazon blocks local ADB; scrcpy did-not-start), not a code fault"
  },
+ "fa8526c865fac1390a066899|0.63.0": {
+  "at": "2026-12-28T22:29:10+07:00",
+  "n": 1,
+  "note": "a real phone; fixed in dabd9a93: phones no longer get the key filter for the Apps key; next TV Setup release"
+ },
  "fab119f1e5fa323d41b47229|0.57.0": {
   "at": "2026-11-30T00:18:05+07:00",
   "n": 2,
