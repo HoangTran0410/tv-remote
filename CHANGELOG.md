@@ -7,6 +7,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 ## Unreleased
 
 - Phone app: updating no longer closes the app on a phone that cannot open Android's install screen; it offers the download in the browser instead.
+- TV Setup connects again as soon as the TV's ADB port is back, instead of waiting a minute or more; an app limit or the sleep timer could miss its moment in between.
 
 ## 0.65.0 - 2026-12-27
 

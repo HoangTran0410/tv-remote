@@ -107,8 +107,27 @@ class AdbLink(val keyDir: File, val host: String) {
     fun getQuiet(): Adb {
         if (closed) throw IOException(CLOSED)
         adb?.let { if (!it.isDead()) return it }
-        if (failed && dialing == null && System.currentTimeMillis() - lastTry < quietMs(fails, unanswered)) throw IOException("$STILL, last try: $lastErr")
+        if (failed && dialing == null && System.currentTimeMillis() - lastTry < quietMs(fails, unanswered) && !portBack())
+            throw IOException("$STILL, last try: $lastErr")
         return get()
+    }
+
+    /** TV Setup's own adbd answers on its port now; a test passes its own. */
+    internal var ownPort: () -> Boolean = { host == "127.0.0.1" && AdbTls.plainOpen(host) }
+    @Volatile private var portLook = 0L
+
+    /**
+     * The last dial found no port (adbd restarting, or only Wireless debugging's old one) and the TV's own port is open by now: no
+     * reason to sit out the quiet minutes (census 35c0ac3b, a TCL G13: a limit could not close YouTube with 5555 open). Not after a
+     * question or a hung adbd (another error), and looked at once in 5 s at most.
+     */
+    private fun portBack(): Boolean {
+        val now = System.currentTimeMillis()
+        if (unanswered > 0 || !lastErr.startsWith("failed to connect", true) || now - portLook in 0 until PORT_LOOK_MS) return false
+        portLook = now
+        if (!ownPort()) return false
+        WireLog.all.add("·", "adb $host: its port is open again, dialling now")
+        return true
     }
 
     /** Someone uses it (TV Setup opened, the web page): [getQuiet] may ask "Allow USB debugging?" again, after its first wait. */
@@ -244,6 +263,7 @@ class AdbLink(val keyDir: File, val host: String) {
         const val ASKING = "the TV is asking to allow USB debugging"   // Errors.say
         const val STILL = "adb still connecting"
         const val QUIET_MS = 60000L                                   // getQuiet(): a refused or failed dial is not tried again sooner
+        private const val PORT_LOOK_MS = 5000L                        // portBack(): the least time between two looks at the port
         const val MAX_QUIET_MS = 10 * 60000L                          // ... nor waits longer while it keeps failing
         const val ASKED_QUIET_MS = 30 * 60000L                        // two questions in a row nobody allowed
         const val ASK_STOP = 3                                        // unanswered questions in a row after which getQuiet stops asking

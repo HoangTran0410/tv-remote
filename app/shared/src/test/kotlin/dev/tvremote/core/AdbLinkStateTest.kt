@@ -66,6 +66,25 @@ class AdbLinkStateTest {
         org.junit.Assert.assertFalse(again, again!!.startsWith(AdbLink.STILL))
     }
 
+    /** The port was closed at the last dial and is open now: TV Setup's jobs dial at once; not after a question, nor more than once in 5 s. */
+    @Test fun quietEndsWhenThePortIsBack() {
+        fun quiet(l: AdbLink) = (try { l.getQuiet(); "dialed" } catch (e: java.io.IOException) { e.message ?: "" }).startsWith(AdbLink.STILL)
+        val l = AdbLink(Files.createTempDirectory("keys").toFile(), "127.0.0.1:1")
+        try { l.get() } catch (e: java.io.IOException) { }
+        var open = false; var looks = 0
+        l.ownPort = { looks++; open }
+        set(l, "lastErr", "failed to connect to /127.0.0.1 (port 38849) from /127.0.0.1 (port 60126) after 6000ms")
+        org.junit.Assert.assertTrue(quiet(l))                              // still closed
+        open = true
+        org.junit.Assert.assertTrue(quiet(l)); assertEquals(1, looks)      // looked a moment ago
+        set(l, "portLook", 0L)
+        org.junit.Assert.assertFalse(quiet(l))                             // dials
+        set(l, "portLook", 0L); set(l, "lastErr", "Read timed out")
+        org.junit.Assert.assertTrue(quiet(l))                              // a hung adbd: the port says nothing
+        set(l, "lastErr", "failed to connect"); set(l, "unanswered", 1)
+        org.junit.Assert.assertTrue(quiet(l)); assertEquals(2, looks)
+    }
+
     /** close() is for good: a waiting caller or a late "Try again" does not dial (and leak) a new connection; reset() is not. */
     @Test fun closedStaysClosed() {
         val l = AdbLink(Files.createTempDirectory("keys").toFile(), "127.0.0.1:1")
