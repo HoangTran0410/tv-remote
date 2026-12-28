@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateSwap, silentSwaps, MAX_SWAP, SWAP_SILENT_HOURS } from "../src/logic.js";
+import { validateSwap, silentSwaps, chunks, D1_BINDS, MAX_SWAP, SWAP_SILENT_HOURS } from "../src/logic.js";
 
 const ID = "3f2b8c1e-5a4d-4e6f-9a7b-1c2d3e4f5a6b";
 const body = (o = {}) => JSON.stringify({ id: ID, app: "setup", v: "0.61.0", step: "began", why: "home_swap", way: "swap", users: 2,
@@ -43,4 +43,9 @@ test("silentSwaps: system_crash rollbacks in the last 30 days are listed, newest
   const r = silentSwaps([row("a", 10, "rolledback", { why: "system_crash" }), row("b", 5, "rolledback", { why: "system_crash" }),
     row("c", 5, "rolledback", { why: "user" }), row("d", 24 * 40, "rolledback", { why: "system_crash" })], {}, now);
   assert.deepEqual(r.rolledback.map((x) => x.h), ["b", "a"]);
+});
+test("chunks: every TV is in one query of at most D1_BINDS, none left out", () => {
+  const hs = Array.from({ length: 250 }, (_, i) => "h" + i), parts = chunks(hs, D1_BINDS);
+  assert.deepEqual(parts.map((p) => p.length), [100, 100, 50]); assert.deepEqual(parts.flat(), hs);
+  assert.deepEqual(chunks([], D1_BINDS), []);
 });

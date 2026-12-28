@@ -232,6 +232,9 @@ export function validateSwap(body) {
 
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
+export const D1_BINDS = 100;                                         // D1 takes at most 100 bound values in one query
+export const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, (i + 1) * n));
+
 // rows: swaps in any order {h, at, step, why, way, users, brand, model, sdk, v, pkg, off}; lastByH: {h: last ping day}.
 // silent = latest step is "began" older than 36 h and the TV pinged no day after it (the same day does not count: it may have
 // pinged before the swap); rolledback = a "system_crash" rollback in the last 30 days (the TV survived, but nearly bricked).

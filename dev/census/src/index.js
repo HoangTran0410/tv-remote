@@ -1,7 +1,7 @@
 // tvr-census: an anonymous count of which TVs the apps ran on. Stores no IP, no headers, no user agent;
 // the install id is kept only as the first 8 bytes of its sha256. See ../README.md.
 import { support, prune } from "./support.js";
-import { MAX_BODY, validate, hashId, today, aggregate, series, downloads, MAX_CRASH, CRASH_PER_DAY, CRASH_ROWS, CRASH_IDS, validateCrash, crashSig, sameSecret, ourCerts, forkOf, MAX_SWAP, SWAP_PER_DAY, SWAP_KEEP_DAYS, validateSwap, silentSwaps } from "./logic.js";
+import { MAX_BODY, validate, hashId, today, aggregate, series, downloads, MAX_CRASH, CRASH_PER_DAY, CRASH_ROWS, CRASH_IDS, validateCrash, crashSig, sameSecret, ourCerts, forkOf, MAX_SWAP, SWAP_PER_DAY, SWAP_KEEP_DAYS, validateSwap, silentSwaps, chunks, D1_BINDS } from "./logic.js";
 
 const CORS = { "access-control-allow-origin": "*" };
 const json = (o, status = 200, extra = {}) =>
@@ -128,11 +128,12 @@ async function swaps(req, env) {
     .bind(now - SWAP_KEEP_DAYS * 864e5).all();
   const open = new Map();                                             // newest row per h
   for (const r of results) if (!open.has(r.h)) open.set(r.h, r);
-  const hs = [...open.values()].filter((r) => r.step === "began").map((r) => r.h).slice(0, 100);
+  const hs = [...open.values()].filter((r) => r.step === "began").map((r) => r.h);
   const lastByH = {};
-  if (hs.length) {
-    const q = await env.DB.prepare(`SELECT h, MAX(last) AS last FROM tvs WHERE h IN (${hs.map((_, i) => "?" + (i + 1)).join(",")}) GROUP BY h`).bind(...hs).all();
-    for (const t of q.results) lastByH[t.h] = t.last;
+  if (hs.length) {                                                    // every one of them: only the newest 100 were asked, and the older ones came out as "never pinged", so silent
+    const got = await env.DB.batch(chunks(hs, D1_BINDS).map((part) =>
+      env.DB.prepare(`SELECT h, MAX(last) AS last FROM tvs WHERE h IN (${part.map((_, i) => "?" + (i + 1)).join(",")}) GROUP BY h`).bind(...part)));
+    for (const q of got) for (const t of q.results) lastByH[t.h] = t.last;
   }
   return json({ ...silentSwaps(results, lastByH, now), total: results.length });
 }
