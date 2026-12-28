@@ -4130,6 +4130,12 @@
   "note": "auto: firmware repeat of 0.49.0 (stopped)",
   "auto": true
  },
+ "9d57a846bf45ba3616ccd0d1|0.63.0": {
+  "at": "2026-12-28T15:48:21+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.49.0 (stopped)",
+  "auto": true
+ },
  "9d907bef0ac0d1a2139bb6e2|0.34.1": {
   "at": "2026-10-30T09:08:21+07:00",
   "n": 1,
