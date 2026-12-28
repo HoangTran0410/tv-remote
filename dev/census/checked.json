@@ -3083,6 +3083,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "6972aa9b3c626b6e7a44340b|0.63.0": {
+  "at": "2026-12-29T04:31:22+07:00",
+  "n": 1,
+  "note": "Draw pressed before draw.js was read; fixed in 815ed736, next release"
+ },
  "69fdaf78dbaf1b5c14aea862|0.61.4": {
   "at": "2026-12-24T16:38:21+07:00",
   "n": 1,
