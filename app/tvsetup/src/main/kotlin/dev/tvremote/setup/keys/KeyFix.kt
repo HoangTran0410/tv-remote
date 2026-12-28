@@ -179,8 +179,20 @@ object KeyFix {
         if (284 in mapped || answered) mapped else mapped + (284 to NOBODY)
 
     /** [systemMap] with the Apps key added where it is dead outside the table: what [plan] and [free] are given on the TV. */
-    fun keyMap(c: Context): Map<Int, String> = withAllApps(systemMap(),
+    fun keyMap(c: Context): Map<Int, String> = withAllApps(systemMap(), onPhone(c) ||
         try { c.packageManager.queryIntentActivities(Intent(Intent.ACTION_ALL_APPS), 0).isNotEmpty() } catch (e: Exception) { true })
+
+    /**
+     * A real phone has no Apps key to bring back: nothing answers ALL_APPS there either, so every phone running TV Setup got the add-on and
+     * its accessibility service for a key it does not have (a moto e14, census fa8526c8). All three, since boxes with a phone's firmware
+     * lack leanback and may claim telephony: those keep the fix. Keys a person set up themselves work on a phone as before.
+     */
+    internal fun isPhone(leanback: Boolean, telephony: Boolean, battery: Boolean): Boolean = !leanback && telephony && battery
+    private fun onPhone(c: Context): Boolean = try {
+        val pm = c.packageManager
+        isPhone(pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK), pm.hasSystemFeature(PackageManager.FEATURE_TELEPHONY),
+            c.applicationContext.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.getBooleanExtra(android.os.BatteryManager.EXTRA_PRESENT, false) == true)
+    } catch (e: Exception) { false }
 
     /** The system's own table (overlays of the maker included, as far as the framework shows them to an app). Empty when it cannot be read. */
     fun systemMap(): Map<Int, String> = try {

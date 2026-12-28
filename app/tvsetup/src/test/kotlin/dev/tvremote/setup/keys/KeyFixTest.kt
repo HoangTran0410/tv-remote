@@ -201,4 +201,11 @@ class KeyFixTest {
         assertEquals("rs allow, as ignore, bound 0, binding 0, crashed 0",   // the TCL G10 of support 73888863
             KeyFix.seen("ACCESS_RESTRICTED_SETTINGS: allow\nAUTO_START: ignore; rejectTime=+19h ago\nBound services:{}\nBinding services:{}\nCrashed services:{}"))
     }
+
+    @Test fun onlyARealPhoneGoesWithoutTheAppsKey() {
+        assertTrue(KeyFix.isPhone(leanback = false, telephony = true, battery = true))
+        assertFalse(KeyFix.isPhone(leanback = true, telephony = true, battery = true))      // a TV, whatever else it claims
+        assertFalse(KeyFix.isPhone(leanback = false, telephony = true, battery = false))    // a box with a phone's firmware
+        assertFalse(KeyFix.isPhone(leanback = false, telephony = false, battery = true))
+    }
 }
