@@ -1356,6 +1356,16 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "35c0ac3bf9b751d4f86fc44d|0.61.90": {
+  "at": "2026-12-28T21:14:13+07:00",
+  "n": 1,
+  "note": "fixed in c92a5dc8: TV Setup waited out its quiet minutes though 5555 was open again; next TV Setup release"
+ },
+ "35c0ac3bf9b751d4f86fc44d|0.63.0": {
+  "at": "2026-12-28T21:14:13+07:00",
+  "n": 1,
+  "note": "fixed in c92a5dc8: TV Setup waited out its quiet minutes though 5555 was open again; next TV Setup release"
+ },
  "3619a0a62ea0f37f32f8f284|0.60.2": {
   "at": "2026-12-11T13:46:16+07:00",
   "n": 1,
