@@ -6,7 +6,8 @@
 //   node dev/test/slowload.js [--delay=250 ms a script] [--wait=8 s after the last one]
 //
 // No TV and no server, as audit.js: the working tree's page, /api answered by the demo's made-up TV (docs/demo/mock.js) with
-// TV Games on the screen. Each core (pc, tv, phone, the TV's own Manage) and each start tab. Exit 1 on any script error.
+// TV Games on the screen. On the remote tab its action keys are pressed the moment they are drawn, before the later files are
+// read (census 6972aa9b: drawing). Each core (pc, tv, phone, the TV's own Manage) and each start tab. Exit 1 on any script error.
 const fs = require('fs'), path = require('path');
 let pw;
 try { pw = require(path.join(__dirname, '..', 'node_modules', 'playwright')); } catch { try { pw = require('playwright'); } catch {
@@ -58,6 +59,13 @@ function serve(host, core) {
     await ctx.addInitScript(({ core }) => {
       if (location.pathname.startsWith('/demo/')) return;
       window.open = () => null;
+      if (/[?&]tab=remote/.test(location.search)) {                   // each action key once, as soon as it is there: a person does not wait for the last file
+        const done = new Set(); window.pressedEarly = 0;
+        const t = setInterval(() => {
+          if (document.readyState !== 'loading') return clearInterval(t);
+          document.querySelectorAll('[data-rows] .rb:not([data-k])').forEach((b) => { if (!done.has(b)) { done.add(b); window.pressedEarly++; b.click(); } });
+        }, 50);
+      }
     }, { core });
     const page = await ctx.newPage();
     const errors = new Set();
@@ -67,9 +75,11 @@ function serve(host, core) {
     await page.goto(HOST + '/app/?tab=' + tab + (core === 'ontv' ? '&ontv=1' : ''), { waitUntil: 'load', timeout: 120000 });
     const loaded = Date.now() - t0;
     await sleep(WAIT);
+    const early = await page.evaluate(() => window.pressedEarly || 0).catch(() => 0);
+    if (tab === 'remote' && !early) errors.add('no key was pressed while the page loaded: the check looked at nothing');
     const shown = await page.evaluate(() => { const b = document.querySelector('.errbox'); return b && !b.hidden ? b.textContent.slice(0, 160) : ''; }).catch(() => '');
     if (shown && ![...errors].some((e) => shown.includes(e.split(' · ')[0]))) errors.add('error box: ' + shown);
-    console.log((errors.size ? 'WRONG ' : 'ok    ') + core.padEnd(6) + tab.padEnd(8) + 'loaded in ' + loaded + ' ms' + [...errors].map((e) => '\n      - ' + e).join(''));
+    console.log((errors.size ? 'WRONG ' : 'ok    ') + core.padEnd(6) + tab.padEnd(8) + 'loaded in ' + loaded + ' ms' + (early ? ', ' + early + ' keys pressed early' : '') + [...errors].map((e) => '\n      - ' + e).join(''));
     for (const e of errors) faults.push(`${core} ${tab}: ${e}`);
     await ctx.close();
   }

@@ -9,6 +9,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 - Phone app: updating no longer closes the app on a phone that cannot open Android's install screen; it offers the download in the browser instead.
 - TV Setup connects again as soon as the TV's ADB port is back, instead of waiting a minute or more; an app limit or the sleep timer could miss its moment in between.
 - TV Setup on a phone no longer installs TV Setup Keys and turns on its accessibility service by itself; where it was on for no reason, it is turned off.
+- Remote on the web page: Draw on the TV, Apps and Customize TV Home no longer show an error when pressed before the page has finished loading; the press waits for the page.
 
 ## 0.65.0 - 2026-12-27
 

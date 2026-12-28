@@ -38,13 +38,16 @@ function remoteMenu(name, ctx = {}) {
       else if (sub.length) out.push(['@' + e.icon + '|' + remoteWords(e.t), e.sub ? remoteWords(e.sub) : '', () => menuDlg(T(REMOTE_GROUPS[e.arg]), -1, sub)]);
       continue;                                                       // none: nothing here (a guest, an LG)
     }
-    out.push(['@' + e.icon + (e.tint ? ':' + e.tint : '') + '|' + remoteWords(e.t), e.sub ? remoteWords(e.sub) : '', () => REMOTE_DO[e.do](e.arg)]);
+    out.push(['@' + e.icon + (e.tint ? ':' + e.tint : '') + '|' + remoteWords(e.t), e.sub ? remoteWords(e.sub) : '', () => remoteDo(e)]);
   }
   return out;
 }
 
 // the groups an entry opens ("do": "menu", "arg": its name): their titles
 const REMOTE_GROUPS = { get: 'rkey.open_get', send: 'rkey.open_send', timerMore: 'rkey.timer_more', tools: 'rkey.tools', tvkeys: 'rkey.tools_keys' };
+// Runs an entry's action. The keys are drawn while the scripts after remote.js still come (a slow TV serves them): a press before
+// then waits for them, or "drawing is not defined" (census 6972aa9b). Once read it runs at once, in the press (a file picker needs that).
+const remoteDo = (e) => document.readyState === 'loading' ? pageRead.then(() => REMOTE_DO[e.do](e.arg)) : REMOTE_DO[e.do](e.arg);
 const APP_KEYS = new Set(['YOUTUBE', 'NETFLIX', 'PRIME']);
 const REMOTE_DO = {
   shot: () => screenshot(),
