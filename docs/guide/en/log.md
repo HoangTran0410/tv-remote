@@ -12,10 +12,6 @@
 
 > 💡 A TV nobody can reach (ISP box, no ADB): **TV Setup → Connection → Send to support**. Support answers on the TV; scan its QR code to reply from your phone.
 
-> 💡 **Let support look for 30 min** only reads the state, never presses or changes anything; stop it any time.
+> 💡 **Let support look for 30 min**: once you press it and share the code, the author can read the TV's state, app list and log, never see the screen, press or change anything. Stop any time.
 
 > 💡 For the TV: the **👁️ Support** button in the top bar; phone app: **Setup → Remote support**. For the app itself: **About**.
-
-> 💡 The support buttons ask it first too.
-
-> 💡 The log also has sound gaps (count and length) and why the picture ended.

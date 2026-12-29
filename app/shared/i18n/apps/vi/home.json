@@ -62,6 +62,8 @@
   "dphoto_dcim": "Thư mục DCIM",
   "dphoto_usb": "USB",
   "dpclock": "Hiện đồng hồ trên ảnh",
+  "dlunar": "Hiện ngày âm lịch trên màn chờ",
+  "dlunar_sub": "dưới đồng hồ, ví dụ ngày 21 tháng 11",
   "c_time_keys": "▲ ▼ ±30 phút · OK lưu",
   "gstyle_date": "Ngày",
   "gstyle_lunar": "Âm lịch",

@@ -30,7 +30,7 @@ import dev.tvremote.home.wall.Walls
 import dev.tvremote.home.wall.WebWall
 
 /**
- * TV Home's screensaver: the big clock (or a StandBy face, HomeConfig "dface"), the day and the lunar date over the wallpaper (the same one the home screen has). Made
+ * TV Home's screensaver: the big clock (or a StandBy face, HomeConfig "dface"), the day and (HomeConfig "dlunar") the lunar date over the wallpaper (the same one the home screen has). Made
  * for weak boxes: views built once, the picture drifts with ONE slow property animation (no redraw in between, on the GPU), the
  * clock text changes once a minute, and it is not animated at all when motion is off. Against burn-in the clock moves to
  * another place every minute, fading while it goes, and everything is a little dim.
@@ -132,6 +132,7 @@ class DreamBody(private val c: Context) {
 
         Look.read(conf)                                               // the accent in this process too: the dream can start it alone
         val face = conf.optString("dface")
+        val moon = conf.optBoolean("dlunar")                          // off: no such line, nothing worked out
         block = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(40), dp(20), dp(40), dp(20)) }
         when (face) {
             // StandBy: the clock widget's own faces (ClockFace, drawn once a minute), large; the block still moves every minute against burn-in
@@ -144,8 +145,8 @@ class DreamBody(private val c: Context) {
                 wday = Font.on(TextView(c)).apply { textSize = 30f; setTextColor(Look.accent(Widgets.ACCENT)); typeface = Font.bold }
                 dayN = Font.on(TextView(c)).apply { textSize = 150f; setTextColor(INK); typeface = Font.medium; includeFontPadding = false }
                 mon = Font.on(TextView(c)).apply { textSize = 26f; setTextColor(SOFT) }
-                lunar = Font.on(TextView(c)).apply { textSize = 20f; setTextColor(FAINT); setPadding(0, dp(6), 0, 0) }
-                listOf(wday, dayN, mon, lunar).forEach { col.addView(it) }
+                if (moon) lunar = Font.on(TextView(c)).apply { textSize = 20f; setTextColor(FAINT); setPadding(0, dp(6), 0, 0) }
+                listOfNotNull(wday, dayN, mon, lunar).forEach { col.addView(it) }
                 block.addView(col, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(56) })
             }
             else -> {
@@ -155,8 +156,8 @@ class DreamBody(private val c: Context) {
                     format24Hour = if (conf.optBoolean("clock24", true)) "HH:mm" else "h:mm"
                     format12Hour = format24Hour
                 }
-                date = line(26f, SOFT); lunar = line(20f, FAINT)
-                block.addView(clock); block.addView(date); block.addView(lunar)
+                date = line(26f, SOFT); if (moon) lunar = line(20f, FAINT)
+                listOfNotNull(clock, date, lunar).forEach { block.addView(it) }
             }
         }
         root.addView(block, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
@@ -228,6 +229,7 @@ class DreamBody(private val c: Context) {
         wday?.text = DateFormat.format("EEEE", now).toString().replaceFirstChar { it.uppercase() }
         dayN?.text = DateFormat.format("d", now)
         mon?.text = c.resources.getStringArray(R.array.cal_month)[Calendar.getInstance().get(Calendar.MONTH)]
+        if (lunar == null) return
         val cal = Calendar.getInstance()
         val d = Lunar.of(cal.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.YEAR))
         val r = c.resources

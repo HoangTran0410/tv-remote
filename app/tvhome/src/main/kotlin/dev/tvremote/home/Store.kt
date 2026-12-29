@@ -57,6 +57,7 @@ object Store {
         // on until someone turns it off: older builds saved "off" for 2 GB boxes nobody had asked (it costs no memory, only frames)
         if (!prefs(c).getBoolean("anim_chosen", false)) conf.put("anim", true)
         conf.put("dream", Dream.isOn(c))
+        if (!conf.has("dlunar")) conf.put("dlunar", HomeConfig.lunarByDefault(conf.optString("lang").ifEmpty { Lang.tv().language }))
         ProfileLimits.only(c, HomeConfig.activeId(conf))?.let { conf.put("hidden", org.json.JSONArray(HomeConfig.onlyHidden(conf, it, Apps.packages(c)))) }   // TV Setup limits this profile to a list: an app installed later is not on it, so it stays off
         return conf.put("theme", themeNow(conf))
     }
@@ -168,6 +169,7 @@ object Store {
         val n = HomeConfig.merge(get(c), change, { k -> LiveWidgets.status(c) == LiveWidgets.OK && LiveWidgets.available(c).any { it.key == k } },
             { it == HomeConfig.BING || Walls.usable(c, it) })
         if (change.has("wall")) Videos.forgetPerf(c, change.optString("wall"))   // a video that was too slow gets another try when it is chosen again
+        if (!change.has("dlunar") && saved(c)?.has("dlunar") != true) n.remove("dlunar")   // [get] filled it in by language: not a choice to keep
         val e = prefs(c).edit().putString("conf", n.toString())
         val switched = change.optJSONObject("profile")?.let { it.has("switch") || it.has("del") } == true   // another home: its own background
         val applied = switched || change.optJSONObject("theme")?.has("apply") == true      // a theme sets the motion and the background too

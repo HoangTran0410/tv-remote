@@ -719,7 +719,7 @@ Two options for TV Home's look, worked out on the TV with no network.
 4. The whole home screen moves 1 dp a minute inside a 6 dp square, with no visible jump; the wallpaper stays.
 5. Black screensaver at night (Customize → Screensaver): turn it on, then set **From** and **To** in 30-minute steps (OK or Right on the TV). Inside them, a plain black screen. Off by default.
 6. **Screensaver photos** (Customize → Screensaver, or the web page): a slow slideshow, one picture every 20 seconds. Sources: the wallpaper photos you sent, the Pictures or DCIM folder, or a USB stick. Off by default.
-7. A folder needs the photo permission (granted over ADB, or the TV asks once). The clock can be hidden.
+7. A folder needs the photo permission (granted over ADB, or the TV asks once). The clock can be hidden. The lunar date under it can be turned on or off.
 
 ## Quick settings (TV Home)
 
@@ -1521,13 +1521,9 @@ The phone app's Manage screen uses Android's own browser (WebView). If it is too
 
 > 💡 A TV nobody can reach (ISP box, no ADB): **TV Setup → Connection → Send to support**. Support answers on the TV; scan its QR code to reply from your phone.
 
-> 💡 **Let support look for 30 min** only reads the state, never presses or changes anything; stop it any time.
+> 💡 **Let support look for 30 min**: once you press it and share the code, the author can read the TV's state, app list and log, never see the screen, press or change anything. Stop any time.
 
 > 💡 For the TV: the **👁️ Support** button in the top bar; phone app: **Setup → Remote support**. For the app itself: **About**.
-
-> 💡 The support buttons ask it first too.
-
-> 💡 The log also has sound gaps (count and length) and why the picture ended.
 
 ## Common problems
 

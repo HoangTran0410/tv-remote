@@ -9,6 +9,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 - Notify the TV: record a voice message (up to 1 minute) in the phone or computer app and the TV plays it with a card; OK on the remote plays it again. It can be set for later, too (needs TV Setup 0.63.2).
 - Telegram: send the bot a voice message and the TV plays it, from anywhere, an iPhone included (needs TV Setup 0.63.2).
 - Notify the TV: ready sentences ("Dinner is ready!", "Call me back, please"...) and the last ones you sent, one tap each.
+- TV Home screensaver: "Lunar date on the screensaver" (Customize, Screensaver) turns the lunar day and animal year on or off. It now starts off, except where TV Home is in Vietnamese or Chinese, or the TV in Korean (#53, thanks to balkie31).
 
 ## 0.65.1 - 2026-12-29
 

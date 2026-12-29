@@ -719,7 +719,7 @@ Hai tùy chọn cho nền của TV Home, tính trên TV, không cần mạng.
 4. Cả màn hình chính dịch 1 dp mỗi phút trong ô vuông 6 dp, không thấy giật; hình nền đứng yên.
 5. Màn chờ tối đen ban đêm (Tùy chỉnh → Màn chờ): bật, rồi chọn **Từ** và **Đến**, mỗi bước 30 phút (trên TV: OK hoặc Phải). Trong giờ đó chỉ còn màn đen. Mặc định tắt.
 6. **Ảnh cho màn chờ** (Tùy chỉnh → Màn chờ, hoặc trang web): chiếu ảnh chậm, 20 giây một tấm, mờ dần. Nguồn: ảnh nền bạn đã gửi, thư mục Pictures, DCIM hoặc USB. Mặc định tắt.
-7. Thư mục cần quyền đọc ảnh (cấp qua ADB, hoặc TV hỏi một lần). Có thể giấu đồng hồ.
+7. Thư mục cần quyền đọc ảnh (cấp qua ADB, hoặc TV hỏi một lần). Có thể giấu đồng hồ. Tắt được ngày âm lịch dưới đồng hồ.
 
 ## Cài đặt nhanh (TV Home)
 
@@ -1521,13 +1521,9 @@ Màn hình Quản lý trong app điện thoại dùng trình duyệt của Andro
 
 > 💡 TV không ai vào được (box nhà mạng, không ADB): **TV Setup → Kết nối → Gửi cho hỗ trợ**. Hỗ trợ trả lời ngay trên TV; quét mã QR để trả lời bằng điện thoại.
 
-> 💡 **Cho hỗ trợ xem 30 phút** chỉ cho đọc trạng thái, không bấm hay đổi gì; dừng được bất cứ lúc nào.
+> 💡 **Cho hỗ trợ xem 30 phút**: khi bạn bấm và đọc mã, tác giả đọc được trạng thái, danh sách app, log; không thấy màn hình, không bấm hay đổi gì. Dừng lúc nào cũng được.
 
 > 💡 Cho TV: nút **👁️ Hỗ trợ** trên thanh trên cùng; app điện thoại: **Thiết lập → Hỗ trợ từ xa**. Cho chính app: **Giới thiệu**.
-
-> 💡 Các nút hỗ trợ cũng hỏi trước.
-
-> 💡 Nhật ký có cả chỗ tiếng bị ngắt (số lần, độ dài) và lý do hình dừng.
 
 ## Lỗi thường gặp
 

@@ -12,10 +12,6 @@
 
 > 💡 TV không ai vào được (box nhà mạng, không ADB): **TV Setup → Kết nối → Gửi cho hỗ trợ**. Hỗ trợ trả lời ngay trên TV; quét mã QR để trả lời bằng điện thoại.
 
-> 💡 **Cho hỗ trợ xem 30 phút** chỉ cho đọc trạng thái, không bấm hay đổi gì; dừng được bất cứ lúc nào.
+> 💡 **Cho hỗ trợ xem 30 phút**: khi bạn bấm và đọc mã, tác giả đọc được trạng thái, danh sách app, log; không thấy màn hình, không bấm hay đổi gì. Dừng lúc nào cũng được.
 
 > 💡 Cho TV: nút **👁️ Hỗ trợ** trên thanh trên cùng; app điện thoại: **Thiết lập → Hỗ trợ từ xa**. Cho chính app: **Giới thiệu**.
-
-> 💡 Các nút hỗ trợ cũng hỏi trước.
-
-> 💡 Nhật ký có cả chỗ tiếng bị ngắt (số lần, độ dài) và lý do hình dừng.

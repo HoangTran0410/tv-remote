@@ -137,6 +137,8 @@ import org.json.JSONObject
  *           screen size; nothing runs unless the screensaver is on screen. Folders need READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE ([GRANT_WIFI]); an empty
  *           or unreadable source shows the wallpaper as before
  *   dpclock the clock and the day over the slideshow, default true (false = the pictures alone; [dphoto] on only)
+ *   dlunar  the lunar date under the screensaver's clock (issue #53). Kept only once someone chose: until then [lunarByDefault] by TV Home's
+ *           language (Store.effective), so it is absent from a cleaned config, not false
  *   ddark   dark hours of the screensaver: "" = off (default), else "HH:MM-HH:MM" (start-end, minutes 00 or 30, wraps midnight; start == end = off,
  *           [dark] cleans it; the older "22-6" is read as "22:00-06:00"): the screen is fully black then (OLED care, a TV left on at night).
  *           Checked by the screensaver's once-a-minute tick; not a theme key
@@ -1122,6 +1124,7 @@ object HomeConfig {
             .put("dface", o.optString("dface").takeIf { it in DFACES } ?: "big")
             .put("dphoto", o.optString("dphoto").takeIf { it in DPHOTOS } ?: "")
             .put("dpclock", o.optBoolean("dpclock", true))
+            .also { n -> if (o.has("dlunar")) n.put("dlunar", o.optBoolean("dlunar")) }
             .put("ddark", dark(o.optString("ddark")))
             .put("center", o.optBoolean("center", false))
             .put("wplace", o.optString("wplace").takeIf { it in WPLACES } ?: WPLACES[0])
@@ -1218,6 +1221,9 @@ object HomeConfig {
         profileOp(change.optJSONObject("profile"))?.let { doProfile(n, it, usable) }
         return clean(n)
     }
+
+    /** Whether the screensaver shows the lunar date before anyone chose: only in the languages whose speakers keep the lunar calendar. */
+    fun lunarByDefault(lang: String) = lang in setOf("vi", "zh", "ko")
 
     /** {target: name}: apps and shortcuts only (a live widget has its own title), a name trimmed to one line of [NAME_MAX]; an empty one is no entry. */
     fun names(g: JSONObject?): JSONObject {

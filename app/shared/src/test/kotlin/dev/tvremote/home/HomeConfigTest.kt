@@ -953,4 +953,11 @@ class HomeConfigTest {
         assertFalse("open" in HomeConfig.options("playing").map { it.id })   // play / pause
         assertTrue("open" in HomeConfig.options("weather").map { it.id })
     }
+
+    @Test fun theLunarDateIsKeptOnlyOnceChosen() {
+        assertFalse(HomeConfig.clean(JSONObject()).has("dlunar"))                 // absent = by language (Store.effective)
+        assertEquals(false, HomeConfig.merge(JSONObject(), JSONObject().put("dlunar", false)).getBoolean("dlunar"))
+        assertEquals(true, HomeConfig.clean(JSONObject().put("dlunar", true)).getBoolean("dlunar"))
+        assertTrue(HomeConfig.lunarByDefault("vi")); assertFalse(HomeConfig.lunarByDefault("en"))
+    }
 }

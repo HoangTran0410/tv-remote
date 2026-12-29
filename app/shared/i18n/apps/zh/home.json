@@ -62,6 +62,8 @@
   "dphoto_dcim": "“DCIM”文件夹",
   "dphoto_usb": "USB 闪存盘",
   "dpclock": "在照片上显示时钟",
+  "dlunar": "屏保显示农历日期",
+  "dlunar_sub": "农历日期和生肖年，在时钟下方",
   "c_time_keys": "▲ ▼ 每次 ±30 分钟 · 确定保存",
   "gstyle_date": "日期",
   "gstyle_lunar": "农历日期",

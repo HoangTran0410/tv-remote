@@ -62,6 +62,8 @@
   "dphoto_dcim": "Folder DCIM",
   "dphoto_usb": "USB stick",
   "dpclock": "Show the clock over the photos",
+  "dlunar": "Lunar date on the screensaver",
+  "dlunar_sub": "the lunar calendar day and animal year, under the clock",
   "c_time_keys": "▲ ▼ ±30 min · OK saves",
   "gstyle_date": "Date",
   "gstyle_lunar": "Lunar date",

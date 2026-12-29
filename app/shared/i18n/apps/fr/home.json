@@ -62,6 +62,8 @@
   "dphoto_dcim": "Dossier DCIM",
   "dphoto_usb": "Clé USB",
   "dpclock": "Horloge sur les photos",
+  "dlunar": "Date lunaire sur l’écran de veille",
+  "dlunar_sub": "jour lunaire et animal de l’année, sous l’horloge",
   "c_time_keys": "▲ ▼ ±30 min · OK enregistre",
   "gstyle_date": "Date",
   "gstyle_lunar": "Date lunaire",

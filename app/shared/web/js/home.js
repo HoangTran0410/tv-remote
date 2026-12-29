@@ -552,6 +552,7 @@ async function homeOpen() {
   const dfaceHead = el('h3', { textContent: T('home.dface') }), dface = el('div', { className: 'fchips' });   // the screensaver's look (HomeConfig "dface"); only a TV Home that reports it
   // the screensaver as a photo slideshow (HomeConfig "dphoto": "" = off, mine / pictures / dcim / usb; "dpclock" = the clock over it); only a TV Home that reports it
   const dphotoHead = el('h3', { textContent: T('home.dphoto') }), dphoto = el('div', { className: 'fchips' });
+  const dlunar = el('input', { type: 'checkbox', onchange: () => send({ dlunar: dlunar.checked }) });   // the lunar date under the clock; only a TV Home that reports it
   const dpclock = el('input', { type: 'checkbox', onchange: () => send({ dpclock: dpclock.checked }) });
   // black screen in the night hours (HomeConfig "ddark": "" = off, else "HH:MM-HH:MM", 30-minute steps); only a TV Home that reports it
   const DARK_ON = '22:00-06:00';
@@ -861,6 +862,7 @@ async function homeOpen() {
     dphoto.replaceChildren(...[['', 'home.dphoto_off'], ['mine', 'home.dphoto_mine'], ['pictures', 'home.dphoto_pictures'], ['dcim', 'home.dphoto_dcim'], ['usb', 'home.dphoto_usb']].map(([k, id]) =>
       el('button', { type: 'button', className: (c.dphoto || '') === k ? 'on' : '', 'aria-pressed': String((c.dphoto || '') === k), onclick: () => send({ dphoto: k }) }, T(id))));
     dpclock.checked = c.dpclock !== false; dpclock.closest('label').hidden = c.dphoto === undefined || !c.dphoto;
+    dlunar.checked = !!c.dlunar; dlunar.closest('label').hidden = c.dlunar === undefined;
     ddarkOn.closest('label').hidden = c.ddark === undefined;
     const dk = /^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(c.ddark || '');
     ddarkOn.checked = !!dk; ddarkTimes.hidden = c.ddark === undefined || !dk;
@@ -1306,7 +1308,7 @@ async function homeOpen() {
       sect(null, picsHead, pics)]],
     ['widgets', 'chart', 210, 'home.g_widgets', [sect(null, wHead, wList, ...wLines), sect(null, packHead, packBox, packNote), sect(null, layHead, lay, layNote, placeHead, placeLine),
       sect(null, feedHead, feedLine, feedList, feedNote), sect(null, frameHead, frameList, frameNote), sect(null, noteHead, noteLine), sect(null, qrHead, qrList, qrNote)]],
-    ['dream', 'moon', 260, 'home.g_dream', [sect(null, check(dream, 'home.dream'), dfaceHead, dface, dphotoHead, dphoto, check(dpclock, 'home.dpclock'), check(ddarkOn, 'home.ddark'), ddarkTimes, check(shift, 'home.show_shift'))]],
+    ['dream', 'moon', 260, 'home.g_dream', [sect(null, check(dream, 'home.dream'), dfaceHead, dface, dphotoHead, dphoto, check(dpclock, 'home.dpclock'), check(dlunar, 'home.dlunar'), check(ddarkOn, 'home.ddark'), ddarkTimes, check(shift, 'home.show_shift'))]],
     ['keys', 'keyboard', 230, 'home.keys', [keysOld, check(keyOn, 'home.keys_on'), keysNote, keysList, keysMulti, autoNote, autoAllBox, autoAllNote, check(homebar, 'home.show_homebar')]],
     ['system', 'power', 200, 'home.g_system', [langHead, langs]],                 // the TV's System page also has the launcher row (TV Setup's picker): TV only
   ];
