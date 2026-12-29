@@ -526,7 +526,7 @@ class MainActivity : Activity() {
 
     /** How the last update went, said once on this screen when it is recent: a version that was undone is worth knowing about. */
     private fun lastUpdate(a: Adb) {
-        val s = SetupUpdate.state(a)
+        val s = SetupUpdate.state(a).also { AutoUpdate.keep(this, it) }
         if (System.currentTimeMillis() - s.optLong("at") > 24 * 3600_000L) return
         val seen = getSharedPreferences("remote", MODE_PRIVATE)
         val key = s.optString("state") + s.optLong("at")

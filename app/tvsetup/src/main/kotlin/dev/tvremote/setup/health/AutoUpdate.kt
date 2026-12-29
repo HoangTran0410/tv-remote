@@ -42,6 +42,14 @@ internal class AutoUpdate(private val c: Context, private val version: String, p
         fun set(c: Context, pkg: String, on: Boolean) { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("auto_update:$pkg", on).apply() }
         /** The TV apps it updates, each by its own switch. */
         val APPS get() = listOf(HomeConfig.PKG, Channels.PKG, Games.PKG, TvApps.PKG) + VoiceAddon.LANGS.map { VoiceAddon.pkg(it) }
+        /** How the last update of TV Setup ended, kept as "update_last" for a support log: the state itself is in a file only ADB reads,
+         *  and a TV that sends a log may not let anyone look (support 97892058: "failed", nobody knew why). Written only when it changed. */
+        fun keep(c: Context, s: org.json.JSONObject) {
+            if (s.optString("state").isEmpty()) return
+            val line = listOf("state", "at", "version", "from", "detail").joinToString(" ") { s.optString(it) }.trim()
+            val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            if (p.getString("update_last", "") != line) p.edit().putString("update_last", line).apply()
+        }
         private const val MIN = 60_000L
     }
 
@@ -89,7 +97,7 @@ internal class AutoUpdate(private val c: Context, private val version: String, p
         val left = UpdatePlan.soakLeft(r.published, firstSeen(r.version, now), now, installId(), android.os.Build.VERSION.SDK_INT)
         if (left > 0) return minOf(left, 20 * MIN).coerceAtLeast(MIN)  // its spot in the spread has not come: a release pulled meanwhile never reaches this TV
         val a = adb() ?: return 10 * MIN
-        val s = SetupUpdate.state(a)
+        val s = SetupUpdate.state(a).also { keep(c, it) }
         if (SetupUpdate.bad(s, r.version)) return 6 * 60 * MIN        // it broke here once: wait for the next version
         if (SetupUpdate.busy(s)) return 10 * MIN
         if (SetupUpdate.failedLately(s, r.version, now)) {            // the TV refused it (storage full, a bad file...): not every half hour,
