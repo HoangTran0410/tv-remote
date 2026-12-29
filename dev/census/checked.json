@@ -2833,6 +2833,12 @@
   "n": 1,
   "note": "firmware: TCL C06 Android 11 (mt5867) on 0.62.0, add-on stopped 3x, as -: same kind as G07 and 016efc69 (Android 11 TCL has no AUTO_START op); what stops it is unproven, no log"
  },
+ "657718557b80576c615cdf0a|0.63.0": {
+  "at": "2026-12-29T10:16:42+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.62.0 (bound 0, stopped)",
+  "auto": true
+ },
  "657db7980ca8eda492ca97eb|0.29.0": {
   "at": "2026-10-28T14:05:41+07:00",
   "n": 1,
