@@ -986,6 +986,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "284adff8c5ac3c06d7b07cb1|0.63.0": {
+  "at": "2026-12-29T12:16:27+07:00",
+  "n": 1,
+  "note": "firmware: Toshiba TV (Hisense, huashan_emT, mt5867) Android 11 on 0.63.0, add-on stopped 3x, rs -, as -, others 0: same state and chip as TCL C06 65771855; what stops it is unproven, no log"
+ },
  "28ba1fad4840c7abb5a59bf4|0.51.0": {
   "at": "2026-11-14T14:01:06+07:00",
   "n": 1,
