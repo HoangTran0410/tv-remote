@@ -283,10 +283,16 @@ class HomeInfo : ContentProvider() {
      * Video on the TV, a file: the shell writes it in (`content write --uri content://dev.tvremote.setup.home/video/v.mp4 < file`)
      * where it cannot reach our own folder itself (Android 11's storage on a TCL: Android/data is "Permission denied" to the shell).
      * The shell alone, write only, the one folder, one plain name; the files before it go (one video at a time, as Video.file's rm).
+     * A recorded message comes the same way (`…/voice/m…`, Notify.sendVoice); those wait their turn, so none is deleted here (NotifyVoice).
      */
     override fun openFile(u: Uri, mode: String): android.os.ParcelFileDescriptor? {
         if (Binder.getCallingUid() != android.os.Process.SHELL_UID || !mode.startsWith("w")) throw SecurityException("no")
         val seg = u.pathSegments
+        if (seg.size == 2 && seg[0] == "voice" && dev.tvremote.core.ontv.Notify.VOICE_NAME.matches(seg[1])) {
+            val f = NotifyVoice.file(context!!, seg[1]) ?: throw java.io.FileNotFoundException("no storage")
+            return android.os.ParcelFileDescriptor.open(f, android.os.ParcelFileDescriptor.MODE_WRITE_ONLY or
+                android.os.ParcelFileDescriptor.MODE_CREATE or android.os.ParcelFileDescriptor.MODE_TRUNCATE)
+        }
         val name = seg.getOrNull(1)?.takeIf { seg.size == 2 && seg[0] == "video" && Regex("v\\.[A-Za-z0-9]{1,5}").matches(it) } ?: throw java.io.FileNotFoundException(u.toString())
         val dir = context!!.getExternalFilesDir("video") ?: throw java.io.FileNotFoundException("no storage")
         dir.listFiles()?.forEach { it.delete() }

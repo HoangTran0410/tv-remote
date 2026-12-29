@@ -16,7 +16,7 @@ function page(store) {
   const sandbox = { localStorage, console };
   vm.createContext(sandbox);
   vm.runInContext(read('shared/web/js/notify.js').replace(/^(const|function|async function) /gm, (m) => (m.startsWith('const') ? 'var ' : m))
-    + '\nthis.api = { notifyCorner, notifySeconds, notifyPrefs, notifySave, NOTIFY_CORNERS, NOTIFY_SECONDS, NOTIFY_WHEN };', sandbox);
+    + '\nthis.api = { notifyCorner, notifySeconds, notifyPrefs, notifySave, NOTIFY_CORNERS, NOTIFY_SECONDS, NOTIFY_WHEN, NOTIFY_READY, NOTIFY_VOICE_S, notifyRecent, notifyKeep };', sandbox);
   return sandbox.api;
 }
 
@@ -81,4 +81,22 @@ test('"when" is now or 10 min / 20 min / 1 h, within the day TV Setup keeps (Not
   assert.deepEqual([...NOTIFY_WHEN], [0, 600, 1200, 3600]);
   assert.ok(NOTIFY_WHEN.every((n) => n >= 0 && n <= 86400));
   assert.match(read('shared/src/main/kotlin/dev/tvremote/core/ontv/Notify.kt'), /MAX_DELAY = 86400/);
+});
+
+test('ready sentences and the last ones sent', () => {
+  const store = {}, a = page(store);
+  assert.deepEqual([...a.notifyRecent()], []);
+  for (const t of ['a', 'b', 'Dinner', 'c', 'a', 'd', 'e']) a.notifyKeep(t, ['Dinner']);
+  assert.deepEqual([...a.notifyRecent()], ['e', 'd', 'a', 'c']);       // newest first, once each, not a ready one, four at most
+  assert.deepEqual([...page({ notifyrecent: '{"x":1}' }).notifyRecent()], []);
+  const vi = JSON.parse(read('shared/i18n/vi.json'));
+  assert.ok([...a.NOTIFY_READY].every((id) => vi[id] && vi[id].length <= 300));
+  assert.doesNotThrow(() => page('throws').notifyKeep('x'));
+});
+
+test('a recorded message: a minute at 32 kbit/s is well under what the TV takes', () => {
+  const { NOTIFY_VOICE_S } = page({});
+  assert.equal(NOTIFY_VOICE_S, 60);
+  assert.match(read('shared/src/main/kotlin/dev/tvremote/core/ontv/Notify.kt'), /MAX_VOICE = 1 shl 20/);
+  assert.ok(NOTIFY_VOICE_S * 32000 / 8 * 2 < 1 << 20);
 });

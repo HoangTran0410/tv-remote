@@ -1,4 +1,5 @@
 package dev.tvremote.core.manage
+import dev.tvremote.core.B64
 import dev.tvremote.core.WireLog
 import dev.tvremote.core.Words
 import dev.tvremote.core.adb.Adb
@@ -222,7 +223,14 @@ class Manage(private val link: AdbLink, private val labels: Labels?, private val
                 "adb/pair" -> { if (canPair && post) return pairing(r.json()); HttpServer.Response.error(404, "not here") }
                 "adb/connect" -> HttpServer.Response.json(JSONObject().put("state", link.reconnect()))
                 "shell" -> shell(r.json().optString("cmd"))
-                "notify" -> HttpServer.Response.json(Notify.send({ sh(it) }, r.json()))       // TV Setup's answer: ok, and why it could not read aloud
+                "notify" -> {                                         // TV Setup's answer: ok, and why it could not read aloud
+                    val d = r.jsonOrNull(Notify.MAX_VOICE / 3 * 4 + 65536) ?: throw IllegalArgumentException("notify:toolong")
+                    val voice = d.optString("audio")                  // a recorded message, base64 (js/notify.js, Telegram); "voice" is the file's name on the TV, never the sender's to give
+                    d.remove("voice"); d.remove("audio")
+                    HttpServer.Response.json(if (voice.isEmpty()) Notify.send({ sh(it) }, d)
+                        else Notify.sendVoice({ sh(it) }, { path, b -> link.get().put(path, b) }, d,
+                            try { B64.decode(voice) } catch (e: Exception) { throw IllegalArgumentException("audio: not base64") }))
+                }
                 "share" -> HttpServer.Response.json(Invite.share({ sh(it) }, link.host, r.json().optString("scope"), r.json().optBoolean("again")))   // a QR another phone scans (Invite.kt)
                 "search" -> {
                     val d = r.json()

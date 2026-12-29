@@ -4,6 +4,7 @@ import android.content.Context
 import dev.tvremote.core.ontv.Notify
 import dev.tvremote.setup.NotifyLayer
 import dev.tvremote.setup.NotifySpeak
+import dev.tvremote.setup.NotifyVoice
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -64,6 +65,7 @@ internal object NotifyLater {
         val s = step(load(c), now)
         save(c, s.keep)
         for (m in s.fire) {
+            if (m.has("voice")) { NotifyVoice.later(c, m); continue }
             NotifyLayer.show(c, m)
             if (m.optBoolean("speak")) try { NotifySpeak.speak(c, m.optString("title"), m.optString("text"), m.optString("lang")) { _, _ -> } } catch (e: Exception) { }
         }

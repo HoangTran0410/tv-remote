@@ -19,8 +19,13 @@ Commands:
 
 **/help** has buttons for everyday things. Slow commands show “typing…”; a TV silent for 20 s or a failure is told.
 
-A new chat gets **Remote only** rights; the owner can raise it to **Full access** in the chat list. **/speak** is /say, and the TV also reads the message aloud (it needs a voice engine on the TV).
+| Send | What the TV does |
+| --- | --- |
+| **/say** | Shows the message. |
+| **/speak** | Shows it and reads it aloud (the TV needs a voice engine). |
+| 🎤 A voice message | Plays your own voice, with a small card. From anywhere, an iPhone too; up to about 4 minutes, needs TV Setup 0.63.2. |
+| **/shot** | Sends a screenshot. YouTube, Netflix and other apps with protected video block it: the picture is black, with a line saying why. |
 
-YouTube, Netflix and other apps with protected video block screenshots: **/shot** sends a black picture, with a line saying why.
+A new chat gets **Remote only** rights; the owner can raise it to **Full access** in the chat list.
 
 Screenshots pass through Telegram's servers. Stop any time: **Off**, **Remove token** (forgets chats too) or remove one chat.

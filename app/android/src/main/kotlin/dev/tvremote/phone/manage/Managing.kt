@@ -136,16 +136,17 @@ internal class Managing(private val a: MainActivity, root: FrameLayout) : HttpSe
                 }
                 return true
             }
-            // Video on the TV (js/video.js): the page asks for the camera, and the microphone when its sound is on; only our own
+            // Video on the TV (js/video.js): the page asks for the camera, and the microphone when its sound is on; a recorded
+            // message (js/notify.js): the microphone alone. Only our own
             // page, only those two, asked of Android first
             override fun onPermissionRequest(req: android.webkit.PermissionRequest) {
                 val cam = android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE
                 val mic = android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE
-                if (req.origin?.host != "127.0.0.1" || !req.resources.contains(cam) || req.resources.any { it != cam && it != mic }) { req.deny(); return }
+                if (req.origin?.host != "127.0.0.1" || req.resources.isEmpty() || req.resources.any { it != cam && it != mic }) { req.deny(); return }
                 if (Build.VERSION.SDK_INT < 23 || allowed(req).size == req.resources.size) { req.grant(req.resources); return }
                 camAsk?.deny()
                 camAsk = req
-                a.requestPermissions(listOfNotNull(android.Manifest.permission.CAMERA,
+                a.requestPermissions(listOfNotNull(if (cam in req.resources) android.Manifest.permission.CAMERA else null,
                     if (mic in req.resources) android.Manifest.permission.RECORD_AUDIO else null).toTypedArray(), CAMERA_ASK)
             }
             override fun onPermissionRequestCanceled(req: android.webkit.PermissionRequest?) { if (camAsk === req) camAsk = null }

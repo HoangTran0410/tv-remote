@@ -165,4 +165,29 @@ class NotifyTest {
         catch (e: dev.tvremote.core.ontv.SetupNeed.Missing) { assertEquals("notifylater", e.feature) }
         Notify.send(sh, JSONObject("""{"text":"x"}"""))     // no delay: as before
     }
+
+    @Test fun aVoiceNeedsNoWordsAndIsNeverReadOver() {
+        val m = clean("""{"voice":"m1abc","speak":true}""")
+        assertEquals("m1abc", m.getString("voice")); assertFalse(m.has("speak"))
+        for (bad in listOf("../x", "m1/../../x", "v.mp4", "m", "M1")) assertFalse(bad, clean(JSONObject().put("text", "x").put("voice", bad).toString()).has("voice"))
+    }
+
+    @Test fun aVoiceIsStoredForTvSetupThenShown() {
+        val cmds = ArrayList<String>(); val put = ArrayList<Pair<String, Int>>()
+        var stored = "stored"; var answer = """{"ok":true}"""; var have = "0.63.2"
+        val sh = { c: String -> cmds.add(c); when { "versionName" in c -> "versionName=$have"; "content write" in c -> stored; else -> "data=\"" + B64.encode(answer.toByteArray()) + "\"" } }
+        fun go(size: Int = 10) = Notify.sendVoice(sh, { p, b -> put.add(p to b.size) }, JSONObject("""{"title":"Me"}"""), ByteArray(size))
+        go()
+        assertEquals(10, put[0].second)
+        val name = put[0].first.substringAfter("tvr-voice-"); assertTrue(Notify.VOICE_NAME.matches(name))
+        assertTrue(cmds.any { "content write" in it && "rm -f ${put[0].first}" in it })                // nothing left in /data/local/tmp
+        val sent = JSONObject(String(B64.decode(Regex("--es n (\\S+)").find(cmds.last())!!.groupValues[1])))
+        assertEquals(name, sent.getString("voice")); assertEquals("Me", sent.getString("title"))
+        fun fails(f: () -> Unit) = try { f(); "" } catch (e: Exception) { e.message }
+        answer = """{"error":"screenoff"}"""; assertEquals("notify:screenoff", fails { go() })
+        answer = """{"error":"voice"}"""; assertEquals("notify:voice", fails { go() })
+        stored = "No space left"; assertTrue(fails { go() }!!.startsWith("notify:copy"))
+        put.clear(); assertEquals("notify:toolong", fails { go(Notify.MAX_VOICE + 1) })
+        have = "0.63.1"; assertEquals("setup:old:voicemsg:0.63.2:0.63.1", fails { go() }); assertTrue(put.isEmpty())   // nothing sent to a TV that cannot play it
+    }
 }

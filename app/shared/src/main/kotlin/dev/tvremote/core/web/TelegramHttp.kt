@@ -29,6 +29,19 @@ class TelegramHttp(private val base: String = "https://api.telegram.org") : Tele
         return exchange(token, "sendPhoto", "multipart/form-data; boundary=$b", out.toByteArray(), 60)
     }
 
+    override fun file(token: String, path: String, max: Int): ByteArray? {
+        val c = URL("$base/file/bot$token/$path").openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = 10_000; c.readTimeout = 30_000
+            if (c.responseCode != 200) throw IOException("${c.responseCode}")
+            val out = ByteArrayOutputStream(); val b = ByteArray(16384)
+            c.inputStream.use { i -> while (true) { val n = i.read(b); if (n < 0) break; out.write(b, 0, n); if (out.size() > max) return null } }
+            return out.toByteArray()
+        } catch (e: IOException) {
+            throw IOException("file: " + e.javaClass.simpleName + (e.message?.let { " " + it.replace(token, "…") } ?: ""))
+        } finally { c.disconnect() }
+    }
+
     override fun abort() { live?.disconnect() }
 
     private fun exchange(token: String, method: String, type: String, body: ByteArray, timeoutS: Int): Telegram.Reply {

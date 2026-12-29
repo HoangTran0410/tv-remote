@@ -59,6 +59,7 @@ object SetupNeed {
         "scenetime" to "0.45.2",                                       // 🕗 a scene that starts at a time or date by itself (SceneTimer, RulesReceiver "scenes" answers timed; the release after 0.45.1)
         "sceneon" to "0.46.1",                                         // 🎯 a scene that starts when an app opens or the TV turns on (SceneTimer.onOpen / onPower, RulesReceiver "scenes" answers events; the release after 0.46.0)
         "notifylater" to "0.48.1",                                     // 🔔 a message shown later: "remind me in 10 min" (NotifyLater, NotifyReceiver "delay"; the release after 0.48.0)
+        "voicemsg" to "0.63.2",                                        // 🎤 a recorded message played on the TV (NotifyVoice, NotifyReceiver "voice"; the release after 0.63.1)
         "appgrant" to "0.51.1",                                        // ⏱ a parent's "more time" for one app also lifts its limit and its schedule (Rules.appGrant; the release after 0.51.0)
         "keymulti" to "0.51.1",                                        // 🔘 a double press and a hold per remote key (MultiKey, HomeConfig keydbl / keyhold; the release after 0.51.0)
         "idleauto" to "0.56.1",                                        // 🧊 Nightly stops apps that turned idle on a low-RAM TV (Setup.autoIdle; the release after 0.56.0)
@@ -126,6 +127,7 @@ object SetupNeed {
             "scenetime" -> t("core.need_scenetime")
             "sceneon" -> t("core.need_sceneon")
             "notifylater" -> t("core.need_notifylater")
+            "voicemsg" -> t("core.need_voicemsg")
             else -> feature
         }
     }

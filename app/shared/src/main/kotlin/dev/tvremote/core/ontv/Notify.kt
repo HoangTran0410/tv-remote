@@ -21,6 +21,9 @@ object Notify {
     const val MAX_DELAY = 86400                                        // a day, in seconds: "remind me in ..."
     const val MAX_TITLE = 60
     const val MAX_TEXT = 300
+    const val MAX_VOICE = 1 shl 20                                     // bytes of a recorded message: a minute from the page is about 250 KB
+    /** A recorded message's file on the TV: a plain name, no folder (TV Setup opens it in its own "voice" folder only). */
+    val VOICE_NAME = Regex("m[a-z0-9]{1,24}")
 
     /** Whether the sender asked for the message to be read aloud: true, "true", "1", "on", "yes" or 1; anything else is no. */
     fun speak(v: Any?): Boolean = when (v) {
@@ -79,10 +82,12 @@ object Notify {
     fun clean(o: JSONObject): JSONObject {
         val title = o.optString("title").trim().take(MAX_TITLE)
         val text = o.optString("text").trim().take(MAX_TEXT)
-        if (title.isEmpty() && text.isEmpty()) throw IllegalArgumentException("empty")
+        val voice = (o.opt("voice") as? String)?.takeIf { VOICE_NAME.matches(it) }
+        if (title.isEmpty() && text.isEmpty() && voice == null) throw IllegalArgumentException("empty")
         val m = JSONObject().put("title", title).put("text", text).put("corner", corner(o.opt("corner") as? String)).put("seconds", seconds(o.opt("seconds")))
         delay(o.opt("delay")).takeIf { it > 0 }?.let { m.put("delay", it) }   // only when asked: an old TV Setup would show it at once, so [send] asks for "notifylater" first
-        if (speak(o.opt("speak"))) {                                   // only when asked: an old TV Setup and today's messages stay as they were
+        if (voice != null) m.put("voice", voice)                       // the person's own voice: nothing is read over it
+        else if (speak(o.opt("speak"))) {                                   // only when asked: an old TV Setup and today's messages stay as they were
             m.put("speak", true)
             langCode(o.opt("lang") as? String).takeIf { it.isNotEmpty() }?.let { m.put("lang", it) }   // the sender's language; an old TV Setup ignores the key
         }
@@ -118,7 +123,33 @@ object Notify {
         val out = sh("appops set ${RulesClient.SETUP} SYSTEM_ALERT_WINDOW allow >/dev/null 2>&1; am broadcast --include-stopped-packages -n $RECEIVER --es n $arg 2>&1")
         val m = Regex("data=\"([A-Za-z0-9+/=]+)\"").find(out) ?: throw SetupNeed.Missing("notify", SetupNeed.have(sh))
         val r = JSONObject(String(B64.decode(m.groupValues[1]), Charsets.UTF_8))
-        if (r.has("error")) throw IOException(if (r.optString("error") == "overlay") "notify:nooverlay" else r.optString("error"))
-        return r
+        when (r.optString("error")) {
+            "" -> return r
+            "overlay" -> throw IOException("notify:nooverlay")
+            "voice" -> throw IOException("notify:voice")               // no player on the TV for it
+            "screenoff" -> throw IOException("notify:screenoff")       // a voice nobody would hear is not played
+            else -> throw IOException(r.optString("error"))
+        }
+    }
+
+    /**
+     * [msg] with a recorded message ([voice]: the file as the phone, the browser or Telegram made it; TV Setup's MediaPlayer tells
+     * the format from its first bytes). [put] writes the bytes into a file on the TV. The shell copies it into TV Setup's folder,
+     * or hands it over where that folder is shut to it (a TCL on Android 11), as Video.file does; TV Setup deletes it once heard.
+     */
+    @Throws(IOException::class)
+    fun sendVoice(sh: (String) -> String, put: (String, ByteArray) -> Unit, msg: JSONObject, voice: ByteArray): JSONObject {
+        if (voice.isEmpty()) throw IllegalArgumentException("empty")
+        if (voice.size > MAX_VOICE) throw IllegalArgumentException("notify:toolong")
+        val have = SetupNeed.have(sh)
+        if (!SetupNeed.ok(have, "voicemsg")) throw SetupNeed.Missing("voicemsg", have)
+        val name = "m" + System.currentTimeMillis().toString(36) + (0..3).map { "abcdefghijkmnpqrstuvwxyz".random() }.joinToString("")
+        val tmp = "/data/local/tmp/tvr-voice-$name"
+        put(tmp, voice)
+        val dir = SetupFiles.DIR + "/voice"
+        val out = sh("{ mkdir -p $dir && cp $tmp $dir/$name && chmod 644 $dir/$name || " +      // cp makes it 600, the shell's
+            "content write --uri content://${RulesClient.SETUP}.home/voice/$name < $tmp; } 2>&1 && echo stored; rm -f $tmp")
+        if (!out.trim().endsWith("stored")) throw IOException("notify:copy " + out.trim().take(200))
+        return send(sh, JSONObject(msg.toString()).put("voice", name))
     }
 }

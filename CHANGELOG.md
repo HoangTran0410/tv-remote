@@ -4,6 +4,12 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
+## Unreleased
+
+- Notify the TV: record a voice message (up to 1 minute) in the phone or computer app and the TV plays it with a card; OK on the remote plays it again. It can be set for later, too (needs TV Setup 0.63.2).
+- Telegram: send the bot a voice message and the TV plays it, from anywhere, an iPhone included (needs TV Setup 0.63.2).
+- Notify the TV: ready sentences ("Dinner is ready!", "Call me back, please"...) and the last ones you sent, one tap each.
+
 ## 0.65.1 - 2026-12-29
 
 Web 0.65.1 · Phone app 0.62.1 · TV app 0.63.1 · TV Home 0.40.0 · TV Channels 0.30.0 · TV Games 0.30.0 · TV Apps 0.14.0

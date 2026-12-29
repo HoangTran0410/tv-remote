@@ -69,6 +69,8 @@ class Telegram(
     interface Api {
         /** `https://api.telegram.org/bot<token>/<method>`; [timeoutS]: how long to wait for the answer (getUpdates holds 50 s). */
         @Throws(IOException::class) fun call(token: String, method: String, params: JSONObject, timeoutS: Int = 15): Reply
+        /** A file somebody sent the bot ([path]: getFile's file_path); null when it is bigger than [max] bytes. */
+        @Throws(IOException::class) fun file(token: String, path: String, max: Int): ByteArray?
         @Throws(IOException::class) fun photo(token: String, chat: Long, png: ByteArray, caption: String): Reply
         /** Cuts the call in flight (the switch went off, the token changed). */
         fun abort()
@@ -229,14 +231,15 @@ class Telegram(
     fun onUpdate(u: JSONObject) {
         u.optJSONObject("callback_query")?.let { return onTap(it) }
         val m = u.optJSONObject("message") ?: return
-        val text = m.optString("text")
-        if (text.isEmpty()) return
+        val voice = m.optJSONObject("voice") ?: m.optJSONObject("audio")   // a voice message, or a sound file sent as one
+        val text = if (voice != null) m.optString("caption") else m.optString("text")
+        if (text.isEmpty() && voice == null) return
         val sent = m.optLong("date")
         if (sent > 0 && clock() / 1000 - sent < 600) try { onDate(sent * 1000) } catch (e: Exception) { }   // a reading of the real time, if not a message that waited in the queue
         if ((clock() - skew()) / 1000 - sent > STALE_S) return       // a command that waited in Telegram's queue for minutes is not for now
         val chat = m.optJSONObject("chat") ?: return
         val id = chat.optLong("id")
-        val cmd = parse(text, store.bot) ?: return onText(id, chat)
+        val cmd = if (voice != null) Cmd(VOICE, text.trim()) else parse(text, store.bot) ?: return onText(id, chat)
         val known = chats().firstOrNull { it.id == id }
         // t.me/<bot>?start=<code> sends "/start <code>": the same code, the same limits as /pair
         val from = m.optJSONObject("from")
@@ -249,7 +252,7 @@ class Telegram(
         val lang = m.optJSONObject("from")?.optString("language_code") ?: ""
         val job = Runnable {
             outcome.set("ok")
-            run(known, cmd, lang)
+            run(known, cmd, lang, voice)
             history.add(clock(), known, "/" + cmd.name + (if (secret || cmd.arg.isEmpty()) "" else " " + cmd.arg.take(40)), outcome.get())
         }
         if (cmd.name == "scene") later(job) else job.run()            // a scene can wait minutes: answered when it is done
@@ -266,17 +269,30 @@ class Telegram(
      * waiting" line when the TV has not answered in [SLOW_MS], and a plain "that did not work" for a fault instead of silence.
      * The command itself is never cut: "/off" that finishes late still turns the TV off and says so.
      */
-    private fun run(c: Chat, cmd: Cmd, lang: String = "") {
+    private fun run(c: Chat, cmd: Cmd, lang: String = "", voice: JSONObject? = null) {
         if (cmd.name in SLOW) try {
             api.call(store.token, "sendChatAction", JSONObject().put("chat_id", c.id).put("action", if (cmd.name == "shot") "upload_photo" else "typing"), 5)
         } catch (e: IOException) { }
         val late = watchdog.schedule({ send(c.id, w("tg.slow")) }, SLOW_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
-        try { command(c, cmd, lang) }
+        try { if (voice != null) voice(c, cmd.arg, voice) else command(c, cmd, lang) }
         catch (e: Exception) {
             outcome.set("error")
             WireLog.all.add("·", "telegram /${cmd.name}: " + clean(e.message ?: e.javaClass.simpleName))
             send(c.id, w("tg.failed"))
         } finally { late.cancel(false) }
+    }
+
+    /** A voice message sent to the bot: played on the TV with a card, the caption on it. Too long or too big is said before it is fetched. */
+    private fun voice(c: Chat, caption: String, v: JSONObject) {
+        if (c.scope == VIEW) { outcome.set("scope"); return send(c.id, w("telegram.scope_denied")) }
+        val max = dev.tvremote.core.ontv.Notify.MAX_VOICE
+        if (v.optLong("file_size") > max) return send(c.id, w("telegram.voice_long"))
+        val f = api.call(store.token, "getFile", JSONObject().put("file_id", v.optString("file_id")))
+        val path = f.body.optJSONObject("result")?.optString("file_path") ?: ""
+        if (!f.ok || path.isEmpty()) throw IOException("getFile: ${f.status}")
+        val bytes = api.file(store.token, path, max) ?: return send(c.id, w("telegram.voice_long"))
+        val out = post(c, "/api/notify", JSONObject().put("title", "Telegram · " + c.name.take(30)).put("text", caption).put("audio", dev.tvremote.core.B64.encode(bytes)))
+        send(c.id, done(out, c, w("telegram.voice_done")))
     }
 
     /** The buttons under /help, /start and a plain sentence: the everyday commands without typing them. */
@@ -532,6 +548,8 @@ class Telegram(
             e.startsWith("adb:") || out.status == 503 -> w("telegram.tv_not_ready")
             e == "unknown key" -> w("telegram.bad_key")
             e.contains("setup:") -> w("telegram.needs_setup")
+            e.contains("notify:screenoff") -> w("core.fr_notify_screenoff")
+            e.contains("notify:voice") -> w("core.fr_notify_voice")
             e.isNotEmpty() -> "❌ " + e.take(200)
             else -> "❌ ${out.status}"
         }
@@ -1038,7 +1056,8 @@ class Telegram(
         /** The /help menu's buttons, each a command with no argument. */
         val MENU = listOf("remote", "status", "now", "apps", "scenes", "off")
         /** Commands that wait on the TV (ADB, a screenshot, speech): the chat shows "typing…" meanwhile. */
-        val SLOW = setOf("off", "on", "shot", "now", "say", "speak", "channel", "type", "open", "scene", "apps", "usage", "week")
+        const val VOICE = "voice message"               // not a command: the space keeps anybody from typing it
+        val SLOW = setOf("off", "on", "shot", "now", "say", "speak", VOICE, "channel", "type", "open", "scene", "apps", "usage", "week")
         const val SLOW_MS = 20_000L
         const val FULL = "full"
         const val VIEW = "view"                         // /status and /shot only; the router refuses the rest
@@ -1063,7 +1082,7 @@ class Telegram(
         private const val MIN_GAP = 1000L                   // one command a second from one chat
         private const val MIN_GAP_TAP = 400L                // a keypad is tapped faster, but not without end
         private val ALLOWED = listOf("message", "callback_query")
-        private val HIDDEN = setOf("say", "speak", "type", "pair", "start")      // commands whose words are never kept in a log or the history
+        private val HIDDEN = setOf("say", "speak", VOICE, "type", "pair", "start")      // commands whose words are never kept in a log or the history
         const val HISTORY_MAX = 200
         const val HISTORY_DAYS = 7
         const val HISTORY_PAGE = 20

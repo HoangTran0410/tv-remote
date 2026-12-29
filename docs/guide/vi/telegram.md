@@ -19,8 +19,13 @@ Lệnh:
 
 **/help** có nút cho việc hay dùng. Lệnh chậm hiện “đang gõ…”; TV im 20 giây hay lỗi thì bot báo.
 
-Chat mới ghép chỉ có quyền **Chỉ remote**; chủ TV nâng lên **Toàn quyền** trong danh sách chat. **/speak** giống /say nhưng TV còn đọc to lời nhắn (cần giọng đọc trên TV).
+| Gửi | TV làm gì |
+| --- | --- |
+| **/say** | Hiện lời nhắn. |
+| **/speak** | Hiện và đọc to lời nhắn (TV cần có giọng đọc). |
+| 🎤 Tin nhắn thoại | Phát giọng của bạn, kèm một thẻ nhỏ. Từ xa và iPhone đều được, tối đa khoảng 4 phút, cần TV Setup 0.63.2. |
+| **/shot** | Gửi ảnh màn hình. YouTube, Netflix và app phim có bản quyền chặn chụp nên ảnh đen, kèm một câu giải thích. |
 
-YouTube, Netflix và các app phim có bản quyền chặn chụp màn hình: **/shot** ra ảnh đen, kèm một câu giải thích.
+Chat mới ghép chỉ có quyền **Chỉ remote**; chủ TV nâng lên **Toàn quyền** trong danh sách chat.
 
 Ảnh chụp màn hình đi qua máy chủ Telegram. Dừng bất cứ lúc nào: **Không bật**, **Xoá token** (quên luôn chat) hoặc xoá từng chat.

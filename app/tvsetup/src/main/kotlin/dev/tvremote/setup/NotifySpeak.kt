@@ -72,7 +72,7 @@ internal object NotifySpeak {
         tts = engine
     }
 
-    private fun stop() {
+    fun stop() {
         gen++
         ui.removeCallbacks(giveUp)
         tts?.let { try { it.stop(); it.shutdown() } catch (e: Exception) { } }

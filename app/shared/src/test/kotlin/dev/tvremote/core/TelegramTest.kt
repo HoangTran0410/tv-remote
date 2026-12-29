@@ -33,6 +33,8 @@ class TelegramTest {
             return queue[method]?.removeFirstOrNull()?.invoke() ?: Telegram.Reply(200, JSONObject("""{"ok":true,"result":[]}"""))
         }
         override fun photo(token: String, chat: Long, png: ByteArray, caption: String): Telegram.Reply { photos.add(chat to png.size); captions.add(caption); return Telegram.Reply(200, JSONObject("""{"ok":true}""")) }
+        var file: ByteArray? = byteArrayOf(1, 2, 3); val files = ArrayList<String>()
+        override fun file(token: String, path: String, max: Int): ByteArray? { files.add(path); return file }
         override fun abort() { aborted++ }
         fun sent(chat: Long) = calls.filter { it.first == "sendMessage" && it.second.optLong("chat_id") == chat }.map { it.second.optString("text") }
         fun named(m: String) = calls.filter { it.first == m }.map { it.second }
@@ -55,7 +57,7 @@ class TelegramTest {
     @Before fun setUp() {
         Words.lang = "en"
         bot = Telegram(store, api, hook, { r, scope ->
-            seen.add(Seen(r.path, r.method, if (r.method == "POST") r.json() else JSONObject(), scope))
+            seen.add(Seen(r.path, r.method, if (r.method == "POST") r.json(4 shl 20) else JSONObject(), scope))
             answer(r)
         }, { state }, { apps }, { shown = it }, { now }, java.util.Random(7), background = false)
     }
@@ -821,5 +823,31 @@ class TelegramTest {
         answer = { throw IllegalStateException("boom") }
         bot.onUpdate(msg(42, "/on", 3))
         assertEquals(Words.get("en", "tg.failed"), api.sent(42).last())
+    }
+
+    private fun voiceMsg(chat: Long, id: Int, size: Int = 3000) = JSONObject("""{"update_id":$id,"message":{"date":${now / 1000},"caption":"for grandma","voice":{"file_id":"F$id","duration":5,"file_size":$size},"from":{"id":$chat},"chat":{"id":$chat,"type":"private"}}}""")
+
+    @Test fun aVoiceMessagePlaysOnTheTv() {
+        pairChat()
+        val path = { Telegram.Reply(200, JSONObject("""{"ok":true,"result":{"file_path":"voice/file_1.oga"}}""")) }
+        api.on("getFile", path)
+        bot.onUpdate(voiceMsg(42, 1)); now += 1000
+        assertEquals("voice/file_1.oga", api.files.single())
+        assertEquals("/api/notify", seen[0].path); assertEquals("for grandma", seen[0].body.optString("text"))
+        assertEquals(listOf<Byte>(1, 2, 3), B64.decode(seen[0].body.getString("audio")).toList())
+        assertTrue(api.sent(42).last().contains("playing"))
+        assertFalse(store.history.contains("grandma"))                             // its words are the family's
+        bot.onUpdate(voiceMsg(42, 2, 5_000_000)); now += 1000                       // too big: said, not fetched
+        assertEquals(1, api.files.size); assertTrue(api.sent(42).last().contains("too long"))
+        api.on("getFile", path); answer = { HttpServer.Response.error(500, "notify:screenoff") }
+        bot.onUpdate(voiceMsg(42, 3)); now += 1000
+        assertTrue(api.sent(42).last().contains("off"))
+        assertTrue(bot.setScope(42, "view")); val before = seen.size
+        bot.onUpdate(voiceMsg(42, 4)); assertEquals(before, seen.size)
+    }
+
+    @Test fun aStrangersVoiceIsNeverFetched() {
+        bot.onUpdate(voiceMsg(77, 1))
+        assertTrue(api.files.isEmpty()); assertTrue(seen.isEmpty()); assertTrue(api.named("getFile").isEmpty())
     }
 }
