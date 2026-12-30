@@ -6568,6 +6568,12 @@
   "n": 1,
   "note": "MOKA R3G Realtek rtd2841a a14, rs allow, a11y 0: firmware drops the a11y entry; nothing to fix"
  },
+ "fbcdebf9099ea493b3b61d33|0.63.2": {
+  "at": "2026-12-30T23:55:41+07:00",
+  "n": 4,
+  "note": "auto: firmware repeat of 0.52.0 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
+ },
  "fbceab7d03188e5e17141936|0.28.0": {
   "at": "2026-10-27T09:37:25+07:00",
   "n": 1,
