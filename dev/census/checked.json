@@ -584,6 +584,11 @@
   "n": 1,
   "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
+ "14478de4445d9a64ccbc57f7|0.63.2": {
+  "at": "2026-12-31T00:10:35+07:00",
+  "n": 1,
+  "note": "stopped kind (firmware or a cleaner app force-stops the add-on, which one not known): ZTE B866FV1.1 operator box, sdk 34, rs allow, others 1; first of its model, nothing to fix"
+ },
  "14af966bdd502700e939ffb2|0.55.0": {
   "at": "2026-12-12T10:23:40+07:00",
   "n": 1,
