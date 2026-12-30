@@ -6667,9 +6667,10 @@
   "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.63.2": {
-  "at": "2026-12-30T12:09:53+07:00",
-  "n": 1,
-  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
+  "at": "2026-12-30T19:24:33+07:00",
+  "n": 2,
+  "note": "auto: firmware repeat of 0.63.2 (bound 0, running)",
+  "auto": true
  },
  "fc50f4abd4e3d69b9a57334c|0.34.1": {
   "at": "2026-10-30T09:08:32+07:00",
