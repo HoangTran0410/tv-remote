@@ -4750,6 +4750,12 @@
   "n": 1,
   "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
+ "aaa561abf78db4410f816c4c|0.63.0": {
+  "at": "2026-12-30T20:07:10+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.4 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
+ },
  "ac1f05f98ad5126b3167283a|0.37.0": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 1,
