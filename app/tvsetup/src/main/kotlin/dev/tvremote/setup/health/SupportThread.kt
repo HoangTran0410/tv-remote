@@ -12,10 +12,11 @@ import org.json.JSONObject
 
 /**
  * Support's replies to a "Send to support" (the census worker's thread, `SupportRelay.thread`). Runs only while a code is stored:
- * no code, no timer. What is kept and which reply is new: [SupportInbox], shared with the Phone and Computer apps. Asks 2 minutes after start and then every 6 hours, by the looper's own clock (a TV's wall clock jumps); the
- * worker's 403 (the code is gone, 14 days after the last word) ends it for good. A new reply shows a card ([NotifyLayer]) once and
- * stays unread for the support screen (Connection → Support replies) until it is opened. The thread is kept in the `support` prefs
- * so a restart neither forgets it nor shows a card again.
+ * no code, no timer. What is kept and which reply is new: [SupportInbox], shared with the Phone and Computer apps. Asks 2 minutes
+ * after start and then every 6 hours, by the looper's own clock (a TV's wall clock jumps). The worker's 403 (the code is gone, 14
+ * days after the last word) ends it for good. A new reply shows a card ([NotifyLayer]) once and stays unread for the support screen
+ * (Connection → Support replies) until it is opened. The thread is kept in the `support` prefs, so a restart neither forgets it nor
+ * shows a card again.
  */
 object SupportThread {
     private const val FIRST = 2 * 60_000L
