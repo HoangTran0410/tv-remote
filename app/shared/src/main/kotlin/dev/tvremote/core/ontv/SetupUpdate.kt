@@ -2,6 +2,7 @@ package dev.tvremote.core.ontv
 import dev.tvremote.core.adb.Adb.Companion.q
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.io.IOException
 import dev.tvremote.core.adb.Adb
 
@@ -70,6 +71,25 @@ object SetupUpdate {
         require(version.matches(VERSION)) { "bad version" }
         if (!locked && !lock(adb)) throw IOException("an update of TV Setup is already running")
         try { launch(adb, apk, version, open) } catch (e: Exception) { unlock(adb); throw e }
+    }
+
+    /** From TV Setup itself: [apk] is its own download, copied to [APK] first when the shell cannot read it where it is. */
+    @Throws(IOException::class)
+    fun start(adb: Adb, apk: File, version: String, open: Boolean = false) {
+        val path = apk.absolutePath
+        if (adb.shell("stat -c %s ${q(path)} 2>/dev/null").trim() == apk.length().toString()) return start(adb, path, version, open)
+        if (!lock(adb)) throw IOException("an update of TV Setup is already running")
+        try {
+            adb.shell("mkdir -p $DIR")
+            val whole = adb.put(APK, apk.length()) { s ->
+                apk.inputStream().use { input ->
+                    val buf = ByteArray(1 shl 16)
+                    while (true) { val n = input.read(buf); if (n <= 0) break; s.write(buf, 0, n) }
+                }
+            }
+            if (!whole) throw IOException("the copy of TV Setup is not whole")
+            launch(adb, APK, version, open)
+        } catch (e: Exception) { unlock(adb); throw e }
     }
 
     private fun launch(adb: Adb, apk: String, version: String, open: Boolean) {

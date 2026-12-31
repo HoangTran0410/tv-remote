@@ -11,6 +11,7 @@ import dev.tvremote.core.ontv.Channels
 import dev.tvremote.core.ontv.Games
 import dev.tvremote.core.ontv.Home
 import dev.tvremote.core.ontv.SetupUpdate
+import dev.tvremote.setup.Downloads
 import dev.tvremote.core.ontv.TvApps
 import dev.tvremote.core.ontv.VoiceAddon
 import dev.tvremote.home.HomeConfig
@@ -59,7 +60,7 @@ internal class AutoUpdate(private val c: Context, private val version: String, p
     private var checkedAt = 0L
     private var appsAt = 0L
     private var apk: File? = null
-    private val dir by lazy { c.getExternalFilesDir("update") }       // shared storage: the shell, which installs it, can read it
+    private val dir by lazy { Downloads.dir(c) }
 
     private val tick = object : Runnable {
         override fun run() {
@@ -73,7 +74,7 @@ internal class AutoUpdate(private val c: Context, private val version: String, p
 
     fun start() {
         val old = System.currentTimeMillis() - 3600_000              // left from an update that is over by now
-        dir?.listFiles()?.forEach { if (it.lastModified() < old) it.delete() }
+        dir.listFiles()?.forEach { if (it.lastModified() < old) it.delete() }
         ui.postDelayed(tick, 10 * MIN)                                // not while the TV is just starting up
     }
 
@@ -104,7 +105,7 @@ internal class AutoUpdate(private val c: Context, private val version: String, p
             apk?.delete(); apk = null                                 // and downloaded again next time
             return 6 * 60 * MIN                                       // after those 6 hours it tries once more (SetupUpdate.FAILED_WAIT)
         }
-        val file = apk ?: File(dir ?: return 60 * MIN, "tv-setup-" + r.version + ".apk").also {
+        val file = apk ?: File(dir, "tv-setup-" + r.version + ".apk").also {
             r.download(it, null)                                      // deletes what does not match its signed checksum
             apk = it
         }
@@ -112,7 +113,7 @@ internal class AutoUpdate(private val c: Context, private val version: String, p
         busy()?.let { return 10 * MIN }
         // a phone or computer watching or controlling the TV through its own scrcpy session (ours is closed by now: see busy)
         if (a.shell("ps -A -o ARGS 2>/dev/null | grep -c '[c]om.genymobile.scrcpy.Server'").trim().let { it != "" && it != "0" }) return 10 * MIN
-        SetupUpdate.start(a, file.absolutePath, r.version)
+        SetupUpdate.start(a, file, r.version)
         return 30 * MIN                                               // the install closes this app; this is for a failed one
     }
 

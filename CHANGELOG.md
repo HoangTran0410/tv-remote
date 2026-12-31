@@ -7,6 +7,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 ## Unreleased
 
 - Computer app on an old Mac (macOS 11): its window only said the browser needs an update, which did not help. TV Remote now opens in your browser instead, and the window says so.
+- TV Setup: on a TV whose shared storage cannot be written (LineageOS TV on a laptop), TV Home, TV Channels, TV Games, TV Apps and updates failed with "No such file or directory". They now install from the app's own storage.
 
 ## 0.66.0 - 2026-12-31
 
