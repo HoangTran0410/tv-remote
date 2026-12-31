@@ -7,6 +7,7 @@ import dev.tvremote.phone.ir.irImported
 import dev.tvremote.phone.ir.title
 import dev.tvremote.phone.manage.Managing
 import dev.tvremote.phone.manage.PhoneSupport
+import dev.tvremote.phone.manage.SupportReplies
 import dev.tvremote.phone.manage.buildAbout
 import dev.tvremote.phone.manage.buildSettings
 import dev.tvremote.phone.manage.checkUpdate
@@ -995,14 +996,14 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
     /** Home or recents: with the picture floating it goes on in Android's PiP (Pip.kt). */
     override fun onUserLeaveHint() { super.onUserLeaveHint(); pipLeaveHint() }
 
-    override fun onResume() { super.onResume(); wasPip = false; airResume(); probe.run(); watchNetworks(true); resumeUpdate() }
+    override fun onResume() { super.onResume(); wasPip = false; airResume(); probe.run(); watchNetworks(true); resumeUpdate(); SupportReplies.resume(this) }
 
     override fun onPictureInPictureModeChanged(inPip: Boolean, c: Configuration) {
         super.onPictureInPictureModeChanged(inPip, c)
         pipChanged(inPip)
     }
 
-    override fun onPause() { airStop(); ui.removeCallbacks(probe); watchNetworks(false); statusPause(); super.onPause() }
+    override fun onPause() { SupportReplies.pause(); airStop(); ui.removeCallbacks(probe); watchNetworks(false); statusPause(); super.onPause() }
 
     // ---------------------------------------------------------------- managing the TV: apps, files, installs, health, terminal
     @Deprecated("Deprecated in Java")

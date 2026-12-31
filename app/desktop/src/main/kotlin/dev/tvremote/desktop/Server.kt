@@ -59,12 +59,21 @@ class Server(private val repo: File, private val keys: File, private val pass: P
      * system, and [SUPPORT_ROUTES] of this server, asked as the page would (read-only; a TV is reached only to read). In the
      * cache folder, so a restart mid-session picks the same code up again.
      */
+    private val supportStore = object : dev.tvremote.core.Census.Store {
+        private val f = File(cache, "support.json")
+        override fun get(key: String): String? = synchronized(f) { try { JSONObject(f.readText()).optString(key).takeIf { it.isNotEmpty() } } catch (e: Exception) { null } }
+        override fun put(key: String, value: String) = synchronized(f) { f.writeText((try { JSONObject(f.readText()) } catch (e: Exception) { JSONObject() }).put(key, value).toString()) }
+    }
     val support: dev.tvremote.core.SupportRelay by lazy {
-        val f = File(cache, "support.json")
-        dev.tvremote.core.SupportRelay("pc", version, System.getProperty("os.name") + " " + System.getProperty("os.version"), object : dev.tvremote.core.Census.Store {
-            override fun get(key: String): String? = synchronized(f) { try { JSONObject(f.readText()).optString(key).takeIf { it.isNotEmpty() } } catch (e: Exception) { null } }
-            override fun put(key: String, value: String) = synchronized(f) { f.writeText((try { JSONObject(f.readText()) } catch (e: Exception) { JSONObject() }).put(key, value).toString()) }
-        }, { supportReport() }, { supportAnswer(it) })
+        dev.tvremote.core.SupportRelay("pc", version, System.getProperty("os.name") + " " + System.getProperty("os.version"), supportStore, { supportReport() }, { supportAnswer(it) })
+    }
+    /** Support's replies: the page asks (js/setup.js), only while a code is stored; the worker at most once a minute, however many pages are open. */
+    private val inbox by lazy { dev.tvremote.core.SupportInbox(support, supportStore) }
+    @Volatile private var inboxAt = 0L
+    private fun supportReplies(): JSONObject {
+        val now = System.nanoTime() / 1_000_000
+        if (inbox.on() && (inboxAt == 0L || now - inboxAt > 60_000)) { inboxAt = now; inbox.check() }
+        return inbox.state()
     }
     init { Thread({ support.resume() }, "support-resume").apply { isDaemon = true }.start() }
 
@@ -290,10 +299,16 @@ class Server(private val repo: File, private val keys: File, private val pass: P
             "stop" -> { support.stop(); support.state() }
             else -> support.state()
         })
+        if (post && r.path == "/api/support/replies") { val j = r.json(); return Response.json(when (j.optString("act")) {   // support's replies: read, or written back
+            "read" -> { inbox.markRead(j.optInt("id")); inbox.state() }
+            "say" -> inbox.say(j.optString("text")).let { if (it.isEmpty()) inbox.state() else JSONObject().put("failed", it) }
+            else -> inbox.state()
+        }) }
         if (!post) when (r.path) {
             "/api/state" -> return state(s)
             "/api/about" -> return about(s)
             "/api/support/app" -> return Response.json(support.state())
+            "/api/support/replies" -> return Response.json(supportReplies())
             "/api/wirelog" -> return Response.of("text/plain; charset=utf-8", WireLog.all.report(s.atv?.takeIf { native(s) }).toByteArray())
             "/api/update" -> return Response.json(updater.json())
             "/api/downloader" -> return Response.json(dev.tvremote.core.Downloader.json())   // needs no TV: the help for installing TV Setup types it
@@ -769,7 +784,7 @@ class Server(private val repo: File, private val keys: File, private val pass: P
         /** What the page reads from an LG or Samsung TV besides [OURS]. */
         /** What support may read of this server (SupportRelay): read-only, what a page shows. */
         val SUPPORT_ROUTES = setOf("/api/state", "/api/about", "/api/tvs", "/api/update", "/api/diagnose", "/api/setup/need", "/api/setup/status", "/api/apps", "/api/fleet", "/api/caps", "/api/playing", "/api/health", "/api/stats", "/api/rules", "/api/setup/version", "/api/tailscale")
-        val NATIVE_TOO = setOf("/api/state", "/api/about", "/api/support/app", "/api/wirelog", "/api/update", "/api/tvs", "/api/discover", "/api/setup/status", "/api/scenes", "/api/apps", "/api/inputs", "/api/app/icon", "/api/app/meta", "/api/setup/need",
+        val NATIVE_TOO = setOf("/api/state", "/api/about", "/api/support/app", "/api/support/replies", "/api/wirelog", "/api/update", "/api/tvs", "/api/discover", "/api/setup/status", "/api/scenes", "/api/apps", "/api/inputs", "/api/app/icon", "/api/app/meta", "/api/setup/need",
             "/api/fleet", "/api/fleet/checkout", "/api/fleet/job", "/api/fleet/install", "/api/fleet/welcome", "/api/fleet/cancel", "/api/fleet/status", "/api/fleet/shot")
         const val HD = 5                                              // Tv.QUALITY's sharpest level, the page's "Nét nhất"
         /** A typed name (tv.local, a Tailscale name) as its IPv4 address; null when it does not resolve to one. */

@@ -72,6 +72,13 @@ class SupportRelay(
         return r
     }
 
+    /** Writes back to support in the same thread: the worker's answer, `{"error":…}` when it refuses, null when it cannot be reached. */
+    fun say(text: String): JSONObject? {
+        val code = store.get("code").orEmpty(); val key = store.get("key").orEmpty()
+        if (code.isEmpty() || key.isEmpty()) return JSONObject().put("error", 403)
+        return post("${base()}/say", JSONObject().put("code", code).put("key", key).put("text", text.trim().take(MAX_SAY)))
+    }
+
     /** The phone page where the person answers, from the newest code and key; null when none is stored. */
     fun pageUrl(): String? {
         val code = store.get("code").orEmpty(); val key = store.get("key").orEmpty()
@@ -194,6 +201,7 @@ class SupportRelay(
         /** The ids of the ask (words `said.<id>`); the page's chips (js/core.js SAID_PROBLEMS) are the same list. */
         val PROBLEMS = listOf("connect", "key", "app", "media", "other")
         const val MINUTES = 30
+        const val MAX_SAY = 2000                                      // src/support.js MAX_SAY
         const val MAX_ANSWER = 200_000                                // bytes as sent; the worker keeps 256 KB (src/support.js MAX_ANSWER)
 
         /** [s] cut to at most [bytes] as it travels (JSON-escaped UTF-8: Vietnamese and quotes grow), keeping its end or its start. */

@@ -73,4 +73,52 @@ class SupportThreadTest {
         mem["code"] = "12345678"; mem["key"] = "abc"; server.close()
         assertNull(relay().thread(0)); assertEquals("12345678", mem["code"])
     }
+
+    // ---- the inbox over it, the same in the three apps ----
+
+    private fun inbox() = SupportInbox(relay(), store)
+
+    @Test fun inboxAsksNothingWithoutACode() { assertEquals(false, inbox().check()); assertEquals(0, bodies.size) }
+
+    @Test fun aReplyIsToldOnceAndUnreadUntilRead() {
+        mem["code"] = "12345678"; mem["key"] = "abc"
+        assertEquals(true, inbox().check())
+        assertEquals("try <b>this</b>", inbox().unread()!!.getString("text"))   // text stays text
+        assertEquals(3, inbox().news()!!.getInt("id")); assertNull(inbox().news())   // a new instance = a restart: not told twice
+        inbox().markRead(); assertNull(inbox().unread())
+        inbox().check(); assertEquals(3, org.json.JSONObject(bodies.last()).getInt("after")); assertEquals(1, inbox().msgs().length())
+    }
+
+    @Test fun aReplyReadOnTheScreenIsNoNews() {
+        mem["code"] = "12345678"; mem["key"] = "abc"
+        inbox().check(); inbox().markRead(3); assertNull(inbox().news())
+        inbox().markRead(1); assertNull(inbox().unread())             // an older page's "read" never goes back
+    }
+
+    @Test fun aReplyThatCameWhileWritingStaysUnread() {
+        mem["code"] = "12345678"; mem["key"] = "abc"
+        inbox().check(); inbox().markRead()
+        reply = """{"now":1,"id":5,"msgs":[{"id":4,"who":"us","text":"also","at":3},{"id":5,"who":"tv","text":"ok","at":4}]}"""
+        assertEquals("", inbox().say("  ok "))
+        assertEquals("ok", org.json.JSONObject(bodies[1]).getString("text"))
+        assertEquals(4, inbox().unread()!!.getInt("id")); assertEquals(3, inbox().msgs().length())
+    }
+
+    @Test fun sayingSaysWhyItFailed() {
+        mem["code"] = "12345678"; mem["key"] = "abc"
+        status = 429; assertEquals("refused", inbox().say("x"))
+        server.close(); assertEquals("no_net", inbox().say("x")); assertEquals("12345678", mem["code"])
+    }
+
+    @Test fun aThreadThatIsGoneEndsTheAsking() {
+        mem["code"] = "12345678"; mem["key"] = "abc"; inbox().check(); status = 403
+        assertEquals(false, inbox().check()); assertEquals(0, inbox().msgs().length()); assertEquals(false, inbox().on())
+    }
+
+    @Test fun mergeKeepsOldAndAddsOnlyHigherIds() {
+        fun m(id: Int, who: String, text: String = "t") = org.json.JSONObject().put("id", id).put("who", who).put("text", text).put("at", 1L)
+        val got = SupportInbox.merge(org.json.JSONArray().put(m(1, "tv")).put(m(2, "us")), org.json.JSONArray().put(m(2, "us", "again")).put(m(3, "us")))
+        assertEquals(3, got.length()); assertEquals("t", got.getJSONObject(1).getString("text"))
+        assertEquals(3, SupportInbox.lastUs(got, 2)!!.getInt("id")); assertNull(SupportInbox.lastUs(got, 3))
+    }
 }

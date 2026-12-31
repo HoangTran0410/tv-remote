@@ -299,6 +299,11 @@ dialog.menu .card-head { margin:0 0 4px; }
 .filebtn[data-busy]::after { content:attr(data-busy); font-weight:600; }
 dialog.ask textarea { width:100%; min-height:120px; resize:vertical; font:inherit; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
 dialog.ask .acts.wrap { flex-wrap:wrap; }
+.suptalk { display:flex; flex-direction:column; gap:10px; max-height:46vh; overflow-y:auto; }   /* support's replies (repShow): support at the start in grey, the person at the end in the accent, as on the TV and the phone */
+.suptalk > div { max-width:88%; padding:10px 14px; border-radius:14px; background:var(--btn); align-self:flex-start; }
+.suptalk > .me { align-self:flex-end; background:var(--accent); color:var(--accent-ink); }
+.suptalk small { display:block; margin-top:4px; opacity:.75; }
+.suptalk ~ textarea { min-height:calc(var(--ctl) * 2); }
 .askpick { gap:4px; max-height:min(46vh, 420px); overflow-y:auto; margin:0 -4px; padding:0 4px; }   /* ask()'s choices */
 .askpick .item.pick { width:100%; height:auto; min-height:0; flex:none; justify-content:flex-start; line-height:1.35; padding:8px 12px; border:0; border-radius:10px; text-align:left; font:inherit; color:var(--ink); background:none; cursor:pointer; }
 .askpick .item.pick:hover:not(.on) { background:var(--btn); }

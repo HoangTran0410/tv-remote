@@ -278,6 +278,7 @@ async function supShow(what, s) {                                     // the cod
   if (s.failed) { toast(s.failed === 'none_left' ? T('support.none_left') : s.failed === 'no_net' ? T(what === 'app' ? 'support.no_net_here' : 'support.no_net') : friendly(s.failed)); return; }
   supMark(what, s);
   if (!s.open) return;
+  if (what === 'app') { clearTimeout(repPoll.t); repPoll.t = setTimeout(repPoll, 120000); }   // an answer may come from now on
   if (!await ask(T('support.code_title') + ': ' + s.code.replace(/(\d{4})(\d{4})/, '$1 $2') + '\n\n' + T('support.read_out_stop', { min: s.min }), { ok: T('support.stop'), danger: true, no: T('common.close') })) return;
   supMark(what, await api(supPath(what), { act: 'stop' }));
   toast(T('support.stopped'));
@@ -298,6 +299,49 @@ for (const what of ['app', 'tv']) for (const q of supBtns(what)) $(q)?.addEventL
   const said = await askSaid(); if (!said) return;
   supShow(what, await api(supPath(what), { act: 'start', problem: said.problem, text: said.text }));
 });
+// ---------- Support's replies to this computer app (SupportInbox; the phone's box is native, the TV's is on the TV) ----------
+// Shown by itself when one came; asked for at start and every 2 minutes in a page being looked at, only while a code is stored.
+let repBox = null;
+async function repPoll() {
+  clearTimeout(repPoll.t);
+  if (CORE !== 'pc' || stopped) return;
+  if (!document.hidden) {
+    const s = await api('/api/support/replies', null, true);
+    if (s && !s.failed) {
+      repMark(s);
+      if (!s.on) { repPoll.t = 0; return; }                                              // no code: nothing asks again until one is made (supShow)
+      if (s.unread && (repBox || !document.querySelector('dialog[open]'))) repShow(s);   // another dialog open: the next round
+    }
+  }
+  repPoll.t = setTimeout(repPoll, 120000);
+}
+function repMark(s) { const b = $('#suprep'); if (b) b.hidden = !s.msgs.length; }   // About's way back to the talk, only for who has one
+function repShow(s) {
+  const draft = repBox ? repBox.querySelector('textarea').value : '';
+  if (repBox) repBox.close();
+  const talk = el('div', { className: 'suptalk' }, ...s.msgs.map((m) => el('div', { className: m.who === 'us' ? 'us' : 'me' }, el('p', { textContent: m.text }),
+    el('small', { textContent: (m.who === 'us' ? T('support.who_us') : T('support.who_you')) + (m.at ? ' · ' + new Date(m.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : '') }))));
+  const box = el('textarea', { maxLength: 2000, value: draft, placeholder: T('support.say_hint') });
+  const send = el('button', { type: 'submit', className: 'primary', textContent: T('said.send') });
+  const d = repBox = el('dialog', { className: 'ask' }, el('form', { className: 'card', onsubmit: async (e) => {
+    e.preventDefault();
+    const text = box.value.trim(); if (!text) { box.focus(); return; }
+    send.disabled = true;
+    const r = await api('/api/support/replies', { act: 'say', text });
+    send.disabled = false;
+    if (!r) return;                                                   // api() said why; the words stay
+    if (r.failed) { toast(r.failed === 'refused' ? T('support.say_refused') : T('support.no_net_here')); return; }
+    d.close(); repMark(r); toast(T('support.said'));
+  } }, el('p', { textContent: T('support.replies') }), talk, box,
+  el('div', { className: 'acts' }, el('button', { type: 'button', textContent: T('common.close'), onclick: () => d.close() }), send)));
+  d.addEventListener('close', () => { d.remove(); if (repBox === d) repBox = null; });
+  document.body.append(d); d.showModal(); talk.scrollTop = talk.scrollHeight;
+  const last = s.msgs.filter((m) => m.who === 'us').pop();
+  if (last) api('/api/support/replies', { act: 'read', id: last.id }, true);
+}
+$('#suprep')?.addEventListener('click', async () => { const s = await api('/api/support/replies'); if (s) repShow(s); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && repPoll.t) repPoll(); });
+repPoll.t = setTimeout(repPoll, 3000);                                // the TV and its picture first
 $('#aboutbtn').addEventListener('click', async () => {             // the phone's own row is native (InfoScreens), the TV's is in the TV card
   if (CORE === 'pc') supMark('app', await api('/api/support/app', null, true));
 });

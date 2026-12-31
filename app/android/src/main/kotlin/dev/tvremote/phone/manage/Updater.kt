@@ -45,7 +45,7 @@ internal fun MainActivity.released(): String = try {
     getString(resources.getIdentifier("released", "string", packageName)).split("-").let { it[2] + "/" + it[1] + "/" + it[0] }
 } catch (e: Exception) { "" }
 
-internal fun MainActivity.version(): String =
+internal fun android.content.Context.version(): String =
     try { packageManager.getPackageInfo(packageName, 0).versionName ?: "0" } catch (e: Exception) { "0" }
 
 internal fun MainActivity.checkUpdate(manual: Boolean) {

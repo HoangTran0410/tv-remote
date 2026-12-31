@@ -194,7 +194,7 @@ internal fun MainActivity.buildSettings(): View {
     box.addView(note(T("about.census_note")))
 
     box.addView(head(T("info_screens.about")), gap(18))
-    box.addView(row("@info|" + T("about.about")) { about.visibility = View.VISIBLE })
+    box.addView(row("@info|" + T("about.about")) { about.findViewWithTag<View>(SupportReplies.ROW)?.visibility = SupportReplies.row(this); about.visibility = View.VISIBLE })
 
     val sv = ScrollView(this)
     sv.setBackgroundColor(BG)
@@ -278,6 +278,7 @@ internal fun MainActivity.buildAbout(): View {
         when (o.optString("failed")) {
             "" -> if (o.optBoolean("open")) Popup.Builder(this).setTitle(T("support.code_title") + ": " + o.optString("code").chunked(4).joinToString(" "))
                 .setMessage(T("support.read_out_stop", "min" to o.optLong("min")))
+                .setOnDismissListener { askNotifications() }          // the answer may come while the app is closed (SupportReplies)
                 .setPositiveButton(T("common.close"), null)
                 .setNegativeButton(T("support.stop")) { _, _ -> Thread { val s = PhoneSupport.act(this, "stop"); ui.post { supMark(s); Toast.makeText(this, T("support.stopped"), Toast.LENGTH_SHORT).show() } }.start() }
                 .show()
@@ -292,6 +293,8 @@ internal fun MainActivity.buildAbout(): View {
     box.addView(sup)
     box.addView(note(T("support.app_sub")))
     supMark(PhoneSupport.relay(this).state())
+    // only for who has a talk with support: read it again, write more
+    box.addView(row("@bell|" + T("support.replies")) { SupportReplies.open(this) }.apply { tag = SupportReplies.ROW; visibility = SupportReplies.row(this@buildAbout) })
 
     box.addView(head(T("info_screens.credits")), gap(18))
     box.addView(row("scrcpy · Apache-2.0") { web("https://github.com/Genymobile/scrcpy") })

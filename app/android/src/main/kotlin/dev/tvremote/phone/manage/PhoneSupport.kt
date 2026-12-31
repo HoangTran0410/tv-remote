@@ -44,10 +44,11 @@ internal object PhoneSupport {
     fun attach(a: MainActivity) {
         activity = WeakReference(a)
         relay(a).resume()
+        SupportReplies.watch(a)
     }
 
     fun relay(c: Context): SupportRelay = relay ?: synchronized(this) {
-        relay ?: SupportRelay("phone", (activity.get() ?: c as? MainActivity)?.version() ?: "", android.os.Build.MODEL, SupportAndroid.store(c),
+        relay ?: SupportRelay("phone", c.version(), android.os.Build.MODEL, SupportAndroid.store(c),
             { report(c.applicationContext) }, { answer(c.applicationContext, it) }).also { relay = it }
     }
 
@@ -55,7 +56,7 @@ internal object PhoneSupport {
     fun act(c: Context, act: String, said: SupportRelay.Said = SupportRelay.Said.NONE): JSONObject {
         val r = relay(c)
         return when (act) {
-            "start" -> if (r.start(said) == null) JSONObject().put("failed", if (r.left == 0) "none_left" else "no_net") else r.state()
+            "start" -> if (r.start(said) == null) JSONObject().put("failed", if (r.left == 0) "none_left" else "no_net") else { activity.get()?.let { SupportReplies.started(it) }; r.state() }
             "stop" -> { r.stop(); r.state() }
             else -> r.state()
         }

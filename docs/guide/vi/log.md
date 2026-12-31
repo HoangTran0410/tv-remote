@@ -14,4 +14,4 @@
 
 > 💡 **Cho hỗ trợ xem 30 phút**: khi bạn bấm và đọc mã, tác giả đọc được trạng thái, danh sách app, log; không thấy màn hình, không bấm hay đổi gì. Dừng lúc nào cũng được.
 
-> 💡 Cho TV: nút **👁️ Hỗ trợ** trên thanh trên cùng; app điện thoại: **Thiết lập → Hỗ trợ từ xa**. Cho chính app: **Giới thiệu**.
+> 💡 Cho TV: nút **👁️ Hỗ trợ** trên thanh trên cùng; app điện thoại: **Thiết lập → Hỗ trợ từ xa**. Cho chính app: **Giới thiệu**; có trả lời thì app tự báo, viết lại ngay tại đó.
