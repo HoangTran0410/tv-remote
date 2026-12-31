@@ -3624,6 +3624,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired / reset), not a code fault"
  },
+ "7f7a0d7cad024ac44acc212f|0.64.0": {
+  "at": "2026-12-31T20:58:59+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MOOR2 sdk 30, stopped, others 0: same kind as MiTV-MOOR1 / AYFR0 (firmware takes the service out); cause of the stop unproven"
+ },
  "80076832323d6921ebcd2475|0.13.1": {
   "at": "2026-10-26T21:47:47+07:00",
   "n": 1,
