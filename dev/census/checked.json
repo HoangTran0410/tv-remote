@@ -1477,6 +1477,12 @@
   "n": 2,
   "note": "firmware: RockChip RK3518 box S13Air sdk 34 again on 0.63.2, taken out 3x; this time ADB was down (5555 refused), so rs/bound were not read; same board as on 0.62.0"
  },
+ "3c0f24e5e8d280df23c112c2|0.64.0": {
+  "at": "2026-12-31T23:11:32+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.63.2 (add-on by shell, running)",
+  "auto": true
+ },
  "3cefc344bd184c43c4a35642|0.50.0": {
   "at": "2026-11-09T10:46:21+07:00",
   "n": 1,
