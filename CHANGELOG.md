@@ -4,7 +4,9 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.66.0 - 2026-12-31
+
+Web 0.66.0 · Phone app 0.63.0 · TV app 0.64.0 · TV Home 0.40.1 · TV Channels 0.30.0 · TV Games 0.30.0 · TV Apps 0.14.0
 
 - Phone app and computer app: support can now answer a support code. The reply opens in the app, with a line to write back; with the phone app closed it comes as a notification. Nothing is asked for unless you sent a code.
 - Changing the home screen on an Android 10-11 box that has the Google TV home screen but is not a real Google TV: the TV's own launcher now stays on and the Home key opens yours. Turning it off made such boxes crash.
