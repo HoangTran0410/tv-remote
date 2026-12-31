@@ -927,6 +927,11 @@
   "n": 1,
   "note": "keyfix_refused firmware kind (onn STICK HiSilicon sdk 28, same as 0.57.0); nothing to fix"
  },
+ "20f23d302c68ed1401eff775|0.64.0": {
+  "at": "2026-12-31T23:01:25+07:00",
+  "n": 1,
+  "note": "Philips TPM191E (mt5887) sdk 31, stopped, others 0: same stopped kind as other TV sets (Philips a81e5ff9, BRAVIA ff386e26), filed as firmware; cause of the stop unproven"
+ },
  "21d6ea2f3f739402aeb51852|0.32.1": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 2,
