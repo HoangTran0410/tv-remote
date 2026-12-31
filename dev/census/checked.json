@@ -5692,6 +5692,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "d6d1bf16053ab132818dcfea|0.64.0": {
+  "at": "2026-12-31T17:05:16+07:00",
+  "n": 1,
+  "note": "firmware: Allwinner sun50iw12p1 sdk 30 (projector, fake ADT-3), same state as 2f7b4a58: running, bound 0, taken out 3x; nothing to fix"
+ },
  "d6dc1cd214ea8b56670b9c93|0.57.0": {
   "at": "2026-11-30T12:03:53+07:00",
   "n": 1,
