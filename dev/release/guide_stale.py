@@ -23,6 +23,13 @@ def full(x):
 def git(*a):
     return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
+def at(v):
+    """What release v is in git: its tag, or, while release.sh is run again after a failure before the tag, its "Release v…" commit
+    (v0.66.0: the push was refused, the topics were stamped, and the second run stopped on all of them)."""
+    if git("tag", "-l", "v" + v): return "v" + v
+    if open(os.path.join(ROOT, "VERSION"), encoding="utf-8").read().strip() != v: return ""
+    return git("log", "-1", "--format=%H", "--fixed-strings", f"--grep=Release v{v} (")
+
 quiet = "-q" in sys.argv
 
 
@@ -38,11 +45,11 @@ for tid, v, src in re.findall(r'<article class="topic" id="([^"]+)" data-v="([^"
     gone = [p for p in paths if not os.path.exists(os.path.join(ROOT, p))]
     if v == "next" or not paths:
         log = ""                                                     # nothing in the code it follows (git log -- with no path = every commit); "next": read on main, not released yet
-    elif not git("tag", "-l", "v" + v):
+    elif not (base := at(v)):
         log = f"(no tag v{v})"
     else:
         here = [p for p in paths if p not in gone]                   # net change since the tag, beyond comments and moves (compare.py)
-        log = git("log", "--format=  %h %s", f"v{v}..HEAD", "--", *dict.fromkeys(q for p in here for q in (p, before(p)))) if changed("v" + v, here, ROOT) else ""
+        log = git("log", "--format=  %h %s", f"{base}..HEAD", "--", *dict.fromkeys(q for p in here for q in (p, before(p)))) if changed(base, here, ROOT) else ""
     if log or gone:
         stale += 1
         if quiet: print(tid); continue
