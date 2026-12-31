@@ -9,6 +9,26 @@
   "n": 1,
   "note": "setup report, not a crash: ADB not reachable (refused = debugging off, allow = prompt not answered, tls = Wireless debugging pairing)"
  },
+ "00947329a6a470d189495729|0.61.4": {
+  "at": "2027-01-01T03:02:16+07:00",
+  "n": 1,
+  "note": "LineageOS 17 on a PC (x86_64, self-built: 3 different builds 12-28..12-30, so likely one person reinstalling, unproven). USB debugging is off (adb_enabled=0, adb_wifi_enabled=1) while 5555 answers; Allow never answered. No code change; look again if a support code comes"
+ },
+ "00947329a6a470d189495729|0.63.1": {
+  "at": "2027-01-01T03:02:16+07:00",
+  "n": 1,
+  "note": "LineageOS 17 on a PC (x86_64, self-built: 3 different builds 12-28..12-30, so likely one person reinstalling, unproven). USB debugging is off (adb_enabled=0, adb_wifi_enabled=1) while 5555 answers; Allow never answered. No code change; look again if a support code comes"
+ },
+ "00947329a6a470d189495729|0.63.2": {
+  "at": "2027-01-01T03:02:16+07:00",
+  "n": 2,
+  "note": "LineageOS 17 on a PC (x86_64, self-built: 3 different builds 12-28..12-30, so likely one person reinstalling, unproven). USB debugging is off (adb_enabled=0, adb_wifi_enabled=1) while 5555 answers; Allow never answered. No code change; look again if a support code comes"
+ },
+ "00947329a6a470d189495729|0.64.0": {
+  "at": "2027-01-01T03:02:16+07:00",
+  "n": 2,
+  "note": "LineageOS 17 on a PC (x86_64, self-built: 3 different builds 12-28..12-30, so likely one person reinstalling, unproven). USB debugging is off (adb_enabled=0, adb_wifi_enabled=1) while 5555 answers; Allow never answered. No code change; look again if a support code comes"
+ },
  "00de8c6c546d5066099a0fa8|0.32.1": {
   "at": "2026-10-29T17:19:38+07:00",
   "n": 1,
