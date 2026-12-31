@@ -7,6 +7,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 ## Unreleased
 
 - Phone app and computer app: support can now answer a support code. The reply opens in the app, with a line to write back; with the phone app closed it comes as a notification. Nothing is asked for unless you sent a code.
+- Changing the home screen on an Android 10-11 box that has the Google TV home screen but is not a real Google TV: the TV's own launcher now stays on and the Home key opens yours. Turning it off made such boxes crash.
 
 ## 0.65.2 - 2026-12-30
 

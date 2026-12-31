@@ -336,7 +336,7 @@ class SetupTest {
         val without = FakeTv(true, *Setup.LAUNCHER)
         without.setup().apply(Setup.Choice(anim = false, home = false, disable = emptyList()))
         assertTrue(without.disabled.isEmpty())                        // no home: the launcher stays
-        val with = FakeTv(true, *Setup.LAUNCHER, Setup.HOME_PKG)
+        val with = FakeTv(true, *Setup.LAUNCHER, Setup.HOME_PKG); with.sdk = "33"   // launcherx with no wizard: Android 10-11 goes the key way ("nowizard")
         with.setup().apply(Setup.Choice(anim = false, home = true, disable = emptyList()))
         assertEquals(Setup.LAUNCHER.toSet(), with.disabled)
         assertEquals(Setup.HOME_PKG, with.home())
@@ -452,7 +452,7 @@ class SetupTest {
     }
 
     @Test fun undoTurnsBackOnAllItTurnedOff() {
-        val tv = FakeTv(true, *Setup.GOOGLE, *Setup.LAUNCHER, Setup.HOME_PKG, "com.foo.game", "com.bar.shop")
+        val tv = FakeTv(true, *Setup.GOOGLE, *Setup.LAUNCHER, Setup.HOME_PKG, "com.foo.game", "com.bar.shop"); tv.sdk = "33"   // launcherx with no wizard: Android 10-11 goes the key way ("nowizard")
         tv.setup().apply(Setup.Choice(anim = true, home = true, disable = Setup.GOOGLE.toList() + "com.foo.game" + "com.bar.shop"))
         assertEquals(Setup.GOOGLE.size + Setup.LAUNCHER.size + 2, tv.disabled.size)
         assertEquals("0", tv.anim)

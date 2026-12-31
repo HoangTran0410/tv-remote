@@ -53,7 +53,7 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
         val NO_SWAP = setOf("moka", "kalley", "prismplus", "prism+")
 
         /** Every [Rec.why] and [via]: the flow's "Cases" list (dev/flows/check.js keeps them equal). */
-        val WHYS = listOf("crash", "home", "timeout", "interrupted", "user", "wifi", "wifi_unknown", "cast", "zte", "users", "mitv", "board", "boot", "keys", "key", "system_crash")
+        val WHYS = listOf("crash", "home", "timeout", "interrupted", "user", "wifi", "wifi_unknown", "cast", "zte", "users", "nowizard", "mitv", "board", "boot", "keys", "key", "system_crash")
         /** [Rec.why] of a launcher Home reaches through TV Setup's key filter, nothing turned off ([byKey]). */
         const val KEY = "key"
         /**
@@ -66,7 +66,7 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
 
         /** The words (their id) for why a swap was put back ([Rec.why]): one table for TV Setup, the page and the computer's settings. */
         /** The whys where the swap was refused before anything stayed changed: the TV kept its launcher, it did not "go back". */
-        val REFUSED = setOf("wifi", "wifi_unknown", "cast", "zte", "users", "mitv", "board", "boot", KEYS)
+        val REFUSED = setOf("wifi", "wifi_unknown", "cast", "zte", "users", "nowizard", "mitv", "board", "boot", KEYS)
         /** The notice's words for a swap put back with [why]: "kept its launcher" for a refusal, "went back" for an undone swap. */
         fun backId(why: String): String = if (why in REFUSED) "core.fr_launcher_kept" else "core.fr_launcher_back"
 
@@ -242,7 +242,9 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
      * the unlock (a Vision, CVTE, Android 13: black screen at every boot, cleanyourtv). users: a second Android user (a Google TV
      * profile) and launcherx off is a crash loop: Skyworth's persistent remote service asks launcherx's provider on every hotkey (an
      * NPE; Coocaa Y74 Pro, Google TV 14, cleanyourtv issue 2973), and a TCL G10 (Google TV 14) went the same way without it (support
-     * 65513868): RescueParty, then "Can't load Android system" and a factory reset. Any brand, as the system parts that ask are many. mitv: on Xiaomi's Android 14 firmware (OS 4) MiTvSystemUI reads PatchWall on every volume press; with
+     * 65513868): RescueParty, then "Can't load Android system" and a factory reset. Any brand, as the system parts that ask are many. nowizard:
+     * launcherx put on an Android 10-11 box that is not a Google TV (no setup wizard among its home screens): 3 of 3 swaps failed, two
+     * with the TV's system parts crashing (census: Condor a2c93330, KOBRA X1 11559f21; a p281 box 874f1ceb timed out). mitv: on Xiaomi's Android 14 firmware (OS 4) MiTvSystemUI reads PatchWall on every volume press; with
      * it off that is an NPE, SystemUI restarts and the screen goes blank, as if the TV turned off (MiTV-ASTR0, cleanyourtv PR 3848).
      */
     private fun keyWhy(all: List<String>, pkg: String): String? = when {
@@ -250,6 +252,8 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
         Pkg.installed(sh, ZTE_WATCHDOG) -> "zte"
         users(sh("pm list users")) > 1 -> "users"                    // any brand: a TCL G10 (Google TV 14, a profile) went the same way (support 65513868)
         sh("[ -e $CRASHED ] && echo y").trim() == "y" -> "system_crash"   // this TV crash-looped after a swap before: never a second try
+        all.any { it.startsWith(Setup.LAUNCHERX + "/") } && all.none { it.substringBefore('/') in Setup.WIZARD } &&
+            (sh("getprop ro.build.version.sdk").trim().toIntOrNull() ?: 99) <= 30 -> "nowizard"
         Pkg.installed(sh, MI_HOME) && (sh("getprop ro.build.version.sdk").trim().toIntOrNull() ?: 0) >= 34 -> "mitv"
         sh("getprop ro.product.manufacturer; getprop ro.product.brand").lowercase().split("\n").any { it.trim() in NO_SWAP } -> "board"
         all.none { "FallbackHome" in it } && sh("dumpsys package $pkg 2>/dev/null | grep -c DIRECT_BOOT_AWARE").trim().toIntOrNull() == 0 -> "boot"

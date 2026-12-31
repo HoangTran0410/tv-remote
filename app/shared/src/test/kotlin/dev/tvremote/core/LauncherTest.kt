@@ -225,6 +225,21 @@ class LauncherTest {
         keyWay(tv, s, "zte")
     }
 
+    @Test fun launcherxOnABoxThatIsNoGoogleTvStaysOn() {               // census a2c93330, 874f1ceb, 11559f21: 3 of 3 swaps failed
+        for (sdk in listOf("29", "30")) {
+            val box = Tv().apply { homes -= WIZ; this.sdk = sdk }; val s = LauncherSwap({ box.sh(it) })
+            assertTrue(s.take("com.new.home", 30))
+            assertTrue(box.said.none { it.startsWith("pm disable") })
+            keyWay(box, s, "nowizard")
+        }
+        val real = Tv().apply { sdk = "30" }                           // a Google TV has its wizard: the swap
+        assertTrue(LauncherSwap({ real.sh(it) }).take("com.new.home")); assertTrue(Setup.LAUNCHERX in real.disabled)
+        val newer = Tv().apply { homes -= WIZ; sdk = "31" }            // nothing seen there: the swap
+        assertTrue(LauncherSwap({ newer.sh(it) }).take("com.new.home")); assertTrue(Setup.LAUNCHERX in newer.disabled)
+        val plain = Tv().apply { homes -= WIZ; homes -= Setup.LAUNCHERX; installed -= Setup.LAUNCHERX; disabled.clear(); sdk = "29" }   // Android TV with tvlauncher only
+        assertTrue(LauncherSwap({ plain.sh(it) }).take("com.new.home")); assertTrue("com.google.android.tvlauncher" in plain.disabled)
+    }
+
     @Test fun aSecondUserKeepsLauncherxOn() {   // 2+ users and launcherx off: a crash loop, RescueParty, a factory reset (Skyworth; a TCL G10, support 65513868)
         val one = Tv().apply { installed += LauncherSwap.SKW_KEYS }
         assertTrue(LauncherSwap({ one.sh(it) }).take("com.new.home"))

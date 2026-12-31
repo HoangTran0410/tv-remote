@@ -40,7 +40,7 @@ Via `home` and `wifi_unknown` (TVs the swap does not know yet) go to the census:
 
 ## LauncherSwap.take(pkg): the cases, in order
 
-Cases (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/LauncherSwap.kt:WHYS`): crash, home, timeout, interrupted, user, wifi, wifi_unknown, cast, zte, users, mitv, board, boot, keys, key, system_crash
+Cases (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/LauncherSwap.kt:WHYS`): crash, home, timeout, interrupted, user, wifi, wifi_unknown, cast, zte, users, nowizard, mitv, board, boot, keys, key, system_crash
 
 | # | Told apart by | Way | Test |
 |---|---|---|---|
@@ -51,6 +51,7 @@ Cases (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/LauncherSwap.kt:WHYS`)
 | 3b | 2+ Android users (a Google TV profile), any brand: launcherx off is a crash loop, RescueParty resets settings, then "Can't load Android system" and a factory reset (Skyworth's remote service asks launcherx's provider per hotkey, cleanyourtv issue 2973; a TCL G10, Google TV 14, support 65513868) | key, via `users` | `aSecondUserKeepsLauncherxOn` |
 | 3c | Xiaomi PatchWall `com.mitv.tvhome` on Android 14+ (MiTV OS 4): MiTvSystemUI reads it on every volume press, off = an NPE, SystemUI restarts, the screen goes blank as if the TV turned off (MiTV-ASTR0, cleanyourtv PR 3848) | key, via `mitv` | `aXiaomiOnAndroid14KeepsPatchWallOnForItsVolumeKeys` |
 | 3d | this TV crash-looped after an earlier swap (S1 left `LauncherSwap.CRASHED`; a Condor AI PONT, Android TV 11, census a2c93330, launcherx off with tvlauncher): never a second swap | key, via `system_crash` | `aTvThatCrashLoopedAfterASwapIsNeverSwappedAgain` |
+| 3e | launcherx among the home screens but no setup wizard, Android 10-11: a box that is not a real Google TV; 3 of 3 such swaps failed (census: Condor a2c93330 and KOBRA X1 11559f21 `system_crash`, p281 874f1ceb `timeout`) | key, via `nowizard` | `launcherxOnABoxThatIsNoGoogleTvStaysOn` |
 | 4 | a MOKA board (`LauncherSwap.NO_SWAP`): the wizard comes back each boot, a boot loop | key, via `board` | `aMokaBoardGetsHomeByTheKeyFilterAndNothingIsTouched` |
 | 5 | no FallbackHome, the launcher not direct-boot aware: a black screen at boot | key, via `boot`, the role NOT set | `noFallbackHomeNeedsALauncherThatStartsBeforeTheUnlock` |
 | 6 | the wizard's Home cannot go off alone, and a saved Wi-Fi is the wizard's (`LauncherSwap.wifiSafe` false): off = offline | everything back on, key, via `wifi` (issue #9, a TCL) | `aWizardHoldingTheWifiLeavesHomeToTheKeyFilter` |
