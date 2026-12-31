@@ -23,6 +23,15 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
   var webview = /; wv\)/.test(navigator.userAgent);                // an app's web view: updated as "Android System WebView"
   var store = 'https://play.google.com/store/apps/details?id=com.google.android.webview';
   window.OLD_BROWSER = true;
+  // The Computer app's own window (Window.kt binds tvrOpen) draws with the system's web engine: macOS 11 keeps its old one however new
+  // Safari is, so "update the browser" helped nobody there (census 175a84e5). The computer's browser opens the page instead.
+  var open = typeof window.tvrOpen === 'function' ? function () { window.tvrOpen(location.href); } : null;
+  // None of the page's other scripts runs: where only <dialog> is missing they all did, on a page emptied below, and threw under the notice
+  var stop = document.createElement('meta');
+  stop.httpEquiv = 'Content-Security-Policy';
+  stop.content = "script-src 'none'";
+  document.head.appendChild(stop);
+  if (open) open();
   document.addEventListener('DOMContentLoaded', function () {
     if (!document.documentElement.getAttribute('data-theme')) document.documentElement.setAttribute('data-theme', /[?&]theme=dark(&|$)/.test(location.search) ? 'dark' : 'light');
     document.documentElement.className += ' tabbed';
@@ -31,23 +40,27 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
     var card = document.createElement('section');
     card.className = 'card old';
     var h = document.createElement('h2');
-    h.textContent = vi ? 'Cần cập nhật trình duyệt' : 'The browser needs an update';
+    h.textContent = open ? (vi ? 'TV Remote đang mở trong trình duyệt' : 'TV Remote is open in your browser')
+      : (vi ? 'Cần cập nhật trình duyệt' : 'The browser needs an update');
     var p = document.createElement('p');
     p.className = 'note';
-    p.textContent = webview
+    p.textContent = open
+      ? (vi ? 'Máy này quá cũ để hiện TV Remote trong cửa sổ này. Dùng nó trong trình duyệt và để cửa sổ này mở: đóng lại là TV Remote tắt.'
+            : 'This computer’s system is too old to show TV Remote in this window. Use it in the browser and keep this window open: closing it quits TV Remote.')
+      : webview
       ? (vi ? 'Trang này cần “Android System WebView” mới hơn. Cập nhật nó trên Play Store, rồi mở lại.'
             : 'This page needs a newer “Android System WebView”. Update it on the Play Store, then open this again.')
       : (vi ? 'Trình duyệt này quá cũ để mở trang (cần Chrome 80, Safari 15.4 trở lên). Cập nhật trình duyệt, rồi mở lại.'
             : 'This browser is too old for this page (it needs Chrome 80, Safari 15.4 or newer). Update it, then open this again.');
     card.appendChild(h);
     card.appendChild(p);
-    if (webview) {
+    if (webview || open) {
       var acts = document.createElement('div');
       acts.className = 'actions';
       var b = document.createElement('button');
       b.className = 'primary';
-      b.textContent = vi ? 'Mở Play Store' : 'Open the Play Store';
-      b.onclick = function () { location.href = store; };          // the app sends links that leave the page to the store / browser
+      b.textContent = open ? (vi ? 'Mở lại trong trình duyệt' : 'Open in the browser again') : (vi ? 'Mở Play Store' : 'Open the Play Store');
+      b.onclick = open || function () { location.href = store; };  // the app sends links that leave the page to the store / browser
       acts.appendChild(b);
       card.appendChild(acts);
     }

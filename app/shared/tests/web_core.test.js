@@ -127,17 +127,22 @@ test('search ignores accents: "truyen hinh" finds "Truyền hình" in Apps, File
 
 test('old.js: a browser that runs the syntax but has no <dialog> showModal (Safari 14-15.3) is told to update', () => {
   const src = read('js/old.js');
-  const run = (dialog) => {
+  const run = (dialog, more) => {
     const proto = () => ({ prototype: { replaceChildren() {} } });
     const ctx = vm.createContext({ Element: proto(), DocumentFragment: proto(), Document: proto(), location: { search: '' }, navigator: { language: 'en', userAgent: '' },
-      document: { addEventListener() {} } });
+      document: { addEventListener() {}, createElement: () => ({}), head: { appendChild(m) { ctx.csp = m.content; } } }, ...more });
     ctx.window = ctx;
     if (dialog) ctx.HTMLDialogElement = function () {}, ctx.HTMLDialogElement.prototype.showModal = () => {};
     vm.runInContext(src, ctx);
-    return !!ctx.OLD_BROWSER;
+    return ctx;
   };
-  assert.equal(run(true), false, 'a browser with <dialog> runs the page');
-  assert.equal(run(false), true, 'one without it gets the update message');
+  assert.equal(!!run(true).OLD_BROWSER, false, 'a browser with <dialog> runs the page');
+  assert.equal(run(true).csp, undefined);
+  assert.equal(run(false).OLD_BROWSER, true, 'one without it gets the update message');
+  assert.equal(run(false).csp, "script-src 'none'", 'and none of the other scripts (census 175a84e5: they threw on the emptied page)');
+  const opened = [], own = { location: { search: '?k=x', href: 'http://127.0.0.1:8765/?k=x' }, tvrOpen: (u) => opened.push(u) };
+  run(true, own); assert.deepEqual(opened, []);
+  run(false, own); assert.deepEqual(opened, ['http://127.0.0.1:8765/?k=x'], 'the Computer app\'s window opens the browser instead');
 });
 
 test('i18n.js: one language file before the first paint; English only the first time an id is missing', () => {

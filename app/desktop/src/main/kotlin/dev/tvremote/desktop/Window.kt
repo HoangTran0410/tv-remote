@@ -76,7 +76,8 @@ object Window {
             "win" in os -> l.webview_get_window(w)?.let { winIcon(it) }
             else -> l.webview_get_window(w)?.let { gtkIcon(it, File(root, "app/shared/web/icon-512.png")) }
         }
-        bind(l, w, "tvrOpen") { a -> a.optString(0).takeIf { it.startsWith("https://") || it.startsWith("http://") }?.let { App.browse(it) } }
+        // the page itself (js/old.js: this window's engine is too old for it): with its pass, which here is only in the window's cookie
+        bind(l, w, "tvrOpen") { a -> a.optString(0).takeIf { it.startsWith("https://") || it.startsWith("http://") }?.let { App.browse(if (it.substringBefore('?').removeSuffix("/") == base) url else it) } }
         bind(l, w, "tvrSave") { a -> Thread({ save(base, pass, a.optString(0), a.optString(1)) }, "save").apply { isDaemon = true }.start() }
         l.webview_init(w, PAGE)
         l.webview_navigate(w, url)
