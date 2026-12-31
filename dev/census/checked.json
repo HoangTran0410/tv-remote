@@ -654,6 +654,11 @@
   "n": 1,
   "note": "RockTek RT-G2 sdk 34 operator box on 0.53.1: rs allow, add-on running, entry dropped by firmware (operator kind); clients say keys work only on TV Home"
  },
+ "175a84e55bd1f9fc4ed084a8|0.66.0": {
+  "at": "2026-12-31T12:45:37+07:00",
+  "n": 1,
+  "note": "macOS 11 WebKit too old; fixed 4ce7f80f, next release"
+ },
  "1767cfe49cb2205aca9b8b0e|0.45.0": {
   "at": "2026-11-06T17:03:02+07:00",
   "n": 1,
@@ -1630,6 +1635,11 @@
   "at": "2026-11-03T03:42:49+07:00",
   "n": 4,
   "note": "fixed in 098bbb74 + f38e624b, released in TV Home 0.25.0 (v0.41.0)"
+ },
+ "3e8c3a55afed3729da66c99c|0.66.0": {
+  "at": "2026-12-31T12:45:40+07:00",
+  "n": 1,
+  "note": "macOS 11 WebKit too old; fixed 4ce7f80f, next release"
  },
  "3eba4ca5a45b04107595e6ee|0.30.0": {
   "at": "2026-11-03T23:36:45+07:00",
@@ -5371,6 +5381,11 @@
   "at": "2026-10-28T14:05:19+07:00",
   "n": 1,
   "note": "fixed: Guard ignores a dialog shown/dismissed after its screen is gone (GuardLogic.goneWindow)"
+ },
+ "cacb06c98e49617f3914a62e|0.66.0": {
+  "at": "2026-12-31T12:45:45+07:00",
+  "n": 1,
+  "note": "macOS 11 WebKit too old; fixed 4ce7f80f, next release"
  },
  "cb0aeef90ee04315ab3d89f7|0.49.0": {
   "at": "2026-11-11T06:02:23+07:00",
