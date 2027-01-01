@@ -977,6 +977,11 @@
   "n": 2,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "21e6b47de649e85430ecf3b7|0.64.0": {
+  "at": "2027-01-02T01:01:56+07:00",
+  "n": 1,
+  "note": "keyfix_refused IRIS 4K SmartTV (Skyworth SW6H, m7332, sdk 34) on 0.64.0: running, rs allow, as -, others 1, bound 1 (one other service), taken out 3x: firmware kind like eros-p1 aee77a38, first of its model; what drops it is unproven, clients already say so"
+ },
  "23014c193c198786a043ff99|0.34.1": {
   "at": "2026-10-30T09:08:07+07:00",
   "n": 1,
