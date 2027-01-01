@@ -113,6 +113,7 @@ object Diagnose {
         val remote = 6466 in open || 6467 in open
         if (adb && (f.adb == "unauthorized" || f.adb == "waiting")) return ALLOW
         if (adb && f.adb == "closed") return ADB_STUCK            // the port answers, yet the app's own link gave up: not "momentary"
+        if (adb && f.adbd == "stopping" && f.adb != "ready") return ADB_STUCK   // adbd hung while being stopped: the port still accepts, nothing replies (X96mini, support 10061496)
         if (!adb && f.adbd == "restarting") return ADB_CRASH       // "turn ADB on" would send the person in circles: it is on
         if (!adb && f.wireless) return WIRELESS
         if (!adb && (remote || SETUP in open)) return ADB_OFF

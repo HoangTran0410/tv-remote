@@ -50,6 +50,9 @@ class DiagnoseTest {
         check(Diagnose.ADB_CRASH, facts(open = listOf(6466, 8765), refused = listOf(5555), ip = "127.0.0.1", adbd = "restarting"))
         check(Diagnose.ADB_OFF, facts(open = listOf(6466, 8765), refused = listOf(5555), ip = "127.0.0.1", adbd = "stopped"))
         check(Diagnose.UP, facts(open = listOf(5555, 6466), ip = "127.0.0.1", adbd = "restarting"))   // between restarts it answered: no claim
+        // adbd hung while stopping (support 10061496): "ADB answers, so keys go through ADB" was not true
+        check(Diagnose.ADB_STUCK, facts(open = listOf(5555, 8765), ip = "127.0.0.1", adb = "unknown", adbd = "stopping"))
+        check(Diagnose.REMOTE_OFF, facts(open = listOf(5555, 8765), ip = "127.0.0.1", adb = "ready", adbd = "stopping"))
     }
 
     @Test fun fireTvWithUnfinishedSetup() {

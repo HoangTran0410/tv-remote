@@ -891,6 +891,14 @@ class MainActivity : Activity() {
                         tiles[1].view.requestFocus()
                         return@ui
                     }
+                    if (LinkFailure.hung(adbOn, e.message ?: "")) {   // ADB is on and its port accepts, adbd never replies: only a power cut helps, no switch to look for
+                        setStatus(BAD, T("tv_main.no_adb_connection"), "")
+                        log("✗ " + T("diagnose_kt.adb_stuck_title"))
+                        howto(T("diagnose_kt.adb_crash_fix"))
+                        tiles[1].enable(true)
+                        tiles[1].view.requestFocus()
+                        return@ui
+                    }
                     log("✗ " + if (refused) T("tv_main.adb_refused") else reason(e))
                     if (android.os.Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)) howto(T("tv_main.xiaomi_adb"))
                     else if (android.os.Build.MANUFACTURER.equals("TCL", ignoreCase = true)) howto(T("setup.tcl_hidden_adb"))

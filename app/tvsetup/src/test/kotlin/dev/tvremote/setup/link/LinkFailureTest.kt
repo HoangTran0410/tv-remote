@@ -4,6 +4,7 @@ import dev.tvremote.core.Errors
 import dev.tvremote.core.adb.Adb
 import java.io.IOException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -79,5 +80,11 @@ class LinkFailureTest {
         assertTrue(LinkFailure.fireBlocked("Amazon", "java.io.EOFException: stream closed"))
         assertTrue(!LinkFailure.fireBlocked("Xiaomi", "EOFException"))                // elsewhere an EOF is not Amazon's block
         assertEquals("EOFException", LinkFailure.of("error", "EOFException", 20_000L, raw, "Xiaomi", fire = { "blocked" }).detail)
+    }
+
+    @Test fun aHungAdbdIsNotAskedToBeTurnedOn() {
+        assertTrue(LinkFailure.hung(true, "Read timed out"))
+        assertFalse(LinkFailure.hung(false, "Read timed out"))        // ADB is off: the usual "turn it on"
+        assertFalse(LinkFailure.hung(true, "Connection refused"))
     }
 }

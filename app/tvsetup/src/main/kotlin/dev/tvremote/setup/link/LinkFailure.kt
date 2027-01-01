@@ -41,6 +41,9 @@ internal object LinkFailure {
     fun fireBlocked(maker: String, detail: String): Boolean =
         maker.equals("Amazon", ignoreCase = true) && (detail.contains("EOFException") || detail.contains("stream closed"))
 
+    /** On this very TV a timeout is never the network: ADB is on, the port took the call and adbd is stuck (X96mini `init.svc.adbd=stopping`, support 10061496). */
+    fun hung(adbOn: Boolean, error: String): Boolean = adbOn && error.contains("timed out", ignoreCase = true)
+
     /**
      * What the TV shows (word ids) when ADB debugging is on yet port 5555 refuses. Android 11+ with Wireless debugging off is the
      * Chromecast with Google TV (20 of ~70 census reports, 2026-10): it never opens 5555, so "unplug it" led nowhere; the way in is
