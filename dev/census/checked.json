@@ -967,6 +967,11 @@
   "n": 1,
   "note": "Philips TPM191E (mt5887) sdk 31, stopped, others 0: same stopped kind as other TV sets (Philips a81e5ff9, BRAVIA ff386e26), filed as firmware; cause of the stop unproven"
  },
+ "21c3be01832705a8dedcbc55|0.60.0": {
+  "at": "2027-01-01T22:29:00+07:00",
+  "n": 1,
+  "note": "rules_no_adb (Haier MatrixTV DE, sdk 34) on 0.60.0: ADB on but port 5555 refused, both tcp.port props empty, Wireless debugging off; most likely a restart closed 5555 (not proven). Same family as CANDY MatrixTV EE 80ca9ab2 (refused 5555). One install, old version; the words on the TV already say open TV Setup and reconnect; no code change"
+ },
  "21d6ea2f3f739402aeb51852|0.32.1": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 2,
