@@ -8,6 +8,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 - Computer app on an old Mac (macOS 11): its window only said the browser needs an update, which did not help. TV Remote now opens in your browser instead, and the window says so.
 - TV Setup: on a TV whose shared storage cannot be written (LineageOS TV on a laptop), TV Home, TV Channels, TV Games, TV Apps and updates failed with "No such file or directory". They now install from the app's own storage.
+- Finding TVs with Wireless debugging: a phone with Wireless debugging on could be taken for an older TV on the same network, and that TV was then reported as "not paired" when its network ADB was simply off. TV Setup now says where to turn "ADB over network" back on.
 
 ## 0.66.0 - 2026-12-31
 

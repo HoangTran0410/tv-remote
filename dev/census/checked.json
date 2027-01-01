@@ -274,6 +274,21 @@
   "n": 1,
   "note": "keyfix_refused: firmware takes the key add-on's accessibility service out; the next TV Setup reports known/others/a11y (e957a72e, unreleased): wait for that data"
  },
+ "0dbe830f78dc4621c759964d|0.62.0": {
+  "at": "2027-01-01T19:07:08+07:00",
+  "n": 2,
+  "note": "GoldenBox HG680-P, Android 9 custom ROM: network ADB switched off (service.adb.tcp.port=-1, USB debugging on). 'not paired' was the wrong reason: Android 9 has no Wireless debugging, most likely another device's mDNS taken for the box (same name Android.local, unproven). Fixed after TV Setup 0.64.0: not looked for on Android < 11, services matched by sender, and the hint names ADB over network"
+ },
+ "0dbe830f78dc4621c759964d|0.63.0": {
+  "at": "2027-01-01T19:07:08+07:00",
+  "n": 1,
+  "note": "GoldenBox HG680-P, Android 9 custom ROM: network ADB switched off (service.adb.tcp.port=-1, USB debugging on). 'not paired' was the wrong reason: Android 9 has no Wireless debugging, most likely another device's mDNS taken for the box (same name Android.local, unproven). Fixed after TV Setup 0.64.0: not looked for on Android < 11, services matched by sender, and the hint names ADB over network"
+ },
+ "0dbe830f78dc4621c759964d|0.64.0": {
+  "at": "2027-01-01T19:07:08+07:00",
+  "n": 2,
+  "note": "GoldenBox HG680-P, Android 9 custom ROM: network ADB switched off (service.adb.tcp.port=-1, USB debugging on). 'not paired' was the wrong reason: Android 9 has no Wireless debugging, most likely another device's mDNS taken for the box (same name Android.local, unproven). Fixed after TV Setup 0.64.0: not looked for on Android < 11, services matched by sender, and the hint names ADB over network"
+ },
  "0ee09e20e4599e5f27129745|0.50.0": {
   "at": "2026-11-15T16:19:22+07:00",
   "n": 1,

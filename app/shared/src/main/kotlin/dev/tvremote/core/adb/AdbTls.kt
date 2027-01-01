@@ -106,7 +106,8 @@ object AdbTls {
      * [find] is the mDNS browser (a test gives its own).
      */
     fun wireless(host: String, ms: Int = 1800, bind: (java.net.DatagramSocket) -> Unit = dev.tvremote.core.Diagnose.bindUdp,
-                 find: (String) -> List<Mdns.Service> = { Mdns.find(it, ms, bind) }): Wireless {
+                 find: (String) -> List<Mdns.Service> = { Mdns.find(it, ms, bind) }, sdk: Int = AdbPort.ownSdk()): Wireless {
+        if (isLoopback(host) && sdk in 1..29) return Wireless(0, 0)   // this very TV is too old to have the switch: what is heard is another device's
         var pairing = 0
         val t = Thread { pairing = find(Mdns.PAIRING).firstOrNull { same(host, it.ip) }?.port ?: 0 }.apply { isDaemon = true; start() }
         val connect = find(Mdns.CONNECT).firstOrNull { same(host, it.ip) }?.port ?: 0

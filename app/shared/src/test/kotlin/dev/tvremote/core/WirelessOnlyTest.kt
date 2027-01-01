@@ -28,6 +28,13 @@ class WirelessOnlyTest {
         assertTrue(onlyPairing.any)                                                       // the code screen is open: pairing is next
     }
 
+    @Test fun aTvTooOldForWirelessDebuggingNeverFindsItOnItself() {
+        val find = net(Triple(Mdns.CONNECT, "127.0.0.1", 44119))
+        assertFalse(AdbTls.wireless("127.0.0.1", 100, {}, find, 28).any)
+        assertTrue(AdbTls.wireless("127.0.0.1", 100, {}, find, 30).any)
+        assertTrue(AdbTls.wireless("127.0.0.1", 100, {}, find, 0).any)                    // off Android: unknown
+    }
+
     @Test fun detectCallsItAnAndroidTvWhenOnlyWirelessAnswers() {
         // 192.0.2.1 (TEST-NET) answers on no TV port
         assertEquals(Remote.Kind.ANDROID, Remote.Kind.detect("192.0.2.1", 300) { true })

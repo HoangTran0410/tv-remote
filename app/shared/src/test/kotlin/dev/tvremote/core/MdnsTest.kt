@@ -35,4 +35,17 @@ class MdnsTest {
         assertEquals(34087, s[0].port)
         assertTrue(Mdns.parse(ByteArray(3)).isEmpty())
     }
+
+    /** An Android 9 box and a phone, both "Android.local" (census GoldenBox HG680-P, 0dbe830f): the phone's service stays the phone's. */
+    @Test fun anotherDeviceWithTheSameNameDoesNotTakeTheService() {
+        val inst = "adb-PHONE._adb-tls-connect._tcp.local"
+        val c = Mdns.Collector(Mdns.CONNECT)
+        c.add(listOf(Mdns.Record("_adb-tls-connect._tcp.local", 12, target = inst), Mdns.Record(inst, 33, target = "Android.local", port = 37001)), "192.168.1.20")
+        c.add(listOf(Mdns.Record("Android.local", 1, ip = "192.168.1.9")), "192.168.1.9")   // the box
+        assertEquals("192.168.1.20", c.found().single().ip)
+        assertEquals(listOf("Android.local"), c.hosts())              // still asked for: the phone itself has not said
+        c.add(listOf(Mdns.Record("Android.local", 1, ip = "192.168.1.20")), "192.168.1.20")
+        assertEquals("192.168.1.20", c.found().single().ip)
+        assertTrue(c.hosts().isEmpty())
+    }
 }

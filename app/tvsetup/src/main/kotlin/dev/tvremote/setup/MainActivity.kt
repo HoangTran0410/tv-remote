@@ -884,7 +884,7 @@ class MainActivity : Activity() {
                         val wifiOn = try { android.provider.Settings.Global.getInt(contentResolver, "adb_wifi_enabled", 0) == 1 } catch (x: Exception) { false }
                         val shield = LinkFailure.shield(android.os.Build.MANUFACTURER, android.os.Build.MODEL)
                         val opens = !openedWireless && LinkFailure.opensWireless(wifiOn, android.os.Build.VERSION.SDK_INT, shield)   // once: straight to the switch
-                        LinkFailure.noPortHowto(wifiOn, android.os.Build.VERSION.SDK_INT, opens, shield).forEach { howto(T(it)) }
+                        LinkFailure.noPortHowto(wifiOn, android.os.Build.VERSION.SDK_INT, opens, shield, dev.tvremote.core.adb.AdbPort.switchedOff()).forEach { howto(T(it)) }
                         if (opens) { openedWireless = true; wirelessDebugging() }
                         else if (shield && !openedDev) { openedDev = true; devOptions() }   // the switch is in Developer options
                         tiles[1].enable(true)

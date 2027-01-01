@@ -45,9 +45,16 @@ object AdbPort {
     }
 
     /** The TV's own adbd ports from its properties (`service.adb.tcp.port`, `persist.adb.tcp.port`); empty off Android. */
-    fun props(): List<Int> = listOf("service.adb.tcp.port", "persist.adb.tcp.port").mapNotNull { k ->
+    fun props(): List<Int> = listOf("service.adb.tcp.port", "persist.adb.tcp.port").mapNotNull { own(it) }.filter { it in 1..65535 }
+
+    private fun own(k: String): Int? =
         try { (Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, k) as String).toIntOrNull() } catch (e: Throwable) { null }
-    }.filter { it in 1..65535 }
+
+    /** This device's own Android version (ro.build.version.sdk); 0 off Android. */
+    fun ownSdk(): Int = own("ro.build.version.sdk") ?: 0
+
+    /** This TV's network ADB was switched off (`service.adb.tcp.port` = -1, what "ADB over network" leaves when off), not just never set. */
+    fun switchedOff(): Boolean = own("service.adb.tcp.port") == -1
 
     /** The ports to try on [host], most likely first: the one typed, the last one that answered, the TV's own property (on the TV), 5555, the others. */
     fun candidates(host: String): List<Int> =

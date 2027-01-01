@@ -100,29 +100,34 @@ object Mdns {
         return sb.toString() to end
     }
 
-    /** Joins what several packets said into services of [type]: the instance's SRV gives the port, the host's A record the address. */
+    /**
+     * Joins what several packets said into services of [type]: the instance's SRV gives the port, the host's A record the address.
+     * Only an A record from the device that named the service counts: older Androids are all "Android.local", so another one's
+     * answer gave a phone's Wireless debugging the address of an Android 9 box ("not paired" for a box that has no such switch).
+     */
     class Collector(private val type: String) {
         private val instances = LinkedHashSet<String>()
         private val srv = HashMap<String, Record>()
-        private val addr = HashMap<String, String>()
-        private val sender = HashMap<String, String>()               // instance → who sent the packet that named it (the address, when no A record came)
+        private val addr = HashMap<Pair<String, String>, String>()   // (host, who sent it) → address
+        private val sender = HashMap<String, String>()               // instance → who sent the packet that named it (the address, when it sent no A record)
 
         fun add(records: List<Record>, from: String) {
             for (r in records) when (r.type) {
                 PTR -> if (r.name.equals("$type.local", true)) { instances.add(r.target); sender.getOrPut(r.target) { from } }
                 SRV -> { srv[r.name] = r; sender.getOrPut(r.name) { from } }
-                A -> addr[r.name.lowercase()] = r.ip
+                A -> { val k = r.name.lowercase() to from; if (addr[k] != from) addr[k] = r.ip }   // several addresses: the one it answers from
             }
         }
 
         fun found(): List<Service> = instances.mapNotNull { n ->
             val s = srv[n] ?: return@mapNotNull null
-            Service(n.removeSuffix(".$type.local"), addr[s.target.lowercase()] ?: sender[n] ?: return@mapNotNull null, s.port)
+            val from = sender[n] ?: return@mapNotNull null
+            Service(n.removeSuffix(".$type.local"), addr[s.target.lowercase() to from] ?: from, s.port)
         }
 
         /** Instances that were named but whose port is not known yet, to ask for. */
         fun unresolved(): List<String> = instances.filter { srv[it] == null }
-        fun hosts(): List<String> = srv.values.map { it.target }.filter { !addr.containsKey(it.lowercase()) }
+        fun hosts(): List<String> = srv.filter { (n, s) -> !addr.containsKey(s.target.lowercase() to sender[n]) }.map { it.value.target }.distinct()
     }
 
     /** Every [type] service that answers within [ms], each once; [bind] puts the socket on the Wi-Fi itself (Android, with a VPN taking the traffic). */
