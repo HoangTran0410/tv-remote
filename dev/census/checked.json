@@ -4850,6 +4850,12 @@
   "note": "auto: firmware repeat of 0.61.4 (rs allow, bound 0, add-on by shell, running)",
   "auto": true
  },
+ "aaa561abf78db4410f816c4c|0.64.0": {
+  "at": "2027-01-02T03:36:23+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.4 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
+ },
  "ac1f05f98ad5126b3167283a|0.37.0": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 1,
