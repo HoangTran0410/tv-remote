@@ -4081,6 +4081,12 @@
   "n": 1,
   "note": "HY320 projector (Allwinner sun50iw15p1, fake ADT-3) again on 0.61.4: running, rs allow, as -, bound 0, taken out 3x: firmware kind, nothing to fix"
  },
+ "9101c2e863afb4d0d2887a50|0.64.0": {
+  "at": "2027-01-01T18:03:57+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.4 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
+ },
  "91a5ee662f21120ec67e968e|0.30.0": {
   "at": "2026-12-20T20:13:16+07:00",
   "n": 22,
