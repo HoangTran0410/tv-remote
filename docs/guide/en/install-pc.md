@@ -11,4 +11,6 @@
 | Windows | [`TV-Remote-windows-x64.zip`](https://github.com/HoangTran0410/tv-remote/releases/latest/download/TV-Remote-windows-x64.zip) |
 | Linux | [`TV-Remote-linux-x64.tar.gz`](https://github.com/HoangTran0410/tv-remote/releases/latest/download/TV-Remote-linux-x64.tar.gz) or [`arm64`](https://github.com/HoangTran0410/tv-remote/releases/latest/download/TV-Remote-linux-arm64.tar.gz) |
 
+> 💡 An old Mac (macOS 11): the app opens in your browser instead of its own window.
+
 > 💡 The computer app updates itself. No Python, adb or ffmpeg needed. Linux needs `libwebkit2gtk-4.1-0`.

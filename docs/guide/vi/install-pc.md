@@ -11,4 +11,6 @@
 | Windows | [`TV-Remote-windows-x64.zip`](https://github.com/HoangTran0410/tv-remote/releases/latest/download/TV-Remote-windows-x64.zip) |
 | Linux | [`TV-Remote-linux-x64.tar.gz`](https://github.com/HoangTran0410/tv-remote/releases/latest/download/TV-Remote-linux-x64.tar.gz) hoặc [`arm64`](https://github.com/HoangTran0410/tv-remote/releases/latest/download/TV-Remote-linux-arm64.tar.gz) |
 
+> 💡 Mac đời cũ (macOS 11): app mở trong trình duyệt của bạn thay vì cửa sổ riêng.
+
 > 💡 App máy tính tự cập nhật khi có bản mới. Không cần Python, adb hay ffmpeg. Linux cần gói `libwebkit2gtk-4.1-0`.
