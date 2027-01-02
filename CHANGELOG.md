@@ -4,7 +4,9 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.66.1 - 2027-01-02
+
+Web 0.66.1 · Phone app 0.63.1 · TV app 0.64.1 · TV Home 0.40.2 · TV Channels 0.30.0 · TV Games 0.30.0 · TV Apps 0.14.0
 
 - Computer app on an old Mac (macOS 11): its window only said the browser needs an update, which did not help. TV Remote now opens in your browser instead, and the window says so.
 - TV Setup: on a TV whose shared storage cannot be written (LineageOS TV on a laptop), TV Home, TV Channels, TV Games, TV Apps and updates failed with "No such file or directory". They now install from the app's own storage.
