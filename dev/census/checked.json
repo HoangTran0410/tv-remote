@@ -6828,6 +6828,11 @@
   "n": 1,
   "note": "ALHAFIDH R4G (sdk 34, new box, R10G family name): rs allow, add-on running, not bound, a11y 0 others 0 = the whole accessibility list wiped; firmware kind like ADT-3 fbed4da8 / STREAM R10G 841685a7, nothing to fix"
  },
+ "fd0172412f07413721e3bcf9|0.63.2": {
+  "at": "2027-01-02T18:57:48+07:00",
+  "n": 2,
+  "note": "rules_no_adb (Panasonic 2KTV-2TH, Android 14) on 0.63.2: ADB on, 5555 open, but the TV's 'Allow USB debugging?' question was not answered, so a rule could not turn the TV off; user state, the TV already says open TV Setup and choose Reconnect; no code change"
+ },
  "fdbfa32fdaa029916c6d6cdb|0.34.0": {
   "at": "2026-10-30T09:08:32+07:00",
   "n": 1,
