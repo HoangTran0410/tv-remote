@@ -2992,6 +2992,7 @@
  "core.need_launcher": "Hỏi giữ màn hình chính mới ngay trên TV và tự quay về khi lỗi",
  "core.fr_launcher_home": "Nút Home không mở được màn hình chính này nên TV quay về màn hình cũ. App vẫn mở được từ danh sách app.",
  "core.fr_launcher_play": "Launcher này cài từ CH Play. Bấm Mở trong CH Play, cài xong thử lại.",
+ "errors.app_builtin": "App này có sẵn trong phần mềm của TV nên không gỡ được. Tắt app đi cũng được: app sẽ biến khỏi TV.",
  "errors.launcher_play": "Launcher này cài từ CH Play: mở CH Play trên TV, cài, rồi thử lại.",
  "core.fr_launcher_back": "TV đã quay về màn hình chính của TV: {why}",
  "core.fr_launcher_kept": "TV giữ màn hình chính cũ: {why}",

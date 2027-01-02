@@ -54,6 +54,12 @@ object Pkg {
         return pkgs
     }
 
+    /** Why `pm uninstall` said no, for [dev.tvremote.core.Errors]: a system app answers only DELETE_FAILED_INTERNAL_ERROR, which told nobody anything. */
+    fun uninstallError(sh: (String) -> String, pkg: String, out: String): String {
+        val system = out.contains("INTERNAL_ERROR") && try { pkg in list(sh, "-s $pkg", empty = true) } catch (e: IOException) { false }
+        return if (system) "app:builtin" else out.ifEmpty { "uninstall failed" }
+    }
+
     /** [read] once more after 2 s when it threw: a stall of the package service is often shorter. The second throw is the caller's. */
     @Throws(IOException::class)
     fun <T> twice(read: () -> T): T = try { read() } catch (e: IOException) { pause(2000); read() }

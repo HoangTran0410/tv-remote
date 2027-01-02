@@ -1,4 +1,5 @@
 package dev.tvremote.core.manage
+import dev.tvremote.core.adb.Pkg
 import dev.tvremote.core.ontv.TvUser
 import dev.tvremote.core.adb.Adb
 import dev.tvremote.core.adb.TvShell
@@ -164,7 +165,7 @@ internal class AppsApi(core: ManageCore) : ManagePart(core) {
             "uninstall" -> {
                 if (Setup.mustKeep(pkg) || pkg == homeNow() || Setup.inUse(::sh, pkg)) throw IllegalArgumentException("protected: the TV needs this app")
                 val out = sh("pm uninstall $pkg 2>&1").trim()
-                if (!out.contains("Success")) throw IllegalArgumentException(if (out.isEmpty()) "uninstall failed" else out)
+                if (!out.contains("Success")) throw IllegalArgumentException(Pkg.uninstallError(::sh, pkg, out))
                 return HttpServer.Response.ok()
             }
             // off and on again, for the system apps nobody uses (Undo-able, unlike uninstalling); never what the TV or this project needs

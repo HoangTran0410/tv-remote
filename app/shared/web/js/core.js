@@ -304,6 +304,7 @@ const FRIENDLY = [
   [/apps:cert/, T('core.fr_tvapps_cert')],                         // AppList (TV Apps)
   [/apps:noapk/, T('core.fr_tvapps_noapk')],
   [/apps:offline/, T('core.fr_tvapps_offline')],
+  [/app:builtin/, T('errors.app_builtin')],                          // Pkg.uninstallError
   [/launcher:home/, T('core.fr_launcher_home')],
   [/audio:old/, T('errors.audio_old')],
   [/audio:/, T('errors.audio_refused')],

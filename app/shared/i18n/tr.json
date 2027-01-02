@@ -3112,6 +3112,7 @@
  "core.need_launcher": "Ana ekran değiştirildikten sonra kalmak ya da geri dönmek",
  "core.fr_launcher_home": "Ana Ekran düğmesi bu başlatıcıyı açamadı, TV kendi ana ekranına döndü. Uygulama listesinden hâlâ açılır.",
  "core.fr_launcher_play": "Bu başlatıcı Google Play’den geliyor. Google Play’de aç’a bas, kur, sonra yeniden dene.",
+ "errors.app_builtin": "Bu uygulama TV'nin yazılımıyla birlikte geliyor, kaldırılamaz. Bunun yerine kapatın: TV'de görünmez olur.",
  "errors.launcher_play": "Bu başlatıcı Google Play’den geliyor: TV’de Google Play’i aç, kur, sonra yeniden dene.",
  "core.fr_launcher_back": "TV kendi ana ekranına döndü: {why}",
  "core.fr_launcher_kept": "TV kendi ana ekranını korudu: {why}",

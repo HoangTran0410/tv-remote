@@ -27,6 +27,7 @@ object Errors {
                 t("errors.downloaded_update_does_not")
             all.contains("audio:old") -> t("errors.audio_old")
             all.contains("audio:") -> t("errors.audio_refused")   // gone, refused: the TV did not take it
+            all.contains("app:builtin") -> t("errors.app_builtin")   // Pkg.uninstallError
             all.contains("launcher:play") -> t("errors.launcher_play")
             all.contains("launcher:home") -> t("core.fr_launcher_home")    // TV Setup's gallery showed the code itself
             all.contains(dev.tvremote.core.ontv.Launchers.UNSIGNED) -> t("errors.launcher_list_bad")

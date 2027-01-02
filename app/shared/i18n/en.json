@@ -3091,6 +3091,7 @@
  "core.need_launcher": "Keep or go back after changing the home screen",
  "core.fr_launcher_home": "The Home button could not open this launcher, so the TV went back to its own. It still opens from the app list.",
  "core.fr_launcher_play": "This launcher comes from Google Play. Press Open in Google Play, install it, then try again.",
+ "errors.app_builtin": "This app is part of the TV's software and cannot be uninstalled. Turn it off instead: it disappears from the TV.",
  "errors.launcher_play": "This launcher comes from Google Play: open Google Play on the TV, install it, then try again.",
  "core.fr_launcher_back": "The TV went back to its own home screen: {why}",
  "core.fr_launcher_kept": "The TV kept its own home screen: {why}",

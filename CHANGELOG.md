@@ -7,6 +7,8 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 ## Unreleased
 
 - TV Home: changing the focus style from a phone left the app or the clock you were on with no ring (or two) until the next key press; the clock's ring now has the accent colour too.
+- Uninstalling an app that came with the TV said only "DELETE_FAILED_INTERNAL_ERROR": now it says the app is part of the TV's software and to turn it off instead.
+- Launchers: picking a home screen that was already open could crash that launcher (a WINBOX box's own one): it is now opened the way the Home key does.
 
 ## 0.66.1 - 2027-01-02
 

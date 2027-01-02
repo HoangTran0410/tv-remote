@@ -2986,6 +2986,7 @@
  "core.need_launcher": "更换主屏幕后选择保留或换回",
  "core.fr_launcher_home": "主页键无法打开这个桌面，所以电视换回了自带的主屏幕。它仍可从应用列表打开。",
  "core.fr_launcher_play": "这个桌面来自 Google Play。请点“在 Google Play 中打开”，安装后再试。",
+ "errors.app_builtin": "这个应用是电视系统自带的，无法卸载。可以改为停用，停用后它就不会出现在电视上。",
  "errors.launcher_play": "这个桌面来自 Google Play：请在电视上打开 Google Play 安装，然后再试。",
  "core.fr_launcher_back": "电视已换回自带的主屏幕：{why}",
  "core.fr_launcher_kept": "电视保留了自带的主屏幕：{why}",

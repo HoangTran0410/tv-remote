@@ -51,7 +51,7 @@ def token():
     return t
 
 
-def call(base, path, params=None, body=None, method="GET"):
+def call(base, path, params=None, body=None, method="GET", tries=4):
     q = urllib.parse.urlencode(params or {})
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(f"{base}{path}" + (f"?{q}" if q else ""), data=data, method=method,
@@ -61,6 +61,10 @@ def call(base, path, params=None, body=None, method="GET"):
             return json.load(r)
     except urllib.error.HTTPError as e:
         sys.exit(f"{e.code} {e.read().decode()[:300]}")
+    except OSError:                                          # one slow answer ended --all with the TV's 30 minutes running (2027-01-02)
+        if tries <= 1 or path.endswith("/reply") or method == "DELETE": raise   # a reply that did arrive is not sent twice
+        time.sleep(2)
+        return call(base, path, params, body, method, tries - 1)
 
 
 def when(ms, now):

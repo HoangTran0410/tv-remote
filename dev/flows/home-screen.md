@@ -63,6 +63,9 @@ Cases (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/LauncherSwap.kt:WHYS`)
 | 12 | rows 2-8, TV Setup did not take the rule | false, `refused` = the via: the words `launcher.why_<via>` | `everyReasonHasWords` |
 | 13 | rows 2-8, the rule taken but the key filter not running after `KEYS_WAIT` s (issue #9, TCLs: Optimize said "through TV Setup", Home went to the TCL launcher; a TCL G10 with 2 users: TCL's `AUTO_START` op held the add-on unbound, lifted by `KeysAddon.lifts` + `KeyFix.rebind` since support 73888863) | the rule dropped, no record kept, false, `refused` = `keys`: "kept its own home screen" + turn on TV Setup Keys in Accessibility; to the census (`home:keys`) | `aKeyFilterThatNeverStartsIsNotCalledHome`, `aKeyFilterThatComesUpWhileTheAddOnGoesInKeepsHome` |
 
+The launcher picked is opened with the Home intent (`-a MAIN -c HOME -n`), never by its name alone: an intent with no action crashed a WINBOX
+box's own launcher (`LauncherH616` `onNewIntent`, support 41574561, 2027-01-02).
+
 ## After: the watchdog (`LauncherWatch.check` in TV Setup's `LauncherGuard`, every 3 s while a record is active)
 
 | Record | Seen | Then | The person sees | Test |

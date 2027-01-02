@@ -191,7 +191,7 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
         // [before]: read before its APK went in. Android 9 forgets the home chosen when a new launcher is installed (a BRAVIA then
         // answered its picker), and only Android 10+ keeps it as a role
         val prev = before.takeIf { it.contains('/') && !badHome(it) } ?: homeNow()
-        sh("am start -n $ours")                                      // opened once before the old one goes, so Home is never empty
+        sh("am start -a android.intent.action.MAIN -c android.intent.category.HOME -n $ours")                                      // opened once before the old one goes, so Home is never empty
         val on = enabled()
         val wizard = homes().filter { it.substringBefore('/') in Setup.WIZARD }   // components: pm enable / disable take them like packages
         val gone = wizard + Setup.LAUNCHER.filter { it in on && it != pkg }   // only what is on: Google TV's tvlauncher is off from the factory
@@ -284,7 +284,7 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
         if (why != "boot") sh("cmd package set-home-activity $ours 2>/dev/null")
         save(Rec(pkg, ours, prev, emptyList(), tvNow(), "kept", 0, KEY))
         via = why
-        sh("am start -n $ours")
+        sh("am start -a android.intent.action.MAIN -c android.intent.category.HOME -n $ours")
         log("Home by TV Setup's key filter: $why")
         return true
     }

@@ -3100,6 +3100,7 @@
   "core.need_launcher": "Garder ou revenir en arrière après avoir changé l’écran d’accueil",
   "core.fr_launcher_home": "La touche Accueil n’a pas pu ouvrir ce lanceur, la TV est donc revenue au sien. Il s’ouvre toujours depuis la liste des applications.",
   "core.fr_launcher_play": "Ce lanceur provient de Google Play. Appuyez sur Ouvrir dans Google Play, installez-le, puis réessayez.",
+  "errors.app_builtin": "Cette appli fait partie du système de la TV et ne peut pas être désinstallée. Désactivez-la : elle disparaîtra de la TV.",
   "errors.launcher_play": "Ce lanceur provient de Google Play : ouvrez Google Play sur la TV, installez-le, puis réessayez.",
   "core.fr_launcher_back": "La TV est revenue à son écran d’accueil d’origine : {why}",
   "core.fr_launcher_kept": "La TV a gardé son écran d’accueil d’origine : {why}",

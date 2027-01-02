@@ -82,7 +82,7 @@ object Fleet {
             throw IOException("protected: the TV needs this app")                   // its home screen
         if (Setup.inUse({ adb.shell(it) }, pkg)) throw IOException("protected: the TV needs this app")
         val out = adb.shell("pm uninstall $pkg 2>&1").trim()
-        if (!out.contains("Success")) throw IOException(out.ifEmpty { "uninstall failed" })
+        if (!out.contains("Success")) throw IOException(Pkg.uninstallError({ adb.shell(it) }, pkg, out))
     }
 
     /** Several apps off one TV: those it has (the others were picked for the other TVs). How many went; what failed, thrown. */
