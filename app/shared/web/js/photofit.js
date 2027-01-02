@@ -69,6 +69,7 @@ function photoCrop(canvas, img) {
   const v = { z: 1, cx: 0.5, cy: 0.5 };
   const W = canvas.width, H = canvas.height;
   const draw = () => { if (v.whole) { photoDraw(canvas.getContext('2d'), img, W, H, v); return; } const r = photoRect(img.width, img.height, W, H, v); v.cx = (r.sx + r.sw / 2) / img.width; v.cy = (r.sy + r.sh / 2) / img.height; photoDraw(canvas.getContext('2d'), img, W, H, v); };
+  canvasKeep(canvas, () => draw());
   const pts = new Map(); let span = 0;
   const gap = () => { const p = [...pts.values()]; return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); };
   canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) span = gap(); });

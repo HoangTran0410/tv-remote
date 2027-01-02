@@ -296,10 +296,12 @@ async function homeUpdate() {
 
 async function homeOpen() {
   if (!homeLink.direct && await needAdbSoon()) return;                // TV Home's own page has no ADB to wait for
-  let r = await homeLink.read(true); if (!r) return;
+  // the settings first, the pictures after them (about 2/3 of the whole answer, and a weak TV makes some at that moment): `picsWait` while they
+  // are on their way, so what waits for one shows it
+  let r = await homeLink.read(false); if (!r) return;
+  let picsWait = true;
   const keepThumbs = (n) => { if (n.shots) homeShots = { mine: n.shots.mine || {}, ready: n.shots.ready || {}, now: n.shots.now || null };
     for (const [id, b] of Object.entries(n.thumbs || {})) { const p = (n.photos || []).find((x) => x.id === id) || (n.framePics || []).find((x) => x.id === id) || ((n.video || {}).items || []).map((v) => ({ id: v.id, v: v.added })).find((x) => x.id === id); if (p) homeThumbs[id + ':' + p.v] = b; } };
-  keepThumbs(r);
   if (!r.installed) { homeCard(); toast(T('home.missing')); goTo('tv', 'launchcard'); return; }   // from the remote's More: where to get it
   const apps = () => r.apps.map((a) => a.pkg);
   const send = async (change) => {
@@ -734,7 +736,9 @@ async function homeOpen() {
   }
   // the home screen as the settings now make it, at the TV's shape, over every group (CleanTV's idea, 2026-10-27): each change shows
   // here at once, no look over at the TV. The same painter as the themes' pictures; the wall's own picture when the page has one
-  const prevCv = el('canvas', { width: 640, height: 360, role: 'img', 'aria-label': T('home.preview') }), prev = el('div', { className: 'homeprev' }, prevCv);
+  const prevCv = el('canvas', { width: 640, height: 360, role: 'img', 'aria-label': T('home.preview') }), prevPic = el('div', { className: 'pic' }, prevCv), prev = el('div', { className: 'homeprev' }, prevPic);
+  canvasKeep(prevCv, () => drawPrev(r.config));
+  const drawnWall = (k) => !!(HOME_ART[k] || HOME_WALLS[k] || k === 'own');   // drawn here from a recipe: no picture to wait for
   let prevAt = 0, prevAsked = '', prevTries = 0;
   function drawPrev(c) {
     const [W, H] = homeShape(), h = Math.round(640 * H / W), at = ++prevAt;
@@ -745,9 +749,11 @@ async function homeOpen() {
     const p = (r.photos || []).find((x) => x.id === c.wall), thumb = now || (p && homeThumbs[p.id + ':' + p.v]) || (c.theme && homeShots[built ? 'ready' : 'mine'][c.theme]) || '';
     // a new wall, or the first read: TV Home takes its shot then; a read a moment later brings it (only a TV Home that sends `now`),
     // up to 3 (a whole photo's blur, a page's snap: a weak box may need more than the first 2 s)
-    if (!now && homeShots.now && (prevAsked !== key || prevTries < 3) && !HOME_ART[c.wall] && !HOME_WALLS[c.wall]) {
+    const retry = !now && homeShots.now && (prevAsked !== key || prevTries < 3) && !drawnWall(c.wall);
+    prevPic.classList.toggle('wait', !thumb && !drawnWall(c.wall) && !!(picsWait || retry));
+    if (retry) {
       prevTries = prevAsked === key ? prevTries + 1 : 1; prevAsked = key;
-      setTimeout(async () => { const t = await homeLink.read(true, true); if (t && t.installed && d.isConnected && take(t)) { keepThumbs(t); drawPrev(r.config); } }, 2000);
+      setTimeout(async () => { const t = await homeLink.read(true, true); if (t && t.installed && d.isConnected && take(t)) { keepThumbs(t); drawPrev(r.config); } else prevPic.classList.remove('wait'); }, 2000);
     }
     const paint = (img) => { if (at === prevAt) homeThemePaint(prevCv, c, tiles, img, look, new Date()); };
     paint(null);
@@ -784,7 +790,7 @@ async function homeOpen() {
     langHead.hidden = langs.hidden = c.lang === undefined;
     // each language by its own name (langs.json), as TV Home's Customize shows it: a new language needs no id and no code here
     langs.replaceChildren(...[['', T('home.lang_tv')], ...Object.entries(LANGS)].map(([k, name]) =>
-      el('button', { type: 'button', className: (c.lang || '') === k ? 'on' : '', onclick: () => send({ lang: k }) }, name)));
+      el('button', { type: 'button', className: (c.lang || '') === k ? 'on' : '', onclick: async () => { await send({ lang: k }); if (homeLink.direct) location.reload(); } }, name)));   // TV Home's own page is in TV Home's language: read again in the new one
     focusHead.hidden = focus.hidden = c.focus === undefined;
     focus.replaceChildren(...[['glass', 'home.focus_glass'], ['ring', 'home.focus_ring']].map(([k, id]) =>
       el('button', { type: 'button', className: (c.focus || 'glass') === k ? 'on' : '', onclick: () => send({ focus: k }) }, T(id))));
@@ -991,7 +997,7 @@ async function homeOpen() {
       return extra ? el('span', { className: 'wallcell' }, b, extra) : b;
     };
     const art = HOME_ART_IDS.map((k) => {
-      const cv = el('canvas', { width: 128, height: 72 }); homeArtPaint(cv.getContext('2d'), 128, 72, k);
+      const cv = el('canvas', { width: 128, height: 72 }); const paint = () => homeArtPaint(cv.getContext('2d'), 128, 72, k); paint(); canvasKeep(cv, paint);
       return tile(k, el('i', {}, cv), T(HOME_WALL_WORDS[k]));
     });
     const plain = Object.keys(HOME_WALLS).map((k) => {
@@ -1126,9 +1132,10 @@ async function homeOpen() {
       // IntersectionObserver at once. Kept in homeFaces, so a redraw of the list reuses the painted one.
       const paint = () => { homeThemePaint(cv, conf, tiles, null, look);
         if (thumb) { const img = new Image(); img.decoding = 'async'; img.onload = () => homeThemePaint(cv, conf, tiles, img, look); img.src = 'data:image/jpeg;base64,' + thumb; } };
+      canvasKeep(cv, () => { if (!cv.paintNow) paint(); });            // one not painted yet waits for its turn
       if ('IntersectionObserver' in window) { cv.dataset.lazy = '1'; homeFaceIO().observe(cv); cv.paintNow = paint; } else paint();
     }
-    return el('i', {}, cv);
+    return el('i', { className: picsWait && !thumb && !drawnWall(conf.wall) && !HOME_ART[look] ? 'pic wait' : 'pic' }, cv);
   };
   const themeUses = (c, id) => [...(c.themes || []), ...(c.before ? [{ conf: c.before }] : [])].some((t) => t.conf.wall === id || (t.conf.walls || []).includes(id));   // HomeConfig.themeUses
   // what a theme sets, read only: name: value rows in the details dialog (the TV shows the same on a long press). Under the tiles it
@@ -1369,6 +1376,8 @@ async function homeOpen() {
   draw();
   document.body.append(d);
   if (page) { put('main', 'hidden', true); d.show(); } else d.showModal();
+  if (page && history.state && pages[history.state.homeGroup]) go(history.state.homeGroup, false);   // read again (a new language): on the page it was on
+  homeLink.read(true, true).then((t) => { picsWait = false; if (!d.isConnected) return; if (t && t.installed) keepThumbs(t); draw(); });   // only the pictures of it: a setting changed meanwhile stays
   if (!window.ONTV) document.activeElement?.blur();                   // opening focuses the first row: ringed, it read as picked; the D-pad needs it
 }
 

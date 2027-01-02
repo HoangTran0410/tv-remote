@@ -345,6 +345,10 @@ dialog.wset .card { width:min(520px, 94vw); }
 .homeask .homeprev { position:sticky; top:-14px; z-index:2; margin:-14px -14px 0; padding:14px 14px 10px; background:var(--card); border-bottom:1px solid var(--line); }   /* stays in view while the settings scroll under it */
 .homeask .homeprev canvas { display:block; width:100%; max-height:30vh; object-fit:contain; border-radius:calc(var(--radius) - 4px); }
 .homeask .homeprev[hidden] { display:none; }
+.homeask .homeprev .pic { position:relative; overflow:hidden; border-radius:calc(var(--radius) - 4px); }
+.homeask .pic.wait { position:relative; overflow:hidden; }               /* its background picture is still on the way from the TV: a light passes over what is drawn so far */
+.homeask .pic.wait::after { content:""; position:absolute; inset:0; width:35%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); animation:barslide 1.4s linear infinite; }
+.homewalls i.pic { background:var(--btn); }                              /* a canvas with nothing on it yet: the page's grey, not the accent */
 .homeask .homepages, .homeask .homepage, .homeask .homemenu { display:flex; flex-direction:column; min-width:0; }
 .homeask .homepage { gap:14px; }
 .homeask .homemenu { gap:8px; }

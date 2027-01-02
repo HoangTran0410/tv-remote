@@ -10,6 +10,11 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 - TV Setup: on a TV whose shared storage cannot be written (LineageOS TV on a laptop), TV Home, TV Channels, TV Games, TV Apps and updates failed with "No such file or directory". They now install from the app's own storage.
 - Finding TVs with Wireless debugging: a phone with Wireless debugging on could be taken for an older TV on the same network, and that TV was then reported as "not paired" when its network ADB was simply off. TV Setup now says where to turn "ADB over network" back on.
 - TV Setup on a box whose ADB is on but stuck (an X96 mini): it told you to turn on ADB debugging, which was already on. It now says to unplug the box for 10 seconds, and the self-check no longer says "ADB answers".
+- TV Home, Manage from phone: the page now speaks TV Home's language instead of the phone's, and changing it under System > Language changes the page too.
+- TV Home settings on every page: the preview and the theme pictures could turn blank (plain blue boxes) after the phone took its graphics memory back. They now draw themselves again.
+- TV Home settings open before the pictures have come from the TV; a light passes over each preview still waiting for its picture. Manage from phone sends a third of the data, and a phone keeps the page until TV Home is updated.
+- TV Home themes: every ready-made theme now shows apps as banners, like the live widgets beside them. Apply a theme again to get it.
+- TV Home: the focus ring was missing on the clock and greeting after a theme changed the focus style, until a restart.
 
 ## 0.66.0 - 2026-12-31
 

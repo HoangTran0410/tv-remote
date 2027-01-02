@@ -19,8 +19,9 @@ const LANGS = (() => {
   try { stored = localStorage.getItem('lang'); } catch {}
   let asked = null;                                                  // the phone app says which language its own screens use
   try { asked = new URLSearchParams(location.search).get('lang'); } catch {}
+  const host = document.documentElement.dataset ? document.documentElement.dataset.lang : '';   // TV Home's own page (ManageServer): in the language TV Home shows, whatever the phone's
   const own = ((navigator.language || 'vi').toLowerCase().split('-')[0]);
-  const LANG = LANGS[asked] ? asked : LANGS[stored] ? stored : LANGS[own] ? own : 'en';
+  const LANG = LANGS[host] ? host : LANGS[asked] ? asked : LANGS[stored] ? stored : LANGS[own] ? own : 'en';
   window.LANG = LANG;
   // dates and times as that language writes them (English day first, as before); speech with its region (vi-VN, fr-FR: a recognizer
   // wants one), from Intl, so a new language needs no line here

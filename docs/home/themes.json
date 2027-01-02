@@ -106,7 +106,7 @@
     "layout": "right",
     "cols": 6,
     "focus": "ring",
-    "tstyle": "glass",
+    "tstyle": "banner",
     "accent": "amber"
    },
    "look": "wine",
@@ -143,7 +143,7 @@
     "widgets": [],
     "cols": 6,
     "focus": "glass",
-    "tstyle": "glass",
+    "tstyle": "banner",
     "accent": "teal"
    },
    "look": "mist",
@@ -190,7 +190,7 @@
     },
     "cols": 6,
     "focus": "glass",
-    "tstyle": "icon",
+    "tstyle": "banner",
     "accent": "amber",
     "layout": "left"
    },
@@ -238,7 +238,7 @@
     },
     "cols": 4,
     "focus": "glass",
-    "tstyle": "glass",
+    "tstyle": "banner",
     "accent": "green",
     "layout": "shelf"
    },
@@ -277,7 +277,7 @@
     "cols": 7,
     "center": true,
     "focus": "ring",
-    "tstyle": "icon",
+    "tstyle": "banner",
     "accent": "orange",
     "layout": "clock"
    },
@@ -314,7 +314,7 @@
     "widgets": [],
     "cols": 4,
     "focus": "ring",
-    "tstyle": "glass",
+    "tstyle": "banner",
     "accent": "red",
     "layout": "left"
    },
@@ -362,7 +362,7 @@
     },
     "cols": 8,
     "focus": "ring",
-    "tstyle": "icon",
+    "tstyle": "banner",
     "accent": "violet"
    },
    "look": "aurora",
@@ -395,7 +395,7 @@
     "rows": 1,
     "center": true,
     "clock24": true,
-    "tstyle": "icon",
+    "tstyle": "banner",
     "layout": "shelf"
    },
    "look": "dusk",
@@ -443,7 +443,7 @@
      }
     },
     "wplace": "right",
-    "tstyle": "glass",
+    "tstyle": "banner",
     "accent": "amber",
     "layout": "left"
    },
@@ -490,7 +490,7 @@
     "rows": 0,
     "center": true,
     "wplace": "left",
-    "tstyle": "glass",
+    "tstyle": "banner",
     "accent": "pink"
    },
    "look": "candy",
@@ -580,7 +580,7 @@
     "center": false,
     "anim": false,
     "clock24": true,
-    "tstyle": "icon",
+    "tstyle": "banner",
     "accent": "violet",
     "layout": "left",
     "wplace": "right"
@@ -629,11 +629,11 @@
     "anim": false,
     "clock24": true,
     "wplace": "left",
-    "tstyle": "icon",
+    "tstyle": "banner",
     "accent": "teal",
     "layout": "right"
    }
   }
  ],
- "rev": 1798369122
+ "rev": 1798869775
 }

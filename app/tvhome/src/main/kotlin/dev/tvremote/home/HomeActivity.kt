@@ -1211,6 +1211,7 @@ class HomeActivity : Activity() {
         Motion.read(this, conf)
         Look.read(conf); glass.accent(Look.accent)
         if (!Motion.glass) glass.hide()
+        paintHead()                                                   // the focus style switched while running: the clock's own ring comes or goes
         held()                                                        // "fixHead" switched: the top row goes back into the page, or stays
         wall()
         clockAndDay()

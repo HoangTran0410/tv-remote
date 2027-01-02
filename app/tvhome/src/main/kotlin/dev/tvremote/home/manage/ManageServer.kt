@@ -22,6 +22,8 @@ import dev.tvremote.home.wall.Videos
 import dev.tvremote.home.wall.Walls
 import dev.tvremote.home.apps.Apps
 import dev.tvremote.home.HomeConfig
+import dev.tvremote.home.Lang
+import dev.tvremote.home.Store
 
 /**
  * TV Home's own settings page for a phone ("Manage from phone"): a tiny HTTP server on the LAN that runs only while the QR screen
@@ -108,7 +110,7 @@ object ManageServer {
         }
     }
 
-    private class Req(val method: String, val path: String, val query: Map<String, String>, val cookie: String, val tvh: Boolean, val length: Int, val body: InputStream)
+    private class Req(val method: String, val path: String, val query: Map<String, String>, val cookie: String, val tvh: Boolean, val gzip: Boolean, val length: Int, val body: InputStream)
 
     private fun handle(c: Context, k: Socket, a: Access) = k.use {
         try {
@@ -131,12 +133,13 @@ object ManageServer {
             val post = req.method == "POST"
             if (post && !req.tvh) return@use reply(out, 403, "application/json", err("header"))
             when {
-                !post && req.path == "/" -> reply(out, 200, "text/html; charset=utf-8", asset(c, "home.html") ?: return@use reply(out, 404, "text/plain", "not found"))
+                !post && req.path == "/" -> reply(out, 200, "text/html; charset=utf-8", page(c) ?: return@use reply(out, 404, "text/plain", "not found"), "", req.gzip)
                 !post && STATIC.matches(req.path) -> {
                     val b = asset(c, req.path.removePrefix("/"))
-                    if (b == null) reply(out, 404, "text/plain", "not found") else reply(out, 200, type(req.path), b)
+                    if (b == null) reply(out, 404, "text/plain", "not found") else
+                        reply(out, 200, type(req.path), b, if (req.query["v"] != null) "Cache-Control: private, max-age=31536000, immutable\r\n" else "", req.gzip)   // ?v= is this install of the app ([page])
                 }
-                !post && req.path == "/h/config" -> json(out, onMain { HomeApi.snapshot(c, null, null, req.query["thumbs"] == "1", req.query["pconf"] == "1") })
+                !post && req.path == "/h/config" -> json(out, onMain { HomeApi.snapshot(c, null, null, req.query["thumbs"] == "1", req.query["pconf"] == "1") }, gzip = req.gzip)
                 !post && req.path == "/h/media" -> {                      // one of the person's own photos / videos, for a theme file to carry (js/home_media.js); streamed, a video is big
                     val id = req.query["id"] ?: ""
                     val f = if (HomeConfig.isPhoto(id)) Walls.file(c, id) else if (HomeConfig.isVideo(id)) Videos.file(c, id) else null
@@ -215,8 +218,8 @@ object ManageServer {
     }
 
     /** Answers a call that changed something: the screen is told, too. */
-    private fun json(out: java.io.OutputStream, o: JSONObject, changed: Boolean = false) {
-        reply(out, 200, "application/json", o.put("installed", true).put("home", true).toString().toByteArray())
+    private fun json(out: java.io.OutputStream, o: JSONObject, changed: Boolean = false, gzip: Boolean = false) {
+        reply(out, 200, "application/json", o.put("installed", true).put("home", true).toString().toByteArray(), "", gzip)
         if (changed) main.post { listener?.changed() }
     }
 
@@ -242,6 +245,15 @@ object ManageServer {
         return result!!.getOrThrow()
     }
 
+    /** home.html in the language TV Home shows (`data-lang`, js/i18n.js), each of its files with this install's stamp, so the phone keeps them until TV Home is updated. */
+    private fun page(c: Context): ByteArray? {
+        val html = String(asset(c, "home.html") ?: return null, Charsets.UTF_8)
+        val own = try { Store.get(c).optString("lang") } catch (e: Exception) { "" }
+        val lang = own.ifEmpty { Lang.tv().toLanguageTag().substringBefore('-') }.filter { it.isLetter() }
+        val v = try { c.packageManager.getPackageInfo(c.packageName, 0).lastUpdateTime } catch (e: Exception) { 0L }
+        return html.replaceFirst("<html ", "<html data-lang=\"$lang\" ").replace(Regex("(src|href)=\"((?:js|css)/[^\"?]+)\""), "$1=\"$2?v=$v\"").toByteArray()
+    }
+
     private fun asset(c: Context, name: String): ByteArray? = try { c.assets.open("homeweb/$name").use { it.readBytes() } } catch (e: Exception) { null }
 
     private fun type(path: String) = when (path.substringAfterLast('.')) {
@@ -264,7 +276,7 @@ object ManageServer {
         }
         val first = line()?.split(' ') ?: return null
         if (first.size < 2) return null
-        var len = 0; var cookie = ""; var tvh = false
+        var len = 0; var cookie = ""; var tvh = false; var gzip = false
         for (i in 0 until 60) {
             val h = line() ?: return null
             if (h.isEmpty()) break
@@ -273,19 +285,22 @@ object ManageServer {
             if (n == "content-length") len = v.toIntOrNull() ?: return null
             if (n == "cookie") cookie = v
             if (n == "x-tvh") tvh = v == "1"
+            if (n == "accept-encoding") gzip = v.contains("gzip", ignoreCase = true)
         }
         val target = first[1]
         val q = target.indexOf('?')
         val query = HashMap<String, String>()
         if (q >= 0) for (kv in target.substring(q + 1).split('&')) { val e = kv.indexOf('='); if (e > 0) query[kv.substring(0, e)] = java.net.URLDecoder.decode(kv.substring(e + 1), "UTF-8") }
-        return Req(first[0], if (q >= 0) target.substring(0, q) else target, query, cookie, tvh, len, inp)
+        return Req(first[0], if (q >= 0) target.substring(0, q) else target, query, cookie, tvh, gzip, len, inp)
     }
 
     private fun reply(out: java.io.OutputStream, code: Int, type: String, body: String, extra: String = "") = reply(out, code, type, body.toByteArray(), extra)
-    private fun reply(out: java.io.OutputStream, code: Int, type: String, body: ByteArray, extra: String = "") {
+    private fun reply(out: java.io.OutputStream, code: Int, type: String, raw: ByteArray, extra: String = "", gzip: Boolean = false) {
+        // packed as it goes: the page is 1 MB of text, a third of it packed, and a TV's Wi-Fi is often the slow part
+        val body = if (gzip && raw.size > 1024) ByteArrayOutputStream(raw.size / 3).also { b -> java.util.zip.GZIPOutputStream(b).use { it.write(raw) } }.toByteArray() else raw
         val name = when (code) { 200 -> "OK"; 302 -> "Found"; 401 -> "Unauthorized"; 403 -> "Forbidden"; 404 -> "Not Found"; 409 -> "Conflict"; 413 -> "Payload Too Large"; 415 -> "Unsupported Media Type"; else -> "Error" }
         val head = "HTTP/1.1 $code $name\r\nContent-Type: $type\r\nContent-Length: ${body.size}\r\n" + (if (extra.contains("Cache-Control")) "" else "Cache-Control: no-store\r\n") +
-            "Referrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n$extra\r\n"
+            (if (body !== raw) "Content-Encoding: gzip\r\n" else "") + "Referrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n$extra\r\n"
         out.write(head.toByteArray()); out.write(body); out.flush()
     }
 

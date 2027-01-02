@@ -6,6 +6,9 @@ const $ = (s) => document.querySelector(s);
 const pageRead = new Promise((done) => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', done, { once: true }) : done());
 if (window.fetch) { const fetchNow = window.fetch; window.fetch = (...a) => fetchNow(...a).then(async (r) => { await pageRead; return r; }, async (e) => { await pageRead; throw e; }); }
 // a key with a dash ('aria-label', 'data-x') is an attribute: as a property it was a plain field the screen reader never saw
+// A canvas's pixels live on the graphics chip: a phone short of memory takes them back (the page left for another app), the canvas is then
+// see-through, and only a drawing done again brings it back (TV Home's theme previews turned plain blue, the user, 2027-01-02)
+const canvasKeep = (cv, paint) => { cv.addEventListener('contextrestored', () => paint()); return cv; };
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const k in props) if (k.includes('-')) e.setAttribute(k, props[k]); else e[k] = props[k]; kids.forEach((k) => k != null && e.append(k)); return e; };
 // over a modal dialog too (TV Home's settings said nothing under it): a popover shown again goes to the top of the top layer;
 // a WebView without popovers (an older TV's) gets it inside the open dialog, which is in the top layer itself

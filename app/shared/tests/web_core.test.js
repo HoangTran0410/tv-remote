@@ -169,6 +169,10 @@ test('i18n.js: one language file before the first paint; English only the first 
   assert.equal(ctx.T('a.z'), 'Chỉ tiếng Việt');
   assert.equal(ctx.T('a.none'), 'a.none');
   assert.deepEqual(loaded, ['fr', 'en', 'vi'], 'each fallback read once');
+  const own = vm.createContext({ ...ctx, document: { ...ctx.document, documentElement: { ...root, dataset: { lang: 'vi' } } } });
+  own.window = own;
+  vm.runInContext(read('js/i18n.js'), own);
+  assert.equal(own.LANG, 'vi', 'TV Home\'s own page: the language TV Home shows, not the phone\'s (the user, 2027-01-02)');
 });
 
 test('isStale(): only the router\'s own 404 on the Computer app means "page newer than server"; a route\'s own 404 keeps its words', () => {
