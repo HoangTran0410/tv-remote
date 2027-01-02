@@ -86,10 +86,10 @@ object TvUi {
     fun round(color: Int, r: Float, stroke: Int = 0, strokeColor: Int = 0) =
         GradientDrawable().apply { setColor(color); cornerRadius = r; if (stroke > 0) setStroke(stroke, strokeColor) }
 
-    /** TV Home's focus ring (app/DESIGN-TV.md): [RING_DP] of accent blue, then 1 dp of white inside it. */
-    fun ring(c: Context, fill: Int, r: Float): Drawable {
+    /** TV Home's focus ring (app/DESIGN-TV.md): [RING_DP] of the accent ([accent]: TV Home's own), then 1 dp of white inside it. */
+    fun ring(c: Context, fill: Int, r: Float, accent: Int = RING_ACCENT): Drawable {
         val o = dp(c, RING_DP).toInt(); val w = dp(c, 1).toInt()
-        return LayerDrawable(arrayOf(round(fill, r, o + w, RING_ACCENT), round(Color.TRANSPARENT, maxOf(0f, r - w), w, WHITE))).apply {
+        return LayerDrawable(arrayOf(round(fill, r, o + w, accent), round(Color.TRANSPARENT, maxOf(0f, r - w), w, WHITE))).apply {
             setLayerInset(1, o, o, o, o)
         }
     }

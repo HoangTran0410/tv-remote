@@ -531,7 +531,7 @@ class HomeActivity : Activity() {
     }
     private fun paintHead() {
         headLeft.background = android.graphics.drawable.StateListDrawable().apply {
-            if (!Motion.glass) addState(intArrayOf(android.R.attr.state_focused), TvUi.ring(this@HomeActivity, TvUi.FOCUS_FILL, dp(18).toFloat()))   // glass: the pane comes here
+            if (!Motion.glass) addState(intArrayOf(android.R.attr.state_focused), TvUi.ring(this@HomeActivity, TvUi.FOCUS_FILL, dp(18).toFloat(), Look.accent.takeIf { it != 0 } ?: TvUi.RING_ACCENT))   // glass: the pane comes here
             if (editing) addState(intArrayOf(), TvUi.round(Color.TRANSPARENT, dp(18).toFloat(), dp(2), EDIT_EDGE))   // at rest: the outline says "you can change this"
         }
     }
@@ -1208,8 +1208,11 @@ class HomeActivity : Activity() {
         val keep = focusNext ?: (currentFocus as? Tile)?.app?.pkg
         focusNext = null
         val keepAt = tiles().indexOf(currentFocus)                    // its place: an app hidden or a live widget taken off leaves no tile to go back to
+        val wasGlass = Motion.glass
         Motion.read(this, conf)
         Look.read(conf); glass.accent(Look.accent)
+        // the focus style switched from a phone: the stop under the focus is told again, or it had no ring (or two) until the next key press
+        if (Motion.glass != wasGlass) ui.post { if (!isDestroyed) currentFocus?.let { it.onFocusChangeListener?.onFocusChange(it, true) } }
         if (!Motion.glass) glass.hide()
         paintHead()                                                   // the focus style switched while running: the clock's own ring comes or goes
         held()                                                        // "fixHead" switched: the top row goes back into the page, or stays

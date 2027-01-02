@@ -4,6 +4,10 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
+## Unreleased
+
+- TV Home: changing the focus style from a phone left the app or the clock you were on with no ring (or two) until the next key press; the clock's ring now has the accent colour too.
+
 ## 0.66.1 - 2027-01-02
 
 Web 0.66.1 · Phone app 0.63.1 · TV app 0.64.1 · TV Home 0.40.2 · TV Channels 0.30.0 · TV Games 0.30.0 · TV Apps 0.14.0

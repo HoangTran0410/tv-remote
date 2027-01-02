@@ -8,13 +8,20 @@ set -u
 TV="$1"; shift
 ADB="${ADB:-adb}"
 HOME_ACT="dev.tvremote.home/.HomeActivity"
-was_home=$("$ADB" -s "$TV" shell cmd package resolve-activity --brief --query-flags 0x10000 -c android.intent.category.HOME -a android.intent.action.MAIN 2>/dev/null | tail -1 | tr -d '\r')
+resolve() { "$ADB" -s "$TV" shell "cmd package resolve-activity --brief $1 -c android.intent.category.HOME -a android.intent.action.MAIN" 2>/dev/null | tail -1 | tr -d '\r'; }
+was_home=$(resolve "--query-flags 0x10000"); case "$was_home" in */*) ;; *) was_home=$(resolve "");; esac   # Android 9 has no --query-flags (the BRAVIA)
+# the key way (the maker's launcher stays the default, TV Setup's Home key opens TV Home): only what is in front tells
+front=$("$ADB" -s "$TV" shell dumpsys window | tr -d '\r' | grep -m1 mCurrentFocus)
 for apk in "$@"; do
   "$ADB" -s "$TV" install -r "$apk" | tail -1 | sed "s|^|$(basename "$apk") → $TV: |"
 done
 if [ "$was_home" = "$HOME_ACT" ] || [ "$was_home" = "dev.tvremote.home/dev.tvremote.home.HomeActivity" ]; then
   "$ADB" -s "$TV" shell cmd package set-home-activity "$HOME_ACT" >/dev/null
   "$ADB" -s "$TV" shell input keyevent HOME
+  sleep 1
+  "$ADB" -s "$TV" shell dumpsys window | grep -m1 mCurrentFocus | sed 's/^ */in front: /'
+elif [[ "$front" == *dev.tvremote.home/* ]]; then
+  "$ADB" -s "$TV" shell am start -n "$HOME_ACT" >/dev/null
   sleep 1
   "$ADB" -s "$TV" shell dumpsys window | grep -m1 mCurrentFocus | sed 's/^ */in front: /'
 fi
