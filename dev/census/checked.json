@@ -5927,6 +5927,21 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "dbc43e81e92ef8264f8cd405|0.52.0": {
+  "at": "2027-01-02T23:01:23+07:00",
+  "n": 1,
+  "note": "ADB refused (ZTE B860H V5.0 Telkom, custom/operator ROMs Android 9, 10, 12): adb_enabled=0 and adbd stopped on the 0.64.0 and 0.64.1 reports, i.e. ADB debugging is off on the box; user state, no code change"
+ },
+ "dbc43e81e92ef8264f8cd405|0.64.0": {
+  "at": "2027-01-02T23:01:23+07:00",
+  "n": 3,
+  "note": "ADB refused (ZTE B860H V5.0 Telkom, custom/operator ROMs Android 9, 10, 12): adb_enabled=0 and adbd stopped on the 0.64.0 and 0.64.1 reports, i.e. ADB debugging is off on the box; user state, no code change"
+ },
+ "dbc43e81e92ef8264f8cd405|0.64.1": {
+  "at": "2027-01-02T23:01:23+07:00",
+  "n": 1,
+  "note": "ADB refused (ZTE B860H V5.0 Telkom, custom/operator ROMs Android 9, 10, 12): adb_enabled=0 and adbd stopped on the 0.64.0 and 0.64.1 reports, i.e. ADB debugging is off on the box; user state, no code change"
+ },
  "dda2f27bf92b8526ea909954|0.43.0": {
   "at": "2026-11-05T10:40:31+07:00",
   "n": 1,
