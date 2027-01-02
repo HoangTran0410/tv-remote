@@ -4413,6 +4413,12 @@
   "note": "auto: firmware repeat of 0.61.2 (rs allow, bound 0, running)",
   "auto": true
  },
+ "a0ef02bfc8edf9bdb3f78d1d|0.64.0": {
+  "at": "2027-01-02T10:18:27+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.2 (rs allow, bound 0, running)",
+  "auto": true
+ },
  "a11df287c4b27a276b8f644e|0.27.0": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 2,
